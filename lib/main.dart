@@ -1,0 +1,96 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:kuber/core/cache/local_manager.dart';
+import 'package:kuber/core/navigation/router_service.dart';
+import 'package:kuber/core/notifier/provider_list.dart';
+import 'package:kuber/core/notifier/theme_notifier.dart';
+import 'package:kuber/core/responsive/size_config.dart';
+import 'package:kuber/env/app_env.dart';
+import 'package:kuber/product/navigation/router_generator.dart';
+import 'package:provider/provider.dart';
+
+import 'config/firebase_config.dart';
+import 'locator.dart';
+
+Future<void> main({AppEnvironment? appEnv}) async {
+
+  WidgetsFlutterBinding.ensureInitialized();
+
+  debugPrint(appEnv?.appEnvType.toString());
+
+  // Firebase Initialization
+  await initFirebase(appEnv: appEnv);
+
+  //Setting up SharedPreferences
+  await LocalManager.preferencesInit();
+
+  //Dependency Injection
+  setupLocator();
+
+  // Firebase Crashlytics
+  FlutterError.onError = (errorDetails) {
+    FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+  };
+  // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
+
+  ///runZonedGuarded used to captures errors and handle them gracefully and prevents the app from crashing
+  runApp(const MarkApp());
+
+  // runZonedGuarded(() {
+  //   FlutterError.onError = (FlutterErrorDetails details) {
+  //     catchUnhandledExceptions(details.exception, details.stack);
+  //   };
+  // }, catchUnhandledExceptions);
+
+}
+
+void catchUnhandledExceptions(Object error, StackTrace? stack) {
+  FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+  debugPrintStack(stackTrace: stack, label: error.toString());
+}
+
+
+
+/*
+
+MultiProvider
+- All the base providers such as ThemeNotifier and Orientation providers will be added here
+
+LayoutBuilder & OrientationBuilders
+- These are responsible for screen sizes and orientations
+
+SizeConfig
+- To know screen size and orientation which was retrieved from LayoutBuilder and OrientationBuilder
+
+*/
+
+class MarkApp extends StatelessWidget {
+  const MarkApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+        providers: [...ApplicationProvider.instance.dependItems],
+        child: LayoutBuilder(builder: (context, constraint) {
+          return OrientationBuilder(builder: (context, orientation) {
+            SizeConfig().init(constraint, orientation);
+            return MaterialApp(
+              // locale: context.locale,
+              // localizationsDelegates: context.localizationDelegates,
+              // supportedLocales: context.supportedLocales,
+              initialRoute: Routes.root,
+              onGenerateRoute: RouterGenerator.instance.generateRoute,
+              theme: Provider.of<ThemeNotifier>(context).currentTheme,
+              navigatorKey: RouterService.instance.navigatorKey,
+              debugShowCheckedModeBanner: kDebugMode,
+            );
+          });
+        }));
+  }
+}

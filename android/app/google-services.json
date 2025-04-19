@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "259742218871",
+    "project_id": "skndan-prod",
+    "storage_bucket": "skndan-prod.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:259742218871:android:5f4da84a2edfc5ac4ba472",
+        "android_client_info": {
+          "package_name": "com.skndan.kuber"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyACkpwvw1eoFNtiEBwmt6bebr0VaXVtpiI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

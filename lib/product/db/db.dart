@@ -1,0 +1,42 @@
+import 'dart:io';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
+
+import 'dao/task_dao.dart';
+import 'tables/task.dart';
+
+part 'db.g.dart';
+
+/// Created by Balaji Malathi on 4/18/2025 at 23:17.
+@DriftDatabase(tables: [Task], daos: [TaskDao])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase._internal() : super(_openConnection());
+
+  static final AppDatabase instance = AppDatabase._internal();
+
+  @override
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+    },
+    onUpgrade: (m, from, to) async {
+      for (final table in allTables) {
+        await m.deleteTable(table.actualTableName);
+      }
+      await m.createAll();
+    },
+  );
+}
+
+LazyDatabase _openConnection() {
+  return LazyDatabase(() async {
+    final dir = await getApplicationDocumentsDirectory();
+    final dbPath = p.join(dir.path, 'app.db');
+    return NativeDatabase(File(dbPath));
+  });
+}

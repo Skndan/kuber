@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"default":{"projectId":"skndan-prod","appId":"1:259742218871:android:5f4da84a2edfc5ac4ba472","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"skndan-prod","configurations":{"android":"1:259742218871:android:5f4da84a2edfc5ac4ba472","ios":"1:259742218871:ios:d0c1e40484ae4fc94ba472"}}}}}}
