@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/provider_list.dart';
@@ -10,13 +10,14 @@ import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/core/responsive/size_config.dart';
 import 'package:kuber/env/app_env.dart';
 import 'package:kuber/product/navigation/router_generator.dart';
+import 'package:kuber/view/consent/consent.service.dart';
 import 'package:provider/provider.dart';
+import 'package:toastification/toastification.dart';
 
 import 'config/firebase_config.dart';
 import 'locator.dart';
 
 Future<void> main({AppEnvironment? appEnv}) async {
-
   WidgetsFlutterBinding.ensureInitialized();
 
   debugPrint(appEnv?.appEnvType.toString());
@@ -26,6 +27,9 @@ Future<void> main({AppEnvironment? appEnv}) async {
 
   //Setting up SharedPreferences
   await LocalManager.preferencesInit();
+
+  //Consent Initializing
+  await ConsentService.instance.init();
 
   //Dependency Injection
   setupLocator();
@@ -48,15 +52,12 @@ Future<void> main({AppEnvironment? appEnv}) async {
   //     catchUnhandledExceptions(details.exception, details.stack);
   //   };
   // }, catchUnhandledExceptions);
-
 }
 
 void catchUnhandledExceptions(Object error, StackTrace? stack) {
   FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
   debugPrintStack(stackTrace: stack, label: error.toString());
 }
-
-
 
 /*
 
@@ -73,24 +74,37 @@ SizeConfig
 
 class MarkApp extends StatelessWidget {
   const MarkApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-        providers: [...ApplicationProvider.instance.dependItems],
-        child: LayoutBuilder(builder: (context, constraint) {
-          return OrientationBuilder(builder: (context, orientation) {
-            SizeConfig().init(constraint, orientation);
-            return MaterialApp(
-              // locale: context.locale,
-              // localizationsDelegates: context.localizationDelegates,
-              // supportedLocales: context.supportedLocales,
-              initialRoute: Routes.root,
-              onGenerateRoute: RouterGenerator.instance.generateRoute,
-              theme: Provider.of<ThemeNotifier>(context).currentTheme,
-              navigatorKey: RouterService.instance.navigatorKey,
-              debugShowCheckedModeBanner: kDebugMode,
-            );
-          });
-        }));
+      providers: [...ApplicationProvider.instance.dependItems],
+      child: LayoutBuilder(
+        builder: (context, constraint) {
+          return OrientationBuilder(
+            builder: (context, orientation) {
+              SizeConfig().init(constraint, orientation);
+              return ToastificationWrapper(
+                config: ToastificationConfig(
+                  alignment: Alignment.bottomCenter,
+
+                ),
+                child: MaterialApp(
+                  title: "Kuber",
+                  // locale: context.locale,
+                  // localizationsDelegates: context.localizationDelegates,
+                  // supportedLocales: context.supportedLocales,
+                  initialRoute: Routes.root,
+                  onGenerateRoute: RouterGenerator.instance.generateRoute,
+                  theme: Provider.of<ThemeNotifier>(context).currentTheme,
+                  navigatorKey: RouterService.instance.navigatorKey,
+                  debugShowCheckedModeBanner: kDebugMode,
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
   }
 }

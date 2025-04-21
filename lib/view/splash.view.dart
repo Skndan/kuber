@@ -4,10 +4,9 @@ import 'package:flutter_svg/svg.dart';
 import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/style/button.dart';
-import 'package:kuber/view/consent/analytics.consent.view.dart';
+import 'package:kuber/view/home/home.view.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -56,7 +55,8 @@ class _SplashViewState extends State<SplashView> {
                     ),
                     ElevatedButton(
                       onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (context) => AnalyticsConsentView()));
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => HomeView()));
+                        // Navigator.push(context, MaterialPageRoute(builder: (context) => AnalyticsConsentView()));
                       },
                       style: ShadcnStyle.button(context),
                       child: Text("Start Now"),

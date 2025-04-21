@@ -12,7 +12,6 @@ import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../core/enums/app_theme.dart';
-import '../../product/navigation/route_constant.dart';
 
 class NotificationSetting {
   final String title;
@@ -29,13 +28,6 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
-  bool _notificationsExpanded = false;
-  List<NotificationSetting> _notificationSettings = [
-    NotificationSetting(title: 'Push Notifications'),
-    NotificationSetting(title: 'Email Notifications'),
-    NotificationSetting(title: 'SMS Notifications'),
-    NotificationSetting(title: 'In-App Notifications'),
-  ];
 
   static const _kBasePadding = 8.0;
   static const kExpandedHeight = 140.0;
@@ -166,21 +158,19 @@ class _ProfileViewState extends State<ProfileView> {
                         .bodyLarge
                         ?.copyWith(fontWeight: FontWeight.w500)),
                 children: [
-                  for (var setting in _notificationSettings)
-                    SwitchListTile(
-                      title: Text(setting.title),
-                      value: setting.isEnabled,
-                      onChanged: (bool value) {
-                        setState(() {
-                          setting.isEnabled = value;
-                        });
-                      },
-                    ),
+                  // for (var setting in _notificationSettings)
+                  //   SwitchListTile(
+                  //     title: Text(setting.title),
+                  //     value: setting.isEnabled,
+                  //     onChanged: (bool value) {
+                  //       setState(() {
+                  //         setting.isEnabled = value;
+                  //       });
+                  //     },
+                  //   ),
                 ],
                 onExpansionChanged: (bool expanded) {
-                  setState(() {
-                    _notificationsExpanded = expanded;
-                  });
+                 
                 },
               ),
 

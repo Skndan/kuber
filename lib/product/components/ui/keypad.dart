@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:solar_icons/solar_icons.dart';
 

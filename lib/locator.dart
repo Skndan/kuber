@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:kuber/view/home/home.viewmodel.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:kuber/view/questionaire/question.viewmodel.dart';
 
@@ -9,10 +10,10 @@ void setupLocator() {
   // API - Services
   // locator.registerLazySingleton(() => ExampleRepositoryImpl());
 
-  // View models
+  // View model
   locator.registerFactory(() => QuestionViewModel());
   locator.registerFactory(() => ProfileViewModel());
-
+  locator.registerFactory(() => HomeViewModel());
   // Dio
   // locator.registerFactory(() => NetworkManager());
 }
