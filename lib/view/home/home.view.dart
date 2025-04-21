@@ -37,6 +37,9 @@ class _HomeViewState extends State<HomeView> {
       },
       builder: (context, model, child) {
         return Scaffold(
+          floatingActionButton: FloatingActionButton(onPressed: (){
+            model.startSmsListener();
+          }),
           appBar: AppBar(
             automaticallyImplyLeading: false,
             leading: Center(child: Avatar(image: '').pl(16)),

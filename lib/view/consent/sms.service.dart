@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -38,5 +36,16 @@ class SMSService {
       );
     }
   }
+
+  void startSmsListener() {
+    const smsStream = EventChannel("com.kuber.native/stream");
+    smsStream.receiveBroadcastStream().listen((event) {
+      final data = Map<String, dynamic>.from(event);
+      print("SMS from ${data['sender']}: ${data['message']}");
+      // Handle SMS in Flutter
+
+    });
+  }
+
 
 }
