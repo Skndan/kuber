@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:kuber/core/base/base_view.dart';
+import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/enums/view_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
@@ -61,15 +62,17 @@ class _HomeViewState extends State<HomeView> {
             onPressed: () async {
               // await ConsentService.instance.requestNotificationPermission();
 
-              toastification.show(
-                style: ToastificationStyle.simple,
-                backgroundColor: context.colors.surface,
-                foregroundColor: context.colors.onSurface,
-                borderSide: BorderSide(color: context.colors.outline),
-                title: Text(' ❌ SMS permission is not enabled'),
-                type: ToastificationType.error,
-                autoCloseDuration: const Duration(seconds: 5),
-              );
+              String data = LocalManager.instance.getString2("sms_list");
+              print(data);
+              // toastification.show(
+              //   style: ToastificationStyle.simple,
+              //   backgroundColor: context.colors.surface,
+              //   foregroundColor: context.colors.onSurface,
+              //   borderSide: BorderSide(color: context.colors.outline),
+              //   title: Text(' ❌ SMS permission is not enabled'),
+              //   type: ToastificationType.error,
+              //   autoCloseDuration: const Duration(seconds: 5),
+              // );
             },
           ),
           body: Column(
@@ -155,8 +158,6 @@ class _HomeViewState extends State<HomeView> {
                             );
                             return;
                           }
-
-                          model.dumpFiles();
                         },
                 style: ShadcnStyle.button(context),
                 child:
@@ -171,7 +172,7 @@ class _HomeViewState extends State<HomeView> {
                             ),
                           ),
                         )
-                        : Text("Export SMS"),
+                        : Text("வணக்கம் மக்களே!"),
               ).phv(16, 0),
             ],
           ),

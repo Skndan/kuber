@@ -63,15 +63,27 @@ class LocalManager {
     await _preferences!.setInt(Pref.retryCount.toString(), value);
   }
 
-  String getModel(Pref key) =>
-      _preferences!.getString(key.toString()) ?? '';
+  String getModel(Pref key) => _preferences!.getString(key.toString()) ?? '';
 
-  String getString(Pref key) =>
-      _preferences!.getString(key.toString()) ?? '';
+  String getString(Pref key) => _preferences!.getString(key.toString()) ?? '';
 
-  bool getBool(Pref key) =>
-      _preferences!.getBool(key.toString()) ?? false;
+  String getString2(String key) => _preferences!.getString(key) ?? '';
 
-  int getRetryCount() =>
-      _preferences!.getInt(Pref.retryCount.toString()) ?? 1;
+  bool getBool(Pref key) => _preferences!.getBool(key.toString()) ?? false;
+
+  int getRetryCount() => _preferences!.getInt(Pref.retryCount.toString()) ?? 1;
+
+  Future<void> dump() async {
+
+    var prefs = await SharedPreferences.getInstance();
+
+    final keys = prefs.getKeys();
+
+    final prefsMap = <String, dynamic>{};
+    for (String key in keys) {
+      prefsMap[key] = prefs.get(key);
+    }
+
+    print(prefsMap);
+  }
 }

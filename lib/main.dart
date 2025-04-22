@@ -11,10 +11,12 @@ import 'package:kuber/core/responsive/size_config.dart';
 import 'package:kuber/env/app_env.dart';
 import 'package:kuber/product/navigation/router_generator.dart';
 import 'package:kuber/product/service/notification.service.dart';
+import 'package:kuber/sync_worker.dart';
 import 'package:kuber/view/consent/consent.service.dart';
 import 'package:kuber/view/consent/sms.service.dart';
 import 'package:provider/provider.dart';
 import 'package:toastification/toastification.dart';
+import 'package:workmanager/workmanager.dart';
 
 import 'config/firebase_config.dart';
 import 'locator.dart';
@@ -22,24 +24,34 @@ import 'locator.dart';
 Future<void> main({AppEnvironment? appEnv}) async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  debugPrint(appEnv?.appEnvType.toString());
-
   //Dependency Injection
   setupLocator();
 
   // Consent Initializing
   await ConsentService.instance.init();
 
+  // Setting up SharedPreferences
+  await LocalManager.preferencesInit();
+
   await Future.wait<dynamic>([
-    // Setting up SharedPreferences
-    LocalManager.preferencesInit(),
     // Firebase Initialization
     initFirebase(appEnv: appEnv),
+
     // Initialize Awesome Notifications
     NotificationService.instance.initialize(),
-    // -
+
+    // Event listener for SMS
     SMSService.instance.startSmsListener(),
+
+    // Workmanager to sync data
+    Workmanager().registerPeriodicTask(
+      'sync_sms_data',
+      'sync_sms_data_task',
+      frequency: Duration(minutes: 15),
+    ),
   ]);
+
+  await Workmanager().initialize(callbackDispatcher, isInDebugMode: true);
 
   // Firebase Crashlytics
   FlutterError.onError = (errorDetails) {
