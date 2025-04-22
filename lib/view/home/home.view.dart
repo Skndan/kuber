@@ -9,6 +9,7 @@ import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/style/button.dart';
 import 'package:kuber/product/components/ui/avatar.dart';
+import 'package:kuber/product/service/notification.service.dart';
 import 'package:kuber/view/consent/consent.service.dart';
 import 'package:kuber/view/home/home.viewmodel.dart';
 import 'package:kuber/view/home/widget/card.widget.dart';
@@ -37,9 +38,6 @@ class _HomeViewState extends State<HomeView> {
       },
       builder: (context, model, child) {
         return Scaffold(
-          floatingActionButton: FloatingActionButton(onPressed: (){
-            model.startSmsListener();
-          }),
           appBar: AppBar(
             automaticallyImplyLeading: false,
             leading: Center(child: Avatar(image: '').pl(16)),
@@ -51,20 +49,6 @@ class _HomeViewState extends State<HomeView> {
             ),
             centerTitle: true,
             actions: [
-              // IconButton(
-              //     onPressed: () {
-              //       model.getExpenses();
-              //       model.getBalance();
-              //     },
-              //     icon: const Icon(SolarIconsBold.refreshCircle)),
-              // IconButton(
-              //   onPressed: () {
-              //     model.changeTheme();
-              //   },
-              //   icon: theme == AppThemes.dark
-              //       ? const Icon(SolarIconsBold.moonStars)
-              //       : const Icon(SolarIconsBold.sunfog),
-              // ),
               IconButton(
                 onPressed: () {
                   RouterService.instance.pushTo(Routes.profile);
@@ -73,6 +57,21 @@ class _HomeViewState extends State<HomeView> {
               ),
             ],
           ),
+          floatingActionButton: FloatingActionButton(
+            onPressed: () async {
+              // await ConsentService.instance.requestNotificationPermission();
+
+              toastification.show(
+                style: ToastificationStyle.simple,
+                backgroundColor: context.colors.surface,
+                foregroundColor: context.colors.onSurface,
+                borderSide: BorderSide(color: context.colors.outline),
+                title: Text(' ❌ SMS permission is not enabled'),
+                type: ToastificationType.error,
+                autoCloseDuration: const Duration(seconds: 5),
+              );
+            },
+          ),
           body: Column(
             children: [
               Row(
@@ -80,13 +79,42 @@ class _HomeViewState extends State<HomeView> {
                   Expanded(
                     child: Text(
                       "Hi, Balaji Malathi👋",
-                      style: context.textTheme.headlineLarge
-                          ?.copyWith(fontWeight: FontWeight.w600),
+                      style: context.textTheme.headlineLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
                     ).pa(16),
                   ),
                 ],
               ),
               CardWidget(funds: 1, spentToday: 1, dailyLimit: 1),
+              TextButton(
+                onPressed: () async {
+                  await ConsentService.instance.requestNotificationPermission();
+                  NotificationService.instance.showBasicNotification(
+                    title: "Hey",
+                    body: "How are you",
+                  );
+                },
+                child: Text("Basic"),
+              ),
+              TextButton(
+                onPressed: () {
+                  NotificationService.instance.showActionNotification(
+                    title: "Hey",
+                    body: "How are you",
+                  );
+                },
+                child: Text("Action"),
+              ),
+              TextButton(
+                onPressed: () {
+                  NotificationService.instance.showReplyNotification(
+                    title: "Hey",
+                    body: "How are you",
+                  );
+                },
+                child: Text("Reply"),
+              ),
               ElevatedButton(
                 onPressed:
                     model.state == ViewState.busy

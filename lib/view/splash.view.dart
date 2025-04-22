@@ -10,6 +10,8 @@ import 'package:kuber/view/home/home.view.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'consent/analytics.consent.view.dart';
+
 /// Created by Balaji Malathi on 4/18/2025 at 20:58.
 class SplashView extends StatefulWidget {
   const SplashView({super.key});

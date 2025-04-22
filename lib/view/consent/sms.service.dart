@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:kuber/product/service/notification.service.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:toastification/toastification.dart';
 
@@ -19,31 +20,32 @@ class SMSService {
   }
 
   Future<void> dumpAllSmsToFile() async {
-    var dd = await platform.invokeMethod('dumpAllSmsToFile');
-    print(dd);
-
-    if(dd == "written") {
-      toastification.show(
-        style: ToastificationStyle.simple,
-        title: Text(' ✅ Exported'),
-        autoCloseDuration: const Duration(seconds: 5),
-      );
-    } else {
-      toastification.show(
-        style: ToastificationStyle.simple,
-        title: Text(' ❌ Export Failed'),
-        autoCloseDuration: const Duration(seconds: 5),
-      );
-    }
+    // var dd = await platform.invokeMethod('dumpAllSmsToFile');
+    // print(dd);
+    //
+    // if(dd == "written") {
+    //   toastification.show(
+    //     style: ToastificationStyle.simple,
+    //     title: Text(' ✅ Exported'),
+    //     autoCloseDuration: const Duration(seconds: 5),
+    //   );
+    // } else {
+    //   toastification.show(
+    //     style: ToastificationStyle.simple,
+    //     title: Text(' ❌ Export Failed'),
+    //     autoCloseDuration: const Duration(seconds: 5),
+    //   );
+    // }
   }
 
-  void startSmsListener() {
+  Future<void> startSmsListener() async {
     const smsStream = EventChannel("com.kuber.native/stream");
     smsStream.receiveBroadcastStream().listen((event) {
       final data = Map<String, dynamic>.from(event);
       print("SMS from ${data['sender']}: ${data['message']}");
       // Handle SMS in Flutter
 
+      NotificationService.instance.showActionNotification(title: data['sender'], body: data['message']);
     });
   }
 

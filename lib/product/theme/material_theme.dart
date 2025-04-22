@@ -209,7 +209,7 @@ class MaterialTheme {
     appBarTheme: AppBarTheme(centerTitle: true),
     iconTheme: IconThemeData(color: colorScheme.primary),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: colorScheme.primary,
+      backgroundColor: colorScheme.primaryContainer,
     ),
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(

@@ -10,7 +10,9 @@ import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/core/responsive/size_config.dart';
 import 'package:kuber/env/app_env.dart';
 import 'package:kuber/product/navigation/router_generator.dart';
+import 'package:kuber/product/service/notification.service.dart';
 import 'package:kuber/view/consent/consent.service.dart';
+import 'package:kuber/view/consent/sms.service.dart';
 import 'package:provider/provider.dart';
 import 'package:toastification/toastification.dart';
 
@@ -22,17 +24,22 @@ Future<void> main({AppEnvironment? appEnv}) async {
 
   debugPrint(appEnv?.appEnvType.toString());
 
-  // Firebase Initialization
-  await initFirebase(appEnv: appEnv);
-
-  //Setting up SharedPreferences
-  await LocalManager.preferencesInit();
-
-  //Consent Initializing
-  await ConsentService.instance.init();
-
   //Dependency Injection
   setupLocator();
+
+  // Consent Initializing
+  await ConsentService.instance.init();
+
+  await Future.wait<dynamic>([
+    // Setting up SharedPreferences
+    LocalManager.preferencesInit(),
+    // Firebase Initialization
+    initFirebase(appEnv: appEnv),
+    // Initialize Awesome Notifications
+    NotificationService.instance.initialize(),
+    // -
+    SMSService.instance.startSmsListener(),
+  ]);
 
   // Firebase Crashlytics
   FlutterError.onError = (errorDetails) {
@@ -85,10 +92,7 @@ class MarkApp extends StatelessWidget {
             builder: (context, orientation) {
               SizeConfig().init(constraint, orientation);
               return ToastificationWrapper(
-                config: ToastificationConfig(
-                  alignment: Alignment.bottomCenter,
-
-                ),
+                config: ToastificationConfig(alignment: Alignment.bottomCenter),
                 child: MaterialApp(
                   title: "Kuber",
                   // locale: context.locale,
