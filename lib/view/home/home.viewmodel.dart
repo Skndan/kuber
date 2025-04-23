@@ -15,5 +15,9 @@ class HomeViewModel extends BaseModel with BaseViewModel {
     // _service.hasConsent("type");
   }
 
-
+  Future openSetting() async {
+    // const platform = MethodChannel("com.kuber.native/method");
+    // // await platform.invokeMethod("openUsageAccessSettings");
+    // await platform.invokeMethod("startUsageMonitor");
+  }
 }

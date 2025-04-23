@@ -1,6 +1,10 @@
 package com.skndan.kuber
 
+import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
 import android.provider.Telephony
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -43,5 +47,11 @@ class MainActivity : FlutterActivity() {
 
     private fun dumpAllSmsToFile(result: MethodChannel.Result) {
         result.success("written")
+    }
+
+    private fun openUsageAccessSettings() {
+        val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        startActivity(intent)
     }
 }

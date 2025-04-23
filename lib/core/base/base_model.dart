@@ -128,7 +128,7 @@ abstract mixin class BaseViewModel {
   LocalManager localManager = LocalManager.instance;
 
 
-  RouterService navigationService = RouterService.instance;
+  RouterService routerService = RouterService.instance;
 
   /// Function used to initialize the [BuildContext] for the ViewModel
   ///

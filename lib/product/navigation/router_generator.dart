@@ -3,6 +3,7 @@ import 'package:kuber/view/home/home.view.dart';
 import 'package:kuber/view/profile/profile.view.dart';
 import 'package:kuber/view/splash.view.dart';
 
+import '../../view/root.view.dart';
 import 'route_constant.dart';
 
 /// Navigation Route which generate the routes
@@ -30,7 +31,7 @@ class RouterGenerator {
       case Routes.root:
         return navigate(const SplashView(), settings);
       case Routes.home:
-        return navigate(const HomeView(), settings);
+        return navigate(const RootView(), settings);
       case Routes.profile:
         return navigate(const ProfileView(), settings);
       default:
