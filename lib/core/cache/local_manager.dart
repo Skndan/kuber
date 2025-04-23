@@ -40,13 +40,6 @@ class LocalManager {
     await _preferences!.clear();
   }
 
-  Future<void> clearAllSaveFirst() async {
-    await _preferences!.clear();
-    if (_preferences != null) {
-      await setBool(Pref.isFirstApp, true);
-    }
-  }
-
   Future<void> setString(Pref key, String value) async {
     await _preferences!.setString(key.toString(), value);
   }

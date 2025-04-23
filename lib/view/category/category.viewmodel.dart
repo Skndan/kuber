@@ -20,8 +20,17 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
   ];
 
   String uid = '';
+  bool _isEmpty = true;
+
+  bool get isEmpty => _isEmpty;
+
+  set isEmpty(bool value) {
+    _isEmpty = value;
+    notifyListeners();
+  }
 
   //endregion
+
   @override
   void init() {
     uid = localManager.getString(Pref.uid);
@@ -38,7 +47,9 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
         },
         fullscreenDialog: true,
       ),
-    );
+    ).then((s){
+      getCategoryList();
+    });
     // showModalBottomSheet(
     //   context: context,
     //   isScrollControlled: true,
@@ -89,6 +100,13 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
     }
 
     Navigator.of(context).pop();
+  }
+
+  Future getCategoryList() async {
+    setState(ViewState.busy);
+    var dd = await db.categoryDao.getAllCategory(int.parse(uid));
+    _isEmpty = dd.isEmpty;
+    setState(ViewState.idle);
   }
 
   Stream<List<CategoryData>> getCategory() {

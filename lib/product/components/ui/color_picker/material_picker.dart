@@ -65,9 +65,9 @@ Widget _defaultLayoutBuilder(BuildContext context, List<Color> colors, PickerIte
 Widget _defaultItemBuilder(Color color, bool isCurrentColor, void Function() changeColor) {
   return Container(
     margin: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
+    decoration: BoxDecoration( 
       color: color,
+      borderRadius: BorderRadius.circular(8)
       // boxShadow: [BoxShadow(color: color.withOpacity(0.8), offset: const Offset(1, 2), blurRadius: 5)],
     ),
     child: Material(

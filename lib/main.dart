@@ -19,6 +19,7 @@ import 'package:toastification/toastification.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'config/firebase_config.dart';
+import 'core/enums/pref.dart';
 import 'locator.dart';
 
 Future<void> main({AppEnvironment? appEnv}) async {
@@ -32,6 +33,8 @@ Future<void> main({AppEnvironment? appEnv}) async {
 
   // Setting up SharedPreferences
   await LocalManager.preferencesInit();
+
+  await Workmanager().initialize(callbackDispatcher, isInDebugMode: true);
 
   await Future.wait<dynamic>([
     // Firebase Initialization
@@ -51,17 +54,16 @@ Future<void> main({AppEnvironment? appEnv}) async {
     ),
   ]);
 
-  await Workmanager().initialize(callbackDispatcher, isInDebugMode: true);
 
   // Firebase Crashlytics
-  FlutterError.onError = (errorDetails) {
-    FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-  };
-  // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
-  PlatformDispatcher.instance.onError = (error, stack) {
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    return true;
-  };
+  // FlutterError.onError = (errorDetails) {
+  //   FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+  // };
+  // // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
+  // PlatformDispatcher.instance.onError = (error, stack) {
+  //   FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+  //   return true;
+  // };
 
   ///runZonedGuarded used to captures errors and handle them gracefully and prevents the app from crashing
   runApp(const MarkApp());
@@ -110,7 +112,10 @@ class MarkApp extends StatelessWidget {
                   // locale: context.locale,
                   // localizationsDelegates: context.localizationDelegates,
                   // supportedLocales: context.supportedLocales,
-                  initialRoute: Routes.root,
+                  initialRoute:
+                      LocalManager.instance.getBool(Pref.isLoggedIn)
+                          ? Routes.home
+                          : Routes.root,
                   onGenerateRoute: RouterGenerator.instance.generateRoute,
                   theme: Provider.of<ThemeNotifier>(context).currentTheme,
                   navigatorKey: RouterService.instance.navigatorKey,

@@ -7,6 +7,7 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/style/button.dart';
 import 'package:kuber/product/components/ui/color_picker/material_picker.dart';
+import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/view/category/category.viewmodel.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 15:59.
@@ -71,12 +72,14 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Text("Color").pb(4),
                         BlockPicker(
                           pickerColor: iconPickedColor,
                           onColorChanged: (Color color) {
                             setState(() => iconPickedColor = color);
                           },
-                        ),
+                        ).pb(16),
+                        Text("Icon").pb(4),
                         Wrap(
                           spacing: 4,
                           runSpacing: 4,
@@ -119,20 +122,23 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                                 style: Theme.of(
                                   context,
                                 ).textTheme.titleLarge?.copyWith(fontSize: 24),
-                              ).pa(6),
+                              ).phv(6, 16),
                             ).pr(8),
                             Expanded(
                               child: FormBuilder(
                                 key: widget.formKey,
                                 initialValue: widget.initialValue ?? {},
-                                child: FormBuilderTextField(
-                                  name: "name",
-                                  decoration: InputDecoration(
-                                    hintText: 'Enter category name',
+                                child: FieldBuilder(
+                                  label: "Category Name",
+                                  child: FormBuilderTextField(
+                                    name: "name",
+                                    decoration: InputDecoration(
+                                      hintText: 'Enter category name',
+                                    ),
+                                    validator: FormBuilderValidators.compose([
+                                      FormBuilderValidators.required(),
+                                    ]),
                                   ),
-                                  validator: FormBuilderValidators.compose([
-                                    FormBuilderValidators.required(),
-                                  ]),
                                 ),
                               ),
                             ),
@@ -174,9 +180,7 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                             }
                           },
                           child: Text(
-                            widget.initialValue?["id"] != null
-                                ? "UPDATE"
-                                : "ADD",
+                            "Save",
                             style: context.textTheme.bodyLarge?.copyWith(
                               fontWeight: FontWeight.w700,
                               color: context.colors.onPrimaryContainer,

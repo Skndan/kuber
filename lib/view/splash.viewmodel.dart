@@ -15,7 +15,9 @@ class SplashViewModel extends BaseModel with BaseViewModel {
 
   //endregion
   @override
-  void init() {}
+  void init() {
+    _getLoggedInStatus();
+  }
 
   Future<void> initializeUserSession({
     String? email,
@@ -32,10 +34,10 @@ class SplashViewModel extends BaseModel with BaseViewModel {
     if (existingUser != null) {
       // await AppDatabase.instance.usersDao.setCurrentUser(existingUser.id);
       localManager.setString(Pref.uid, existingUser.id.toString());
+      localManager.setBool(Pref.isLoggedIn, true);
       nav();
       return;
     }
-
 
     final anonymousUser = UsersCompanion(
       deviceId: Value(deviceInfo["id"].toString()),
@@ -49,10 +51,19 @@ class SplashViewModel extends BaseModel with BaseViewModel {
     var user = await db.into(db.users).insert(anonymousUser);
 
     localManager.setString(Pref.uid, user.toString());
+    localManager.setBool(Pref.isLoggedIn, true);
     nav();
   }
 
   nav() {
     routerService.pushAndClear(Routes.home);
+  }
+
+  void _getLoggedInStatus() {
+    setState(ViewState.busy);
+
+    localManager.getBool(Pref.isLoggedIn);
+
+    setState(ViewState.idle);
   }
 }

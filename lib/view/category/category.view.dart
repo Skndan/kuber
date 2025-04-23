@@ -34,15 +34,19 @@ class _CategoryViewState extends State<CategoryView> {
       onModelReady: (CategoryViewModel model) {
         model.setContext(context);
         model.init();
+        model.getCategoryList();
       },
       builder:
           (context, model, child) => Scaffold(
-            floatingActionButton: FloatingActionButton(
-              onPressed: () {
-                model.addCategory(null);
-              },
-              child: Icon(Icons.add),
-            ),
+            floatingActionButton:
+                !model.isEmpty
+                    ? FloatingActionButton(
+                      onPressed: () {
+                        model.addCategory(null);
+                      },
+                      child: Icon(Icons.add),
+                    )
+                    : null,
             body: StreamBuilder<List<CategoryData>>(
               stream: model.getCategory(),
               builder: (context, snapshot) {
@@ -62,8 +66,10 @@ class _CategoryViewState extends State<CategoryView> {
                       asset: 'assets/image/empty-document.png',
                       message: "No Categories",
                       action: ElevatedButton(
-                        onPressed: () {},
-                        style: ShadcnStyle.outline(context),
+                        onPressed: () {
+                          model.addCategory(null);
+                        },
+                        style: ShadcnStyle.button(context),
                         child: Text("Add new"),
                       ).pt(56),
                     ),
@@ -76,16 +82,26 @@ class _CategoryViewState extends State<CategoryView> {
                         asset: 'assets/image/empty-document.png',
                         message: "No Categories",
                         action: ElevatedButton(
-                          onPressed: () {},
-                          style: ShadcnStyle.outline(context),
+                          onPressed: () {
+                            model.addCategory(null);
+                          },
+                          style: ShadcnStyle.button(context),
                           child: Text("Add new"),
                         ).pt(56),
                       ),
                     )
                     : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Categories(${data.length})', style: Theme.of(context).textTheme.headlineMedium?.copyWith(letterSpacing: -0.8, fontWeight: FontWeight.w600),).pa(16),
+                        Text(
+                          'Categories(${data.length})',
+                          style: Theme.of(
+                            context,
+                          ).textTheme.headlineMedium?.copyWith(
+                            letterSpacing: -0.8,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ).pa(16),
                         Expanded(
                           child: GridView.builder(
                             itemCount: data.length,
@@ -105,12 +121,16 @@ class _CategoryViewState extends State<CategoryView> {
                                 child: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: Color(data[index].color).withOpacity(0.2),
+                                    color: Color(
+                                      data[index].color,
+                                    ).withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
                                         data[index].icon,
