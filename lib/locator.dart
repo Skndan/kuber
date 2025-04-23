@@ -13,11 +13,11 @@ void setupLocator() {
   // locator.registerLazySingleton(() => ExampleRepositoryImpl());
 
   // View model
-  locator.registerLazySingleton<QuestionViewModel>(() => QuestionViewModel());
-  locator.registerLazySingleton<ProfileViewModel>(() => ProfileViewModel());
-  locator.registerLazySingleton<HomeViewModel>(() => HomeViewModel());
-  locator.registerLazySingleton<CategoryViewModel>(() => CategoryViewModel());
-  locator.registerLazySingleton<SplashViewModel>(() => SplashViewModel());
+  locator.registerFactory(() => QuestionViewModel());
+  locator.registerFactory(() => ProfileViewModel());
+  locator.registerFactory(() => HomeViewModel());
+  locator.registerFactory(() => CategoryViewModel());
+  locator.registerFactory(() => SplashViewModel());
   // Dio
   // locator.registerFactory(() => NetworkManager());
 }

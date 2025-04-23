@@ -197,6 +197,10 @@ class MaterialTheme {
         borderRadius: BorderRadius.circular(8.0),
         borderSide: BorderSide(color: colorScheme.outline, width: 1.0),
       ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8.0),
+        borderSide: BorderSide(color: colorScheme.error, width: 1.0),
+      ),
       contentPadding: const EdgeInsets.symmetric(
         vertical: 10.0,
         horizontal: 8.0,
