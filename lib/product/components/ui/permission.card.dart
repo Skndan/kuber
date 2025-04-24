@@ -76,12 +76,10 @@ class _PermissionCardState extends State<PermissionCard> {
 
                       ElevatedButton(
                         onPressed: () {},
-                        style: ShadcnStyle.button(context),
                         child: Text("Ok"),
                       ),
-                      ElevatedButton(
+                      OutlinedButton(
                         onPressed: () {},
-                        style: ShadcnStyle.outline(context),
                         child: Text("May be later"),
                       ),
                     ].divide(Spacing.vertical(16)),

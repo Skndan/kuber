@@ -210,6 +210,67 @@ class MaterialTheme {
         fontWeight: FontWeight.w500,
       ),
     ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: ButtonStyle(
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.primaryContainer.withOpacity(0.5);
+          }
+          return colorScheme.primaryContainer;
+        }),
+
+        backgroundColor: WidgetStateProperty.all(colorScheme.surface),
+
+        side: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return BorderSide(
+              color: colorScheme.primaryContainer.withOpacity(0.3),
+              width: 1.5,
+            );
+          }
+          return BorderSide(
+            color: colorScheme.primaryContainer,
+            width: 1.5,
+          );
+        }),
+        shape: WidgetStateProperty.all(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(6),
+          ),
+        ),
+        padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
+        minimumSize: WidgetStateProperty.all(
+          const Size(double.infinity, 40),
+        ),
+      )
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ButtonStyle(
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.primaryFixedDim.withOpacity(0.5); // default disabled text
+          }
+          return colorScheme.onPrimaryContainer;
+        }),
+
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.primaryContainer.withOpacity(0.5); // default disabled bg
+          }
+          return colorScheme.primaryContainer;
+        }),
+
+        shape: WidgetStateProperty.all(
+          const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(6)),
+          ),
+        ),
+        padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
+        minimumSize: WidgetStateProperty.all(
+          Size(double.infinity, 40), // full width, custom height
+        ),
+      )
+    ),
     appBarTheme: AppBarTheme(centerTitle: true),
     iconTheme: IconThemeData(color: colorScheme.primary),
     floatingActionButtonTheme: FloatingActionButtonThemeData(

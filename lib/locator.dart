@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:kuber/view/account/account.viewmodel.dart';
 import 'package:kuber/view/category/category.viewmodel.dart';
 import 'package:kuber/view/home/home.viewmodel.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
@@ -20,6 +21,7 @@ void setupLocator() {
   locator.registerFactory(() => HomeViewModel());
   locator.registerFactory(() => CategoryViewModel());
   locator.registerFactory(() => SplashViewModel());
+  locator.registerFactory(() => AccountViewModel());
 
   locator.registerSingleton<ConnectivityService>(
     ConnectivityService(),

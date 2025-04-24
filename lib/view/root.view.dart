@@ -4,7 +4,7 @@ import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/bottom_provider.dart';
 import 'package:kuber/product/components/ui/avatar.dart';
 import 'package:kuber/product/components/ui/logo.dart';
-import 'package:kuber/view/account/account.view.dart';
+import 'package:kuber/view/account/view/account.view.dart';
 import 'package:kuber/view/category/category.view.dart';
 import 'package:kuber/view/home/home.view.dart';
 import 'package:provider/provider.dart';

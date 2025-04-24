@@ -67,7 +67,6 @@ class _SplashViewState extends State<SplashView> {
                             onPressed: () {
                               model.initializeUserSession();
                             },
-                            style: ShadcnStyle.button(context),
                             child: Text("Start Now"),
                           ),
                           RichText(

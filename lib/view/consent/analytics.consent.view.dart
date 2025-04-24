@@ -87,7 +87,6 @@ With your permission, we’d like to collect **anonymous usage data** to:
                 await ConsentService.instance.setConsent("analytics", checked);
                 Navigator.push(context, MaterialPageRoute(builder: (context) => OnboardingScreen()));
               },
-              style: ShadcnStyle.button(context),
               child: Text("Continue"),
             ).pa(16),
           ],

@@ -69,7 +69,6 @@ class _CategoryViewState extends State<CategoryView> {
                         onPressed: () {
                           model.addCategory(null);
                         },
-                        style: ShadcnStyle.button(context),
                         child: Text("Add new"),
                       ).pt(56),
                     ),
@@ -85,7 +84,6 @@ class _CategoryViewState extends State<CategoryView> {
                           onPressed: () {
                             model.addCategory(null);
                           },
-                          style: ShadcnStyle.button(context),
                           child: Text("Add new"),
                         ).pt(56),
                       ),
