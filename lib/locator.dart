@@ -5,6 +5,8 @@ import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:kuber/view/questionaire/question.viewmodel.dart';
 import 'package:kuber/view/splash.viewmodel.dart';
 
+import 'core/network/connectivity.service.dart';
+
 // Represents compile-time dependency injection
 GetIt locator = GetIt.instance;
 
@@ -18,6 +20,12 @@ void setupLocator() {
   locator.registerFactory(() => HomeViewModel());
   locator.registerFactory(() => CategoryViewModel());
   locator.registerFactory(() => SplashViewModel());
+
+  locator.registerSingleton<ConnectivityService>(
+    ConnectivityService(),
+    dispose: (service) => service.dispose(),
+  );
+
   // Dio
   // locator.registerFactory(() => NetworkManager());
 }

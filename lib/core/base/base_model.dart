@@ -1,13 +1,14 @@
 import 'dart:async';
 
-import 'package:kuber/core/base/base_view.dart';
-import 'package:kuber/core/enums/connectivity.dart';
-import 'package:kuber/core/enums/view_state.dart';
-import 'package:kuber/core/cache/local_manager.dart';
-import 'package:kuber/core/navigation/router_service.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:kuber/core/base/base_view.dart';
+import 'package:kuber/core/cache/local_manager.dart';
+import 'package:kuber/core/enums/connectivity.dart';
+import 'package:kuber/core/enums/view_state.dart';
+import 'package:kuber/core/navigation/router_service.dart';
+
+import '../network/connectivity.service.dart' show ConnectivityService;
 
 export 'package:kuber/core/enums/view_state.dart';
 
@@ -39,78 +40,45 @@ class BaseModel extends ChangeNotifier {
 
   NetworkStatus get network => _connectivityStatus;
 
-  StreamController<NetworkStatus> connectionStatusController =
-  StreamController<NetworkStatus>();
+  late final StreamSubscription<NetworkStatus> _subscription;
 
   BaseModel() {
     // Subscribe to the connectivity Changed Steam
-    Connectivity().onConnectivityChanged.listen((List<ConnectivityResult> result) {
-      // Use Connectivity() here to gather more info if you need t
-      connectionStatusController.add(_getStatusFromResult(result));
+    _initConnectivityListener();
+  }
+
+  void _initConnectivityListener() {
+    _subscription = ConnectivityService().statusStream.listen((status) {
+      setNetwork(status);
     });
+    // Optional: initialize with current status
+    ConnectivityService().getCurrentStatus().then(setNetwork);
   }
 
-  // Convert from the third part enum to our own enum
-  NetworkStatus _getStatusFromResult(List<ConnectivityResult> results) {
+  void setNetwork(NetworkStatus status) {
+    _connectivityStatus = status;
 
-    ConnectivityResult result;
-    result = results.isNotEmpty ? results.first : ConnectivityResult.none;
-
-    switch (result) {
-      case ConnectivityResult.mobile:
-        setNetwork(NetworkStatus.mobile);
-        return NetworkStatus.mobile;
-      case ConnectivityResult.wifi:
-        setNetwork(NetworkStatus.wifi);
-        return NetworkStatus.wifi;
-      case ConnectivityResult.none:
-        setNetwork(NetworkStatus.offline);
-        return NetworkStatus.offline;
-      default:
-        setNetwork(NetworkStatus.offline);
-        return NetworkStatus.offline;
+    final context = RouterService.instance.navigatorKey.currentContext;
+    if (context != null) {
+      if (status == NetworkStatus.offline) {
+        const snackBar = SnackBar(
+          content: Text('You are offline'),
+          backgroundColor: Colors.red,
+          duration: Duration(days: 365),
+        );
+        ScaffoldMessenger.of(context).showSnackBar(snackBar);
+      } else {
+        ScaffoldMessenger.of(context).clearSnackBars();
+      }
     }
-  }
 
-  void setNetwork(NetworkStatus conStatus) {
-    _connectivityStatus = conStatus;
-
-    const snackBar = SnackBar(
-      content: Text('You are offline'),
-      backgroundColor: Colors.red,
-      duration: Duration(days: 365),
-    );
-
-    BuildContext context = RouterService.instance.navigatorKey.currentContext!;
-
-    if (conStatus == NetworkStatus.offline) {
-      ScaffoldMessenger.of(context).showSnackBar(snackBar);
-    } else {
-      ScaffoldMessenger.of(context).clearSnackBars();
-    }
     notifyListeners();
   }
 
-  /// Triggers when app opens
-  Future<void> refreshNetwork() async {
-    var results  = await Connectivity().checkConnectivity();
-
-    ConnectivityResult result;
-    result = results.isNotEmpty ? results.first : ConnectivityResult.none;
-
-    switch (result) {
-      case ConnectivityResult.mobile:
-        setNetwork(NetworkStatus.mobile);
-        break;
-      case ConnectivityResult.wifi:
-        setNetwork(NetworkStatus.wifi);
-        break;
-      case ConnectivityResult.none:
-        setNetwork(NetworkStatus.offline);
-        break;
-      default:
-        setNetwork(NetworkStatus.offline);
-    }
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
   }
 }
 
@@ -118,15 +86,12 @@ class BaseModel extends ChangeNotifier {
 /// [BuildContext], [LocalManager] and [RouterService], so we do not need to
 /// initialize to use, it will be auto initialized when they are invoked in the ViewModel
 abstract mixin class BaseViewModel {
-
   /// [BuildContext] is used to identify the context of the page, it will be utilized in the ViewModel
   /// to handle the [Navigator] or [BottomSheet] or [Dialog]
   ///
   late BuildContext context;
 
-
   LocalManager localManager = LocalManager.instance;
-
 
   RouterService routerService = RouterService.instance;
 
@@ -139,5 +104,4 @@ abstract mixin class BaseViewModel {
   void init() {}
 
   final formKey = GlobalKey<FormBuilderState>();
-
 }

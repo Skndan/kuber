@@ -55,7 +55,7 @@ class _CategoryViewState extends State<CategoryView> {
                   return const Text("Error");
                 } else if (snapshot.connectionState ==
                     ConnectionState.waiting) {
-                  return const CircularProgressIndicator.adaptive(); // adaptive make iOS or android circular progress accordingly
+                  return Center(child: const CircularProgressIndicator.adaptive()); // adaptive make iOS or android circular progress accordingly
                 }
 
                 var data = snapshot.data;
