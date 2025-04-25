@@ -210,6 +210,14 @@ class MaterialTheme {
         fontWeight: FontWeight.w500,
       ),
     ),
+    textButtonTheme: TextButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStateProperty.all(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        ),
+        minimumSize: WidgetStateProperty.all(const Size(double.infinity, 40)),
+      ),
+    ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: ButtonStyle(
         foregroundColor: WidgetStateProperty.resolveWith((states) {
@@ -228,34 +236,38 @@ class MaterialTheme {
               width: 1.5,
             );
           }
-          return BorderSide(
-            color: colorScheme.primaryContainer,
-            width: 1.5,
-          );
+          return BorderSide(color: colorScheme.primaryContainer, width: 1.5);
         }),
         shape: WidgetStateProperty.all(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(6),
-          ),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),
         padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
-        minimumSize: WidgetStateProperty.all(
-          const Size(double.infinity, 40),
+        minimumSize: WidgetStateProperty.all(const Size(double.infinity, 40)),
+        textStyle: WidgetStateProperty.all(
+          TextStyle(
+            fontSize: 14,
+            fontFamily: "Gabarito",
+            fontWeight: FontWeight.w700,
+          ),
         ),
-      )
+      ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ButtonStyle(
         foregroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
-            return colorScheme.primaryFixedDim.withOpacity(0.5); // default disabled text
+            return colorScheme.primaryFixedDim.withOpacity(
+              0.5,
+            ); // default disabled text
           }
           return colorScheme.onPrimaryContainer;
         }),
 
         backgroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
-            return colorScheme.primaryContainer.withOpacity(0.5); // default disabled bg
+            return colorScheme.primaryContainer.withOpacity(
+              0.5,
+            ); // default disabled bg
           }
           return colorScheme.primaryContainer;
         }),
@@ -269,7 +281,14 @@ class MaterialTheme {
         minimumSize: WidgetStateProperty.all(
           Size(double.infinity, 40), // full width, custom height
         ),
-      )
+        textStyle: WidgetStateProperty.all(
+          TextStyle(
+            fontSize: 14,
+            fontFamily: "Gabarito",
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
     ),
     appBarTheme: AppBarTheme(centerTitle: true),
     iconTheme: IconThemeData(color: colorScheme.primary),

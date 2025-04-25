@@ -15,12 +15,12 @@ String getCurrencyInWords(String textFieldValue) {
       .replaceAll('₹', '');
   final converter = AmountToWords();
 
-  return converter
+  return "${converter
       .convertAmountToWords(
         double.tryParse(replaceCurrencyFormat) ?? 0,
         ignoreDecimal: true,
       )
-      .replaceAll('  ', ' ');
+      .replaceAll('  ', ' ')}Rupees".replaceAll('  ', ' ');
   // return textFieldValue.isNotEmpty
   //     ? NumberToWordsEnglish.convert(int.tryParse(replaceCurrencyFormat) ?? 0)
   //     : textFieldValue;

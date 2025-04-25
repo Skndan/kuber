@@ -179,13 +179,7 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                               debugPrint('validation failed');
                             }
                           },
-                          child: Text(
-                            "Save",
-                            style: context.textTheme.bodyLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: context.colors.onPrimaryContainer,
-                            ),
-                          ),
+                          child: Text("Save"),
                         ).phv(0, 16),
                       ],
                     ),

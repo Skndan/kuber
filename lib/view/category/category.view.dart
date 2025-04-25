@@ -108,14 +108,15 @@ class _CategoryViewState extends State<CategoryView> {
                                 const SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
                                   childAspectRatio: 1.6,
-                                  crossAxisSpacing: 4,
-                                  mainAxisSpacing: 4,
+                                  crossAxisSpacing: 8,
+                                  mainAxisSpacing: 8,
                                 ),
                             itemBuilder: (BuildContext context, int index) {
                               return InkWell(
                                 onTap: () {
                                   model.addCategory(data[index]);
                                 },
+                                borderRadius: BorderRadius.circular(12),
                                 child: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
@@ -136,6 +137,8 @@ class _CategoryViewState extends State<CategoryView> {
                                       ),
                                       Text(
                                         data[index].name,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
                                         style: context.textTheme.titleMedium
                                             ?.copyWith(
                                               color:

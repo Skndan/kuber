@@ -7,6 +7,8 @@ import 'package:path/path.dart' as p;
 
 import 'tables/accounts.dart';
 import 'dao/accounts.dao.dart';
+import 'tables/transactions.dart';
+import 'dao/transactions.dao.dart';
 import 'dao/category.dao.dart';
 import 'tables/category.dart';
 import 'tables/task.dart';
@@ -17,14 +19,14 @@ import 'dao/users.dao.dart';
 part 'db.g.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 23:17.
-@DriftDatabase(tables: [Task, Users, Category, Accounts], daos: [TaskDao, UsersDao, CategoryDao, AccountsDao])
+@DriftDatabase(tables: [Task, Users, Category, Accounts, Transactions], daos: [TaskDao, UsersDao, CategoryDao, AccountsDao, TransactionDao])
 class AppDatabase extends _$AppDatabase {
   AppDatabase._internal() : super(_openConnection());
 
   static final AppDatabase instance = AppDatabase._internal();
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/bottom_provider.dart';
@@ -7,6 +8,7 @@ import 'package:kuber/product/components/ui/logo.dart';
 import 'package:kuber/view/account/view/account.view.dart';
 import 'package:kuber/view/category/category.view.dart';
 import 'package:kuber/view/home/home.view.dart';
+import 'package:kuber/view/transaction/transaction.view.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
@@ -38,6 +40,7 @@ class _RootViewState extends State<RootView> {
       ),
       body: [
         HomeView(),
+        TransactionView(),
         CategoryView(),
         AccountView(),
       ].elementAt(bottom.index),
@@ -46,19 +49,30 @@ class _RootViewState extends State<RootView> {
         enableFeedback: true,
         showUnselectedLabels: false, // Hide labels for unselected items
         showSelectedLabels: true, // Show labels for selected items
+        selectedItemColor: Theme.of(context).colorScheme.secondary,
+        unselectedItemColor: Theme.of(context).colorScheme.primary,
         items: [
           const BottomNavigationBarItem(
+            key: ValueKey("Home"),
             icon: Icon(SolarIconsBold.home),
             label: 'Home',
           ),
           const BottomNavigationBarItem(
+            key: ValueKey("Transactions"),
+            icon: Icon(SolarIconsBold.graph),
+            label: 'Transactions',
+          ),
+          const BottomNavigationBarItem(
+            key: ValueKey("Category"),
             icon: Icon(SolarIconsBold.folder),
             label: 'Category',
           ),
           const BottomNavigationBarItem(
+            key: ValueKey("Accounts"),
             icon: Icon(SolarIconsBold.wallet),
             label: 'Accounts',
           ),
+
         ],
         currentIndex: bottom.index,
         onTap: (v) {

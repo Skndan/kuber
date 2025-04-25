@@ -31,7 +31,6 @@ class AccountViewModel extends BaseModel with BaseViewModel {
   }
 
   Future submit(initialValue, form) async {
-
     if (initialValue?["id"] != null) {
       await db.accountsDao
           .updateAccount(
@@ -93,13 +92,17 @@ class AccountViewModel extends BaseModel with BaseViewModel {
   }
 
   void addAccount(account) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (BuildContext context) {
-          return AccountForm(account: account);
-        },
-        fullscreenDialog: true,
-      ),
-    );
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) {
+              return AccountForm(account: account);
+            },
+            fullscreenDialog: true,
+          ),
+        )
+        .then((value) async {
+          await getAccountList();
+        });
   }
 }

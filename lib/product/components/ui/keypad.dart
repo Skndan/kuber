@@ -70,8 +70,7 @@ class _KeypadState extends State<Keypad> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        const SizedBox(height: 20),
-        _buildKeypad(),
+        Expanded(child: _buildKeypad()),
       ],
     );
   }
@@ -79,11 +78,11 @@ class _KeypadState extends State<Keypad> {
   // secondaryContainer
   Widget _buildKeypad() {
     return Container(
-      padding: const EdgeInsets.all(16.0),
-      margin: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(6.0),
+      // margin: const EdgeInsets.all(8.0),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(24)
+        // borderRadius: BorderRadius.circular(24)
       ),
       child: Column(
         children: [
