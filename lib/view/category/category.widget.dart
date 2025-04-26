@@ -95,7 +95,28 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
           appBar: AppBar(title: Text('Add Category')),
           body: CustomScrollView(
             slivers: [
-              Text("Choose your best color").phv(16, 16).toSliver,
+              FormBuilder(
+                key: widget.formKey,
+                initialValue: widget.initialValue ?? {},
+                child: FieldBuilder(
+                  label: "Category Name",
+                  child: FormBuilderTextField(
+                    name: "name",
+                    decoration: InputDecoration(
+                      hintText: 'Enter category name',
+                    ),
+                    onChanged: (s) {
+                      setState(() {
+                        category = s ?? '';
+                      });
+                    },
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(),
+                    ]),
+                  ),
+                ),
+              ).phv(16, 0).toSliver,
+              Text("Choose category color").phv(16, 16).toSliver,
               FlexibleColorPicker(
                 pickerColor: iconPickedColor,
                 availableColors: [
@@ -129,9 +150,9 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                 // Optional: Customize size
                 colorsPerRow: 8, // Optional: Change number of colors per row
               ).toSliver,
-              Text("Choose your icon").phv(16, 16).toSliver,
+              Text("Choose category icon").phv(16, 16).toSliver,
               SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.fromLTRB(16,0,16,0),
                 sliver: SliverGrid.builder(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 8, // Number of columns
@@ -217,28 +238,6 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                   ),
                 ),
 
-              FormBuilder(
-                key: widget.formKey,
-                initialValue: widget.initialValue ?? {},
-                child: FieldBuilder(
-                  label: "Category Name",
-                  child: FormBuilderTextField(
-                    name: "name",
-                    decoration: InputDecoration(
-                      hintText: 'Enter category name',
-                    ),
-                    onChanged: (s) {
-                      setState(() {
-                        category = s ?? '';
-                      });
-                    },
-                    validator: FormBuilderValidators.compose([
-                      FormBuilderValidators.required(),
-                    ]),
-                  ),
-                ),
-              ).phv(16, 16).toSliver,
-
               ElevatedButton(
                 style: TextButton.styleFrom(
                   elevation: 0,
@@ -269,7 +268,7 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                   }
                 },
                 child: Text("Save"),
-              ).phv(16, 0).toSliver,
+              ).phv(16, 0).pt(16).toSliver,
             ],
 
             // child: Column(
