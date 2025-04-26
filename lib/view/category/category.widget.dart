@@ -160,7 +160,6 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                           child: Text(
                             smiling[index],
                             style: const TextStyle(
-                              color: Colors.white,
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                             ),
@@ -197,7 +196,6 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                                 child: Text(
                                   iconPicked,
                                   style: const TextStyle(
-                                    color: Colors.white,
                                     fontSize: 48,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -206,8 +204,8 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                             ),
                             Text(
                               category,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: context.colors.onSurface,
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
                               ),
