@@ -7,4 +7,5 @@ class Routes {
   static const upi = '/upi';
   static const scan = '/scan';
   static const profile = '/profile';
+  static const transactionDetail = '/transaction/detail';
 }

@@ -94,6 +94,8 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
       "amount": transaction["amount"],
       "account": transaction["account"],
       "category": transaction["category"],
+      "merchant": transaction["merchant"],
+      "paymentMode": transaction["paymentMode"],
     });
 
     notifyListeners();
@@ -110,6 +112,12 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
     setState(ViewState.busy);
     categoryList = await db.categoryDao.getAllCategory(uid);
     accountList = await db.accountsDao.getAllAccount(uid);
+
+    // Setting default when only one account is there
+    if(accountList.length == 1) {
+      accountId = 1;
+    }
+
     setState(ViewState.idle);
   }
 

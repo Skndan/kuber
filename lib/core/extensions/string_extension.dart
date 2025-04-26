@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 extension Ex on double {
   double toPrecision(int n) => double.parse(toStringAsFixed(n));
@@ -121,6 +122,12 @@ extension ColourExtension on String {
     }
 
     return const Color(0xFFFFFFFF);
+  }
+}
+
+extension DateTimeExtension2 on DateTime {
+  String readable() {
+    return DateFormat('dd MMM, yyyy hh:mm a').format(this);
   }
 }
 

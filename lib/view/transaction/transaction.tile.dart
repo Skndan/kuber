@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
+import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/product/db/dao/transactions.dao.dart';
 import 'package:kuber/product/db/db.dart';
 
@@ -73,7 +74,12 @@ class TransactionTile extends StatelessWidget {
         ),
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      onTap: () {},
+      onTap: () {
+        RouterService.instance.pushTo(
+          Routes.transactionDetail,
+          data: {"transaction": transaction},
+        );
+      },
     );
   }
 }

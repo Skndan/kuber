@@ -37,14 +37,9 @@ class _TransactionFormState extends State<TransactionForm> {
             backgroundColor:
                 (model.selectedCategories.isEmpty || (model.step == 0))
                     ? null
-                    : Color(model.selectedCategories[model.currentStep].color),
+                    : Color(model.selectedCategories[model.currentStep].color).withOpacity(0.5),
             appBar: AppBar(
-              backgroundColor:
-                  (model.selectedCategories.isEmpty || (model.step == 0))
-                      ? null
-                      : Color(
-                        model.selectedCategories[model.currentStep].color,
-                      ),
+              backgroundColor: Colors.transparent,
               title: Text(
                 widget.transaction == null
                     ? 'Add Transaction'
@@ -395,6 +390,8 @@ class _TransactionFormState extends State<TransactionForm> {
                                           "amount": transaction["amount"],
                                           "account": transaction["account"],
                                           "category": transaction["category"],
+                                          "merchant": transaction["merchant"],
+                                          "paymentMode": transaction["paymentMode"],
                                         });
                                       } else {
                                         // _showConfetti();
