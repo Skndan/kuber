@@ -12,6 +12,35 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
   //region Variable Initialization
   int uid = 0;
 
+  int? _selectedCategory;
+
+  int? get selectedCategory => _selectedCategory;
+
+  set selectedCategory(int? value) {
+    _selectedCategory = value;
+    notifyListeners();
+  }
+
+  String? _selectedType;
+
+  String? get selectedType => _selectedType;
+
+  set selectedType(String? value) {
+    _selectedType = value;
+    notifyListeners();
+  }
+
+  bool get filterEnabled => (_selectedCategory ?? _selectedType) == null;
+
+  int _count = 0;
+
+  int get count => _count;
+
+  set count(int value) {
+    _count = value;
+    notifyListeners();
+  }
+
   Map<String, dynamic> _initialValue = {};
 
   Map<String, dynamic> get initialValue => _initialValue;
@@ -111,11 +140,12 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
 
   Future formInit() async {
     setState(ViewState.busy);
+    count = 0;
     categoryList = await db.categoryDao.getAllCategory(uid);
     accountList = await db.accountsDao.getAllAccount(uid);
 
     // Setting default when only one account is there
-    if(accountList.length == 1) {
+    if (accountList.length == 1) {
       accountId = 1;
     }
 

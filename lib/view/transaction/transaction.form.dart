@@ -111,12 +111,16 @@ class _TransactionFormState extends State<TransactionForm> {
                             final formValue = field.value;
 
                             // Set focusedDate based on form value or fallback to a default
-                            final initialDate = formValue ?? DateTime.now(); // Or your static value
+                            final initialDate =
+                                formValue ??
+                                DateTime.now(); // Or your static value
 
                             return EasyDateTimeLinePicker(
                               headerOptions: HeaderOptions(
                                 headerType: HeaderType.none,
                               ),
+                              itemExtent: 56,
+                              timelineOptions: TimelineOptions(height: 72),
                               firstDate: DateTime(2024, 3, 18),
                               lastDate: DateTime.now(),
                               focusedDate: initialDate,
@@ -177,66 +181,59 @@ class _TransactionFormState extends State<TransactionForm> {
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Column(
-                                children:
-                                    model.accountList
-                                        .map(
-                                          (a) => InkWell(
+                                children: model.accountList
+                                    .map(
+                                      (a) => InkWell(
+                                        borderRadius: BorderRadius.circular(16),
+                                        onTap: () {
+                                          model.accountId = a.id;
+                                        },
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            color:
+                                                context.colors.onPrimaryFixed,
                                             borderRadius: BorderRadius.circular(
                                               16,
                                             ),
-                                            onTap: () {
-                                              model.accountId = a.id;
-                                            },
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                color:
-                                                    context
-                                                        .colors
-                                                        .onPrimaryFixed,
-                                                borderRadius:
-                                                    BorderRadius.circular(16),
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Text(
-                                                        a.icon,
-                                                        style:
-                                                            context
-                                                                .textTheme
-                                                                .titleLarge,
-                                                      ),
-                                                      Text(
-                                                        a.name,
-                                                        style:
-                                                            context
-                                                                .textTheme
-                                                                .bodyLarge,
-                                                      ),
-                                                    ].divide(
-                                                      Spacing.horizontal(8),
-                                                    ),
-                                                  ).pl(16),
-                                                  Radio(
-                                                    value: a.id,
-                                                    groupValue: model.accountId,
-                                                    onChanged: (s) {
-                                                      model.accountId = s ?? 0;
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
                                           ),
-                                        )
-                                        .toList(),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Text(
+                                                    a.icon,
+                                                    style:
+                                                        context
+                                                            .textTheme
+                                                            .titleLarge,
+                                                  ),
+                                                  Text(
+                                                    a.name,
+                                                    style:
+                                                        context
+                                                            .textTheme
+                                                            .bodyLarge,
+                                                  ),
+                                                ].divide(Spacing.horizontal(8)),
+                                              ).pl(16),
+                                              Radio(
+                                                value: a.id,
+                                                groupValue: model.accountId,
+                                                onChanged: (s) {
+                                                  model.accountId = s ?? 0;
+                                                },
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                    .toList()
+                                    .divide(Divider(height: 1)),
                               ),
                             ),
                             model.accountError.isEmpty
@@ -395,8 +392,6 @@ class _TransactionFormState extends State<TransactionForm> {
                                                 .id,
                                       });
 
-
-
                                       print(model.transactions);
 
                                       if (model.currentStep <
@@ -455,7 +450,7 @@ class _TransactionFormState extends State<TransactionForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "Select Categories You Spent Today",
+          "Select categories you spent 🧐",
           style: Theme.of(context).textTheme.titleLarge,
         ).phv(16, 16),
         Expanded(
@@ -522,204 +517,3 @@ class _TransactionFormState extends State<TransactionForm> {
     );
   }
 }
-
-/*
-
-        // Wrap(
-        //   spacing: 10,
-        //   children:
-        //       model.categoryList.map((c) {
-        //         final selected = model.selectedCategories.contains(c);
-        //         return InkWell(
-        //           onTap: () {
-        //             model.selectCategory(c);
-        //           },
-        //           borderRadius: BorderRadius.circular(12),
-        //           child: AnimatedContainer(
-        //             padding: const EdgeInsets.all(8),
-        //             decoration: BoxDecoration(
-        //               color:
-        //                   selected
-        //                       ? Color(c.color)
-        //                       : Color(c.color).withOpacity(0.2),
-        //               borderRadius: BorderRadius.circular(12),
-        //             ),
-        //             duration: 200.ms,
-        //             child: Column(
-        //               crossAxisAlignment: CrossAxisAlignment.start,
-        //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        //               children: [
-        //                 Text(c.icon, style: context.textTheme.titleLarge),
-        //                 Text(
-        //                   c.name,
-        //                   maxLines: 2,
-        //                   overflow: TextOverflow.ellipsis,
-        //                   style: context.textTheme.titleMedium?.copyWith(
-        //                     color: Theme.of(context).colorScheme.onSurface,
-        //                   ),
-        //                 ),
-        //               ],
-        //             ),
-        //           ),
-        //         );
-        //
-        //         //   ChoiceChip(
-        //         //   label: Text(c.name),
-        //         //   selected: selected,
-        //         //   onSelected: (_) => model.selectCategory(c),
-        //         // );
-        //       }).toList(),
-        // ),
-
-
-
-
-
-
- FormBuilder(
-              key: model.formKey,
-              initialValue:
-                  widget.transaction == null
-                      ? {}
-                      : {
-                        'amount': widget.transaction?.amount,
-                        'description': widget.transaction?.description,
-                        'account': widget.transaction?.account,
-                        'category_id': widget.transaction?.categoryId,
-                        'payment_mode': widget.transaction?.paymentMode,
-                        'bank': widget.transaction?.bank,
-                        'merchant': widget.transaction?.merchant,
-                        'source': widget.transaction?.source,
-                        'transaction_mode':
-                            widget.transaction?.transactionMode,
-                        'transaction_type':
-                            widget.transaction?.transactionType,
-                        'is_ai_categorized':
-                            widget.transaction?.isAiCategorized ?? false,
-                      },
-              child: ColumnSpacing(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                children: [
-                  FieldBuilder(
-                    label: "Amount",
-                    child: FormBuilderTextField(
-                      name: 'amount',
-                      decoration: InputDecoration(hintText: 'Amount'),
-                      keyboardType: TextInputType.number,
-                    ),
-                  ),
-                  FieldBuilder(
-                    label: "Account",
-                    child: FormBuilderTextField(
-                      name: 'account',
-                      decoration: InputDecoration(hintText: 'Account'),
-                    ),
-                  ),
-                  FieldBuilder(
-                    label: "Category",
-                    child: FormBuilderDropdown(
-                      name: 'category_id',
-                      decoration: InputDecoration(hintText: 'Category'),
-                      items:
-                          ['Food', 'Travel', 'Shopping']
-                              .map(
-                                (cat) => DropdownMenuItem(
-                                  value: cat,
-                                  child: Text(cat),
-                                ),
-                              )
-                              .toList(),
-                    ),
-                  ),
-
-                  FieldBuilder(
-                    label: "Description",
-                    child: FormBuilderTextField(
-                      name: 'description',
-                      decoration: InputDecoration(hintText: 'Description'),
-                    ),
-                  ),
-
-                  FieldBuilder(
-                    label: "Payment Mode",
-                    child: FormBuilderDropdown(
-                      name: 'payment_mode',
-                      decoration: InputDecoration(hintText: 'Payment Mode'),
-                      items:
-                          ['UPI', 'Cash', 'Card']
-                              .map(
-                                (m) => DropdownMenuItem(
-                                  value: m,
-                                  child: Text(m),
-                                ),
-                              )
-                              .toList(),
-                    ),
-                  ),
-
-
-                  FieldBuilder(
-                    label: "Merchant",
-                    child: FormBuilderTextField(
-                      name: 'merchant',
-                      decoration: InputDecoration(hintText: 'Merchant'),
-                    ),
-                  ),
-
-                  FieldBuilder(
-                    label: "Transaction Mode",
-                    child: FormBuilderDropdown(
-                      name: 'transaction_mode',
-                      decoration: InputDecoration(
-                        hintText: 'Transaction Mode',
-                      ),
-                      items:
-                          ['upi', 'neft', 'rtgs']
-                              .map(
-                                (mode) => DropdownMenuItem(
-                                  value: mode,
-                                  child: Text(mode),
-                                ),
-                              )
-                              .toList(),
-                    ),
-                  ),
-                  FieldBuilder(
-                    label: "Transaction Type",
-                    child: FormBuilderDropdown(
-                      name: 'transaction_type',
-                      decoration: InputDecoration(
-                        hintText: 'Transaction Type',
-                      ),
-                      items:
-                          ['credit', 'debit']
-                              .map(
-                                (type) => DropdownMenuItem(
-                                  value: type,
-                                  child: Text(type),
-                                ),
-                              )
-                              .toList(),
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      if (model.formKey.currentState?.saveAndValidate() ??
-                          false) {
-                        FocusManager.instance.primaryFocus?.unfocus();
-                        var formVal = model.formKey.currentState!.value;
-                        debugPrint(formVal.toString());
-                      } else {
-                        debugPrint(
-                          model.formKey.currentState?.value.toString(),
-                        );
-                        debugPrint('validation failed');
-                      }
-                    },
-                    child: const Text('Save'),
-                  ),
-                ],
-              ),
-            )
-*
-* */

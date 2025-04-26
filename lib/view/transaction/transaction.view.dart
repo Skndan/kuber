@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:intl/intl.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
+import 'package:kuber/product/components/ui/field_builder_widget.dart';
+import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/dao/transactions.dao.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/view/transaction/transaction.form.dart';
 import 'package:kuber/view/transaction/transaction.tile.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 import 'package:solar_icons/solar_icons.dart';
+
+import '../../core/enums/view_state.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 20:13.
 class TransactionView extends StatefulWidget {
@@ -21,52 +26,86 @@ class TransactionView extends StatefulWidget {
 }
 
 class _TransactionViewState extends State<TransactionView> {
-  int? selectedCategory;
-  String? selectedType;
-
-  void _openFilterSheet() {
+  void _openFilterSheet(TransactionViewModel model) {
     showModalBottomSheet(
       context: context,
       builder: (context) {
-        return Padding(
+        return Container(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // DropdownButtonFormField<String>(
-              //   value: selectedCategory,
-              //   decoration: const InputDecoration(labelText: 'Category'),
-              //   items:
-              //       ['Food', 'Travel', 'Shopping']
-              //           .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-              //           .toList(),
-              //   onChanged: (value) {
-              //     setState(() {
-              //       selectedCategory = value;
-              //     });
-              //   },
-              // ),
-              // DropdownButtonFormField<String>(
-              //   value: selectedType,
-              //   decoration: const InputDecoration(
-              //     labelText: 'Transaction Type',
-              //   ),
-              //   items:
-              //       ['credit', 'debit']
-              //           .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-              //           .toList(),
-              //   onChanged: (value) {
-              //     setState(() {
-              //       selectedType = value;
-              //     });
-              //   },
-              // ),
-              // const SizedBox(height: 12),
-              // ElevatedButton(
-              //   onPressed: () => Navigator.pop(context),
-              //   child: const Text('Apply Filters'),
-              // ),
-            ],
+              Container(
+                width: 32,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF79747E),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Row(
+                children: [
+                  const Text(
+                    'Filter Transactions',
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              FieldBuilder(
+                label: "Category",
+                child: DropdownButtonFormField<int>(
+                  value: model.selectedCategory,
+                  decoration: const InputDecoration(hintText: 'Category'),
+                  items:
+                      model.categoryList
+                          .map(
+                            (c) => DropdownMenuItem(
+                              value: c.id,
+                              child: Text(c.name),
+                            ),
+                          )
+                          .toList(),
+                  onChanged: (value) {
+                    model.selectedCategory = value;
+                  },
+                ),
+              ),
+              FieldBuilder(
+                label: "Transaction Type",
+                child: DropdownButtonFormField<String>(
+                  value: model.selectedType,
+                  decoration: const InputDecoration(
+                    hintText: 'Transaction Type',
+                  ),
+                  items:
+                      ['credit', 'debit']
+                          .map(
+                            (t) => DropdownMenuItem(value: t, child: Text(t)),
+                          )
+                          .toList(),
+                  onChanged: (value) {
+                    model.selectedType = value;
+                  },
+                ),
+              ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Apply Filters'),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      model.selectedCategory = null;
+                      model.selectedType = null;
+                      Navigator.pop(context);
+                    },
+                    child: const Text('Clear Filters'),
+                  ),
+                ].divide(Spacing.vertical(8)),
+              ),
+            ].divide(Spacing.vertical(16)),
           ),
         );
       },
@@ -79,6 +118,7 @@ class _TransactionViewState extends State<TransactionView> {
       onModelReady: (TransactionViewModel model) {
         model.setContext(context);
         model.init();
+        model.formInit();
       },
       builder:
           (context, model, child) => Scaffold(
@@ -98,25 +138,6 @@ class _TransactionViewState extends State<TransactionView> {
             ),
             body: Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Transactions(1)',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.headlineMedium?.copyWith(
-                        letterSpacing: -0.8,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ).pa(16),
-
-                    IconButton(
-                      onPressed: _openFilterSheet,
-                      icon: Icon(SolarIconsBold.filter),
-                    ),
-                  ],
-                ),
                 Expanded(
                   child: StreamBuilder<List<TransactionWithDetails>>(
                     stream: db.transactionDao.watchAllTransactions(),
@@ -138,13 +159,16 @@ class _TransactionViewState extends State<TransactionView> {
 
                       final grouped = <String, List<TransactionWithDetails>>{};
 
+                      int count = 0;
+
                       for (var tx in transactions) {
-                        if (selectedCategory != null &&
-                            tx.category?.id != selectedCategory) {
+                        if (model.selectedCategory != null &&
+                            tx.category?.id != model.selectedCategory) {
                           continue;
                         }
-                        if (selectedType != null &&
-                            tx.transaction.transactionType != selectedType) {
+                        if (model.selectedType != null &&
+                            tx.transaction.transactionType !=
+                                model.selectedType) {
                           continue;
                         }
 
@@ -152,17 +176,73 @@ class _TransactionViewState extends State<TransactionView> {
                           tx.transaction.createdAt,
                         );
                         grouped.putIfAbsent(date, () => []).add(tx);
+                        count += 1;
                       }
 
                       final dateKeys = grouped.keys.toList();
 
+                      if (dateKeys.isEmpty) {
+                        return EmptyStateWidget(
+                          asset: "assets/image/empty-document.png",
+                          message: "No Transactions",
+                          action: TextButton(
+                            onPressed: () {
+                              model.selectedCategory = null;
+                              model.selectedType = null;
+                            },
+                            child: const Text('Clear Filters'),
+                          ),
+                        );
+                      }
+
                       return CustomScrollView(
                         slivers: [
-                          SliverStickyHeader(
-                            header: Container(),
-                            // Empty header for top padding if needed
-                            sliver: SliverList(
-                              delegate: SliverChildListDelegate([]),
+                          SliverPersistentHeader(
+                            pinned: true, // Makes it stick when scrolling
+                            delegate: _StickyHeaderDelegate(
+                              minHeight: 75,
+                              maxHeight: 75,
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    model.state == ViewState.busy
+                                        ? 'Transactions'
+                                        : 'Transactions($count)',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.headlineMedium?.copyWith(
+                                      letterSpacing: -0.8,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ).pa(16),
+
+                                  Stack(
+                                    children: [
+                                      IconButton(
+                                        onPressed:
+                                            () => _openFilterSheet(model),
+                                        icon: Icon(SolarIconsBold.filter),
+                                      ),
+
+                                      AnimatedPositioned(
+                                        top: model.filterEnabled ? -20.0 : 8.0,
+                                        right:
+                                            model.filterEnabled ? -20.0 : 8.0,
+                                        duration: 300.ms,
+                                        child: IgnorePointer(
+                                          child: Icon(
+                                            Icons.brightness_1,
+                                            size: 16.0,
+                                            color: Colors.redAccent,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
 
@@ -189,6 +269,11 @@ class _TransactionViewState extends State<TransactionView> {
                                 }, childCount: grouped[date]!.length),
                               ),
                             ),
+                          SliverPadding(
+                            padding: EdgeInsets.only(
+                              bottom: 80.0,
+                            ), // Match FAB height + margin
+                          ),
                         ],
                       );
                     },
@@ -198,6 +283,41 @@ class _TransactionViewState extends State<TransactionView> {
             ),
           ),
     );
+  }
+}
+
+// Delegate class for the sticky header
+class _StickyHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final double minHeight;
+  final double maxHeight;
+  final Widget child;
+
+  _StickyHeaderDelegate({
+    required this.minHeight,
+    required this.maxHeight,
+    required this.child,
+  });
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return Container(color: context.colors.surface, child: child);
+  }
+
+  @override
+  double get maxExtent => maxHeight;
+
+  @override
+  double get minExtent => minHeight;
+
+  @override
+  bool shouldRebuild(_StickyHeaderDelegate oldDelegate) {
+    return maxHeight != oldDelegate.maxHeight ||
+        minHeight != oldDelegate.minHeight ||
+        child != oldDelegate.child;
   }
 }
 
