@@ -130,12 +130,13 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
         description: Value(item["description"]),
         account: Value(item["account"]),
         category: Value(item["category"]),
+        paymentMode: Value(item["paymentMode"]),
         merchant: Value(item["merchant"]),
         tagIds: Value(["daily"])
       );
 
       var dd = await db.transactionDao.insertTransaction(transaction);
-      print(dd);
+      // print(dd);
     }
     Navigator.pop(context);
   }

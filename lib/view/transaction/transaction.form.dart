@@ -340,7 +340,7 @@ class _TransactionFormState extends State<TransactionForm> {
                                       var formVal =
                                           model.formKey.currentState!.value;
 
-                                      debugPrint(formVal.toString());
+                                      // debugPrint("formVal.toString()$formVal");
 
                                       var form = {
                                         ...formVal,
@@ -350,7 +350,7 @@ class _TransactionFormState extends State<TransactionForm> {
                                                 : model.accountId,
                                       };
 
-                                      debugPrint(form.toString());
+                                      // debugPrint(form.toString());
 
                                       if (form['account'] == null) {
                                         model.accountError =
@@ -398,12 +398,10 @@ class _TransactionFormState extends State<TransactionForm> {
                                         });
                                       } else {
                                         // _showConfetti();
-
-                                        print(model.transactions);
                                         model.saveTransaction();
                                       }
                                     }
-                                    : null, //model.onSubmitCategoryDetails,
+                                    : null,
                             child: Text(
                               model.currentStep ==
                                       model.selectedCategories.length - 1

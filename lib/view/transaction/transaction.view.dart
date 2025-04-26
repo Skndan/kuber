@@ -138,13 +138,6 @@ class _TransactionViewState extends State<TransactionView> {
 
                       final grouped = <String, List<TransactionWithDetails>>{};
 
-                      // for (final tx in transactions) {
-                      //   final dateStr = DateFormat.yMMMMd().format(
-                      //     tx.createdAt,
-                      //   );
-                      //   grouped.putIfAbsent(dateStr, () => []).add(tx);
-                      // }
-
                       for (var tx in transactions) {
                         if (selectedCategory != null &&
                             tx.category?.id != selectedCategory) {
