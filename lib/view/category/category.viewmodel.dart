@@ -15,9 +15,9 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
 
   //region Variable Initialization
 
-  List<CategoryModel> data = [
-    CategoryModel(id: 1, color: 4294913811, icon: '2', name: 'Groceries'),
-  ];
+  // List<CategoryModel> data = [
+  //   CategoryModel(id: 1, color: 4294913811, icon: '2', name: 'Groceries'),
+  // ];
 
   String uid = '';
   bool _isEmpty = true;
