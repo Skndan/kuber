@@ -25,8 +25,26 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
       (delete(transactions)..where((t) => t.id.equals(id))).go();
 
   // Get by ID
-  Future<Transaction?> getTransactionById(int id) =>
-      (select(transactions)..where((t) => t.id.equals(id))).getSingleOrNull();
+  Future<TransactionWithDetails?> getTransactionById(int transactionId) {
+    final query = select(transactions).join([
+      leftOuterJoin(users, users.id.equalsExp(transactions.userId)),
+      leftOuterJoin(accounts, accounts.id.equalsExp(transactions.account)),
+      leftOuterJoin(category, category.id.equalsExp(transactions.category)),
+    ])
+      ..where(transactions.id.equals(transactionId))
+      ..limit(1);
+
+    return query.getSingleOrNull().then((row) {
+      if (row == null) return null;
+
+      return TransactionWithDetails(
+        transaction: row.readTable(transactions),
+        user: row.readTableOrNull(users),
+        account: row.readTableOrNull(accounts),
+        category: row.readTableOrNull(category),
+      );
+    });
+  }
 
   // Watch all
   Stream<List<TransactionWithDetails>> watchAllTransactions() {

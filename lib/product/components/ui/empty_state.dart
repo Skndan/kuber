@@ -17,16 +17,18 @@ class EmptyStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24.0),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Image.asset(asset, width: context.width / ratio),
-          Text(message),
-          action == null ? const SizedBox.shrink() : action!
-        ],
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Image.asset(asset, width: context.width / ratio),
+            Text(message),
+            action == null ? const SizedBox.shrink() : action!
+          ],
+        ),
       ),
     );
   }

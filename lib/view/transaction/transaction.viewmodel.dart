@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/enums.dart';
 import 'package:kuber/product/db/db.dart';
+import 'package:kuber/view/budget/budget.service.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 21:12.
 class TransactionViewModel extends BaseModel with BaseViewModel {
@@ -176,7 +177,8 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
       );
 
       var dd = await db.transactionDao.insertTransaction(transaction);
-      // print(dd);
+
+      await BudgetCalculationService(db).updateBudgetsAfterTransaction(dd);
     }
     Navigator.pop(context);
   }

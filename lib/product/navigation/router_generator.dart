@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kuber/view/budget/budget.view.dart';
 import 'package:kuber/view/profile/profile.view.dart';
 import 'package:kuber/view/splash.view.dart';
 import 'package:kuber/view/transaction/transaction.detail.dart';
@@ -35,7 +36,12 @@ class RouterGenerator {
       case Routes.profile:
         return navigate(const ProfileView(), settings);
       case Routes.transactionDetail:
-        return navigate(TransactionDetail(transaction: args["transaction"]), settings);
+        return navigate(
+          TransactionDetail(transaction: args["transaction"]),
+          settings,
+        );
+      case Routes.budgetView:
+        return navigate(BudgetView(), settings);
       default:
         return MaterialPageRoute(
           builder: (context) => const NotFoundNavigationWidget(),

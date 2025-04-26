@@ -15,18 +15,20 @@ import 'tables/task.dart';
 import 'dao/task_dao.dart';
 import 'tables/users.dart';
 import 'dao/users.dao.dart';
+import 'tables/budgets.dart';
+import 'tables/category_budgets.dart';
 
 part 'db.g.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 23:17.
-@DriftDatabase(tables: [Task, Users, Category, Accounts, Transactions], daos: [TaskDao, UsersDao, CategoryDao, AccountsDao, TransactionDao])
+@DriftDatabase(tables: [Task, Users, Category, Accounts, Transactions, Budgets, CategoryBudgets], daos: [TaskDao, UsersDao, CategoryDao, AccountsDao, TransactionDao])
 class AppDatabase extends _$AppDatabase {
   AppDatabase._internal() : super(_openConnection());
 
   static final AppDatabase instance = AppDatabase._internal();
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

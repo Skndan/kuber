@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_view.dart';
-import 'package:kuber/core/cache/local_manager.dart';
-import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
-import 'package:kuber/product/components/ui/avatar.dart';
 import 'package:kuber/product/components/ui/page.scaffold.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:provider/provider.dart';
@@ -43,32 +40,32 @@ class _ProfileViewState extends State<ProfileView> {
                 padding: EdgeInsets.zero,
                 children: [
                   // Profile Card
-                  Row(
-                    children: [
-                      Center(child: Avatar(image: '').phv(16, 0)),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'displayName',
-                            style: Theme.of(context).textTheme.bodyLarge
-                                ?.copyWith(fontWeight: FontWeight.w500),
-                          ),
-                          Text(
-                            'email',
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodyMedium?.copyWith(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurface.withOpacity(0.8),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
+                  // Row(
+                  //   children: [
+                  //     Center(child: Avatar(image: '').phv(16, 0)),
+                  //     Column(
+                  //       crossAxisAlignment: CrossAxisAlignment.start,
+                  //       children: [
+                  //         Text(
+                  //           'displayName',
+                  //           style: Theme.of(context).textTheme.bodyLarge
+                  //               ?.copyWith(fontWeight: FontWeight.w500),
+                  //         ),
+                  //         Text(
+                  //           'email',
+                  //           style: Theme.of(
+                  //             context,
+                  //           ).textTheme.bodyMedium?.copyWith(
+                  //             color: Theme.of(
+                  //               context,
+                  //             ).colorScheme.onSurface.withOpacity(0.8),
+                  //           ),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ],
+                  // ),
+                  // const SizedBox(height: 16),
                   // Change Theme
                   ListTile(
                     leading: Icon(
@@ -90,87 +87,22 @@ class _ProfileViewState extends State<ProfileView> {
                     ),
                   ),
                   // Notifications
-                  ExpansionTile(
-                    leading: const Icon(SolarIconsBold.bell),
-                    title: Text(
-                      'Notifications',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    children: [
-                      // for (var setting in _notificationSettings)
-                      //   SwitchListTile(
-                      //     title: Text(setting.title),
-                      //     value: setting.isEnabled,
-                      //     onChanged: (bool value) {
-                      //       setState(() {
-                      //         setting.isEnabled = value;
-                      //       });
-                      //     },
-                      //   ),
-                    ],
-                    onExpansionChanged: (bool expanded) {},
-                  ),
 
-                  // Logout
+                  // Budget
                   ListTile(
-                    leading: const Icon(SolarIconsBold.logout_2),
+                    leading: const Icon(SolarIconsBold.pieChart2),
                     title: Text(
-                      'Logout',
+                      'Budget',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    onTap: () {
-                      // TODO: Implement logout functionality
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return AlertDialog(
-                            title: const Text('Logout'),
-                            content: const Text(
-                              'Are you sure you want to logout?',
-                            ),
-                            actions: <Widget>[
-                              TextButton(
-                                child: const Text('Cancel'),
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                },
-                              ),
-                              TextButton(
-                                child: const Text('Logout'),
-                                onPressed: () {
-                                  // TODO: Implement actual logout logic
-                                  Navigator.of(context).pop();
-                                  LocalManager.instance.clearAll();
-                                  RouterService.instance.pushAndClear(
-                                    Routes.root,
-                                  );
-                                },
-                              ),
-                            ],
-                          );
-                        },
-                      );
-                    },
-                  ),
-
-                  // Export Data
-                  ListTile(
-                    leading: const Icon(SolarIconsBold.export),
-                    title: Text(
-                      'Export Data',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
+                    trailing: Icon(Icons.chevron_right_rounded),
                     onTap: () {
-                      // TODO: Implement data export functionality
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Exporting data...')),
-                      );
+                      RouterService.instance.pushTo(Routes.budget);
                     },
                   ),
                 ],

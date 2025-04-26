@@ -8,4 +8,5 @@ class Routes {
   static const scan = '/scan';
   static const profile = '/profile';
   static const transactionDetail = '/transaction/detail';
+  static const budgetView = '/budget';
 }
