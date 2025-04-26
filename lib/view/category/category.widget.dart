@@ -33,9 +33,9 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
   void initState() {
     iconPickedColor = Color(widget.initialValue?["color"] ?? 0xFFFFB300);
     iconPicked = widget.initialValue?["icon"] ?? '💡';
+    category = widget.initialValue?["name"] ?? '';
     super.initState();
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +49,8 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
           // Essentials
           '🏠', '🍽️', '🍲', '💧', '🍗',
           '🥩', '🐟', '🥚', '🥛', '🛒',
-          '☕', '🎛️', '🥦',
+          '☕', '🎛️', '🥦', '🥕', '🍎',
+          '🍌'
 
           // Health
           '🏥', '🧘', '💨',
@@ -77,7 +78,11 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
         ];
 
         return Scaffold(
-          appBar: AppBar(title: Text('Add Category')),
+          appBar: AppBar(
+            title: Text(
+              widget.initialValue == null ? 'Add Category' : 'Edit Category',
+            ),
+          ),
           body: CustomScrollView(
             slivers: [
               FormBuilder(
@@ -137,7 +142,7 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
               ).toSliver,
               Text("Choose category icon").phv(16, 16).toSliver,
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(16,0,16,0),
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
                 sliver: SliverGrid.builder(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 8, // Number of columns

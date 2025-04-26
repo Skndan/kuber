@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:gradient_borders/box_borders/gradient_box_border.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/product/components/style/button.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/view/category/category.viewmodel.dart';
@@ -55,7 +55,9 @@ class _CategoryViewState extends State<CategoryView> {
                   return const Text("Error");
                 } else if (snapshot.connectionState ==
                     ConnectionState.waiting) {
-                  return Center(child: const CircularProgressIndicator.adaptive()); // adaptive make iOS or android circular progress accordingly
+                  return Center(
+                    child: const CircularProgressIndicator.adaptive(),
+                  ); // adaptive make iOS or android circular progress accordingly
                 }
 
                 var data = snapshot.data;
@@ -124,6 +126,16 @@ class _CategoryViewState extends State<CategoryView> {
                                       data[index].color,
                                     ).withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(12),
+                                    border: GradientBoxBorder(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          Color(data[index].color),
+                                          Color(data[index].color),
+                                        ],
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                      ),
+                                    ),
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
