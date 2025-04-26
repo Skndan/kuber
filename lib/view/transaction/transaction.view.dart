@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:intl/intl.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
-import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/db/dao/transactions.dao.dart';
@@ -148,7 +148,9 @@ class _TransactionViewState extends State<TransactionView> {
                           continue;
                         }
 
-                        final date = DateFormat.yMMMMd().format(tx.transaction.createdAt);
+                        final date = DateFormat.yMMMMd().format(
+                          tx.transaction.createdAt,
+                        );
                         grouped.putIfAbsent(date, () => []).add(tx);
                       }
 
@@ -156,21 +158,37 @@ class _TransactionViewState extends State<TransactionView> {
 
                       return CustomScrollView(
                         slivers: [
-                          for (final date in dateKeys) ...[
-                            SliverPersistentHeader(
-                              pinned: true,
-                              delegate: DateHeaderDelegate(date: date),
+                          SliverStickyHeader(
+                            header: Container(),
+                            // Empty header for top padding if needed
+                            sliver: SliverList(
+                              delegate: SliverChildListDelegate([]),
                             ),
-                            SliverList(
-                              delegate: SliverChildBuilderDelegate((
-                                context,
-                                index,
-                              ) {
-                                final tx = grouped[date]![index];
-                                return TransactionTile(transaction: tx);
-                              }, childCount: grouped[date]!.length),
+                          ),
+
+                          for (final date in dateKeys)
+                            SliverStickyHeader(
+                              header: Container(
+                                height: 36,
+                                color: context.colors.surfaceDim,
+                                alignment: Alignment.center,
+                                child: Text(
+                                  date,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              sliver: SliverList(
+                                delegate: SliverChildBuilderDelegate((
+                                  context,
+                                  index,
+                                ) {
+                                  final tx = grouped[date]![index];
+                                  return TransactionTile(transaction: tx);
+                                }, childCount: grouped[date]!.length),
+                              ),
                             ),
-                          ],
                         ],
                       );
                     },

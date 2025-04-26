@@ -28,9 +28,7 @@ class Transactions extends Table with BaseEntity {
 
   TextColumn get source => text().withDefault(const Constant("manual"))(); // manual, sms, email, excel
 
-  TextColumn get transactionMode => text().nullable()(); // upi, neft, rtgs
-
-  TextColumn get transactionType => text().nullable()(); // credit, debit
+  TextColumn get transactionType => text().withDefault(const Constant("debit"))(); // credit, debit
 
   BoolColumn get isAiCategorized => boolean().withDefault(const Constant(false))();
 }

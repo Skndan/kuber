@@ -93,6 +93,7 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
     formKey.currentState?.patchValue({
       "amount": transaction["amount"],
       "account": transaction["account"],
+      "createdAt": transaction["createdAt"],
       "category": transaction["category"],
       "merchant": transaction["merchant"],
       "paymentMode": transaction["paymentMode"],
@@ -140,7 +141,8 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
         category: Value(item["category"]),
         paymentMode: Value(item["paymentMode"]),
         merchant: Value(item["merchant"]),
-        tagIds: Value(["daily"])
+        createdAt: Value(item["createdAt"] ?? DateTime.now()),
+        tagIds: Value(["daily"]),
       );
 
       var dd = await db.transactionDao.insertTransaction(transaction);

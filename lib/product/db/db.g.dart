@@ -2485,17 +2485,6 @@ class $TransactionsTable extends Transactions
     requiredDuringInsert: false,
     defaultValue: const Constant("manual"),
   );
-  static const VerificationMeta _transactionModeMeta = const VerificationMeta(
-    'transactionMode',
-  );
-  @override
-  late final GeneratedColumn<String> transactionMode = GeneratedColumn<String>(
-    'transaction_mode',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
   static const VerificationMeta _transactionTypeMeta = const VerificationMeta(
     'transactionType',
   );
@@ -2503,9 +2492,10 @@ class $TransactionsTable extends Transactions
   late final GeneratedColumn<String> transactionType = GeneratedColumn<String>(
     'transaction_type',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    defaultValue: const Constant("debit"),
   );
   static const VerificationMeta _isAiCategorizedMeta = const VerificationMeta(
     'isAiCategorized',
@@ -2539,7 +2529,6 @@ class $TransactionsTable extends Transactions
     merchant,
     location,
     source,
-    transactionMode,
     transactionType,
     isAiCategorized,
   ];
@@ -2644,15 +2633,6 @@ class $TransactionsTable extends Transactions
         source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
       );
     }
-    if (data.containsKey('transaction_mode')) {
-      context.handle(
-        _transactionModeMeta,
-        transactionMode.isAcceptableOrUnknown(
-          data['transaction_mode']!,
-          _transactionModeMeta,
-        ),
-      );
-    }
     if (data.containsKey('transaction_type')) {
       context.handle(
         _transactionTypeMeta,
@@ -2747,14 +2727,11 @@ class $TransactionsTable extends Transactions
             DriftSqlType.string,
             data['${effectivePrefix}source'],
           )!,
-      transactionMode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}transaction_mode'],
-      ),
-      transactionType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}transaction_type'],
-      ),
+      transactionType:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}transaction_type'],
+          )!,
       isAiCategorized:
           attachedDatabase.typeMapping.read(
             DriftSqlType.bool,
@@ -2788,8 +2765,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final String? merchant;
   final String? location;
   final String source;
-  final String? transactionMode;
-  final String? transactionType;
+  final String transactionType;
   final bool isAiCategorized;
   const Transaction({
     required this.id,
@@ -2807,8 +2783,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     this.merchant,
     this.location,
     required this.source,
-    this.transactionMode,
-    this.transactionType,
+    required this.transactionType,
     required this.isAiCategorized,
   });
   @override
@@ -2851,12 +2826,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       map['location'] = Variable<String>(location);
     }
     map['source'] = Variable<String>(source);
-    if (!nullToAbsent || transactionMode != null) {
-      map['transaction_mode'] = Variable<String>(transactionMode);
-    }
-    if (!nullToAbsent || transactionType != null) {
-      map['transaction_type'] = Variable<String>(transactionType);
-    }
+    map['transaction_type'] = Variable<String>(transactionType);
     map['is_ai_categorized'] = Variable<bool>(isAiCategorized);
     return map;
   }
@@ -2900,14 +2870,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
               ? const Value.absent()
               : Value(location),
       source: Value(source),
-      transactionMode:
-          transactionMode == null && nullToAbsent
-              ? const Value.absent()
-              : Value(transactionMode),
-      transactionType:
-          transactionType == null && nullToAbsent
-              ? const Value.absent()
-              : Value(transactionType),
+      transactionType: Value(transactionType),
       isAiCategorized: Value(isAiCategorized),
     );
   }
@@ -2933,8 +2896,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       merchant: serializer.fromJson<String?>(json['merchant']),
       location: serializer.fromJson<String?>(json['location']),
       source: serializer.fromJson<String>(json['source']),
-      transactionMode: serializer.fromJson<String?>(json['transactionMode']),
-      transactionType: serializer.fromJson<String?>(json['transactionType']),
+      transactionType: serializer.fromJson<String>(json['transactionType']),
       isAiCategorized: serializer.fromJson<bool>(json['isAiCategorized']),
     );
   }
@@ -2957,8 +2919,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       'merchant': serializer.toJson<String?>(merchant),
       'location': serializer.toJson<String?>(location),
       'source': serializer.toJson<String>(source),
-      'transactionMode': serializer.toJson<String?>(transactionMode),
-      'transactionType': serializer.toJson<String?>(transactionType),
+      'transactionType': serializer.toJson<String>(transactionType),
       'isAiCategorized': serializer.toJson<bool>(isAiCategorized),
     };
   }
@@ -2979,8 +2940,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     Value<String?> merchant = const Value.absent(),
     Value<String?> location = const Value.absent(),
     String? source,
-    Value<String?> transactionMode = const Value.absent(),
-    Value<String?> transactionType = const Value.absent(),
+    String? transactionType,
     bool? isAiCategorized,
   }) => Transaction(
     id: id ?? this.id,
@@ -2998,10 +2958,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     merchant: merchant.present ? merchant.value : this.merchant,
     location: location.present ? location.value : this.location,
     source: source ?? this.source,
-    transactionMode:
-        transactionMode.present ? transactionMode.value : this.transactionMode,
-    transactionType:
-        transactionType.present ? transactionType.value : this.transactionType,
+    transactionType: transactionType ?? this.transactionType,
     isAiCategorized: isAiCategorized ?? this.isAiCategorized,
   );
   Transaction copyWithCompanion(TransactionsCompanion data) {
@@ -3023,10 +2980,6 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       merchant: data.merchant.present ? data.merchant.value : this.merchant,
       location: data.location.present ? data.location.value : this.location,
       source: data.source.present ? data.source.value : this.source,
-      transactionMode:
-          data.transactionMode.present
-              ? data.transactionMode.value
-              : this.transactionMode,
       transactionType:
           data.transactionType.present
               ? data.transactionType.value
@@ -3056,7 +3009,6 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('merchant: $merchant, ')
           ..write('location: $location, ')
           ..write('source: $source, ')
-          ..write('transactionMode: $transactionMode, ')
           ..write('transactionType: $transactionType, ')
           ..write('isAiCategorized: $isAiCategorized')
           ..write(')'))
@@ -3080,7 +3032,6 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     merchant,
     location,
     source,
-    transactionMode,
     transactionType,
     isAiCategorized,
   );
@@ -3103,7 +3054,6 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.merchant == this.merchant &&
           other.location == this.location &&
           other.source == this.source &&
-          other.transactionMode == this.transactionMode &&
           other.transactionType == this.transactionType &&
           other.isAiCategorized == this.isAiCategorized);
 }
@@ -3124,8 +3074,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<String?> merchant;
   final Value<String?> location;
   final Value<String> source;
-  final Value<String?> transactionMode;
-  final Value<String?> transactionType;
+  final Value<String> transactionType;
   final Value<bool> isAiCategorized;
   const TransactionsCompanion({
     this.id = const Value.absent(),
@@ -3143,7 +3092,6 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.merchant = const Value.absent(),
     this.location = const Value.absent(),
     this.source = const Value.absent(),
-    this.transactionMode = const Value.absent(),
     this.transactionType = const Value.absent(),
     this.isAiCategorized = const Value.absent(),
   });
@@ -3163,7 +3111,6 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.merchant = const Value.absent(),
     this.location = const Value.absent(),
     this.source = const Value.absent(),
-    this.transactionMode = const Value.absent(),
     this.transactionType = const Value.absent(),
     this.isAiCategorized = const Value.absent(),
   }) : amount = Value(amount),
@@ -3184,7 +3131,6 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<String>? merchant,
     Expression<String>? location,
     Expression<String>? source,
-    Expression<String>? transactionMode,
     Expression<String>? transactionType,
     Expression<bool>? isAiCategorized,
   }) {
@@ -3204,7 +3150,6 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       if (merchant != null) 'merchant': merchant,
       if (location != null) 'location': location,
       if (source != null) 'source': source,
-      if (transactionMode != null) 'transaction_mode': transactionMode,
       if (transactionType != null) 'transaction_type': transactionType,
       if (isAiCategorized != null) 'is_ai_categorized': isAiCategorized,
     });
@@ -3226,8 +3171,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<String?>? merchant,
     Value<String?>? location,
     Value<String>? source,
-    Value<String?>? transactionMode,
-    Value<String?>? transactionType,
+    Value<String>? transactionType,
     Value<bool>? isAiCategorized,
   }) {
     return TransactionsCompanion(
@@ -3246,7 +3190,6 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       merchant: merchant ?? this.merchant,
       location: location ?? this.location,
       source: source ?? this.source,
-      transactionMode: transactionMode ?? this.transactionMode,
       transactionType: transactionType ?? this.transactionType,
       isAiCategorized: isAiCategorized ?? this.isAiCategorized,
     );
@@ -3302,9 +3245,6 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     if (source.present) {
       map['source'] = Variable<String>(source.value);
     }
-    if (transactionMode.present) {
-      map['transaction_mode'] = Variable<String>(transactionMode.value);
-    }
     if (transactionType.present) {
       map['transaction_type'] = Variable<String>(transactionType.value);
     }
@@ -3332,7 +3272,6 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('merchant: $merchant, ')
           ..write('location: $location, ')
           ..write('source: $source, ')
-          ..write('transactionMode: $transactionMode, ')
           ..write('transactionType: $transactionType, ')
           ..write('isAiCategorized: $isAiCategorized')
           ..write(')'))
@@ -5208,8 +5147,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<String?> merchant,
       Value<String?> location,
       Value<String> source,
-      Value<String?> transactionMode,
-      Value<String?> transactionType,
+      Value<String> transactionType,
       Value<bool> isAiCategorized,
     });
 typedef $$TransactionsTableUpdateCompanionBuilder =
@@ -5229,8 +5167,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<String?> merchant,
       Value<String?> location,
       Value<String> source,
-      Value<String?> transactionMode,
-      Value<String?> transactionType,
+      Value<String> transactionType,
       Value<bool> isAiCategorized,
     });
 
@@ -5362,11 +5299,6 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get source => $composableBuilder(
     column: $table.source,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get transactionMode => $composableBuilder(
-    column: $table.transactionMode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5519,11 +5451,6 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get transactionMode => $composableBuilder(
-    column: $table.transactionMode,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get transactionType => $composableBuilder(
     column: $table.transactionType,
     builder: (column) => ColumnOrderings(column),
@@ -5653,11 +5580,6 @@ class $$TransactionsTableAnnotationComposer
   GeneratedColumn<String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => column);
 
-  GeneratedColumn<String> get transactionMode => $composableBuilder(
-    column: $table.transactionMode,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<String> get transactionType => $composableBuilder(
     column: $table.transactionType,
     builder: (column) => column,
@@ -5782,8 +5704,7 @@ class $$TransactionsTableTableManager
                 Value<String?> merchant = const Value.absent(),
                 Value<String?> location = const Value.absent(),
                 Value<String> source = const Value.absent(),
-                Value<String?> transactionMode = const Value.absent(),
-                Value<String?> transactionType = const Value.absent(),
+                Value<String> transactionType = const Value.absent(),
                 Value<bool> isAiCategorized = const Value.absent(),
               }) => TransactionsCompanion(
                 id: id,
@@ -5801,7 +5722,6 @@ class $$TransactionsTableTableManager
                 merchant: merchant,
                 location: location,
                 source: source,
-                transactionMode: transactionMode,
                 transactionType: transactionType,
                 isAiCategorized: isAiCategorized,
               ),
@@ -5822,8 +5742,7 @@ class $$TransactionsTableTableManager
                 Value<String?> merchant = const Value.absent(),
                 Value<String?> location = const Value.absent(),
                 Value<String> source = const Value.absent(),
-                Value<String?> transactionMode = const Value.absent(),
-                Value<String?> transactionType = const Value.absent(),
+                Value<String> transactionType = const Value.absent(),
                 Value<bool> isAiCategorized = const Value.absent(),
               }) => TransactionsCompanion.insert(
                 id: id,
@@ -5841,7 +5760,6 @@ class $$TransactionsTableTableManager
                 merchant: merchant,
                 location: location,
                 source: source,
-                transactionMode: transactionMode,
                 transactionType: transactionType,
                 isAiCategorized: isAiCategorized,
               ),

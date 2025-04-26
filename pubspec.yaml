@@ -52,6 +52,8 @@ dependencies:
   form_builder_validators: ^11.1.2
   flutter_animate: ^4.5.2
   gradient_borders: ^1.0.1
+  easy_date_timeline: ^2.0.9
+  flutter_sticky_header: ^0.7.0
 
 dev_dependencies:
   flutter_test:

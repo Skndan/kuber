@@ -1,3 +1,4 @@
+import 'package:easy_date_timeline/easy_date_timeline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -37,7 +38,7 @@ class _TransactionFormState extends State<TransactionForm> {
             backgroundColor:
                 (model.selectedCategories.isEmpty || (model.step == 0))
                     ? null
-                    : Color(model.selectedCategories[model.currentStep].color).withOpacity(0.5),
+                    : Color(model.selectedCategories[model.currentStep].color),
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               title: Text(
@@ -103,6 +104,28 @@ class _TransactionFormState extends State<TransactionForm> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        FormBuilderField<DateTime?>(
+                          name: 'createdAt',
+                          builder: (FormFieldState field) {
+                            // Get the current form value if it exists
+                            final formValue = field.value;
+
+                            // Set focusedDate based on form value or fallback to a default
+                            final initialDate = formValue ?? DateTime.now(); // Or your static value
+
+                            return EasyDateTimeLinePicker(
+                              headerOptions: HeaderOptions(
+                                headerType: HeaderType.none,
+                              ),
+                              firstDate: DateTime(2024, 3, 18),
+                              lastDate: DateTime.now(),
+                              focusedDate: initialDate,
+                              onDateChange: (selectedDate) {
+                                field.didChange(selectedDate);
+                              },
+                            );
+                          },
+                        ).pt(16),
                         FieldBuilder(
                           label: "Amount",
                           child: Column(
@@ -142,7 +165,8 @@ class _TransactionFormState extends State<TransactionForm> {
                                   : SizedBox.shrink(),
                             ],
                           ),
-                        ).phv(16, 0).pt(24),
+                        ).phv(16, 0),
+
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -371,6 +395,10 @@ class _TransactionFormState extends State<TransactionForm> {
                                                 .id,
                                       });
 
+
+
+                                      print(model.transactions);
+
                                       if (model.currentStep <
                                           model.selectedCategories.length - 1) {
                                         model.currentStep++;
@@ -389,9 +417,12 @@ class _TransactionFormState extends State<TransactionForm> {
                                         model.formKey.currentState?.patchValue({
                                           "amount": transaction["amount"],
                                           "account": transaction["account"],
+                                          "createdAt": transaction["createdAt"],
+
                                           "category": transaction["category"],
                                           "merchant": transaction["merchant"],
-                                          "paymentMode": transaction["paymentMode"],
+                                          "paymentMode":
+                                              transaction["paymentMode"],
                                         });
                                       } else {
                                         // _showConfetti();
