@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart'
@@ -100,6 +101,11 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                         category = s ?? '';
                       });
                     },
+                    textCapitalization: TextCapitalization.words,
+                    keyboardType: TextInputType.name,
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(20)
+                    ],
                     validator: FormBuilderValidators.compose([
                       FormBuilderValidators.required(),
                     ]),

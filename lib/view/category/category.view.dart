@@ -126,16 +126,16 @@ class _CategoryViewState extends State<CategoryView> {
                                       data[index].color,
                                     ).withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(12),
-                                    border: GradientBoxBorder(
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          Color(data[index].color),
-                                          Color(data[index].color),
-                                        ],
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                      ),
-                                    ),
+                                    // border: GradientBoxBorder(
+                                    //   gradient: LinearGradient(
+                                    //     colors: [
+                                    //       Color(data[index].color),
+                                    //       Color(data[index].color),
+                                    //     ],
+                                    //     begin: Alignment.topLeft,
+                                    //     end: Alignment.bottomRight,
+                                    //   ),
+                                    // ),
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
