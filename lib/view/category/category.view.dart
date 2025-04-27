@@ -66,7 +66,8 @@ class _CategoryViewState extends State<CategoryView> {
                   return Center(
                     child: EmptyStateWidget(
                       asset: 'assets/image/empty-document.png',
-                      message: "No Categories",
+                      title: "No Categories",
+                      message: "Add new category to manage your budget",
                       action: ElevatedButton(
                         onPressed: () {
                           model.addCategory(null);
@@ -81,7 +82,8 @@ class _CategoryViewState extends State<CategoryView> {
                     ? Center(
                       child: EmptyStateWidget(
                         asset: 'assets/image/empty-document.png',
-                        message: "No Categories",
+                        title: "No Categories",
+                        message: "Add new category to manage your budget",
                         action: ElevatedButton(
                           onPressed: () {
                             model.addCategory(null);

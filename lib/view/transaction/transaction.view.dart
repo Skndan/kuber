@@ -153,7 +153,8 @@ class _TransactionViewState extends State<TransactionView> {
                       if (transactions.isEmpty) {
                         return EmptyStateWidget(
                           asset: "assets/image/empty-document.png",
-                          message: "No Transactions",
+                          title: "No Transactions",
+                          message: "Add new category to manage your budget",
                         );
                       }
 
@@ -184,7 +185,8 @@ class _TransactionViewState extends State<TransactionView> {
                       if (dateKeys.isEmpty) {
                         return EmptyStateWidget(
                           asset: "assets/image/empty-document.png",
-                          message: "No Transactions",
+                          title: "No Transactions",
+                          message: "Add new category to manage your budget",
                           action: TextButton(
                             onPressed: () {
                               model.selectedCategory = null;

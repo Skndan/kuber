@@ -54,7 +54,8 @@ class _AccountViewState extends State<AccountView> {
                   return Center(
                     child: EmptyStateWidget(
                       asset: 'assets/image/empty-document.png',
-                      message: "No Accounts",
+                      title: "No Accounts",
+                      message: "Add new accounts to manage your budget",
                       action: ElevatedButton(
                         onPressed: () {
                           model.addAccount(null);
@@ -69,7 +70,8 @@ class _AccountViewState extends State<AccountView> {
                     ? Center(
                       child: EmptyStateWidget(
                         asset: 'assets/image/empty-document.png',
-                        message: "No Accounts",
+                        title: "No Accounts",
+                        message: "Add new accounts to manage your budget",
                         action: ElevatedButton(
                           onPressed: () {
                             model.addAccount(null);

@@ -41,7 +41,7 @@ extension IndianCurrencyFormat2 on double {
     }
 
     // Combine everything
-    return '₹${isNegative ? '-' : ''}$formattedRupees$paise';
+    return '${isNegative ? '-' : ''}₹$formattedRupees$paise';
   }
 }
 
@@ -71,7 +71,7 @@ extension IndianCurrencyFormat on BigInt {
     }
 
     // Combine everything
-    return '₹${isNegative ? '-' : ''}$formattedRupees$paise';
+    return '${isNegative ? '-' : ''}₹$formattedRupees$paise';
   }
 }
 

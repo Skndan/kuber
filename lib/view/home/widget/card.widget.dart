@@ -6,7 +6,13 @@ import 'package:kuber/product/package/animated_flipper_counter.dart';
 /// Created by Balaji Malathi on 4/20/2025 at 11:30.
 class CardWidget extends StatefulWidget {
   final int funds, spentToday, dailyLimit;
-  const CardWidget({super.key, required this.funds, required this.spentToday, required this.dailyLimit});
+
+  const CardWidget({
+    super.key,
+    required this.funds,
+    required this.spentToday,
+    required this.dailyLimit,
+  });
 
   @override
   State<CardWidget> createState() => _CardWidgetState();
@@ -140,10 +146,15 @@ class _CardWidgetState extends State<CardWidget> {
   }
 }
 
-
 class BudgetWidget extends StatefulWidget {
   final int funds, spentToday, dailyLimit;
-  const BudgetWidget({super.key, required this.funds, required this.spentToday, required this.dailyLimit});
+
+  const BudgetWidget({
+    super.key,
+    required this.funds,
+    required this.spentToday,
+    required this.dailyLimit,
+  });
 
   @override
   State<BudgetWidget> createState() => _BudgetWidgetState();
@@ -173,8 +184,8 @@ class _BudgetWidgetState extends State<BudgetWidget> {
                     ),
                   ),
                   AnimatedFlipCounter(
-                    prefix: "₹",
-                    value: widget.funds,
+                    prefix: widget.funds < 0 ? "-₹" : '₹',
+                    value: widget.funds.round(),
                     duration: const Duration(milliseconds: 1000),
                     negativeSignDuration: const Duration(milliseconds: 1000),
                     textStyle: context.textTheme.headlineLarge?.copyWith(
@@ -212,8 +223,8 @@ class _BudgetWidgetState extends State<BudgetWidget> {
                           ),
                         ),
                         AnimatedFlipCounter(
-                          prefix: "₹",
-                          value: widget.spentToday,
+                          prefix: widget.spentToday < 0 ? "-₹" : '₹',
+                          value: widget.spentToday.abs(),
                           duration: const Duration(milliseconds: 1000),
                           negativeSignDuration: const Duration(
                             milliseconds: 1000,
@@ -252,8 +263,8 @@ class _BudgetWidgetState extends State<BudgetWidget> {
                           ),
                         ),
                         AnimatedFlipCounter(
-                          prefix: "₹",
-                          value: widget.dailyLimit,
+                          prefix: widget.dailyLimit < 0 ? "-₹" : '₹',
+                          value: widget.dailyLimit.abs(),
                           duration: const Duration(milliseconds: 1000),
                           negativeSignDuration: const Duration(
                             milliseconds: 1000,

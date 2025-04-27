@@ -74,6 +74,7 @@ flutter:
     - assets/image/
     - assets/svg/
     - assets/svg/bank/
+    - assets/svg/illustrations/
     - assets/model/
 
   fonts:
