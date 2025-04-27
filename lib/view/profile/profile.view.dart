@@ -68,6 +68,9 @@ class _ProfileViewState extends State<ProfileView> {
                   // const SizedBox(height: 16),
                   // Change Theme
                   ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     leading: Icon(
                       theme == AppThemes.dark
                           ? SolarIconsBold.moon
@@ -85,20 +88,26 @@ class _ProfileViewState extends State<ProfileView> {
                         model.changeTheme();
                       },
                     ),
+                    onTap: () {
+                      model.changeTheme();
+                    },
                   ),
+
                   // Notifications
+
+
 
                   // Budget
                   ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     leading: const Icon(SolarIconsBold.pieChart2),
                     title: Text(
                       'Budget',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
                     onTap: () {
