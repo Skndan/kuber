@@ -185,6 +185,10 @@ class MaterialTheme {
       filled: true,
       isDense: true,
       fillColor: colorScheme.surface,
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8.0),
+        borderSide: BorderSide(color: colorScheme.error, width: 1.0),
+      ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8.0),
         borderSide: BorderSide(color: colorScheme.primary, width: 2.0),
