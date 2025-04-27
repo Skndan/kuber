@@ -3340,10 +3340,528 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
   late final GeneratedColumn<int> userId = GeneratedColumn<int>(
     'user_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     $customConstraints: 'REFERENCES users(id)',
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 20,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plannedMeta = const VerificationMeta(
+    'planned',
+  );
+  @override
+  late final GeneratedColumn<double> planned = GeneratedColumn<double>(
+    'planned',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _periodMeta = const VerificationMeta('period');
+  @override
+  late final GeneratedColumn<String> period = GeneratedColumn<String>(
+    'period',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant("monthly"),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    isSynced,
+    createdAt,
+    updatedAt,
+    userId,
+    title,
+    planned,
+    period,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'budgets';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Budget> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('is_synced')) {
+      context.handle(
+        _isSyncedMeta,
+        isSynced.isAcceptableOrUnknown(data['is_synced']!, _isSyncedMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('planned')) {
+      context.handle(
+        _plannedMeta,
+        planned.isAcceptableOrUnknown(data['planned']!, _plannedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_plannedMeta);
+    }
+    if (data.containsKey('period')) {
+      context.handle(
+        _periodMeta,
+        period.isAcceptableOrUnknown(data['period']!, _periodMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Budget map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Budget(
+      id:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.int,
+            data['${effectivePrefix}id'],
+          )!,
+      isSynced:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.bool,
+            data['${effectivePrefix}is_synced'],
+          )!,
+      createdAt:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.dateTime,
+            data['${effectivePrefix}created_at'],
+          )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      ),
+      title:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}title'],
+          )!,
+      planned:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.double,
+            data['${effectivePrefix}planned'],
+          )!,
+      period:
+          attachedDatabase.typeMapping.read(
+            DriftSqlType.string,
+            data['${effectivePrefix}period'],
+          )!,
+    );
+  }
+
+  @override
+  $BudgetsTable createAlias(String alias) {
+    return $BudgetsTable(attachedDatabase, alias);
+  }
+}
+
+class Budget extends DataClass implements Insertable<Budget> {
+  final int id;
+  final bool isSynced;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final int? userId;
+  final String title;
+  final double planned;
+  final String period;
+  const Budget({
+    required this.id,
+    required this.isSynced,
+    required this.createdAt,
+    this.updatedAt,
+    this.userId,
+    required this.title,
+    required this.planned,
+    required this.period,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['is_synced'] = Variable<bool>(isSynced);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<int>(userId);
+    }
+    map['title'] = Variable<String>(title);
+    map['planned'] = Variable<double>(planned);
+    map['period'] = Variable<String>(period);
+    return map;
+  }
+
+  BudgetsCompanion toCompanion(bool nullToAbsent) {
+    return BudgetsCompanion(
+      id: Value(id),
+      isSynced: Value(isSynced),
+      createdAt: Value(createdAt),
+      updatedAt:
+          updatedAt == null && nullToAbsent
+              ? const Value.absent()
+              : Value(updatedAt),
+      userId:
+          userId == null && nullToAbsent ? const Value.absent() : Value(userId),
+      title: Value(title),
+      planned: Value(planned),
+      period: Value(period),
+    );
+  }
+
+  factory Budget.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Budget(
+      id: serializer.fromJson<int>(json['id']),
+      isSynced: serializer.fromJson<bool>(json['isSynced']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      userId: serializer.fromJson<int?>(json['userId']),
+      title: serializer.fromJson<String>(json['title']),
+      planned: serializer.fromJson<double>(json['planned']),
+      period: serializer.fromJson<String>(json['period']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'isSynced': serializer.toJson<bool>(isSynced),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'userId': serializer.toJson<int?>(userId),
+      'title': serializer.toJson<String>(title),
+      'planned': serializer.toJson<double>(planned),
+      'period': serializer.toJson<String>(period),
+    };
+  }
+
+  Budget copyWith({
+    int? id,
+    bool? isSynced,
+    DateTime? createdAt,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    Value<int?> userId = const Value.absent(),
+    String? title,
+    double? planned,
+    String? period,
+  }) => Budget(
+    id: id ?? this.id,
+    isSynced: isSynced ?? this.isSynced,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    userId: userId.present ? userId.value : this.userId,
+    title: title ?? this.title,
+    planned: planned ?? this.planned,
+    period: period ?? this.period,
+  );
+  Budget copyWithCompanion(BudgetsCompanion data) {
+    return Budget(
+      id: data.id.present ? data.id.value : this.id,
+      isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      title: data.title.present ? data.title.value : this.title,
+      planned: data.planned.present ? data.planned.value : this.planned,
+      period: data.period.present ? data.period.value : this.period,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Budget(')
+          ..write('id: $id, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('userId: $userId, ')
+          ..write('title: $title, ')
+          ..write('planned: $planned, ')
+          ..write('period: $period')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    isSynced,
+    createdAt,
+    updatedAt,
+    userId,
+    title,
+    planned,
+    period,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Budget &&
+          other.id == this.id &&
+          other.isSynced == this.isSynced &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.userId == this.userId &&
+          other.title == this.title &&
+          other.planned == this.planned &&
+          other.period == this.period);
+}
+
+class BudgetsCompanion extends UpdateCompanion<Budget> {
+  final Value<int> id;
+  final Value<bool> isSynced;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<int?> userId;
+  final Value<String> title;
+  final Value<double> planned;
+  final Value<String> period;
+  const BudgetsCompanion({
+    this.id = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.planned = const Value.absent(),
+    this.period = const Value.absent(),
+  });
+  BudgetsCompanion.insert({
+    this.id = const Value.absent(),
+    this.isSynced = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.userId = const Value.absent(),
+    required String title,
+    required double planned,
+    this.period = const Value.absent(),
+  }) : title = Value(title),
+       planned = Value(planned);
+  static Insertable<Budget> custom({
+    Expression<int>? id,
+    Expression<bool>? isSynced,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? userId,
+    Expression<String>? title,
+    Expression<double>? planned,
+    Expression<String>? period,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (isSynced != null) 'is_synced': isSynced,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (userId != null) 'user_id': userId,
+      if (title != null) 'title': title,
+      if (planned != null) 'planned': planned,
+      if (period != null) 'period': period,
+    });
+  }
+
+  BudgetsCompanion copyWith({
+    Value<int>? id,
+    Value<bool>? isSynced,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<int?>? userId,
+    Value<String>? title,
+    Value<double>? planned,
+    Value<String>? period,
+  }) {
+    return BudgetsCompanion(
+      id: id ?? this.id,
+      isSynced: isSynced ?? this.isSynced,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      userId: userId ?? this.userId,
+      title: title ?? this.title,
+      planned: planned ?? this.planned,
+      period: period ?? this.period,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (isSynced.present) {
+      map['is_synced'] = Variable<bool>(isSynced.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (planned.present) {
+      map['planned'] = Variable<double>(planned.value);
+    }
+    if (period.present) {
+      map['period'] = Variable<String>(period.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BudgetsCompanion(')
+          ..write('id: $id, ')
+          ..write('isSynced: $isSynced, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('userId: $userId, ')
+          ..write('title: $title, ')
+          ..write('planned: $planned, ')
+          ..write('period: $period')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UserBudgetsTable extends UserBudgets
+    with TableInfo<$UserBudgetsTable, UserBudget> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserBudgetsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _isSyncedMeta = const VerificationMeta(
+    'isSynced',
+  );
+  @override
+  late final GeneratedColumn<bool> isSynced = GeneratedColumn<bool>(
+    'is_synced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_synced" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'REFERENCES users(id)',
+  );
+  static const VerificationMeta _budgetIdMeta = const VerificationMeta(
+    'budgetId',
+  );
+  @override
+  late final GeneratedColumn<int> budgetId = GeneratedColumn<int>(
+    'budget_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'REFERENCES budgets(id)',
   );
   static const VerificationMeta _plannedMeta = const VerificationMeta(
     'planned',
@@ -3388,21 +3906,6 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _isRecurringMeta = const VerificationMeta(
-    'isRecurring',
-  );
-  @override
-  late final GeneratedColumn<bool> isRecurring = GeneratedColumn<bool>(
-    'is_recurring',
-    aliasedName,
-    false,
-    type: DriftSqlType.bool,
-    requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("is_recurring" IN (0, 1))',
-    ),
-    defaultValue: const Constant(false),
-  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3410,20 +3913,20 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
     createdAt,
     updatedAt,
     userId,
+    budgetId,
     planned,
     spent,
     startDate,
     endDate,
-    isRecurring,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'budgets';
+  static const String $name = 'user_budgets';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Budget> instance, {
+    Insertable<UserBudget> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -3454,8 +3957,12 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
         _userIdMeta,
         userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('budget_id')) {
+      context.handle(
+        _budgetIdMeta,
+        budgetId.isAcceptableOrUnknown(data['budget_id']!, _budgetIdMeta),
+      );
     }
     if (data.containsKey('planned')) {
       context.handle(
@@ -3487,24 +3994,15 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
     } else if (isInserting) {
       context.missing(_endDateMeta);
     }
-    if (data.containsKey('is_recurring')) {
-      context.handle(
-        _isRecurringMeta,
-        isRecurring.isAcceptableOrUnknown(
-          data['is_recurring']!,
-          _isRecurringMeta,
-        ),
-      );
-    }
     return context;
   }
 
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Budget map(Map<String, dynamic> data, {String? tablePrefix}) {
+  UserBudget map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Budget(
+    return UserBudget(
       id:
           attachedDatabase.typeMapping.read(
             DriftSqlType.int,
@@ -3524,11 +4022,14 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       ),
-      userId:
-          attachedDatabase.typeMapping.read(
-            DriftSqlType.int,
-            data['${effectivePrefix}user_id'],
-          )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      ),
+      budgetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}budget_id'],
+      ),
       planned:
           attachedDatabase.typeMapping.read(
             DriftSqlType.double,
@@ -3549,42 +4050,37 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
             DriftSqlType.dateTime,
             data['${effectivePrefix}end_date'],
           )!,
-      isRecurring:
-          attachedDatabase.typeMapping.read(
-            DriftSqlType.bool,
-            data['${effectivePrefix}is_recurring'],
-          )!,
     );
   }
 
   @override
-  $BudgetsTable createAlias(String alias) {
-    return $BudgetsTable(attachedDatabase, alias);
+  $UserBudgetsTable createAlias(String alias) {
+    return $UserBudgetsTable(attachedDatabase, alias);
   }
 }
 
-class Budget extends DataClass implements Insertable<Budget> {
+class UserBudget extends DataClass implements Insertable<UserBudget> {
   final int id;
   final bool isSynced;
   final DateTime createdAt;
   final DateTime? updatedAt;
-  final int userId;
+  final int? userId;
+  final int? budgetId;
   final double planned;
   final double spent;
   final DateTime startDate;
   final DateTime endDate;
-  final bool isRecurring;
-  const Budget({
+  const UserBudget({
     required this.id,
     required this.isSynced,
     required this.createdAt,
     this.updatedAt,
-    required this.userId,
+    this.userId,
+    this.budgetId,
     required this.planned,
     required this.spent,
     required this.startDate,
     required this.endDate,
-    required this.isRecurring,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3595,17 +4091,21 @@ class Budget extends DataClass implements Insertable<Budget> {
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
-    map['user_id'] = Variable<int>(userId);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<int>(userId);
+    }
+    if (!nullToAbsent || budgetId != null) {
+      map['budget_id'] = Variable<int>(budgetId);
+    }
     map['planned'] = Variable<double>(planned);
     map['spent'] = Variable<double>(spent);
     map['start_date'] = Variable<DateTime>(startDate);
     map['end_date'] = Variable<DateTime>(endDate);
-    map['is_recurring'] = Variable<bool>(isRecurring);
     return map;
   }
 
-  BudgetsCompanion toCompanion(bool nullToAbsent) {
-    return BudgetsCompanion(
+  UserBudgetsCompanion toCompanion(bool nullToAbsent) {
+    return UserBudgetsCompanion(
       id: Value(id),
       isSynced: Value(isSynced),
       createdAt: Value(createdAt),
@@ -3613,31 +4113,35 @@ class Budget extends DataClass implements Insertable<Budget> {
           updatedAt == null && nullToAbsent
               ? const Value.absent()
               : Value(updatedAt),
-      userId: Value(userId),
+      userId:
+          userId == null && nullToAbsent ? const Value.absent() : Value(userId),
+      budgetId:
+          budgetId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(budgetId),
       planned: Value(planned),
       spent: Value(spent),
       startDate: Value(startDate),
       endDate: Value(endDate),
-      isRecurring: Value(isRecurring),
     );
   }
 
-  factory Budget.fromJson(
+  factory UserBudget.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Budget(
+    return UserBudget(
       id: serializer.fromJson<int>(json['id']),
       isSynced: serializer.fromJson<bool>(json['isSynced']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
-      userId: serializer.fromJson<int>(json['userId']),
+      userId: serializer.fromJson<int?>(json['userId']),
+      budgetId: serializer.fromJson<int?>(json['budgetId']),
       planned: serializer.fromJson<double>(json['planned']),
       spent: serializer.fromJson<double>(json['spent']),
       startDate: serializer.fromJson<DateTime>(json['startDate']),
       endDate: serializer.fromJson<DateTime>(json['endDate']),
-      isRecurring: serializer.fromJson<bool>(json['isRecurring']),
     );
   }
   @override
@@ -3648,67 +4152,66 @@ class Budget extends DataClass implements Insertable<Budget> {
       'isSynced': serializer.toJson<bool>(isSynced),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
-      'userId': serializer.toJson<int>(userId),
+      'userId': serializer.toJson<int?>(userId),
+      'budgetId': serializer.toJson<int?>(budgetId),
       'planned': serializer.toJson<double>(planned),
       'spent': serializer.toJson<double>(spent),
       'startDate': serializer.toJson<DateTime>(startDate),
       'endDate': serializer.toJson<DateTime>(endDate),
-      'isRecurring': serializer.toJson<bool>(isRecurring),
     };
   }
 
-  Budget copyWith({
+  UserBudget copyWith({
     int? id,
     bool? isSynced,
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
-    int? userId,
+    Value<int?> userId = const Value.absent(),
+    Value<int?> budgetId = const Value.absent(),
     double? planned,
     double? spent,
     DateTime? startDate,
     DateTime? endDate,
-    bool? isRecurring,
-  }) => Budget(
+  }) => UserBudget(
     id: id ?? this.id,
     isSynced: isSynced ?? this.isSynced,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
-    userId: userId ?? this.userId,
+    userId: userId.present ? userId.value : this.userId,
+    budgetId: budgetId.present ? budgetId.value : this.budgetId,
     planned: planned ?? this.planned,
     spent: spent ?? this.spent,
     startDate: startDate ?? this.startDate,
     endDate: endDate ?? this.endDate,
-    isRecurring: isRecurring ?? this.isRecurring,
   );
-  Budget copyWithCompanion(BudgetsCompanion data) {
-    return Budget(
+  UserBudget copyWithCompanion(UserBudgetsCompanion data) {
+    return UserBudget(
       id: data.id.present ? data.id.value : this.id,
       isSynced: data.isSynced.present ? data.isSynced.value : this.isSynced,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       userId: data.userId.present ? data.userId.value : this.userId,
+      budgetId: data.budgetId.present ? data.budgetId.value : this.budgetId,
       planned: data.planned.present ? data.planned.value : this.planned,
       spent: data.spent.present ? data.spent.value : this.spent,
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
       endDate: data.endDate.present ? data.endDate.value : this.endDate,
-      isRecurring:
-          data.isRecurring.present ? data.isRecurring.value : this.isRecurring,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('Budget(')
+    return (StringBuffer('UserBudget(')
           ..write('id: $id, ')
           ..write('isSynced: $isSynced, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('userId: $userId, ')
+          ..write('budgetId: $budgetId, ')
           ..write('planned: $planned, ')
           ..write('spent: $spent, ')
           ..write('startDate: $startDate, ')
-          ..write('endDate: $endDate, ')
-          ..write('isRecurring: $isRecurring')
+          ..write('endDate: $endDate')
           ..write(')'))
         .toString();
   }
@@ -3720,77 +4223,76 @@ class Budget extends DataClass implements Insertable<Budget> {
     createdAt,
     updatedAt,
     userId,
+    budgetId,
     planned,
     spent,
     startDate,
     endDate,
-    isRecurring,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Budget &&
+      (other is UserBudget &&
           other.id == this.id &&
           other.isSynced == this.isSynced &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.userId == this.userId &&
+          other.budgetId == this.budgetId &&
           other.planned == this.planned &&
           other.spent == this.spent &&
           other.startDate == this.startDate &&
-          other.endDate == this.endDate &&
-          other.isRecurring == this.isRecurring);
+          other.endDate == this.endDate);
 }
 
-class BudgetsCompanion extends UpdateCompanion<Budget> {
+class UserBudgetsCompanion extends UpdateCompanion<UserBudget> {
   final Value<int> id;
   final Value<bool> isSynced;
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
-  final Value<int> userId;
+  final Value<int?> userId;
+  final Value<int?> budgetId;
   final Value<double> planned;
   final Value<double> spent;
   final Value<DateTime> startDate;
   final Value<DateTime> endDate;
-  final Value<bool> isRecurring;
-  const BudgetsCompanion({
+  const UserBudgetsCompanion({
     this.id = const Value.absent(),
     this.isSynced = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.userId = const Value.absent(),
+    this.budgetId = const Value.absent(),
     this.planned = const Value.absent(),
     this.spent = const Value.absent(),
     this.startDate = const Value.absent(),
     this.endDate = const Value.absent(),
-    this.isRecurring = const Value.absent(),
   });
-  BudgetsCompanion.insert({
+  UserBudgetsCompanion.insert({
     this.id = const Value.absent(),
     this.isSynced = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    required int userId,
+    this.userId = const Value.absent(),
+    this.budgetId = const Value.absent(),
     required double planned,
     this.spent = const Value.absent(),
     required DateTime startDate,
     required DateTime endDate,
-    this.isRecurring = const Value.absent(),
-  }) : userId = Value(userId),
-       planned = Value(planned),
+  }) : planned = Value(planned),
        startDate = Value(startDate),
        endDate = Value(endDate);
-  static Insertable<Budget> custom({
+  static Insertable<UserBudget> custom({
     Expression<int>? id,
     Expression<bool>? isSynced,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<int>? userId,
+    Expression<int>? budgetId,
     Expression<double>? planned,
     Expression<double>? spent,
     Expression<DateTime>? startDate,
     Expression<DateTime>? endDate,
-    Expression<bool>? isRecurring,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3798,37 +4300,37 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (userId != null) 'user_id': userId,
+      if (budgetId != null) 'budget_id': budgetId,
       if (planned != null) 'planned': planned,
       if (spent != null) 'spent': spent,
       if (startDate != null) 'start_date': startDate,
       if (endDate != null) 'end_date': endDate,
-      if (isRecurring != null) 'is_recurring': isRecurring,
     });
   }
 
-  BudgetsCompanion copyWith({
+  UserBudgetsCompanion copyWith({
     Value<int>? id,
     Value<bool>? isSynced,
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
-    Value<int>? userId,
+    Value<int?>? userId,
+    Value<int?>? budgetId,
     Value<double>? planned,
     Value<double>? spent,
     Value<DateTime>? startDate,
     Value<DateTime>? endDate,
-    Value<bool>? isRecurring,
   }) {
-    return BudgetsCompanion(
+    return UserBudgetsCompanion(
       id: id ?? this.id,
       isSynced: isSynced ?? this.isSynced,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       userId: userId ?? this.userId,
+      budgetId: budgetId ?? this.budgetId,
       planned: planned ?? this.planned,
       spent: spent ?? this.spent,
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
-      isRecurring: isRecurring ?? this.isRecurring,
     );
   }
 
@@ -3850,6 +4352,9 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     if (userId.present) {
       map['user_id'] = Variable<int>(userId.value);
     }
+    if (budgetId.present) {
+      map['budget_id'] = Variable<int>(budgetId.value);
+    }
     if (planned.present) {
       map['planned'] = Variable<double>(planned.value);
     }
@@ -3862,25 +4367,22 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     if (endDate.present) {
       map['end_date'] = Variable<DateTime>(endDate.value);
     }
-    if (isRecurring.present) {
-      map['is_recurring'] = Variable<bool>(isRecurring.value);
-    }
     return map;
   }
 
   @override
   String toString() {
-    return (StringBuffer('BudgetsCompanion(')
+    return (StringBuffer('UserBudgetsCompanion(')
           ..write('id: $id, ')
           ..write('isSynced: $isSynced, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('userId: $userId, ')
+          ..write('budgetId: $budgetId, ')
           ..write('planned: $planned, ')
           ..write('spent: $spent, ')
           ..write('startDate: $startDate, ')
-          ..write('endDate: $endDate, ')
-          ..write('isRecurring: $isRecurring')
+          ..write('endDate: $endDate')
           ..write(')'))
         .toString();
   }
@@ -3948,9 +4450,9 @@ class $CategoryBudgetsTable extends CategoryBudgets
   late final GeneratedColumn<int> userId = GeneratedColumn<int>(
     'user_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     $customConstraints: 'REFERENCES users(id)',
   );
   static const VerificationMeta _categoryIdMeta = const VerificationMeta(
@@ -3960,22 +4462,22 @@ class $CategoryBudgetsTable extends CategoryBudgets
   late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
     'category_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
     $customConstraints: 'REFERENCES category(id)',
   );
-  static const VerificationMeta _budgetIdMeta = const VerificationMeta(
-    'budgetId',
+  static const VerificationMeta _userBudgetIdMeta = const VerificationMeta(
+    'userBudgetId',
   );
   @override
-  late final GeneratedColumn<int> budgetId = GeneratedColumn<int>(
-    'budget_id',
+  late final GeneratedColumn<int> userBudgetId = GeneratedColumn<int>(
+    'user_budget_id',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
-    $customConstraints: 'REFERENCES budgets(id)',
+    requiredDuringInsert: false,
+    $customConstraints: 'REFERENCES user_budgets(id)',
   );
   static const VerificationMeta _plannedMeta = const VerificationMeta(
     'planned',
@@ -4007,7 +4509,7 @@ class $CategoryBudgetsTable extends CategoryBudgets
     updatedAt,
     userId,
     categoryId,
-    budgetId,
+    userBudgetId,
     planned,
     spent,
   ];
@@ -4049,24 +4551,21 @@ class $CategoryBudgetsTable extends CategoryBudgets
         _userIdMeta,
         userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_userIdMeta);
     }
     if (data.containsKey('category_id')) {
       context.handle(
         _categoryIdMeta,
         categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
       );
-    } else if (isInserting) {
-      context.missing(_categoryIdMeta);
     }
-    if (data.containsKey('budget_id')) {
+    if (data.containsKey('user_budget_id')) {
       context.handle(
-        _budgetIdMeta,
-        budgetId.isAcceptableOrUnknown(data['budget_id']!, _budgetIdMeta),
+        _userBudgetIdMeta,
+        userBudgetId.isAcceptableOrUnknown(
+          data['user_budget_id']!,
+          _userBudgetIdMeta,
+        ),
       );
-    } else if (isInserting) {
-      context.missing(_budgetIdMeta);
     }
     if (data.containsKey('planned')) {
       context.handle(
@@ -4108,21 +4607,18 @@ class $CategoryBudgetsTable extends CategoryBudgets
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       ),
-      userId:
-          attachedDatabase.typeMapping.read(
-            DriftSqlType.int,
-            data['${effectivePrefix}user_id'],
-          )!,
-      categoryId:
-          attachedDatabase.typeMapping.read(
-            DriftSqlType.int,
-            data['${effectivePrefix}category_id'],
-          )!,
-      budgetId:
-          attachedDatabase.typeMapping.read(
-            DriftSqlType.int,
-            data['${effectivePrefix}budget_id'],
-          )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_id'],
+      ),
+      userBudgetId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_budget_id'],
+      ),
       planned:
           attachedDatabase.typeMapping.read(
             DriftSqlType.double,
@@ -4147,9 +4643,9 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
   final bool isSynced;
   final DateTime createdAt;
   final DateTime? updatedAt;
-  final int userId;
-  final int categoryId;
-  final int budgetId;
+  final int? userId;
+  final int? categoryId;
+  final int? userBudgetId;
   final double planned;
   final double spent;
   const CategoryBudget({
@@ -4157,9 +4653,9 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
     required this.isSynced,
     required this.createdAt,
     this.updatedAt,
-    required this.userId,
-    required this.categoryId,
-    required this.budgetId,
+    this.userId,
+    this.categoryId,
+    this.userBudgetId,
     required this.planned,
     required this.spent,
   });
@@ -4172,9 +4668,15 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
-    map['user_id'] = Variable<int>(userId);
-    map['category_id'] = Variable<int>(categoryId);
-    map['budget_id'] = Variable<int>(budgetId);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<int>(userId);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<int>(categoryId);
+    }
+    if (!nullToAbsent || userBudgetId != null) {
+      map['user_budget_id'] = Variable<int>(userBudgetId);
+    }
     map['planned'] = Variable<double>(planned);
     map['spent'] = Variable<double>(spent);
     return map;
@@ -4189,9 +4691,16 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
           updatedAt == null && nullToAbsent
               ? const Value.absent()
               : Value(updatedAt),
-      userId: Value(userId),
-      categoryId: Value(categoryId),
-      budgetId: Value(budgetId),
+      userId:
+          userId == null && nullToAbsent ? const Value.absent() : Value(userId),
+      categoryId:
+          categoryId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(categoryId),
+      userBudgetId:
+          userBudgetId == null && nullToAbsent
+              ? const Value.absent()
+              : Value(userBudgetId),
       planned: Value(planned),
       spent: Value(spent),
     );
@@ -4207,9 +4716,9 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
       isSynced: serializer.fromJson<bool>(json['isSynced']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
-      userId: serializer.fromJson<int>(json['userId']),
-      categoryId: serializer.fromJson<int>(json['categoryId']),
-      budgetId: serializer.fromJson<int>(json['budgetId']),
+      userId: serializer.fromJson<int?>(json['userId']),
+      categoryId: serializer.fromJson<int?>(json['categoryId']),
+      userBudgetId: serializer.fromJson<int?>(json['userBudgetId']),
       planned: serializer.fromJson<double>(json['planned']),
       spent: serializer.fromJson<double>(json['spent']),
     );
@@ -4222,9 +4731,9 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
       'isSynced': serializer.toJson<bool>(isSynced),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
-      'userId': serializer.toJson<int>(userId),
-      'categoryId': serializer.toJson<int>(categoryId),
-      'budgetId': serializer.toJson<int>(budgetId),
+      'userId': serializer.toJson<int?>(userId),
+      'categoryId': serializer.toJson<int?>(categoryId),
+      'userBudgetId': serializer.toJson<int?>(userBudgetId),
       'planned': serializer.toJson<double>(planned),
       'spent': serializer.toJson<double>(spent),
     };
@@ -4235,9 +4744,9 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
     bool? isSynced,
     DateTime? createdAt,
     Value<DateTime?> updatedAt = const Value.absent(),
-    int? userId,
-    int? categoryId,
-    int? budgetId,
+    Value<int?> userId = const Value.absent(),
+    Value<int?> categoryId = const Value.absent(),
+    Value<int?> userBudgetId = const Value.absent(),
     double? planned,
     double? spent,
   }) => CategoryBudget(
@@ -4245,9 +4754,9 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
     isSynced: isSynced ?? this.isSynced,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
-    userId: userId ?? this.userId,
-    categoryId: categoryId ?? this.categoryId,
-    budgetId: budgetId ?? this.budgetId,
+    userId: userId.present ? userId.value : this.userId,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    userBudgetId: userBudgetId.present ? userBudgetId.value : this.userBudgetId,
     planned: planned ?? this.planned,
     spent: spent ?? this.spent,
   );
@@ -4260,7 +4769,10 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
       userId: data.userId.present ? data.userId.value : this.userId,
       categoryId:
           data.categoryId.present ? data.categoryId.value : this.categoryId,
-      budgetId: data.budgetId.present ? data.budgetId.value : this.budgetId,
+      userBudgetId:
+          data.userBudgetId.present
+              ? data.userBudgetId.value
+              : this.userBudgetId,
       planned: data.planned.present ? data.planned.value : this.planned,
       spent: data.spent.present ? data.spent.value : this.spent,
     );
@@ -4275,7 +4787,7 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
           ..write('updatedAt: $updatedAt, ')
           ..write('userId: $userId, ')
           ..write('categoryId: $categoryId, ')
-          ..write('budgetId: $budgetId, ')
+          ..write('userBudgetId: $userBudgetId, ')
           ..write('planned: $planned, ')
           ..write('spent: $spent')
           ..write(')'))
@@ -4290,7 +4802,7 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
     updatedAt,
     userId,
     categoryId,
-    budgetId,
+    userBudgetId,
     planned,
     spent,
   );
@@ -4304,7 +4816,7 @@ class CategoryBudget extends DataClass implements Insertable<CategoryBudget> {
           other.updatedAt == this.updatedAt &&
           other.userId == this.userId &&
           other.categoryId == this.categoryId &&
-          other.budgetId == this.budgetId &&
+          other.userBudgetId == this.userBudgetId &&
           other.planned == this.planned &&
           other.spent == this.spent);
 }
@@ -4314,9 +4826,9 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudget> {
   final Value<bool> isSynced;
   final Value<DateTime> createdAt;
   final Value<DateTime?> updatedAt;
-  final Value<int> userId;
-  final Value<int> categoryId;
-  final Value<int> budgetId;
+  final Value<int?> userId;
+  final Value<int?> categoryId;
+  final Value<int?> userBudgetId;
   final Value<double> planned;
   final Value<double> spent;
   const CategoryBudgetsCompanion({
@@ -4326,7 +4838,7 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudget> {
     this.updatedAt = const Value.absent(),
     this.userId = const Value.absent(),
     this.categoryId = const Value.absent(),
-    this.budgetId = const Value.absent(),
+    this.userBudgetId = const Value.absent(),
     this.planned = const Value.absent(),
     this.spent = const Value.absent(),
   });
@@ -4335,14 +4847,12 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudget> {
     this.isSynced = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
-    required int userId,
-    required int categoryId,
-    required int budgetId,
+    this.userId = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.userBudgetId = const Value.absent(),
     this.planned = const Value.absent(),
     this.spent = const Value.absent(),
-  }) : userId = Value(userId),
-       categoryId = Value(categoryId),
-       budgetId = Value(budgetId);
+  });
   static Insertable<CategoryBudget> custom({
     Expression<int>? id,
     Expression<bool>? isSynced,
@@ -4350,7 +4860,7 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudget> {
     Expression<DateTime>? updatedAt,
     Expression<int>? userId,
     Expression<int>? categoryId,
-    Expression<int>? budgetId,
+    Expression<int>? userBudgetId,
     Expression<double>? planned,
     Expression<double>? spent,
   }) {
@@ -4361,7 +4871,7 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudget> {
       if (updatedAt != null) 'updated_at': updatedAt,
       if (userId != null) 'user_id': userId,
       if (categoryId != null) 'category_id': categoryId,
-      if (budgetId != null) 'budget_id': budgetId,
+      if (userBudgetId != null) 'user_budget_id': userBudgetId,
       if (planned != null) 'planned': planned,
       if (spent != null) 'spent': spent,
     });
@@ -4372,9 +4882,9 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudget> {
     Value<bool>? isSynced,
     Value<DateTime>? createdAt,
     Value<DateTime?>? updatedAt,
-    Value<int>? userId,
-    Value<int>? categoryId,
-    Value<int>? budgetId,
+    Value<int?>? userId,
+    Value<int?>? categoryId,
+    Value<int?>? userBudgetId,
     Value<double>? planned,
     Value<double>? spent,
   }) {
@@ -4385,7 +4895,7 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudget> {
       updatedAt: updatedAt ?? this.updatedAt,
       userId: userId ?? this.userId,
       categoryId: categoryId ?? this.categoryId,
-      budgetId: budgetId ?? this.budgetId,
+      userBudgetId: userBudgetId ?? this.userBudgetId,
       planned: planned ?? this.planned,
       spent: spent ?? this.spent,
     );
@@ -4412,8 +4922,8 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudget> {
     if (categoryId.present) {
       map['category_id'] = Variable<int>(categoryId.value);
     }
-    if (budgetId.present) {
-      map['budget_id'] = Variable<int>(budgetId.value);
+    if (userBudgetId.present) {
+      map['user_budget_id'] = Variable<int>(userBudgetId.value);
     }
     if (planned.present) {
       map['planned'] = Variable<double>(planned.value);
@@ -4433,7 +4943,7 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudget> {
           ..write('updatedAt: $updatedAt, ')
           ..write('userId: $userId, ')
           ..write('categoryId: $categoryId, ')
-          ..write('budgetId: $budgetId, ')
+          ..write('userBudgetId: $userBudgetId, ')
           ..write('planned: $planned, ')
           ..write('spent: $spent')
           ..write(')'))
@@ -4450,6 +4960,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $AccountsTable accounts = $AccountsTable(this);
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $BudgetsTable budgets = $BudgetsTable(this);
+  late final $UserBudgetsTable userBudgets = $UserBudgetsTable(this);
   late final $CategoryBudgetsTable categoryBudgets = $CategoryBudgetsTable(
     this,
   );
@@ -4471,6 +4982,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     accounts,
     transactions,
     budgets,
+    userBudgets,
     categoryBudgets,
   ];
 }
@@ -4796,6 +5308,24 @@ final class $$UsersTableReferences
     );
   }
 
+  static MultiTypedResultKey<$UserBudgetsTable, List<UserBudget>>
+  _userBudgetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.userBudgets,
+    aliasName: $_aliasNameGenerator(db.users.id, db.userBudgets.userId),
+  );
+
+  $$UserBudgetsTableProcessedTableManager get userBudgetsRefs {
+    final manager = $$UserBudgetsTableTableManager(
+      $_db,
+      $_db.userBudgets,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_userBudgetsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$CategoryBudgetsTable, List<CategoryBudget>>
   _categoryBudgetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.categoryBudgets,
@@ -4979,6 +5509,31 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
           }) => $$BudgetsTableFilterComposer(
             $db: $db,
             $table: $db.budgets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> userBudgetsRefs(
+    Expression<bool> Function($$UserBudgetsTableFilterComposer f) f,
+  ) {
+    final $$UserBudgetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userBudgets,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserBudgetsTableFilterComposer(
+            $db: $db,
+            $table: $db.userBudgets,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -5242,6 +5797,31 @@ class $$UsersTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> userBudgetsRefs<T extends Object>(
+    Expression<T> Function($$UserBudgetsTableAnnotationComposer a) f,
+  ) {
+    final $$UserBudgetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.userBudgets,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UserBudgetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.userBudgets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> categoryBudgetsRefs<T extends Object>(
     Expression<T> Function($$CategoryBudgetsTableAnnotationComposer a) f,
   ) {
@@ -5286,6 +5866,7 @@ class $$UsersTableTableManager
             bool accountsRefs,
             bool transactionsRefs,
             bool budgetsRefs,
+            bool userBudgetsRefs,
             bool categoryBudgetsRefs,
           })
         > {
@@ -5371,6 +5952,7 @@ class $$UsersTableTableManager
             accountsRefs = false,
             transactionsRefs = false,
             budgetsRefs = false,
+            userBudgetsRefs = false,
             categoryBudgetsRefs = false,
           }) {
             return PrefetchHooks(
@@ -5380,6 +5962,7 @@ class $$UsersTableTableManager
                 if (accountsRefs) db.accounts,
                 if (transactionsRefs) db.transactions,
                 if (budgetsRefs) db.budgets,
+                if (userBudgetsRefs) db.userBudgets,
                 if (categoryBudgetsRefs) db.categoryBudgets,
               ],
               addJoins: null,
@@ -5450,6 +6033,23 @@ class $$UsersTableTableManager
                               referencedItems.where((e) => e.userId == item.id),
                       typedResults: items,
                     ),
+                  if (userBudgetsRefs)
+                    await $_getPrefetchedData<User, $UsersTable, UserBudget>(
+                      currentTable: table,
+                      referencedTable: $$UsersTableReferences
+                          ._userBudgetsRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).userBudgetsRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) =>
+                              referencedItems.where((e) => e.userId == item.id),
+                      typedResults: items,
+                    ),
                   if (categoryBudgetsRefs)
                     await $_getPrefetchedData<
                       User,
@@ -5496,6 +6096,7 @@ typedef $$UsersTableProcessedTableManager =
         bool accountsRefs,
         bool transactionsRefs,
         bool budgetsRefs,
+        bool userBudgetsRefs,
         bool categoryBudgetsRefs,
       })
     >;
@@ -7330,12 +7931,10 @@ typedef $$BudgetsTableCreateCompanionBuilder =
       Value<bool> isSynced,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
-      required int userId,
+      Value<int?> userId,
+      required String title,
       required double planned,
-      Value<double> spent,
-      required DateTime startDate,
-      required DateTime endDate,
-      Value<bool> isRecurring,
+      Value<String> period,
     });
 typedef $$BudgetsTableUpdateCompanionBuilder =
     BudgetsCompanion Function({
@@ -7343,12 +7942,10 @@ typedef $$BudgetsTableUpdateCompanionBuilder =
       Value<bool> isSynced,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
-      Value<int> userId,
+      Value<int?> userId,
+      Value<String> title,
       Value<double> planned,
-      Value<double> spent,
-      Value<DateTime> startDate,
-      Value<DateTime> endDate,
-      Value<bool> isRecurring,
+      Value<String> period,
     });
 
 final class $$BudgetsTableReferences
@@ -7359,9 +7956,9 @@ final class $$BudgetsTableReferences
     $_aliasNameGenerator(db.budgets.userId, db.users.id),
   );
 
-  $$UsersTableProcessedTableManager get userId {
-    final $_column = $_itemColumn<int>('user_id')!;
-
+  $$UsersTableProcessedTableManager? get userId {
+    final $_column = $_itemColumn<int>('user_id');
+    if ($_column == null) return null;
     final manager = $$UsersTableTableManager(
       $_db,
       $_db.users,
@@ -7373,21 +7970,19 @@ final class $$BudgetsTableReferences
     );
   }
 
-  static MultiTypedResultKey<$CategoryBudgetsTable, List<CategoryBudget>>
-  _categoryBudgetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.categoryBudgets,
-    aliasName: $_aliasNameGenerator(db.budgets.id, db.categoryBudgets.budgetId),
+  static MultiTypedResultKey<$UserBudgetsTable, List<UserBudget>>
+  _userBudgetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.userBudgets,
+    aliasName: $_aliasNameGenerator(db.budgets.id, db.userBudgets.budgetId),
   );
 
-  $$CategoryBudgetsTableProcessedTableManager get categoryBudgetsRefs {
-    final manager = $$CategoryBudgetsTableTableManager(
+  $$UserBudgetsTableProcessedTableManager get userBudgetsRefs {
+    final manager = $$UserBudgetsTableTableManager(
       $_db,
-      $_db.categoryBudgets,
+      $_db.userBudgets,
     ).filter((f) => f.budgetId.id.sqlEquals($_itemColumn<int>('id')!));
 
-    final cache = $_typedResult.readTableOrNull(
-      _categoryBudgetsRefsTable($_db),
-    );
+    final cache = $_typedResult.readTableOrNull(_userBudgetsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -7423,28 +8018,18 @@ class $$BudgetsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<double> get planned => $composableBuilder(
     column: $table.planned,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<double> get spent => $composableBuilder(
-    column: $table.spent,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get startDate => $composableBuilder(
-    column: $table.startDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get endDate => $composableBuilder(
-    column: $table.endDate,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<bool> get isRecurring => $composableBuilder(
-    column: $table.isRecurring,
+  ColumnFilters<String> get period => $composableBuilder(
+    column: $table.period,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7471,22 +8056,22 @@ class $$BudgetsTableFilterComposer
     return composer;
   }
 
-  Expression<bool> categoryBudgetsRefs(
-    Expression<bool> Function($$CategoryBudgetsTableFilterComposer f) f,
+  Expression<bool> userBudgetsRefs(
+    Expression<bool> Function($$UserBudgetsTableFilterComposer f) f,
   ) {
-    final $$CategoryBudgetsTableFilterComposer composer = $composerBuilder(
+    final $$UserBudgetsTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
-      referencedTable: $db.categoryBudgets,
+      referencedTable: $db.userBudgets,
       getReferencedColumn: (t) => t.budgetId,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$CategoryBudgetsTableFilterComposer(
+          }) => $$UserBudgetsTableFilterComposer(
             $db: $db,
-            $table: $db.categoryBudgets,
+            $table: $db.userBudgets,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7526,28 +8111,18 @@ class $$BudgetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get planned => $composableBuilder(
     column: $table.planned,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get spent => $composableBuilder(
-    column: $table.spent,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get startDate => $composableBuilder(
-    column: $table.startDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get endDate => $composableBuilder(
-    column: $table.endDate,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<bool> get isRecurring => $composableBuilder(
-    column: $table.isRecurring,
+  ColumnOrderings<String> get period => $composableBuilder(
+    column: $table.period,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7596,22 +8171,14 @@ class $$BudgetsTableAnnotationComposer
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
   GeneratedColumn<double> get planned =>
       $composableBuilder(column: $table.planned, builder: (column) => column);
 
-  GeneratedColumn<double> get spent =>
-      $composableBuilder(column: $table.spent, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get startDate =>
-      $composableBuilder(column: $table.startDate, builder: (column) => column);
-
-  GeneratedColumn<DateTime> get endDate =>
-      $composableBuilder(column: $table.endDate, builder: (column) => column);
-
-  GeneratedColumn<bool> get isRecurring => $composableBuilder(
-    column: $table.isRecurring,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get period =>
+      $composableBuilder(column: $table.period, builder: (column) => column);
 
   $$UsersTableAnnotationComposer get userId {
     final $$UsersTableAnnotationComposer composer = $composerBuilder(
@@ -7636,22 +8203,22 @@ class $$BudgetsTableAnnotationComposer
     return composer;
   }
 
-  Expression<T> categoryBudgetsRefs<T extends Object>(
-    Expression<T> Function($$CategoryBudgetsTableAnnotationComposer a) f,
+  Expression<T> userBudgetsRefs<T extends Object>(
+    Expression<T> Function($$UserBudgetsTableAnnotationComposer a) f,
   ) {
-    final $$CategoryBudgetsTableAnnotationComposer composer = $composerBuilder(
+    final $$UserBudgetsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
-      referencedTable: $db.categoryBudgets,
+      referencedTable: $db.userBudgets,
       getReferencedColumn: (t) => t.budgetId,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$CategoryBudgetsTableAnnotationComposer(
+          }) => $$UserBudgetsTableAnnotationComposer(
             $db: $db,
-            $table: $db.categoryBudgets,
+            $table: $db.userBudgets,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7675,7 +8242,7 @@ class $$BudgetsTableTableManager
           $$BudgetsTableUpdateCompanionBuilder,
           (Budget, $$BudgetsTableReferences),
           Budget,
-          PrefetchHooks Function({bool userId, bool categoryBudgetsRefs})
+          PrefetchHooks Function({bool userId, bool userBudgetsRefs})
         > {
   $$BudgetsTableTableManager(_$AppDatabase db, $BudgetsTable table)
     : super(
@@ -7694,23 +8261,19 @@ class $$BudgetsTableTableManager
                 Value<bool> isSynced = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                Value<int> userId = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
+                Value<String> title = const Value.absent(),
                 Value<double> planned = const Value.absent(),
-                Value<double> spent = const Value.absent(),
-                Value<DateTime> startDate = const Value.absent(),
-                Value<DateTime> endDate = const Value.absent(),
-                Value<bool> isRecurring = const Value.absent(),
+                Value<String> period = const Value.absent(),
               }) => BudgetsCompanion(
                 id: id,
                 isSynced: isSynced,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 userId: userId,
+                title: title,
                 planned: planned,
-                spent: spent,
-                startDate: startDate,
-                endDate: endDate,
-                isRecurring: isRecurring,
+                period: period,
               ),
           createCompanionCallback:
               ({
@@ -7718,23 +8281,19 @@ class $$BudgetsTableTableManager
                 Value<bool> isSynced = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                required int userId,
+                Value<int?> userId = const Value.absent(),
+                required String title,
                 required double planned,
-                Value<double> spent = const Value.absent(),
-                required DateTime startDate,
-                required DateTime endDate,
-                Value<bool> isRecurring = const Value.absent(),
+                Value<String> period = const Value.absent(),
               }) => BudgetsCompanion.insert(
                 id: id,
                 isSynced: isSynced,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 userId: userId,
+                title: title,
                 planned: planned,
-                spent: spent,
-                startDate: startDate,
-                endDate: endDate,
-                isRecurring: isRecurring,
+                period: period,
               ),
           withReferenceMapper:
               (p0) =>
@@ -7746,15 +8305,10 @@ class $$BudgetsTableTableManager
                         ),
                       )
                       .toList(),
-          prefetchHooksCallback: ({
-            userId = false,
-            categoryBudgetsRefs = false,
-          }) {
+          prefetchHooksCallback: ({userId = false, userBudgetsRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [
-                if (categoryBudgetsRefs) db.categoryBudgets,
-              ],
+              explicitlyWatchedTables: [if (userBudgetsRefs) db.userBudgets],
               addJoins: <
                 T extends TableManagerState<
                   dynamic,
@@ -7787,22 +8341,22 @@ class $$BudgetsTableTableManager
               },
               getPrefetchedDataCallback: (items) async {
                 return [
-                  if (categoryBudgetsRefs)
+                  if (userBudgetsRefs)
                     await $_getPrefetchedData<
                       Budget,
                       $BudgetsTable,
-                      CategoryBudget
+                      UserBudget
                     >(
                       currentTable: table,
                       referencedTable: $$BudgetsTableReferences
-                          ._categoryBudgetsRefsTable(db),
+                          ._userBudgetsRefsTable(db),
                       managerFromTypedResult:
                           (p0) =>
                               $$BudgetsTableReferences(
                                 db,
                                 table,
                                 p0,
-                              ).categoryBudgetsRefs,
+                              ).userBudgetsRefs,
                       referencedItemsForCurrentItem:
                           (item, referencedItems) => referencedItems.where(
                             (e) => e.budgetId == item.id,
@@ -7829,7 +8383,616 @@ typedef $$BudgetsTableProcessedTableManager =
       $$BudgetsTableUpdateCompanionBuilder,
       (Budget, $$BudgetsTableReferences),
       Budget,
-      PrefetchHooks Function({bool userId, bool categoryBudgetsRefs})
+      PrefetchHooks Function({bool userId, bool userBudgetsRefs})
+    >;
+typedef $$UserBudgetsTableCreateCompanionBuilder =
+    UserBudgetsCompanion Function({
+      Value<int> id,
+      Value<bool> isSynced,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<int?> userId,
+      Value<int?> budgetId,
+      required double planned,
+      Value<double> spent,
+      required DateTime startDate,
+      required DateTime endDate,
+    });
+typedef $$UserBudgetsTableUpdateCompanionBuilder =
+    UserBudgetsCompanion Function({
+      Value<int> id,
+      Value<bool> isSynced,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<int?> userId,
+      Value<int?> budgetId,
+      Value<double> planned,
+      Value<double> spent,
+      Value<DateTime> startDate,
+      Value<DateTime> endDate,
+    });
+
+final class $$UserBudgetsTableReferences
+    extends BaseReferences<_$AppDatabase, $UserBudgetsTable, UserBudget> {
+  $$UserBudgetsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsersTable _userIdTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.userBudgets.userId, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get userId {
+    final $_column = $_itemColumn<int>('user_id');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BudgetsTable _budgetIdTable(_$AppDatabase db) =>
+      db.budgets.createAlias(
+        $_aliasNameGenerator(db.userBudgets.budgetId, db.budgets.id),
+      );
+
+  $$BudgetsTableProcessedTableManager? get budgetId {
+    final $_column = $_itemColumn<int>('budget_id');
+    if ($_column == null) return null;
+    final manager = $$BudgetsTableTableManager(
+      $_db,
+      $_db.budgets,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_budgetIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$CategoryBudgetsTable, List<CategoryBudget>>
+  _categoryBudgetsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.categoryBudgets,
+    aliasName: $_aliasNameGenerator(
+      db.userBudgets.id,
+      db.categoryBudgets.userBudgetId,
+    ),
+  );
+
+  $$CategoryBudgetsTableProcessedTableManager get categoryBudgetsRefs {
+    final manager = $$CategoryBudgetsTableTableManager(
+      $_db,
+      $_db.categoryBudgets,
+    ).filter((f) => f.userBudgetId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _categoryBudgetsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$UserBudgetsTableFilterComposer
+    extends Composer<_$AppDatabase, $UserBudgetsTable> {
+  $$UserBudgetsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get planned => $composableBuilder(
+    column: $table.planned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get spent => $composableBuilder(
+    column: $table.spent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BudgetsTableFilterComposer get budgetId {
+    final $$BudgetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.budgetId,
+      referencedTable: $db.budgets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BudgetsTableFilterComposer(
+            $db: $db,
+            $table: $db.budgets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> categoryBudgetsRefs(
+    Expression<bool> Function($$CategoryBudgetsTableFilterComposer f) f,
+  ) {
+    final $$CategoryBudgetsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categoryBudgets,
+      getReferencedColumn: (t) => t.userBudgetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoryBudgetsTableFilterComposer(
+            $db: $db,
+            $table: $db.categoryBudgets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$UserBudgetsTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserBudgetsTable> {
+  $$UserBudgetsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSynced => $composableBuilder(
+    column: $table.isSynced,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get planned => $composableBuilder(
+    column: $table.planned,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get spent => $composableBuilder(
+    column: $table.spent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BudgetsTableOrderingComposer get budgetId {
+    final $$BudgetsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.budgetId,
+      referencedTable: $db.budgets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BudgetsTableOrderingComposer(
+            $db: $db,
+            $table: $db.budgets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$UserBudgetsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserBudgetsTable> {
+  $$UserBudgetsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSynced =>
+      $composableBuilder(column: $table.isSynced, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<double> get planned =>
+      $composableBuilder(column: $table.planned, builder: (column) => column);
+
+  GeneratedColumn<double> get spent =>
+      $composableBuilder(column: $table.spent, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endDate =>
+      $composableBuilder(column: $table.endDate, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BudgetsTableAnnotationComposer get budgetId {
+    final $$BudgetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.budgetId,
+      referencedTable: $db.budgets,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BudgetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.budgets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> categoryBudgetsRefs<T extends Object>(
+    Expression<T> Function($$CategoryBudgetsTableAnnotationComposer a) f,
+  ) {
+    final $$CategoryBudgetsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.categoryBudgets,
+      getReferencedColumn: (t) => t.userBudgetId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoryBudgetsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categoryBudgets,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$UserBudgetsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserBudgetsTable,
+          UserBudget,
+          $$UserBudgetsTableFilterComposer,
+          $$UserBudgetsTableOrderingComposer,
+          $$UserBudgetsTableAnnotationComposer,
+          $$UserBudgetsTableCreateCompanionBuilder,
+          $$UserBudgetsTableUpdateCompanionBuilder,
+          (UserBudget, $$UserBudgetsTableReferences),
+          UserBudget,
+          PrefetchHooks Function({
+            bool userId,
+            bool budgetId,
+            bool categoryBudgetsRefs,
+          })
+        > {
+  $$UserBudgetsTableTableManager(_$AppDatabase db, $UserBudgetsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer:
+              () => $$UserBudgetsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer:
+              () => $$UserBudgetsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer:
+              () =>
+                  $$UserBudgetsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
+                Value<int?> budgetId = const Value.absent(),
+                Value<double> planned = const Value.absent(),
+                Value<double> spent = const Value.absent(),
+                Value<DateTime> startDate = const Value.absent(),
+                Value<DateTime> endDate = const Value.absent(),
+              }) => UserBudgetsCompanion(
+                id: id,
+                isSynced: isSynced,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                userId: userId,
+                budgetId: budgetId,
+                planned: planned,
+                spent: spent,
+                startDate: startDate,
+                endDate: endDate,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<bool> isSynced = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
+                Value<int?> budgetId = const Value.absent(),
+                required double planned,
+                Value<double> spent = const Value.absent(),
+                required DateTime startDate,
+                required DateTime endDate,
+              }) => UserBudgetsCompanion.insert(
+                id: id,
+                isSynced: isSynced,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                userId: userId,
+                budgetId: budgetId,
+                planned: planned,
+                spent: spent,
+                startDate: startDate,
+                endDate: endDate,
+              ),
+          withReferenceMapper:
+              (p0) =>
+                  p0
+                      .map(
+                        (e) => (
+                          e.readTable(table),
+                          $$UserBudgetsTableReferences(db, table, e),
+                        ),
+                      )
+                      .toList(),
+          prefetchHooksCallback: ({
+            userId = false,
+            budgetId = false,
+            categoryBudgetsRefs = false,
+          }) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (categoryBudgetsRefs) db.categoryBudgets,
+              ],
+              addJoins: <
+                T extends TableManagerState<
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic,
+                  dynamic
+                >
+              >(state) {
+                if (userId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.userId,
+                            referencedTable: $$UserBudgetsTableReferences
+                                ._userIdTable(db),
+                            referencedColumn:
+                                $$UserBudgetsTableReferences
+                                    ._userIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+                if (budgetId) {
+                  state =
+                      state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.budgetId,
+                            referencedTable: $$UserBudgetsTableReferences
+                                ._budgetIdTable(db),
+                            referencedColumn:
+                                $$UserBudgetsTableReferences
+                                    ._budgetIdTable(db)
+                                    .id,
+                          )
+                          as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (categoryBudgetsRefs)
+                    await $_getPrefetchedData<
+                      UserBudget,
+                      $UserBudgetsTable,
+                      CategoryBudget
+                    >(
+                      currentTable: table,
+                      referencedTable: $$UserBudgetsTableReferences
+                          ._categoryBudgetsRefsTable(db),
+                      managerFromTypedResult:
+                          (p0) =>
+                              $$UserBudgetsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).categoryBudgetsRefs,
+                      referencedItemsForCurrentItem:
+                          (item, referencedItems) => referencedItems.where(
+                            (e) => e.userBudgetId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$UserBudgetsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserBudgetsTable,
+      UserBudget,
+      $$UserBudgetsTableFilterComposer,
+      $$UserBudgetsTableOrderingComposer,
+      $$UserBudgetsTableAnnotationComposer,
+      $$UserBudgetsTableCreateCompanionBuilder,
+      $$UserBudgetsTableUpdateCompanionBuilder,
+      (UserBudget, $$UserBudgetsTableReferences),
+      UserBudget,
+      PrefetchHooks Function({
+        bool userId,
+        bool budgetId,
+        bool categoryBudgetsRefs,
+      })
     >;
 typedef $$CategoryBudgetsTableCreateCompanionBuilder =
     CategoryBudgetsCompanion Function({
@@ -7837,9 +9000,9 @@ typedef $$CategoryBudgetsTableCreateCompanionBuilder =
       Value<bool> isSynced,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
-      required int userId,
-      required int categoryId,
-      required int budgetId,
+      Value<int?> userId,
+      Value<int?> categoryId,
+      Value<int?> userBudgetId,
       Value<double> planned,
       Value<double> spent,
     });
@@ -7849,9 +9012,9 @@ typedef $$CategoryBudgetsTableUpdateCompanionBuilder =
       Value<bool> isSynced,
       Value<DateTime> createdAt,
       Value<DateTime?> updatedAt,
-      Value<int> userId,
-      Value<int> categoryId,
-      Value<int> budgetId,
+      Value<int?> userId,
+      Value<int?> categoryId,
+      Value<int?> userBudgetId,
       Value<double> planned,
       Value<double> spent,
     });
@@ -7869,9 +9032,9 @@ final class $$CategoryBudgetsTableReferences
     $_aliasNameGenerator(db.categoryBudgets.userId, db.users.id),
   );
 
-  $$UsersTableProcessedTableManager get userId {
-    final $_column = $_itemColumn<int>('user_id')!;
-
+  $$UsersTableProcessedTableManager? get userId {
+    final $_column = $_itemColumn<int>('user_id');
+    if ($_column == null) return null;
     final manager = $$UsersTableTableManager(
       $_db,
       $_db.users,
@@ -7888,9 +9051,9 @@ final class $$CategoryBudgetsTableReferences
         $_aliasNameGenerator(db.categoryBudgets.categoryId, db.category.id),
       );
 
-  $$CategoryTableProcessedTableManager get categoryId {
-    final $_column = $_itemColumn<int>('category_id')!;
-
+  $$CategoryTableProcessedTableManager? get categoryId {
+    final $_column = $_itemColumn<int>('category_id');
+    if ($_column == null) return null;
     final manager = $$CategoryTableTableManager(
       $_db,
       $_db.category,
@@ -7902,19 +9065,22 @@ final class $$CategoryBudgetsTableReferences
     );
   }
 
-  static $BudgetsTable _budgetIdTable(_$AppDatabase db) =>
-      db.budgets.createAlias(
-        $_aliasNameGenerator(db.categoryBudgets.budgetId, db.budgets.id),
+  static $UserBudgetsTable _userBudgetIdTable(_$AppDatabase db) =>
+      db.userBudgets.createAlias(
+        $_aliasNameGenerator(
+          db.categoryBudgets.userBudgetId,
+          db.userBudgets.id,
+        ),
       );
 
-  $$BudgetsTableProcessedTableManager get budgetId {
-    final $_column = $_itemColumn<int>('budget_id')!;
-
-    final manager = $$BudgetsTableTableManager(
+  $$UserBudgetsTableProcessedTableManager? get userBudgetId {
+    final $_column = $_itemColumn<int>('user_budget_id');
+    if ($_column == null) return null;
+    final manager = $$UserBudgetsTableTableManager(
       $_db,
-      $_db.budgets,
+      $_db.userBudgets,
     ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_budgetIdTable($_db));
+    final item = $_typedResult.readTableOrNull(_userBudgetIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -8007,20 +9173,20 @@ class $$CategoryBudgetsTableFilterComposer
     return composer;
   }
 
-  $$BudgetsTableFilterComposer get budgetId {
-    final $$BudgetsTableFilterComposer composer = $composerBuilder(
+  $$UserBudgetsTableFilterComposer get userBudgetId {
+    final $$UserBudgetsTableFilterComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.budgetId,
-      referencedTable: $db.budgets,
+      getCurrentColumn: (t) => t.userBudgetId,
+      referencedTable: $db.userBudgets,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$BudgetsTableFilterComposer(
+          }) => $$UserBudgetsTableFilterComposer(
             $db: $db,
-            $table: $db.budgets,
+            $table: $db.userBudgets,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8116,20 +9282,20 @@ class $$CategoryBudgetsTableOrderingComposer
     return composer;
   }
 
-  $$BudgetsTableOrderingComposer get budgetId {
-    final $$BudgetsTableOrderingComposer composer = $composerBuilder(
+  $$UserBudgetsTableOrderingComposer get userBudgetId {
+    final $$UserBudgetsTableOrderingComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.budgetId,
-      referencedTable: $db.budgets,
+      getCurrentColumn: (t) => t.userBudgetId,
+      referencedTable: $db.userBudgets,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$BudgetsTableOrderingComposer(
+          }) => $$UserBudgetsTableOrderingComposer(
             $db: $db,
-            $table: $db.budgets,
+            $table: $db.userBudgets,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8213,20 +9379,20 @@ class $$CategoryBudgetsTableAnnotationComposer
     return composer;
   }
 
-  $$BudgetsTableAnnotationComposer get budgetId {
-    final $$BudgetsTableAnnotationComposer composer = $composerBuilder(
+  $$UserBudgetsTableAnnotationComposer get userBudgetId {
+    final $$UserBudgetsTableAnnotationComposer composer = $composerBuilder(
       composer: this,
-      getCurrentColumn: (t) => t.budgetId,
-      referencedTable: $db.budgets,
+      getCurrentColumn: (t) => t.userBudgetId,
+      referencedTable: $db.userBudgets,
       getReferencedColumn: (t) => t.id,
       builder:
           (
             joinBuilder, {
             $addJoinBuilderToRootComposer,
             $removeJoinBuilderFromRootComposer,
-          }) => $$BudgetsTableAnnotationComposer(
+          }) => $$UserBudgetsTableAnnotationComposer(
             $db: $db,
-            $table: $db.budgets,
+            $table: $db.userBudgets,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8250,7 +9416,11 @@ class $$CategoryBudgetsTableTableManager
           $$CategoryBudgetsTableUpdateCompanionBuilder,
           (CategoryBudget, $$CategoryBudgetsTableReferences),
           CategoryBudget,
-          PrefetchHooks Function({bool userId, bool categoryId, bool budgetId})
+          PrefetchHooks Function({
+            bool userId,
+            bool categoryId,
+            bool userBudgetId,
+          })
         > {
   $$CategoryBudgetsTableTableManager(
     _$AppDatabase db,
@@ -8278,9 +9448,9 @@ class $$CategoryBudgetsTableTableManager
                 Value<bool> isSynced = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                Value<int> userId = const Value.absent(),
-                Value<int> categoryId = const Value.absent(),
-                Value<int> budgetId = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
+                Value<int?> categoryId = const Value.absent(),
+                Value<int?> userBudgetId = const Value.absent(),
                 Value<double> planned = const Value.absent(),
                 Value<double> spent = const Value.absent(),
               }) => CategoryBudgetsCompanion(
@@ -8290,7 +9460,7 @@ class $$CategoryBudgetsTableTableManager
                 updatedAt: updatedAt,
                 userId: userId,
                 categoryId: categoryId,
-                budgetId: budgetId,
+                userBudgetId: userBudgetId,
                 planned: planned,
                 spent: spent,
               ),
@@ -8300,9 +9470,9 @@ class $$CategoryBudgetsTableTableManager
                 Value<bool> isSynced = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-                required int userId,
-                required int categoryId,
-                required int budgetId,
+                Value<int?> userId = const Value.absent(),
+                Value<int?> categoryId = const Value.absent(),
+                Value<int?> userBudgetId = const Value.absent(),
                 Value<double> planned = const Value.absent(),
                 Value<double> spent = const Value.absent(),
               }) => CategoryBudgetsCompanion.insert(
@@ -8312,7 +9482,7 @@ class $$CategoryBudgetsTableTableManager
                 updatedAt: updatedAt,
                 userId: userId,
                 categoryId: categoryId,
-                budgetId: budgetId,
+                userBudgetId: userBudgetId,
                 planned: planned,
                 spent: spent,
               ),
@@ -8329,7 +9499,7 @@ class $$CategoryBudgetsTableTableManager
           prefetchHooksCallback: ({
             userId = false,
             categoryId = false,
-            budgetId = false,
+            userBudgetId = false,
           }) {
             return PrefetchHooks(
               db: db,
@@ -8377,16 +9547,16 @@ class $$CategoryBudgetsTableTableManager
                           )
                           as T;
                 }
-                if (budgetId) {
+                if (userBudgetId) {
                   state =
                       state.withJoin(
                             currentTable: table,
-                            currentColumn: table.budgetId,
+                            currentColumn: table.userBudgetId,
                             referencedTable: $$CategoryBudgetsTableReferences
-                                ._budgetIdTable(db),
+                                ._userBudgetIdTable(db),
                             referencedColumn:
                                 $$CategoryBudgetsTableReferences
-                                    ._budgetIdTable(db)
+                                    ._userBudgetIdTable(db)
                                     .id,
                           )
                           as T;
@@ -8415,7 +9585,7 @@ typedef $$CategoryBudgetsTableProcessedTableManager =
       $$CategoryBudgetsTableUpdateCompanionBuilder,
       (CategoryBudget, $$CategoryBudgetsTableReferences),
       CategoryBudget,
-      PrefetchHooks Function({bool userId, bool categoryId, bool budgetId})
+      PrefetchHooks Function({bool userId, bool categoryId, bool userBudgetId})
     >;
 
 class $AppDatabaseManager {
@@ -8432,6 +9602,8 @@ class $AppDatabaseManager {
       $$TransactionsTableTableManager(_db, _db.transactions);
   $$BudgetsTableTableManager get budgets =>
       $$BudgetsTableTableManager(_db, _db.budgets);
+  $$UserBudgetsTableTableManager get userBudgets =>
+      $$UserBudgetsTableTableManager(_db, _db.userBudgets);
   $$CategoryBudgetsTableTableManager get categoryBudgets =>
       $$CategoryBudgetsTableTableManager(_db, _db.categoryBudgets);
 }
