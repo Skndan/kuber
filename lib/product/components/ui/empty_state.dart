@@ -32,8 +32,18 @@ class EmptyStateWidget extends StatelessWidget {
             asset.split('.').last == 'svg'
                 ? SvgPicture.asset(asset, width: context.width / ratio)
                 : Image.asset(asset, width: context.width / ratio),
-            Text(title, style: context.textTheme.titleLarge).pt(16),
-            Text(message, style: context.textTheme.bodyMedium?.copyWith(color: context.colors.onSurface.withOpacity(0.5))).pb(16),
+            Text(
+              title,
+              style: context.textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ).pt(16),
+            Text(
+              message,
+              style: context.textTheme.bodyMedium?.copyWith(
+                color: context.colors.onSurface.withOpacity(0.5),
+              ),
+              textAlign: TextAlign.center,
+            ).pb(16),
             action ?? const SizedBox.shrink(),
           ],
         ),
