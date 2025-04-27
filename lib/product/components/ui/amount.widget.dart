@@ -5,43 +5,35 @@ import 'package:kuber/core/extensions/context_extension.dart';
 
 class AmountWidget extends StatelessWidget {
   final String amountString;
-  final bool showCurrencySymbol;
+  final TextStyle? mainTextStyle;
+  final TextStyle? subTextStyle;
 
   const AmountWidget({
     super.key,
     required this.amountString,
-    this.showCurrencySymbol = true,
+    this.mainTextStyle,
+    this.subTextStyle,
   });
 
   @override
   Widget build(BuildContext context) {
-    final parsedAmount = amountString.replaceAll(RegExp(r'[^0-9.]'), '');
-    final parts = parsedAmount.split('.');
+    final parts = amountString.split('.');
     final hasDecimal = parts.length > 1;
-    final currencySymbol = amountString.replaceAll(RegExp(r'[0-9.]'), '');
+
+    TextStyle? mainTextStyle_ = mainTextStyle ?? context.textTheme.titleLarge;
+    TextStyle? subTextStyle_ = subTextStyle ?? context.textTheme.titleSmall;
 
     return RichText(
       text: TextSpan(
-        style: TextStyle(fontFamily: 'Roboto'),
         children: [
-          if (showCurrencySymbol && currencySymbol.isNotEmpty)
-            TextSpan(
-              text: currencySymbol,
-              style: context.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: context.colors.onSurface,
-              ),
-            ),
           TextSpan(
             text: parts[0],
-            style: context.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+            style: mainTextStyle_?.copyWith(fontWeight: FontWeight.w600),
           ),
           if (hasDecimal)
             TextSpan(
               text: '.${parts[1]}',
-              style: context.textTheme.titleSmall?.copyWith(
+              style: subTextStyle_?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: context.colors.onSurface.withOpacity(0.5),
               ),
