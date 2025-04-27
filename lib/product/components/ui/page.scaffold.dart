@@ -1,18 +1,19 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:kuber/core/extensions/context_extension.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 12:26.
 class PageScaffold extends StatefulWidget {
-  final Widget child;
-  final List<Widget>? actions;
   final String title;
+  final List<Widget>? actions;
+  final Widget child;
 
   const PageScaffold({
     super.key,
-    required this.child,
     required this.title,
     this.actions,
+    required this.child,
   });
 
   @override
@@ -59,6 +60,7 @@ class _PageScaffoldState extends State<PageScaffold>
             floating: true,
             pinned: true,
             actions: widget.actions,
+            backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
             flexibleSpace: FlexibleSpaceBar(
               collapseMode: CollapseMode.pin,
               centerTitle: false,
@@ -73,7 +75,13 @@ class _PageScaffoldState extends State<PageScaffold>
                     padding: EdgeInsets.symmetric(horizontal: value),
                     child: Text(
                       widget.title,
-                      style: TextStyle(fontWeight: FontWeight.w700),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.headlineMedium?.copyWith(
+                        letterSpacing: -1,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 24,
+                      )
                     ),
                   );
                 },
