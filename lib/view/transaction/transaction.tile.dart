@@ -5,6 +5,8 @@ import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/product/db/dao/transactions.dao.dart';
 import 'package:kuber/product/db/db.dart';
 
+import '../../product/components/ui/amount.widget.dart';
+
 /// Created by Balaji Malathi on 4/25/2025 at 22:34.
 class TransactionTile extends StatelessWidget {
   final TransactionWithDetails transaction;
@@ -67,12 +69,18 @@ class TransactionTile extends StatelessWidget {
       ),
       title: Text(title, style: context.textTheme.titleMedium),
       subtitle: Text(subtitle, style: context.textTheme.titleSmall),
-      trailing: Text(
-        transaction.transaction.amount.toAmount,
-        style: context.textTheme.titleLarge?.copyWith(
-          fontWeight: FontWeight.w600,
-        ),
+      trailing: AmountWidget(
+        amountString: '₹10.00',
       ),
+
+
+
+      // Text(
+      //   transaction.transaction.amount.toAmount,
+      //   style: context.textTheme.titleLarge?.copyWith(
+      //     fontWeight: FontWeight.w600,
+      //   ),
+      // ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       onTap: () {
         RouterService.instance.pushTo(
