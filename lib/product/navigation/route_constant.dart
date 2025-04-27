@@ -9,4 +9,5 @@ class Routes {
   static const profile = '/profile';
   static const transactionDetail = '/transaction/detail';
   static const budgetView = '/budget';
+  static const budgetForm = '/budget/form';
 }

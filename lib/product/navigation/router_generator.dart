@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kuber/view/budget/budget.form.dart';
 import 'package:kuber/view/budget/budget.view.dart';
 import 'package:kuber/view/profile/profile.view.dart';
 import 'package:kuber/view/splash.view.dart';
@@ -42,6 +43,8 @@ class RouterGenerator {
         );
       case Routes.budgetView:
         return navigate(BudgetView(), settings);
+      case Routes.budgetForm:
+        return navigate(BudgetForm(), settings);
       default:
         return MaterialPageRoute(
           builder: (context) => const NotFoundNavigationWidget(),
