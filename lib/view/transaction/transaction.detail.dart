@@ -41,21 +41,24 @@ class TransactionDetail extends StatelessWidget {
             children: [
               Column(
                 children: [
-                  Container(
-                    height: 100,
-                    width: 100,
-                    margin: EdgeInsets.only(top: 16),
-                    decoration: BoxDecoration(
-                      color: Color(categoryData.color).withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    padding: context.paddingHighAll,
-                    child: Center(
-                      child: Text(
-                        categoryData.icon,
-                        style: const TextStyle(
-                          fontSize: 48,
-                          fontWeight: FontWeight.bold,
+                  Hero(
+                    tag: tx.id.toString(),
+                    child: Container(
+                      height: 100,
+                      width: 100,
+                      margin: EdgeInsets.only(top: 16),
+                      decoration: BoxDecoration(
+                        color: Color(categoryData.color).withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      padding: context.paddingHighAll,
+                      child: Center(
+                        child: Text(
+                          categoryData.icon,
+                          style: const TextStyle(
+                            fontSize: 40,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),

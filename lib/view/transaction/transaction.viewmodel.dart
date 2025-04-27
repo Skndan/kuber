@@ -178,7 +178,7 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
 
       var dd = await db.transactionDao.insertTransaction(transaction);
 
-      await BudgetCalculationService(db).updateBudgetsAfterTransaction(dd);
+      await BudgetService.instance.updateBudgetsOnTransaction(dd);
     }
     Navigator.pop(context);
   }

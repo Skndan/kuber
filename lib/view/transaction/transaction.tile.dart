@@ -56,31 +56,25 @@ class TransactionTile extends StatelessWidget {
         .join(' • ');
 
     return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Color(transaction.category!.color).withOpacity(0.2),
-        ),
-        child: Text(
-          transaction.category?.icon ?? '',
-          style: context.textTheme.titleLarge,
+      leading: Hero(
+        tag: tx.id.toString(),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: Color(transaction.category!.color).withOpacity(0.2),
+          ),
+          child: Text(
+            transaction.category?.icon ?? '',
+            style: context.textTheme.titleLarge,
+          ),
         ),
       ),
       title: Text(title, style: context.textTheme.titleMedium),
       subtitle: Text(subtitle, style: context.textTheme.titleSmall),
       trailing: AmountWidget(
-        amountString: '₹10.00',
+        amountString: tx.amount.toAmount,
       ),
-
-
-
-      // Text(
-      //   transaction.transaction.amount.toAmount,
-      //   style: context.textTheme.titleLarge?.copyWith(
-      //     fontWeight: FontWeight.w600,
-      //   ),
-      // ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       onTap: () {
         RouterService.instance.pushTo(
