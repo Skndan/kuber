@@ -141,6 +141,7 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                   Colors.purple,
                 ],
                 onColorChanged: (Color color) {
+                  FocusManager.instance.primaryFocus?.unfocus();
                   setState(() => iconPickedColor = color);
                 },
                 // Optional: Customize size
@@ -164,6 +165,7 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                         setState(() {
                           iconPicked = icon;
                         });
+                        FocusManager.instance.primaryFocus?.unfocus();
                       },
                       child: Container(
                         decoration: BoxDecoration(
