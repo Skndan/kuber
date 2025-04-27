@@ -4,7 +4,7 @@ enum Pref {
   uid,
   authToken,
   refreshToken,
-  isFirstApp,
+  isLoggedIn,
   retryCount,
   switcher
 }

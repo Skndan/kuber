@@ -11,6 +11,7 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
 
   final List<OnboardingQuestion> questions = [
     OnboardingQuestion(
+      index: 0,
       question: "What best describes you?",
       options: [
         OnboardingOption("Student", "🎓"),
@@ -22,6 +23,7 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
       ],
     ),
     OnboardingQuestion(
+      index: 1,
       question: "What are your main financial goals?",
       options: [
         OnboardingOption("Track spending", "📊"),
@@ -33,29 +35,40 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
       isMultiSelect: true,
     ),
     OnboardingQuestion(
+      index: 2,
       question: "How often do you make UPI payments?",
       options: [
         OnboardingOption("Rarely", "💤"),
-        OnboardingOption("Sometimes", "🔁"),
         OnboardingOption("Frequently", "⚡"),
+        OnboardingOption("Sometimes", "🔁"),
       ],
     ),
     OnboardingQuestion(
+      index: 3,
       question: "What spending categories do you usually care about?",
       options: [
-        OnboardingOption("Groceries", "🛒"),
         OnboardingOption("Food & Dining", "🍽️"),
-        OnboardingOption("Travel", "✈️"),
+        OnboardingOption("Groceries", "🛒"),
+        OnboardingOption("Savings & MFs", "💰"),
+        OnboardingOption("EMI & Loans", "🧾️"),
+        OnboardingOption("Travel", "🚗️"),
+        OnboardingOption("Bills & Utilities", "💡️"),
+        OnboardingOption("Personal Care", "💅"),
         OnboardingOption("Entertainment", "🎬"),
         OnboardingOption("Healthcare", "🏥"),
-        OnboardingOption("Utilities", "🔌"),
+        OnboardingOption("Learning", "🎓"),
+        OnboardingOption("Pets", "🐶"),
         OnboardingOption("Others", "🧩"),
       ],
       isMultiSelect: true,
     ),
     OnboardingQuestion(
+      index: 4,
       question: "Do you want to receive daily reminders to log expenses?",
-      options: [OnboardingOption("Yes", "✅"), OnboardingOption("No", "❌")],
+      options: [
+        OnboardingOption("No", "❌"),
+        OnboardingOption("Yes", "✅")
+      ],
     ),
   ];
 

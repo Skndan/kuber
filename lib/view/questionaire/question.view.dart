@@ -42,7 +42,7 @@ class _QuestionViewState extends State<QuestionView> {
                   fontSize: 24,
                 ),
                 textAlign: TextAlign.center,
-              ).pb(8),
+              ).phv(16, 0).pb(8),
               Text(
                 question.isMultiSelect
                     ? "(🧠 You can select multiple options)"
@@ -51,8 +51,8 @@ class _QuestionViewState extends State<QuestionView> {
               // Options
               Expanded(
                 child: GridView.count(
-                  crossAxisCount: 2,
-                  childAspectRatio: 1.4,
+                  crossAxisCount: question.index == 3 ? 3 : 2,
+                  childAspectRatio: question.index == 3 ? 0.85 : 1.4,
                   crossAxisSpacing: 8,
                   mainAxisSpacing: 8,
                   padding: EdgeInsets.symmetric(horizontal: 16),
@@ -135,15 +135,24 @@ class _QuestionViewState extends State<QuestionView> {
                               if (model.currentStep ==
                                   model.questions.length - 1) {
                                 // Final step complete
-                                print("User responses: ${model.selectedAnswers}");
+                                print(
+                                  "User responses: ${model.selectedAnswers}",
+                                );
                                 // Navigate to dashboard or next screen
-                                final config =  model.configureDashboard(model.selectedAnswers);
+                                final config = model.configureDashboard(
+                                  model.selectedAnswers,
+                                );
 
                                 print("Persona: ${config.persona}");
                                 print("Widgets: ${config.dashboardWidgets}");
                                 print("Bottom Navs: ${config.bottomNavMenus}");
 
-                                Navigator.push(context, MaterialPageRoute(builder: (context) => HomeView()));
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => HomeView(),
+                                  ),
+                                );
                               } else {
                                 setState(() => model.currentStep++);
                               }

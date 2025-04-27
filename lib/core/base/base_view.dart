@@ -73,8 +73,9 @@ class BaseViewState<T extends BaseModel> extends State<BaseView<T>> {
 
   @override
   void dispose() {
-    super.dispose();
+    model.dispose();
     if (widget.onDispose != null) widget.onDispose?.call();
+    super.dispose();
   }
 
   @override

@@ -185,6 +185,10 @@ class MaterialTheme {
       filled: true,
       isDense: true,
       fillColor: colorScheme.surface,
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8.0),
+        borderSide: BorderSide(color: colorScheme.error, width: 1.0),
+      ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8.0),
         borderSide: BorderSide(color: colorScheme.primary, width: 2.0),
@@ -197,6 +201,10 @@ class MaterialTheme {
         borderRadius: BorderRadius.circular(8.0),
         borderSide: BorderSide(color: colorScheme.outline, width: 1.0),
       ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8.0),
+        borderSide: BorderSide(color: colorScheme.error, width: 1.0),
+      ),
       contentPadding: const EdgeInsets.symmetric(
         vertical: 10.0,
         horizontal: 8.0,
@@ -206,10 +214,90 @@ class MaterialTheme {
         fontWeight: FontWeight.w500,
       ),
     ),
+    textButtonTheme: TextButtonThemeData(
+      style: ButtonStyle(
+        shape: WidgetStateProperty.all(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        ),
+        minimumSize: WidgetStateProperty.all(const Size(double.infinity, 40)),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: ButtonStyle(
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.primaryContainer.withOpacity(0.5);
+          }
+          return colorScheme.primaryContainer;
+        }),
+
+        backgroundColor: WidgetStateProperty.all(colorScheme.surface),
+
+        side: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return BorderSide(
+              color: colorScheme.primaryContainer.withOpacity(0.3),
+              width: 1.5,
+            );
+          }
+          return BorderSide(color: colorScheme.primaryContainer, width: 1.5);
+        }),
+        shape: WidgetStateProperty.all(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        ),
+        padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
+        minimumSize: WidgetStateProperty.all(const Size(double.infinity, 40)),
+        textStyle: WidgetStateProperty.all(
+          TextStyle(
+            fontSize: 14,
+            fontFamily: "Gabarito",
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ButtonStyle(
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.primaryFixedDim.withOpacity(
+              0.5,
+            ); // default disabled text
+          }
+          return colorScheme.onPrimaryContainer;
+        }),
+
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.primaryContainer.withOpacity(
+              0.5,
+            ); // default disabled bg
+          }
+          return colorScheme.primaryContainer;
+        }),
+
+        shape: WidgetStateProperty.all(
+          const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(6)),
+          ),
+        ),
+        padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
+        minimumSize: WidgetStateProperty.all(
+          Size(double.infinity, 40), // full width, custom height
+        ),
+        textStyle: WidgetStateProperty.all(
+          TextStyle(
+            fontSize: 14,
+            fontFamily: "Gabarito",
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    ),
     appBarTheme: AppBarTheme(centerTitle: true),
     iconTheme: IconThemeData(color: colorScheme.primary),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: colorScheme.primary,
+      backgroundColor: colorScheme.primaryContainer,
     ),
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(

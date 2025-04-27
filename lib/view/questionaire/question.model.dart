@@ -1,11 +1,13 @@
 /// Created by Balaji Malathi on 4/19/2025 at 17:08.
 ///
 class OnboardingQuestion {
+  final int index;
   final String question;
   final List<OnboardingOption> options;
   final bool isMultiSelect;
 
   OnboardingQuestion({
+    required this.index,
     required this.question,
     required this.options,
     this.isMultiSelect = false,

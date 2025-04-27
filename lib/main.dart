@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/provider_list.dart';
@@ -10,35 +10,60 @@ import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/core/responsive/size_config.dart';
 import 'package:kuber/env/app_env.dart';
 import 'package:kuber/product/navigation/router_generator.dart';
+import 'package:kuber/product/service/notification.service.dart';
+import 'package:kuber/sync_worker.dart';
+import 'package:kuber/view/consent/consent.service.dart';
+import 'package:kuber/view/consent/sms.service.dart';
 import 'package:provider/provider.dart';
+import 'package:toastification/toastification.dart';
+import 'package:workmanager/workmanager.dart';
 
 import 'config/firebase_config.dart';
+import 'core/enums/pref.dart';
 import 'locator.dart';
 
 Future<void> main({AppEnvironment? appEnv}) async {
-
   WidgetsFlutterBinding.ensureInitialized();
-
-  debugPrint(appEnv?.appEnvType.toString());
-
-  // Firebase Initialization
-  await initFirebase(appEnv: appEnv);
-
-  //Setting up SharedPreferences
-  await LocalManager.preferencesInit();
 
   //Dependency Injection
   setupLocator();
 
+  // Consent Initializing
+  await ConsentService.instance.init();
+
+  // Setting up SharedPreferences
+  await LocalManager.preferencesInit();
+
+  await Workmanager().initialize(callbackDispatcher, isInDebugMode: true);
+
+  await Future.wait<dynamic>([
+    // Firebase Initialization
+    initFirebase(appEnv: appEnv),
+
+    // Initialize Awesome Notifications
+    NotificationService.instance.initialize(),
+
+    // Event listener for SMS
+    SMSService.instance.startSmsListener(),
+
+    // Workmanager to sync data
+    Workmanager().registerPeriodicTask(
+      'sync_sms_data',
+      'sync_sms_data_task',
+      frequency: Duration(minutes: 15),
+    ),
+  ]);
+
+
   // Firebase Crashlytics
-  FlutterError.onError = (errorDetails) {
-    FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-  };
-  // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
-  PlatformDispatcher.instance.onError = (error, stack) {
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    return true;
-  };
+  // FlutterError.onError = (errorDetails) {
+  //   FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+  // };
+  // // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
+  // PlatformDispatcher.instance.onError = (error, stack) {
+  //   FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+  //   return true;
+  // };
 
   ///runZonedGuarded used to captures errors and handle them gracefully and prevents the app from crashing
   runApp(const MarkApp());
@@ -48,15 +73,12 @@ Future<void> main({AppEnvironment? appEnv}) async {
   //     catchUnhandledExceptions(details.exception, details.stack);
   //   };
   // }, catchUnhandledExceptions);
-
 }
 
 void catchUnhandledExceptions(Object error, StackTrace? stack) {
   FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
   debugPrintStack(stackTrace: stack, label: error.toString());
 }
-
-
 
 /*
 
@@ -73,24 +95,37 @@ SizeConfig
 
 class MarkApp extends StatelessWidget {
   const MarkApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-        providers: [...ApplicationProvider.instance.dependItems],
-        child: LayoutBuilder(builder: (context, constraint) {
-          return OrientationBuilder(builder: (context, orientation) {
-            SizeConfig().init(constraint, orientation);
-            return MaterialApp(
-              // locale: context.locale,
-              // localizationsDelegates: context.localizationDelegates,
-              // supportedLocales: context.supportedLocales,
-              initialRoute: Routes.root,
-              onGenerateRoute: RouterGenerator.instance.generateRoute,
-              theme: Provider.of<ThemeNotifier>(context).currentTheme,
-              navigatorKey: RouterService.instance.navigatorKey,
-              debugShowCheckedModeBanner: kDebugMode,
-            );
-          });
-        }));
+      providers: [...ApplicationProvider.instance.dependItems],
+      child: LayoutBuilder(
+        builder: (context, constraint) {
+          return OrientationBuilder(
+            builder: (context, orientation) {
+              SizeConfig().init(constraint, orientation);
+              return ToastificationWrapper(
+                config: ToastificationConfig(alignment: Alignment.bottomCenter),
+                child: MaterialApp(
+                  title: "Kuber",
+                  // locale: context.locale,
+                  // localizationsDelegates: context.localizationDelegates,
+                  // supportedLocales: context.supportedLocales,
+                  initialRoute:
+                      LocalManager.instance.getBool(Pref.isLoggedIn)
+                          ? Routes.home
+                          : Routes.root,
+                  onGenerateRoute: RouterGenerator.instance.generateRoute,
+                  theme: Provider.of<ThemeNotifier>(context).currentTheme,
+                  navigatorKey: RouterService.instance.navigatorKey,
+                  debugShowCheckedModeBanner: kDebugMode,
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
   }
 }

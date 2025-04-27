@@ -1,18 +1,13 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_view.dart';
-import 'package:kuber/core/cache/local_manager.dart';
-import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
-import 'package:kuber/product/components/ui/avatar.dart';
+import 'package:kuber/product/components/ui/page.scaffold.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../core/enums/app_theme.dart';
-import '../../product/navigation/route_constant.dart';
 
 class NotificationSetting {
   final String title;
@@ -29,219 +24,100 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
-  bool _notificationsExpanded = false;
-  List<NotificationSetting> _notificationSettings = [
-    NotificationSetting(title: 'Push Notifications'),
-    NotificationSetting(title: 'Email Notifications'),
-    NotificationSetting(title: 'SMS Notifications'),
-    NotificationSetting(title: 'In-App Notifications'),
-  ];
-
-  static const _kBasePadding = 8.0;
-  static const kExpandedHeight = 140.0;
-
-  final ValueNotifier<double> _titlePaddingNotifier =
-      ValueNotifier(_kBasePadding);
-
-  final _scrollController = ScrollController();
-
-  double get _horizontalTitlePadding {
-    const kCollapsedPadding = 60.0;
-
-    if (_scrollController.hasClients) {
-      return min(
-          _kBasePadding + kCollapsedPadding,
-          _kBasePadding +
-              (kCollapsedPadding * _scrollController.offset) /
-                  (kExpandedHeight - kToolbarHeight));
-    }
-
-    return _kBasePadding > 68 ? _kBasePadding : 68;
-  }
-
   @override
   Widget build(BuildContext context) {
     var theme = context.watch<ThemeNotifier>().currentThemeEnum;
-    _scrollController.addListener(() {
-      _titlePaddingNotifier.value = _horizontalTitlePadding;
-    });
-
     return BaseView<ProfileViewModel>(
       onModelReady: (ProfileViewModel model) {
         model.setContext(context);
         model.init();
       },
-      builder: (context, model, child) => Scaffold(
-        // appBar: AppBar(
-        //   title: const Text('Settings'),
-        // ),
-        body: NestedScrollView(
-          controller: _scrollController,
-          headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
-            return [
-              SliverAppBar(
-                  expandedHeight: kExpandedHeight,
-                  floating: true,
-                  pinned: true,
-                  flexibleSpace: FlexibleSpaceBar(
-                    collapseMode: CollapseMode.pin,
-                    centerTitle: false,
-                    titlePadding:
-                        const EdgeInsets.symmetric(vertical: 16, horizontal: 0),
-                    title: ValueListenableBuilder<double>(
-                      valueListenable: _titlePaddingNotifier,
-                      builder: (context, value, child) {
-                        return Padding(
-                          padding: EdgeInsets.symmetric(horizontal: value),
-                          child: const Text(
-                            "Your Profile",
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        );
-                      },
+      builder:
+          (context, model, child) => Scaffold(
+            body: PageScaffold(
+              title: "Profile",
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  // Profile Card
+                  // Row(
+                  //   children: [
+                  //     Center(child: Avatar(image: '').phv(16, 0)),
+                  //     Column(
+                  //       crossAxisAlignment: CrossAxisAlignment.start,
+                  //       children: [
+                  //         Text(
+                  //           'displayName',
+                  //           style: Theme.of(context).textTheme.bodyLarge
+                  //               ?.copyWith(fontWeight: FontWeight.w500),
+                  //         ),
+                  //         Text(
+                  //           'email',
+                  //           style: Theme.of(
+                  //             context,
+                  //           ).textTheme.bodyMedium?.copyWith(
+                  //             color: Theme.of(
+                  //               context,
+                  //             ).colorScheme.onSurface.withOpacity(0.8),
+                  //           ),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ],
+                  // ),
+                  // const SizedBox(height: 16),
+                  // Change Theme
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                  )),
-            ];
-          },
-          body: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              // Profile Card
-              Row(
-                children: [
-                  Center(
-                      child: Avatar(
-                              image:
-
-                                      '')
-                          .phv(16, 0)),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('displayName',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyLarge
-                              ?.copyWith(fontWeight: FontWeight.w500)),
-                      Text('email',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurface
-                                      .withOpacity(0.8))),
-                    ],
-                  )
-                ],
-              ),
-              const SizedBox(height: 16),
-              // Change Theme
-              ListTile(
-                leading: Icon(theme == AppThemes.dark
-                    ? SolarIconsBold.moon
-                    : SolarIconsBold.sun),
-                title: Text(
-                    theme == AppThemes.dark ? 'Dark Mode' : 'Light Mode',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w500)),
-                trailing: Switch(
-                  value: theme == AppThemes.dark,
-                  onChanged: (bool value) {
-                    model.changeTheme();
-                  },
-                ),
-              ),
-              // Notifications
-              ExpansionTile(
-                leading: const Icon(SolarIconsBold.bell),
-                title: Text('Notifications',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w500)),
-                children: [
-                  for (var setting in _notificationSettings)
-                    SwitchListTile(
-                      title: Text(setting.title),
-                      value: setting.isEnabled,
+                    leading: Icon(
+                      theme == AppThemes.dark
+                          ? SolarIconsBold.moon
+                          : SolarIconsBold.sun,
+                    ),
+                    title: Text(
+                      theme == AppThemes.dark ? 'Dark Mode' : 'Light Mode',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Switch(
+                      value: theme == AppThemes.dark,
                       onChanged: (bool value) {
-                        setState(() {
-                          setting.isEnabled = value;
-                        });
+                        model.changeTheme();
                       },
                     ),
-                ],
-                onExpansionChanged: (bool expanded) {
-                  setState(() {
-                    _notificationsExpanded = expanded;
-                  });
-                },
-              ),
-
-              // Logout
-              ListTile(
-                leading: const Icon(SolarIconsBold.logout_2),
-                title: Text('Logout',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w500)),
-                onTap: () {
-                  // TODO: Implement logout functionality
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AlertDialog(
-                        title: const Text('Logout'),
-                        content: const Text('Are you sure you want to logout?'),
-                        actions: <Widget>[
-                          TextButton(
-                            child: const Text('Cancel'),
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                          ),
-                          TextButton(
-                            child: const Text('Logout'),
-                            onPressed: () {
-                              // TODO: Implement actual logout logic
-                              Navigator.of(context).pop();
-                              LocalManager.instance.clearAll();
-                              RouterService.instance.pushAndClear(Routes.root);
-                            },
-                          ),
-                        ],
-                      );
+                    onTap: () {
+                      model.changeTheme();
                     },
-                  );
-                },
-              ),
+                  ),
 
-              // Export Data
-              ListTile(
-                leading: const Icon(SolarIconsBold.export),
-                title: Text('Export Data',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyLarge
-                        ?.copyWith(fontWeight: FontWeight.w500)),
-                onTap: () {
-                  // TODO: Implement data export functionality
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Exporting data...')),
-                  );
-                },
+                  // Notifications
+
+
+
+                  // Budget
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: const Icon(SolarIconsBold.pieChart2),
+                    title: Text(
+                      'Budget',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      RouterService.instance.pushTo(Routes.budget);
+                    },
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
     );
   }
 }
