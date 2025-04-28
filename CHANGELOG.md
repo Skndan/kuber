@@ -1,5 +1,15 @@
 # Changelog
 
+### Version Number: Not specified
+- **GitHub Username:** balajimalathi
+- **Date:** Mon Apr 28, 2025
+
+#### Added
+- **New SVG Illustration:** Introduced a new SVG file (`goal.svg`) under `assets/svg/illustrations/`. This illustration is intended for visual enhancements in the Kuber application, which is an expense manager designed for Indian customers.
+- **DevTools Configuration File:** Added a new `devtools_options.yaml` file to store settings for Dart & Flutter DevTools. This file includes a description and a link to documentation for configuring extension enablement states.
+
+These additions aim to enhance the visual appeal and configuration flexibility of the Kuber application, contributing to an improved user experience and developer tool integration.
+
 ### Version 10.0.0  
 **GitHub Username:** balajimalathi  
 **Date:** Fri Apr 25, 2025  
