@@ -7,10 +7,10 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/amount.widget.dart';
 import 'package:kuber/view/budget/budget.viewmodel.dart';
-import 'package:kuber/view/budget/stack.widget.dart';
+import 'package:kuber/view/budget/widget/stack.widget.dart';
 import 'package:provider/provider.dart';
 
-import 'budget.service.dart';
+import '../budget.service.dart';
 
 /// Created by Balaji Malathi on 4/27/2025 at 16:19.
 class BudgetCard extends StatelessWidget {

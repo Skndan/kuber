@@ -9,8 +9,8 @@ import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/service/currency.service.dart';
 import 'package:kuber/view/budget/budget.viewmodel.dart';
 
-import '../../product/components/ui/spacing.dart';
-import '../../product/db/db.dart';
+import '../../../product/components/ui/spacing.dart';
+import '../../../product/db/db.dart';
 
 /// Created by Balaji Malathi on 4/26/2025 at 19:45.
 class BudgetForm extends StatefulWidget {

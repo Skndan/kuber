@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:kuber/view/budget/budget.form.dart';
-import 'package:kuber/view/budget/budget.view.dart';
+import 'package:kuber/view/budget/view/budget.form.dart';
+import 'package:kuber/view/budget/view/budget.view.dart';
 import 'package:kuber/view/profile/profile.view.dart';
 import 'package:kuber/view/splash.view.dart';
 import 'package:kuber/view/transaction/transaction.detail.dart';
