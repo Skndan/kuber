@@ -5,6 +5,31 @@
 - **Date:** Mon Apr 28, 2025
 
 #### Added
+- **Alert Column in Budgets:** Introduced an optional `alert` column in the `Budgets` table to allow users to set alerts for budget thresholds.
+- **BudgetCard Enhancements:** Added new features to the `BudgetCard` including a gradient border and a new layout to display budget details with categories.
+- **Category Selection:** Implemented a feature to select and manage categories within budgets, allowing users to allocate budget amounts to specific categories.
+- **Month Navigation Widget:** Added `BudgetMonthNavigator` to facilitate navigation between months in the budget view.
+- **Stack Widget:** Created a `WidgetStack` for displaying stacked category icons on budget cards.
+- **Enhanced Bottom Sheet:** Introduced a new bottom sheet for managing category budgets, featuring a draggable handle and scrollable content.
+- **SVG Illustration:** Added new SVG illustration (`goal.svg`) for enhanced visual representation in empty states.
+- **DevTools Configuration:** Added `devtools_options.yaml` for configuration of Dart & Flutter DevTools settings.
+
+#### Changed
+- **Database Schema:** Updated the database schema version from 14 to 15 to accommodate the new `alert` column in the budgets table.
+- **Budget Form:** Modified the `BudgetForm` to include a slider for setting alert percentages, enhancing user control over budget alerts.
+- **Budget Service Logic:** Refined the logic for retrieving and managing user budgets, including integration with category budgets for more comprehensive budget management.
+- **ViewModel Enhancements:** Updated `BudgetViewModel` to handle new features such as category selection and budget period management.
+
+#### Fixed
+- **General Code Improvements:** Various code refinements for improved readability and maintainability, ensuring a smoother user experience.
+
+This release introduces significant enhancements to budget management by allowing users to set alerts and allocate budgets to specific categories, along with UI improvements for a more engaging user experience.
+
+### Version 15.0.0
+- **GitHub Username:** balajimalathi
+- **Date:** Mon Apr 28, 2025
+
+#### Added
 - **Alert Column in Budgets:** Introduced an optional `alert` column to the `Budgets` table to allow users to set alerts for budget thresholds.
 - **BudgetCard Enhancements:** Added new features to the `BudgetCard` including a gradient border and a new layout to display budget details with categories.
 - **Category Selection:** Implemented a feature to select and manage categories within budgets, allowing users to allocate budget amounts to specific categories.
