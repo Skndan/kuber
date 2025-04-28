@@ -3379,6 +3379,15 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
     requiredDuringInsert: false,
     defaultValue: const Constant("monthly"),
   );
+  static const VerificationMeta _alertMeta = const VerificationMeta('alert');
+  @override
+  late final GeneratedColumn<int> alert = GeneratedColumn<int>(
+    'alert',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3389,6 +3398,7 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
     title,
     planned,
     period,
+    alert,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3451,6 +3461,12 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
         period.isAcceptableOrUnknown(data['period']!, _periodMeta),
       );
     }
+    if (data.containsKey('alert')) {
+      context.handle(
+        _alertMeta,
+        alert.isAcceptableOrUnknown(data['alert']!, _alertMeta),
+      );
+    }
     return context;
   }
 
@@ -3498,6 +3514,10 @@ class $BudgetsTable extends Budgets with TableInfo<$BudgetsTable, Budget> {
             DriftSqlType.string,
             data['${effectivePrefix}period'],
           )!,
+      alert: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}alert'],
+      ),
     );
   }
 
@@ -3516,6 +3536,7 @@ class Budget extends DataClass implements Insertable<Budget> {
   final String title;
   final double planned;
   final String period;
+  final int? alert;
   const Budget({
     required this.id,
     required this.isSynced,
@@ -3525,6 +3546,7 @@ class Budget extends DataClass implements Insertable<Budget> {
     required this.title,
     required this.planned,
     required this.period,
+    this.alert,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3541,6 +3563,9 @@ class Budget extends DataClass implements Insertable<Budget> {
     map['title'] = Variable<String>(title);
     map['planned'] = Variable<double>(planned);
     map['period'] = Variable<String>(period);
+    if (!nullToAbsent || alert != null) {
+      map['alert'] = Variable<int>(alert);
+    }
     return map;
   }
 
@@ -3558,6 +3583,8 @@ class Budget extends DataClass implements Insertable<Budget> {
       title: Value(title),
       planned: Value(planned),
       period: Value(period),
+      alert:
+          alert == null && nullToAbsent ? const Value.absent() : Value(alert),
     );
   }
 
@@ -3575,6 +3602,7 @@ class Budget extends DataClass implements Insertable<Budget> {
       title: serializer.fromJson<String>(json['title']),
       planned: serializer.fromJson<double>(json['planned']),
       period: serializer.fromJson<String>(json['period']),
+      alert: serializer.fromJson<int?>(json['alert']),
     );
   }
   @override
@@ -3589,6 +3617,7 @@ class Budget extends DataClass implements Insertable<Budget> {
       'title': serializer.toJson<String>(title),
       'planned': serializer.toJson<double>(planned),
       'period': serializer.toJson<String>(period),
+      'alert': serializer.toJson<int?>(alert),
     };
   }
 
@@ -3601,6 +3630,7 @@ class Budget extends DataClass implements Insertable<Budget> {
     String? title,
     double? planned,
     String? period,
+    Value<int?> alert = const Value.absent(),
   }) => Budget(
     id: id ?? this.id,
     isSynced: isSynced ?? this.isSynced,
@@ -3610,6 +3640,7 @@ class Budget extends DataClass implements Insertable<Budget> {
     title: title ?? this.title,
     planned: planned ?? this.planned,
     period: period ?? this.period,
+    alert: alert.present ? alert.value : this.alert,
   );
   Budget copyWithCompanion(BudgetsCompanion data) {
     return Budget(
@@ -3621,6 +3652,7 @@ class Budget extends DataClass implements Insertable<Budget> {
       title: data.title.present ? data.title.value : this.title,
       planned: data.planned.present ? data.planned.value : this.planned,
       period: data.period.present ? data.period.value : this.period,
+      alert: data.alert.present ? data.alert.value : this.alert,
     );
   }
 
@@ -3634,7 +3666,8 @@ class Budget extends DataClass implements Insertable<Budget> {
           ..write('userId: $userId, ')
           ..write('title: $title, ')
           ..write('planned: $planned, ')
-          ..write('period: $period')
+          ..write('period: $period, ')
+          ..write('alert: $alert')
           ..write(')'))
         .toString();
   }
@@ -3649,6 +3682,7 @@ class Budget extends DataClass implements Insertable<Budget> {
     title,
     planned,
     period,
+    alert,
   );
   @override
   bool operator ==(Object other) =>
@@ -3661,7 +3695,8 @@ class Budget extends DataClass implements Insertable<Budget> {
           other.userId == this.userId &&
           other.title == this.title &&
           other.planned == this.planned &&
-          other.period == this.period);
+          other.period == this.period &&
+          other.alert == this.alert);
 }
 
 class BudgetsCompanion extends UpdateCompanion<Budget> {
@@ -3673,6 +3708,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
   final Value<String> title;
   final Value<double> planned;
   final Value<String> period;
+  final Value<int?> alert;
   const BudgetsCompanion({
     this.id = const Value.absent(),
     this.isSynced = const Value.absent(),
@@ -3682,6 +3718,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     this.title = const Value.absent(),
     this.planned = const Value.absent(),
     this.period = const Value.absent(),
+    this.alert = const Value.absent(),
   });
   BudgetsCompanion.insert({
     this.id = const Value.absent(),
@@ -3692,6 +3729,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     required String title,
     required double planned,
     this.period = const Value.absent(),
+    this.alert = const Value.absent(),
   }) : title = Value(title),
        planned = Value(planned);
   static Insertable<Budget> custom({
@@ -3703,6 +3741,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     Expression<String>? title,
     Expression<double>? planned,
     Expression<String>? period,
+    Expression<int>? alert,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3713,6 +3752,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
       if (title != null) 'title': title,
       if (planned != null) 'planned': planned,
       if (period != null) 'period': period,
+      if (alert != null) 'alert': alert,
     });
   }
 
@@ -3725,6 +3765,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     Value<String>? title,
     Value<double>? planned,
     Value<String>? period,
+    Value<int?>? alert,
   }) {
     return BudgetsCompanion(
       id: id ?? this.id,
@@ -3735,6 +3776,7 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
       title: title ?? this.title,
       planned: planned ?? this.planned,
       period: period ?? this.period,
+      alert: alert ?? this.alert,
     );
   }
 
@@ -3765,6 +3807,9 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
     if (period.present) {
       map['period'] = Variable<String>(period.value);
     }
+    if (alert.present) {
+      map['alert'] = Variable<int>(alert.value);
+    }
     return map;
   }
 
@@ -3778,7 +3823,8 @@ class BudgetsCompanion extends UpdateCompanion<Budget> {
           ..write('userId: $userId, ')
           ..write('title: $title, ')
           ..write('planned: $planned, ')
-          ..write('period: $period')
+          ..write('period: $period, ')
+          ..write('alert: $alert')
           ..write(')'))
         .toString();
   }
@@ -7935,6 +7981,7 @@ typedef $$BudgetsTableCreateCompanionBuilder =
       required String title,
       required double planned,
       Value<String> period,
+      Value<int?> alert,
     });
 typedef $$BudgetsTableUpdateCompanionBuilder =
     BudgetsCompanion Function({
@@ -7946,6 +7993,7 @@ typedef $$BudgetsTableUpdateCompanionBuilder =
       Value<String> title,
       Value<double> planned,
       Value<String> period,
+      Value<int?> alert,
     });
 
 final class $$BudgetsTableReferences
@@ -8030,6 +8078,11 @@ class $$BudgetsTableFilterComposer
 
   ColumnFilters<String> get period => $composableBuilder(
     column: $table.period,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get alert => $composableBuilder(
+    column: $table.alert,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8126,6 +8179,11 @@ class $$BudgetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get alert => $composableBuilder(
+    column: $table.alert,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$UsersTableOrderingComposer get userId {
     final $$UsersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -8179,6 +8237,9 @@ class $$BudgetsTableAnnotationComposer
 
   GeneratedColumn<String> get period =>
       $composableBuilder(column: $table.period, builder: (column) => column);
+
+  GeneratedColumn<int> get alert =>
+      $composableBuilder(column: $table.alert, builder: (column) => column);
 
   $$UsersTableAnnotationComposer get userId {
     final $$UsersTableAnnotationComposer composer = $composerBuilder(
@@ -8265,6 +8326,7 @@ class $$BudgetsTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<double> planned = const Value.absent(),
                 Value<String> period = const Value.absent(),
+                Value<int?> alert = const Value.absent(),
               }) => BudgetsCompanion(
                 id: id,
                 isSynced: isSynced,
@@ -8274,6 +8336,7 @@ class $$BudgetsTableTableManager
                 title: title,
                 planned: planned,
                 period: period,
+                alert: alert,
               ),
           createCompanionCallback:
               ({
@@ -8285,6 +8348,7 @@ class $$BudgetsTableTableManager
                 required String title,
                 required double planned,
                 Value<String> period = const Value.absent(),
+                Value<int?> alert = const Value.absent(),
               }) => BudgetsCompanion.insert(
                 id: id,
                 isSynced: isSynced,
@@ -8294,6 +8358,7 @@ class $$BudgetsTableTableManager
                 title: title,
                 planned: planned,
                 period: period,
+                alert: alert,
               ),
           withReferenceMapper:
               (p0) =>

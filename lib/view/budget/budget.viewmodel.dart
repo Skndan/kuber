@@ -36,6 +36,14 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
 
   List<BudgetDetails> budgetList = [];
 
+  List<CategoryData> categoryList = [];
+
+  List<CategoryBudgetData> categoryBudgetDataList = [];
+
+  ValueNotifier<List<CategoryBudgetData>> selectedCategories = ValueNotifier(
+    [],
+  );
+
   List<PeriodItem> periodList = [
     PeriodItem(icon: '🌳', name: 'Yearly', value: 'yearly'),
     PeriodItem(icon: '🌷', name: 'Monthly', value: 'monthly'),
@@ -53,6 +61,7 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
     setState(ViewState.busy);
 
     budgetList = await BudgetService.instance.getAllUserBudgets(uid);
+    categoryList = await db.categoryDao.getAllCategory(uid);
 
     setState(ViewState.idle);
   }
@@ -88,7 +97,7 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
               userId: Value(uid),
               title: formVal["title"],
               planned: double.parse(formVal["planned"].toString()),
-              period: Value(formVal["period"]),
+              period: Value(formVal["period"] ?? 'monthly'),
             ),
           )
           .then((s) {
@@ -103,11 +112,146 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
     }
 
     await BudgetService.instance.setupUserBudgets(budgetId).then((s) {
+      Navigator.of(context).pop();
+    });
+  }
 
-    Navigator.of(context).pop();
+  PeriodItem getPeriod(Budget? budget) {
+    if (budget == null) {
+      return periodList.firstWhere((p) => p.value == 'monthly');
+    }
+
+    return periodList.firstWhere((p) => p.value == budget.period);
+  }
+
+  Future saveSelectedCategories(BudgetDetails budget) async {
+    var ub = budget.userBudget;
+
+    List<CategoryBudgetData> selectedCategories = this.selectedCategories.value;
+
+    List<CategoryBudget> existingCatBudgets =
+        await (db.select(db.categoryBudgets)
+          ..where((cb) => cb.userBudgetId.equals(ub.id))).get();
+
+    await db.transaction(() async {
+
+      for (var existing in existingCatBudgets) {
+        final stillSelected = selectedCategories.any(
+          (cat) => cat.categoryData.id == existing.categoryId,
+        );
+
+        if (!stillSelected) {
+          await (db.delete(db.categoryBudgets)
+            ..where((cb) => cb.id.equals(existing.id))).go();
+          return;
+        }
+      }
+
+      for (final catTemplate in selectedCategories) {
+        CategoryData cbd = catTemplate.categoryData;
+
+        // Check if category budget already exists for this userBudget
+        final existingCatBudget =
+            await (db.select(db.categoryBudgets)
+                  ..where((cb) => cb.userBudgetId.equals(ub.id))
+                  ..where((cb) => cb.categoryId.equals(cbd.id)))
+                .getSingleOrNull();
+
+        if (existingCatBudget != null) {
+          // Update existing
+          await (db.update(db.categoryBudgets)
+            ..where((cb) => cb.id.equals(existingCatBudget.id))).write(
+            CategoryBudgetsCompanion(planned: Value(catTemplate.budget)),
+          );
+        } else {
+          // Insert new
+          await db
+              .into(db.categoryBudgets)
+              .insert(
+                CategoryBudgetsCompanion.insert(
+                  userId: Value(uid),
+                  categoryId: Value(cbd.id),
+                  userBudgetId: Value(ub.id),
+                  planned: Value(catTemplate.budget),
+                ),
+              );
+        }
+      }
     });
 
+    //     var ub = budget.userBudget;
+    //     List<CategoryBudgetData> selectedCategories = this.selectedCategories.value;
+    //
+    // // First get all existing category budgets for this userBudget
+    //     final existingCatBudgets = await (db.select(db.categoryBudgets)
+    //       ..where((cb) => cb.userBudgetId.equals(ub.id)))
+    //         .get();
+    //
+    // // Process updates and deletions
+    //     await db.transaction(() async {
+    //       // 1. Delete category budgets that are no longer selected
+    //       for (final existing in existingCatBudgets) {
+    //         final stillSelected = selectedCategories.any(
+    //                 (cat) => cat.categoryData.id == existing.categoryId
+    //         );
+    //
+    //         if (!stillSelected) {
+    //           await (db.delete(db.categoryBudgets)
+    //             ..where((cb) => cb.id.equals(existing.id)))
+    //               .go();
+    //         }
+    //       }
+    //
+    //       // 2. Update or insert selected categories
+    //       for (final catTemplate in selectedCategories) {
+    //         CategoryData cbd = catTemplate.categoryData;
+    //         final existing = existingCatBudgets.firstWhere(
+    //               (cb) => cb.categoryId == cbd.id,
+    //         );
+    //
+    //         if (existing != null) {
+    //           // Update existing
+    //           await (db.update(db.categoryBudgets)
+    //             ..where((cb) => cb.id.equals(existing.id)))
+    //               .write(CategoryBudgetsCompanion(
+    //             planned: Value(catTemplate.budget),
+    //           ));
+    //         } else {
+    //           // Insert new
+    //           await db.into(db.categoryBudgets).insert(
+    //             CategoryBudgetsCompanion.insert(
+    //               userId: Value(uid),
+    //               categoryId: Value(cbd.id),
+    //               userBudgetId: Value(ub.id),
+    //               planned: Value(catTemplate.budget),
+    //             ),
+    //           );
+    //         }
+    //       }
+    //     });
   }
+
+  Future getCategoryWiseBudget(List<CategoryWiseBudget> list) async {
+    List<CategoryBudgetData> catBudget = [];
+
+    for (var item in list) {
+      catBudget.add(
+        CategoryBudgetData(
+          categoryData: item.category,
+          budget: item.categoryBudget.planned,
+        ),
+      );
+    }
+
+    selectedCategories.value = catBudget;
+  }
+}
+
+class CategoryBudgetData {
+  final CategoryData categoryData;
+  final double budget;
+
+  const CategoryBudgetData({required this.categoryData, required this.budget});
 }
 
 class PeriodItem {
@@ -120,4 +264,19 @@ class PeriodItem {
     required this.name,
     required this.value,
   });
+}
+
+extension CategoryBudgetListX on List<CategoryBudgetData> {
+  void updateBudgetForCategory({
+    required CategoryData category,
+    required double newBudget,
+  }) {
+    final index = indexWhere((cbd) => cbd.categoryData.id == category.id);
+    if (index != -1) {
+      this[index] = CategoryBudgetData(
+        categoryData: category,
+        budget: newBudget,
+      );
+    }
+  }
 }

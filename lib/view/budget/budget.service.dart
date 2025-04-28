@@ -112,27 +112,57 @@ class BudgetService {
   }
 
   // 2. Get all UserBudgets by userId
-  Future<List<BudgetDetails>> getAllUserBudgets(int userId) {
+  Future<List<BudgetDetails>> getAllUserBudgets(int userId) async {
     // return (db.select(db.userBudgets)
     //   ..where((tbl) => tbl.userId.equals(userId))).get();
     final now = DateTime.now();
 
-    return (db.select(db.userBudgets).join([
+    final budgetRows =
+        await (db.select(db.userBudgets).join([
+                innerJoin(
+                  db.budgets,
+                  db.budgets.id.equalsExp(db.userBudgets.budgetId),
+                ),
+              ])
+              ..where(db.userBudgets.userId.equals(userId))
+              ..where(db.userBudgets.startDate.isSmallerOrEqualValue(now))
+              ..where(db.userBudgets.endDate.isBiggerOrEqualValue(now)))
+            .map((row) {
+              return BudgetDetails(
+                userBudget: row.readTable(db.userBudgets),
+                budget: row.readTable(db.budgets),
+              );
+            })
+            .get();
+
+    // Then get all category budgets for these budgets
+    final List<BudgetDetails> results = [];
+
+    for (final budgetRow in budgetRows) {
+      final categoryBudgets =
+          await (db.select(db.categoryBudgets).join([
             innerJoin(
-              db.budgets,
-              db.budgets.id.equalsExp(db.userBudgets.budgetId),
+              db.category,
+              db.category.id.equalsExp(db.categoryBudgets.categoryId),
             ),
-          ])
-          ..where(db.userBudgets.userId.equals(userId))
-          ..where(db.userBudgets.startDate.isSmallerOrEqualValue(now))
-          ..where(db.userBudgets.endDate.isBiggerOrEqualValue(now)))
-        .map((row) {
-          return BudgetDetails(
-            userBudget: row.readTable(db.userBudgets),
-            budget: row.readTable(db.budgets),
-          );
-        })
-        .get();
+          ])..where(
+            db.categoryBudgets.userBudgetId.equals(budgetRow.userBudget.id),
+          )).map((row) {
+            return CategoryWiseBudget(
+              categoryBudget: row.readTable(db.categoryBudgets),
+              category: row.readTable(db.category),
+            );
+          }).get();
+
+      results.add(
+        BudgetDetails(
+          userBudget: budgetRow.userBudget,
+          budget: budgetRow.budget,
+          categoryBudget: categoryBudgets,
+        ),
+      );
+    }
+    return results;
   }
 
   // 3. Get all CategoryBudgets by userId
@@ -313,16 +343,17 @@ class BudgetService {
               ..where((ub) => ub.endDate.equals(endDate)))
             .getSingleOrNull();
 
-
-
     //
-    final transactions = await (db.select(db.transactions)
-      ..where((t) => t.createdAt.isBiggerOrEqualValue(startDate) & t.createdAt.isSmallerOrEqualValue(endDate))
-    ).get();
+    final transactions =
+        await (db.select(db.transactions)..where(
+          (t) =>
+              t.createdAt.isBiggerOrEqualValue(startDate) &
+              t.createdAt.isSmallerOrEqualValue(endDate),
+        )).get();
 
     double spentSofar = 0.0;
 
-    for(var tx in transactions) {
+    for (var tx in transactions) {
       spentSofar += tx.amount;
     }
 
@@ -330,12 +361,15 @@ class BudgetService {
 
     if (existingUserBudget != null) {
       // Update existing UserBudget
-      await (db.update(db.userBudgets)..where(
-        (ub) => ub.id.equals(existingUserBudget.id),
-      )).write(UserBudgetsCompanion(planned: Value(budget.planned), spent: Value(spentSofar)));
+      await (db.update(db.userBudgets)
+        ..where((ub) => ub.id.equals(existingUserBudget.id))).write(
+        UserBudgetsCompanion(
+          planned: Value(budget.planned),
+          spent: Value(spentSofar),
+        ),
+      );
 
       userBudgetId = existingUserBudget.id;
-
     } else {
       // Insert new UserBudget
       userBudgetId = await db
@@ -388,6 +422,14 @@ class BudgetService {
 class BudgetDetails {
   final UserBudget userBudget;
   final Budget? budget;
+  final List<CategoryWiseBudget>? categoryBudget;
 
-  BudgetDetails({required this.userBudget, this.budget});
+  BudgetDetails({required this.userBudget, this.categoryBudget, this.budget});
+}
+
+class CategoryWiseBudget {
+  final CategoryBudget categoryBudget;
+  final CategoryData category;
+
+  CategoryWiseBudget({required this.categoryBudget, required this.category});
 }

@@ -13,4 +13,6 @@ class Budgets extends Table with BaseEntity {
   RealColumn get planned => real()(); // Total planned budget
 
   TextColumn get period => text().withDefault(const Constant("monthly"))(); // daily, weekly, monthly, yearly
+
+  IntColumn get alert => integer().nullable()();
 }

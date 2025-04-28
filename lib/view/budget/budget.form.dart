@@ -23,6 +23,8 @@ class BudgetForm extends StatefulWidget {
 
 class _BudgetFormState extends State<BudgetForm> {
   String amountInWords = '';
+  double _currentSliderPrimaryValue = 0.2;
+  double _currentSliderSecondaryValue = 0.5;
 
   @override
   void initState() {
@@ -45,9 +47,14 @@ class _BudgetFormState extends State<BudgetForm> {
             ),
             body: FormBuilder(
               key: model.formKey,
-              initialValue: widget.budget == null ? {} : {
-                ...widget.budget!.toJson(), 'planned': widget.budget?.planned.toString() ?? 0
-              },
+              initialValue:
+                  widget.budget == null
+                      ? {}
+                      : {
+                        ...widget.budget!.toJson(),
+                        'planned': widget.budget?.planned.toString() ?? 0,
+                        'alert': widget.budget?.alert?.toDouble() ?? 0.5,
+                      },
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,6 +206,43 @@ class _BudgetFormState extends State<BudgetForm> {
                       ],
                     ),
 
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Alert').pb(4).phv(16, 0),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: context.colors.onPrimaryFixed,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: FormBuilderField<double>(
+                            name: 'alert',
+                            builder: (FormFieldState field) {
+                              return Row(
+                                children: [
+                                  Expanded(
+                                    child: Slider(
+                                      value: field.value ?? 0.5,
+                                      onChanged: (double value) {
+                                        field.didChange(value);
+                                      },
+                                    ),
+                                  ),
+                                  Text("${((field.value ?? 0.5) * 100).round().toString()}%", style: context.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)).pr(16),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                        Text(
+                          'Receive alert when it reaches a certain limit',
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: context.colors.onSurface.withOpacity(0.5),
+                          ),
+                        ).phv(16, 0).pt(4),
+                      ],
+                    ),
+
                     ElevatedButton(
                       onPressed: () async {
                         if (model.formKey.currentState?.saveAndValidate() ??
@@ -220,7 +264,7 @@ class _BudgetFormState extends State<BudgetForm> {
                             ? 'Create Budget'
                             : 'Update Budget',
                       ),
-                    ).pa(16),
+                    ).phv(16, 0).pb(16),
                   ].divide(Spacing.vertical(16)),
                 ),
               ),

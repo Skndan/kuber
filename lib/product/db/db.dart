@@ -29,7 +29,7 @@ class AppDatabase extends _$AppDatabase {
   static final AppDatabase instance = AppDatabase._internal();
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -37,10 +37,16 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
     },
     onUpgrade: (m, from, to) async {
+
+      if(from < 14) {
+        await m.addColumn(budgets, budgets.alert);
+      } else {
+
       for (final table in allTables) {
         await m.deleteTable(table.actualTableName);
       }
       await m.createAll();
+      }
     },
   );
 }
