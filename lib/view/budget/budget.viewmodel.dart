@@ -5,6 +5,7 @@ import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:toastification/toastification.dart';
 
+import 'budget.model.dart';
 import 'budget.service.dart';
 
 /// Created by Balaji Malathi on 4/26/2025 at 21:12.
@@ -44,12 +45,14 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
     [],
   );
 
-  List<PeriodItem> periodList = [
-    PeriodItem(icon: '🌳', name: 'Yearly', value: 'yearly'),
-    PeriodItem(icon: '🌷', name: 'Monthly', value: 'monthly'),
-    PeriodItem(icon: '🍃', name: 'Weekly', value: 'weekly'),
-    PeriodItem(icon: '🌱', name: 'Daily', value: 'daily'),
-  ];
+  DateTime _selectedDateTime = DateTime.now();
+
+  DateTime get selectedDateTime => _selectedDateTime;
+
+  set selectedDateTime(DateTime value) {
+    _selectedDateTime = value;
+    notifyListeners();
+  }
 
   //endregion
   @override
@@ -57,10 +60,13 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
     uid = int.parse(localManager.getString(Pref.uid));
   }
 
-  Future getBudget() async {
+  Future getBudget(DateTime? datetime) async {
     setState(ViewState.busy);
 
-    budgetList = await BudgetService.instance.getAllUserBudgets(uid);
+    budgetList.clear();
+
+    budgetList = await BudgetService.instance.getAllUserBudgets(datetime, uid);
+
     categoryList = await db.categoryDao.getAllCategory(uid);
 
     setState(ViewState.idle);
@@ -134,7 +140,6 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
           ..where((cb) => cb.userBudgetId.equals(ub.id))).get();
 
     await db.transaction(() async {
-
       for (var existing in existingCatBudgets) {
         final stillSelected = selectedCategories.any(
           (cat) => cat.categoryData.id == existing.categoryId,
@@ -178,57 +183,6 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
         }
       }
     });
-
-    //     var ub = budget.userBudget;
-    //     List<CategoryBudgetData> selectedCategories = this.selectedCategories.value;
-    //
-    // // First get all existing category budgets for this userBudget
-    //     final existingCatBudgets = await (db.select(db.categoryBudgets)
-    //       ..where((cb) => cb.userBudgetId.equals(ub.id)))
-    //         .get();
-    //
-    // // Process updates and deletions
-    //     await db.transaction(() async {
-    //       // 1. Delete category budgets that are no longer selected
-    //       for (final existing in existingCatBudgets) {
-    //         final stillSelected = selectedCategories.any(
-    //                 (cat) => cat.categoryData.id == existing.categoryId
-    //         );
-    //
-    //         if (!stillSelected) {
-    //           await (db.delete(db.categoryBudgets)
-    //             ..where((cb) => cb.id.equals(existing.id)))
-    //               .go();
-    //         }
-    //       }
-    //
-    //       // 2. Update or insert selected categories
-    //       for (final catTemplate in selectedCategories) {
-    //         CategoryData cbd = catTemplate.categoryData;
-    //         final existing = existingCatBudgets.firstWhere(
-    //               (cb) => cb.categoryId == cbd.id,
-    //         );
-    //
-    //         if (existing != null) {
-    //           // Update existing
-    //           await (db.update(db.categoryBudgets)
-    //             ..where((cb) => cb.id.equals(existing.id)))
-    //               .write(CategoryBudgetsCompanion(
-    //             planned: Value(catTemplate.budget),
-    //           ));
-    //         } else {
-    //           // Insert new
-    //           await db.into(db.categoryBudgets).insert(
-    //             CategoryBudgetsCompanion.insert(
-    //               userId: Value(uid),
-    //               categoryId: Value(cbd.id),
-    //               userBudgetId: Value(ub.id),
-    //               planned: Value(catTemplate.budget),
-    //             ),
-    //           );
-    //         }
-    //       }
-    //     });
   }
 
   Future getCategoryWiseBudget(List<CategoryWiseBudget> list) async {
@@ -252,18 +206,6 @@ class CategoryBudgetData {
   final double budget;
 
   const CategoryBudgetData({required this.categoryData, required this.budget});
-}
-
-class PeriodItem {
-  final String icon;
-  final String name;
-  final String value;
-
-  const PeriodItem({
-    required this.icon,
-    required this.name,
-    required this.value,
-  });
 }
 
 extension CategoryBudgetListX on List<CategoryBudgetData> {

@@ -11,6 +11,7 @@ import 'package:kuber/view/budget/budget.viewmodel.dart';
 
 import '../../../product/components/ui/spacing.dart';
 import '../../../product/db/db.dart';
+import '../budget.model.dart';
 
 /// Created by Balaji Malathi on 4/26/2025 at 19:45.
 class BudgetForm extends StatefulWidget {
@@ -130,7 +131,7 @@ class _BudgetFormState extends State<BudgetForm> {
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Column(
-                                children: model.periodList
+                                children: periodList
                                     .map(
                                       (a) => InkWell(
                                         borderRadius: BorderRadius.circular(16),

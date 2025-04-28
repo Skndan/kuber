@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kuber/view/budget/view/budget.detail.view.dart';
 import 'package:kuber/view/budget/view/budget.form.dart';
 import 'package:kuber/view/budget/view/budget.view.dart';
 import 'package:kuber/view/profile/profile.view.dart';
@@ -41,6 +42,8 @@ class RouterGenerator {
           TransactionDetail(transaction: args["transaction"]),
           settings,
         );
+      case Routes.budgetDetail:
+        return navigate(BudgetDetail(budget: args["budget"]), settings);
       case Routes.budgetView:
         return navigate(BudgetView(), settings);
       case Routes.budgetForm:

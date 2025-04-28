@@ -112,10 +112,11 @@ class BudgetService {
   }
 
   // 2. Get all UserBudgets by userId
-  Future<List<BudgetDetails>> getAllUserBudgets(int userId) async {
-    // return (db.select(db.userBudgets)
-    //   ..where((tbl) => tbl.userId.equals(userId))).get();
-    final now = DateTime.now();
+  Future<List<BudgetDetails>> getAllUserBudgets(
+    DateTime? dateTime,
+    int userId,
+  ) async {
+    final now = dateTime ?? DateTime.now();
 
     final budgetRows =
         await (db.select(db.userBudgets).join([
@@ -387,35 +388,42 @@ class BudgetService {
     }
 
     // Now handle CategoryBudgets
-    // final categoryTemplates = await (db.select(db.categoryBudgets)
-    //   ..where((c) => c.userId.equals(userId))
-    //   ..where((c) => c.userBudgetId.isNull()) // Only templates (not linked)
-    // ).get();
+    final categoryTemplates =
+        await (db.select(db.categoryBudgets)
+              ..where((c) => c.userId.equals(userId))
+              ..where(
+                (c) => c.userBudgetId.isNull(),
+              ) // Only templates (not linked)
+              )
+            .get();
 
-    // for (final catTemplate in categoryTemplates) {
-    //   // Check if category budget already exists for this userBudget
-    //   final existingCatBudget = await (db.select(db.categoryBudgets)
-    //     ..where((cb) => cb.userBudgetId.equals(userBudgetId))
-    //     ..where((cb) => cb.categoryId.equals(catTemplate.categoryId))
-    //   ).getSingleOrNull();
-    //
-    //   if (existingCatBudget != null) {
-    //     // Update existing
-    //     await (db.update(db.categoryBudgets)
-    //       ..where((cb) => cb.id.equals(existingCatBudget.id))
-    //     ).write(CategoryBudgetsCompanion(
-    //       planned: Value(catTemplate.planned),
-    //     ));
-    //   } else {
-    //     // Insert new
-    //     await db.into(db.categoryBudgets).insert(CategoryBudgetsCompanion.insert(
-    //       userId: Value(userId),
-    //       categoryId: Value(catTemplate.categoryId),
-    //       userBudgetId: Value(userBudgetId),
-    //       planned: catTemplate.planned,
-    //     ));
-    //   }
-    // }
+    for (final catTemplate in categoryTemplates) {
+      // Check if category budget already exists for this userBudget
+      final existingCatBudget =
+          await (db.select(db.categoryBudgets)
+                ..where((cb) => cb.userBudgetId.equals(userBudgetId))
+                ..where((cb) => cb.categoryId.equals(catTemplate.categoryId!)))
+              .getSingleOrNull();
+
+      if (existingCatBudget != null) {
+        // Update existing
+        await (db.update(db.categoryBudgets)..where(
+          (cb) => cb.id.equals(existingCatBudget.id),
+        )).write(CategoryBudgetsCompanion(planned: Value(catTemplate.planned)));
+      } else {
+        // Insert new
+        await db
+            .into(db.categoryBudgets)
+            .insert(
+              CategoryBudgetsCompanion.insert(
+                userId: Value(userId),
+                categoryId: Value(catTemplate.categoryId),
+                userBudgetId: Value(userBudgetId),
+                planned: Value(catTemplate.planned),
+              ),
+            );
+      }
+    }
   }
 }
 

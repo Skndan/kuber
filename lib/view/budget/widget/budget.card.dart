@@ -10,6 +10,7 @@ import 'package:kuber/view/budget/budget.viewmodel.dart';
 import 'package:kuber/view/budget/widget/stack.widget.dart';
 import 'package:provider/provider.dart';
 
+import '../budget.model.dart';
 import '../budget.service.dart';
 
 /// Created by Balaji Malathi on 4/27/2025 at 16:19.
