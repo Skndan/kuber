@@ -55,6 +55,7 @@ dependencies:
   easy_date_timeline: ^2.0.9
   flutter_sticky_header: ^0.7.0
   drift_db_viewer: ^2.1.0
+  flutter_inappwebview: ^6.1.5
 
 dev_dependencies:
   flutter_test:
@@ -76,7 +77,7 @@ flutter:
     - assets/svg/
     - assets/svg/bank/
     - assets/svg/illustrations/
-    - assets/model/
+    - assets/html/
 
   fonts:
     - family: Gabarito

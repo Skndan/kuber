@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:kuber/core/base/base_view.dart';
+import 'package:kuber/core/enums/enums.dart';
+import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/core/notifier/theme_notifier.dart';
+import 'package:kuber/product/components/ui/themed_webview.dart';
 import 'package:kuber/view/home/home.viewmodel.dart';
 import 'package:kuber/view/home/widget/card.widget.dart';
+import 'package:provider/provider.dart';
 
 import '../../product/components/ui/empty_state.dart';
 
@@ -24,11 +30,16 @@ class _HomeViewState extends State<HomeView> {
         await model.init();
       },
       builder: (context, model, child) {
+        var theme = context.watch<ThemeNotifier>();
         return Scaffold(
           body: SingleChildScrollView(
             child: Column(
               children: [
                 CardWidget(funds: 1, spentToday: 1, dailyLimit: 1),
+                SizedBox(
+                  height: context.height * 0.515,
+                  child: ThemedWebView(),
+                ),
               ],
             ),
           ),

@@ -32,7 +32,7 @@ class ProfileViewModel extends BaseModel with BaseViewModel {
 
     // FBAnalytics.logEvent(name: "theme", parameters: {'theme': _appThemes.name});
 
-    context.read<ThemeNotifier>().changeValue(_appThemes);
+    Provider.of<ThemeNotifier>(context, listen: false).changeValue(_appThemes);
   }
 
   getTheme() {
