@@ -1,5 +1,37 @@
 # Changelog
 
+### Version 15.1.1
+- **GitHub Username:** balajimalathi
+- **Date:** Tue Apr 29, 2025
+
+#### Fixed
+- **Budget Calculations:** Corrected the logic for budget calculations within the `BudgetService` and `BudgetViewModel` to ensure accurate tracking of spent amounts. This fix addresses issues with updating user budgets and category budgets, particularly when transactions are associated with specific categories.
+
+#### Changed
+- **Budget View Refresh:** Modified the budget view functionality to automatically refresh the budget data upon successful completion of budget-related actions, providing users with up-to-date information immediately.
+- **Category Form Autofocus:** Enabled autofocus for the category name input field in the `CategoryFormWidget`, enhancing the user experience by allowing immediate text entry.
+
+---
+
+### Version 15.1.0
+- **GitHub Username:** balajimalathi
+- **Date:** Tue Apr 29, 2025
+
+#### Added
+- **Chart Integrations:** Introduced interactive chart support by adding several HTML files for different chart types, enhancing the application's data visualization capabilities.
+- **Themed WebView Component:** Implemented a new `ThemedWebView` component to dynamically render web content with theme support.
+- **Flutter InAppWebView Package:** Added the `flutter_inappwebview` package (version 6.1.5) for enhanced web view capabilities within the app.
+
+#### Changed
+- **Background Colors in Material Theme:** Updated background colors in `MaterialTheme` to improve visual consistency across different themes.
+- **Home View Enhancements:** Integrated `ThemedWebView` into the home view to display interactive charts, enriching the visual appeal and functionality.
+- **Profile ViewModel Optimization:** Streamlined theme management processes for easier and more efficient updates using Provider.
+
+#### Dependencies
+- **Updated pubspec.yaml and pubspec.lock:** Integrated `flutter_inappwebview` and related dependencies, ensuring cross-platform web view support.
+
+This update focuses on enhancing the user experience by integrating interactive charts and improving the visual theming of the application, offering users a more engaging and dynamic interface for managing their expenses.
+
 ### Version 15.1.0
 - **GitHub Username:** balajimalathi
 - **Date:** Tue Apr 29, 2025
