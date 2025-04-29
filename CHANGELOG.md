@@ -5,6 +5,30 @@
 - **Date:** Mon Apr 28, 2025
 
 #### Added
+- **Indian Currency Formatting for Integers:** Added a new extension `IndianCurrencyFormat3` for formatting integers into Indian currency style.
+- **Scroll Handle Widget:** Introduced a `ScrollHandle` widget to enhance UI aesthetics in scrollable components.
+- **Budget Detail View:** Added a comprehensive `BudgetDetail` view to display detailed budget information, including categories and analytics.
+- **Period Management in Budgets:** Implemented a `PeriodItem` model to manage different budgeting periods such as daily, weekly, monthly, and yearly.
+- **Category Budget Tile:** Developed `BudgetCategoryTile` for displaying category-specific budget details in a structured format.
+- **Card Scaffold Component:** Introduced a `CardScaffold` component for consistent card-style presentation of budget insights.
+- **Enhanced Bottom Sheet for Categories:** Added a bottom sheet to manage category budgets with improved interaction and visual feedback.
+  
+#### Changed
+- **Routing Updates:** Added a new route for `budgetDetail` to facilitate navigation to the budget detail view.
+- **Budget Service Enhancements:** Improved the logic in `BudgetService` for retrieving user budgets, now supporting dynamic date filters.
+- **ViewModel Enhancements:** Updated `BudgetViewModel` to manage selected date and integrate with the new period model for better budget handling.
+
+#### Fixed
+- **General Refactoring:** Improved code readability and maintainability by refactoring existing code and removing commented-out sections.
+- **Budget Retrieval Logic:** Corrected the logic for fetching budgets in `BudgetViewModel` to support date-based retrieval, enhancing accuracy.
+
+This release significantly enhances the budget management capabilities by introducing detailed views, period management, and improved interaction with budget categories, delivering a more intuitive user experience.
+
+### Version 15.0.0
+- **GitHub Username:** balajimalathi
+- **Date:** Mon Apr 28, 2025
+
+#### Added
 - **Alert Column in Budgets:** Introduced an optional `alert` column in the `Budgets` table to allow users to set alerts for budget thresholds.
 - **BudgetCard Enhancements:** Added new features to the `BudgetCard` including a gradient border and a new layout to display budget details with categories.
 - **Category Selection:** Implemented a feature to select and manage categories within budgets, allowing users to allocate budget amounts to specific categories.
