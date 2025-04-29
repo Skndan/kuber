@@ -107,7 +107,9 @@ class _BudgetViewState extends State<BudgetView>
                                       budget,
                                       context,
                                       model,
-                                    );
+                                    ).then((v){
+                                      model.getBudget(null);
+                                    });
                                   },
                                   onTap: () {
                                     // Budget Details

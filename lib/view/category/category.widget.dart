@@ -93,6 +93,7 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
                   label: "Category Name",
                   child: FormBuilderTextField(
                     name: "name",
+                    autofocus: true,
                     decoration: InputDecoration(
                       hintText: 'Enter category name',
                     ),

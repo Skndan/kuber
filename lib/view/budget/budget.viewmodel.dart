@@ -140,6 +140,7 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
           ..where((cb) => cb.userBudgetId.equals(ub.id))).get();
 
     await db.transaction(() async {
+      // Delete Categories
       for (var existing in existingCatBudgets) {
         final stillSelected = selectedCategories.any(
           (cat) => cat.categoryData.id == existing.categoryId,
@@ -148,6 +149,13 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
         if (!stillSelected) {
           await (db.delete(db.categoryBudgets)
             ..where((cb) => cb.id.equals(existing.id))).go();
+
+          // reduce the userbudget spent value
+          await (db.update(db.userBudgets)
+            ..where((cb) => cb.id.equals(ub.id))).write(
+            UserBudgetsCompanion(spent: Value(ub.spent - existing.spent)),
+          );
+
           return;
         }
       }
@@ -169,6 +177,26 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
             CategoryBudgetsCompanion(planned: Value(catTemplate.budget)),
           );
         } else {
+          double spent = 0.0;
+
+          // Get all the transaction by category this month
+          var tc =
+              await (db.select(db.transactions)
+                    ..where((cb) => cb.category.equals(cbd.id))
+                ..where((cb) => cb.createdAt.isSmallerOrEqualValue(ub.endDate))
+                ..where((cb) => cb.createdAt.isBiggerOrEqualValue(ub.startDate))
+              )
+                  .get();
+
+          for (var t in tc) {
+            spent += t.amount;
+          }
+
+          // Update user budget
+          await (db.update(db.userBudgets)..where(
+            (cb) => cb.id.equals(ub.id),
+          )).write(UserBudgetsCompanion(spent: Value(ub.spent + spent)));
+
           // Insert new
           await db
               .into(db.categoryBudgets)
@@ -177,6 +205,7 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
                   userId: Value(uid),
                   categoryId: Value(cbd.id),
                   userBudgetId: Value(ub.id),
+                  spent: Value(spent),
                   planned: Value(catTemplate.budget),
                 ),
               );

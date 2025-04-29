@@ -267,18 +267,20 @@ class BudgetService {
     }
 
     // Refresh UserBudgets
-    final updatedUserBudgets =
-        await (db.select(db.userBudgets)
-              ..where((b) => b.userId.equals(userId))
-              ..where((b) => b.startDate.isSmallerOrEqualValue(txnDate))
-              ..where((b) => b.endDate.isBiggerOrEqualValue(txnDate)))
-            .get();
+    final updatedUserBudgets = await getAllUserBudgets(txnDate, userId);
 
-    for (final userBudget in updatedUserBudgets) {
+    for (final bd in updatedUserBudgets) {
       // Update UserBudget spent
-      await (db.update(db.userBudgets)..where(
-        (b) => b.id.equals(userBudget.id),
-      )).write(UserBudgetsCompanion(spent: Value(userBudget.spent + amount)));
+      var cbd = bd.categoryBudget ?? [];
+
+      for (var cb in cbd) {
+        if (txn.category == cb.category.id) {
+          await (db.update(db.userBudgets)
+            ..where((b) => b.id.equals(bd.userBudget.id))).write(
+            UserBudgetsCompanion(spent: Value(bd.userBudget.spent + amount)),
+          );
+        }
+      }
 
       // If transaction has category, update CategoryBudget
       if (categoryId != null) {
@@ -286,7 +288,7 @@ class BudgetService {
             await (db.select(db.categoryBudgets)
                   ..where((c) => c.userId.equals(userId))
                   ..where((c) => c.categoryId.equals(categoryId))
-                  ..where((c) => c.userBudgetId.equals(userBudget.id)))
+                  ..where((c) => c.userBudgetId.equals(bd.userBudget.id)))
                 .getSingleOrNull();
 
         if (catBudget != null) {
