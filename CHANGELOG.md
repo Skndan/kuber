@@ -1,5 +1,33 @@
 # Changelog
 
+### Version 15.1.0
+- **GitHub Username:** balajimalathi
+- **Date:** Tue Apr 29, 2025
+
+#### Added
+- **Chart Integrations:** Introduced interactive chart support by adding the following HTML files:
+  - `area-interactive.html`
+  - `bar-interactive.html`
+  - `bar-multiple.html`
+  - `line-interactive.html`
+  - `pie-donut.html`
+  - `pie-legend.html`
+  - `radical-stacked.html`
+- **Themed WebView Component:** Implemented a new `ThemedWebView` component to dynamically render web content with theme support.
+- **Flutter InAppWebView Package:** Added the `flutter_inappwebview` package (version 6.1.5) for enhanced web view capabilities within the app.
+
+#### Changed
+- **Background Colors in Material Theme:** Updated background colors in `MaterialTheme` to improve visual consistency:
+  - Light theme background changed from `#fff8f2` to `#fffebe1`.
+  - Dark theme background changed from `#181309` to `#1e1709`.
+- **Home View Enhancements:** Integrated `ThemedWebView` into the home view, providing a new visual element for displaying interactive charts.
+- **Profile ViewModel Optimization:** Enhanced theme management by simplifying the method for changing theme values using Provider.
+
+#### Dependencies
+- **Updated pubspec.yaml and pubspec.lock:** Integrated `flutter_inappwebview` and related transitive dependencies for cross-platform web view support, ensuring compatibility with various operating systems like Android, iOS, macOS, and Windows.
+
+This update focuses on enhancing the user experience by integrating interactive charts and improving the visual theming of the application, thereby offering users a more engaging and dynamic interface for managing their expenses.
+
 ### Version 15.0.0
 - **GitHub Username:** balajimalathi
 - **Date:** Mon Apr 28, 2025
