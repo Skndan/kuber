@@ -9,6 +9,7 @@ import 'package:kuber/core/notifier/provider_list.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/core/responsive/size_config.dart';
 import 'package:kuber/env/app_env.dart';
+import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/navigation/router_generator.dart';
 import 'package:kuber/product/service/notification.service.dart';
 import 'package:kuber/sync_worker.dart';
@@ -35,6 +36,8 @@ Future<void> main({AppEnvironment? appEnv}) async {
   await LocalManager.preferencesInit();
 
   await Workmanager().initialize(callbackDispatcher, isInDebugMode: true);
+
+  await DatabaseService.instance.init();
 
   await Future.wait<dynamic>([
     // Firebase Initialization

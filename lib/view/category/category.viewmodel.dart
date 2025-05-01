@@ -1,10 +1,12 @@
-import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
+import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/pref.dart';
+import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:toastification/toastification.dart';
 
 import '../../product/db/db.dart';
+import '../../product/db/schema/category.schema.dart';
 import 'category.model.dart';
 import 'category.widget.dart';
 
@@ -19,7 +21,7 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
   //   CategoryModel(id: 1, color: 4294913811, icon: '2', name: 'Groceries'),
   // ];
 
-  String uid = '';
+  int uid = 0;
   bool _isEmpty = true;
 
   bool get isEmpty => _isEmpty;
@@ -33,10 +35,10 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
 
   @override
   void init() {
-    uid = localManager.getString(Pref.uid);
+    uid = int.parse(localManager.getString(Pref.uid));
   }
 
-  void addCategory(CategoryData? data) async {
+  void addCategory(Category? data) async {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (BuildContext context) {
@@ -60,43 +62,33 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
   }
 
   Future submit(initialValue, form) async {
+    final category = Category()
+      ..color = form["color"]
+      ..icon = form["icon"]
+      ..name = form["name"];
+
+    category.user.value = await db.user.get(uid);
+
     if (initialValue?["id"] != null) {
-      await db.categoryDao
-          .updateCategory(
-            CategoryCompanion(
-              id: Value(initialValue["id"]),
-              color: Value(form["color"]),
-              icon: Value(form["icon"]),
-              name: Value(form["name"]),
-              userId: Value(int.parse(uid)),
-            ),
-          )
-          .then((s) {
-            toastification.show(
-              style: ToastificationStyle.simple,
-              title: Text("✅ Category Updated"),
-              autoCloseDuration: const Duration(seconds: 3),
-              icon: null,
-            );
-          });
+      category.id = initialValue["id"];  // Set the ID for updating
+
+      await db.category.put(category).then((s) {
+        toastification.show(
+          style: ToastificationStyle.simple,
+          title: Text("✅ Category Updated"),
+          autoCloseDuration: const Duration(seconds: 3),
+          icon: null,
+        );
+      });
     } else {
-      await db.categoryDao
-          .insertCategory(
-            CategoryCompanion(
-              color: Value(form["color"]),
-              icon: Value(form["icon"]),
-              name: Value(form["name"]),
-              userId: Value(int.parse(uid)),
-            ),
-          )
-          .then((s) {
-            toastification.show(
-              style: ToastificationStyle.simple,
-              title: Text("✅ New Category Added"),
-              autoCloseDuration: const Duration(seconds: 3),
-              icon: null,
-            );
-          });
+      await db.category.put(category).then((s) {
+        toastification.show(
+          style: ToastificationStyle.simple,
+          title: Text("✅ New Category Added"),
+          autoCloseDuration: const Duration(seconds: 3),
+          icon: null,
+        );
+      });
     }
 
     Navigator.of(context).pop();
@@ -104,12 +96,16 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
 
   Future getCategoryList() async {
     setState(ViewState.busy);
-    var dd = await db.categoryDao.getAllCategory(int.parse(uid));
+    var dd = await db.category.where().findAll();
     _isEmpty = dd.isEmpty;
     setState(ViewState.idle);
   }
 
-  Stream<List<CategoryData>> getCategory() {
-    return db.categoryDao.watchAllCategory(int.parse(uid));
+  Stream<List<Category>> getCategory() {
+    Query<Category> usersWithA =
+    db.category.filter().user((q) => q.idEqualTo(uid)).build();
+
+    return usersWithA.watch(fireImmediately: true);
+
   }
 }

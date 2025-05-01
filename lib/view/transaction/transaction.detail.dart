@@ -3,26 +3,29 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/product/db/dao/transactions.dao.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../product/db/schema/account.schema.dart';
+import '../../product/db/schema/category.schema.dart';
+import '../../product/db/schema/transaction.schema.dart';
+
 /// Created by Balaji Malathi on 4/26/2025 at 13:02.
 class TransactionDetail extends StatelessWidget {
-  final TransactionWithDetails transaction;
+  final Transaction transaction;
 
   const TransactionDetail({super.key, required this.transaction});
 
   @override
   Widget build(BuildContext context) {
-    Transaction tx = transaction.transaction;
-    CategoryData? categoryData = transaction.category;
-    Account? account = transaction.account;
+    Transaction tx = transaction;
+    Category? category = transaction.category.value;
+    Account? account = transaction.account.value;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(''),
-        backgroundColor: Color(categoryData!.color).withOpacity(0.2),
+        backgroundColor: Color(category!.color).withOpacity(0.2),
         actions: [IconButton(onPressed: () {}, icon: Icon(SolarIconsBold.pen))],
       ),
       body: Container(
@@ -31,7 +34,7 @@ class TransactionDetail extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(categoryData!.color).withOpacity(0.2),
+              Color(category!.color).withOpacity(0.2),
               Colors.transparent,
             ],
           ),
@@ -48,13 +51,13 @@ class TransactionDetail extends StatelessWidget {
                       width: 100,
                       margin: EdgeInsets.only(top: 16),
                       decoration: BoxDecoration(
-                        color: Color(categoryData.color).withOpacity(0.2),
+                        color: Color(category.color).withOpacity(0.2),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       padding: context.paddingHighAll,
                       child: Center(
                         child: Text(
-                          categoryData.icon,
+                          category.icon,
                           style: const TextStyle(
                             fontSize: 40,
                             fontWeight: FontWeight.bold,
@@ -64,7 +67,7 @@ class TransactionDetail extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    categoryData.name,
+                    category.name,
                     style: TextStyle(
                       color: context.colors.onSurface,
                       fontSize: 24,

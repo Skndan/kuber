@@ -1,10 +1,12 @@
-import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
+import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:toastification/toastification.dart';
 
+import '../../product/db/schema/account.schema.dart';
 import 'view/account.form.dart' show AccountForm;
 
 /// Created by Balaji Malathi on 4/24/2025 at 14:39.
@@ -14,7 +16,7 @@ class AccountViewModel extends BaseModel with BaseViewModel {
 
   //region Variable Initialization
 
-  String uid = '';
+  int uid = 0;
   bool _isEmpty = true;
 
   bool get isEmpty => _isEmpty;
@@ -27,26 +29,28 @@ class AccountViewModel extends BaseModel with BaseViewModel {
   //endregion
   @override
   void init() {
-    uid = localManager.getString(Pref.uid);
+    uid = int.parse(localManager.getString(Pref.uid));
   }
 
   Future submit(initialValue, form) async {
     if (initialValue?["id"] != null) {
-      await db.accountsDao
-          .updateAccount(
-            AccountsCompanion(
-              id: Value(initialValue["id"]),
-              userId: Value(int.parse(uid)),
-              type: Value(int.parse(form["type"])),
-              name: Value(form["name"]),
-              icon: Value(form["icon"]),
-              accountNumber: Value(form["accountNumber"]),
-              accountType: Value(form["accountType"]),
-              updatedAt: Value(DateTime.now()),
-              balance: Value(BigInt.parse(form["balance"])),
-            ),
+      // Update existing Account
+      await db.account
+          .put(
+            Account()
+              ..id = initialValue["id"]
+              ..user.value = await db.user.get(
+                uid,
+              ) // Assuming you are linking user
+              ..type = int.parse(form["type"])
+              ..name = form["name"]
+              ..icon = form["icon"]
+              ..accountNumber = form["accountNumber"]
+              ..accountType = form["accountType"]
+              ..updatedAt = DateTime.now()
+              ..balance = double.parse(form["balance"].toString()),
           )
-          .then((s) {
+          .then((_) {
             toastification.show(
               style: ToastificationStyle.simple,
               title: Text("✅ Account Updated"),
@@ -55,19 +59,21 @@ class AccountViewModel extends BaseModel with BaseViewModel {
             );
           });
     } else {
-      await db.accountsDao
-          .insertAccount(
-            AccountsCompanion(
-              userId: Value(int.parse(uid)),
-              type: Value(int.parse(form["type"])),
-              name: Value(form["name"]),
-              icon: Value(form["icon"]),
-              accountNumber: Value(form["accountNumber"]),
-              accountType: Value(form["accountType"]),
-              balance: Value(BigInt.parse(form["balance"])),
-            ),
+      // Insert new Account
+      await db.account
+          .put(
+            Account()
+              ..user.value = await db.user.get(
+                uid,
+              ) // Assuming you are linking user
+              ..type = int.parse(form["type"])
+              ..name = form["name"]
+              ..icon = form["icon"]
+              ..accountNumber = form["accountNumber"]
+              ..accountType = form["accountType"]
+              ..balance = double.parse(form["balance"].toString()),
           )
-          .then((s) {
+          .then((_) {
             toastification.show(
               style: ToastificationStyle.simple,
               title: Text("✅ New Account Added"),
@@ -82,13 +88,24 @@ class AccountViewModel extends BaseModel with BaseViewModel {
 
   Future getAccountList() async {
     setState(ViewState.busy);
-    var dd = await db.accountsDao.getAllAccount(int.parse(uid));
-    _isEmpty = dd.isEmpty;
+
+    var accountList =
+        await db.account
+            .filter()
+            .user(
+              (q) => q.idEqualTo(uid),
+            ) // Assuming `id` is the field in `User`
+            .findAll();
+
+    _isEmpty = accountList.isEmpty;
     setState(ViewState.idle);
   }
 
-  Stream<List<Account>> getAccount() {
-    return db.accountsDao.watchAllAccount(int.parse(uid));
+  Stream<List<Account>> watchAllAccount() {
+    Query<Account> usersWithA =
+        db.account.filter().user((q) => q.idEqualTo(uid)).build();
+
+    return usersWithA.watch(fireImmediately: true);
   }
 
   void addAccount(account) {

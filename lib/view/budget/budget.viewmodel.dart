@@ -1,10 +1,16 @@
-import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
+import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/schema/transaction.schema.dart';
+import 'package:kuber/product/db/schema/user.schema.dart';
+import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:toastification/toastification.dart';
 
+import '../../product/db/schema/budget.schema.dart';
+import '../../product/db/schema/category.schema.dart';
+import '../../product/db/schema/categoryBudget.schema.dart';
 import 'budget.model.dart';
 import 'budget.service.dart';
 
@@ -37,7 +43,7 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
 
   List<BudgetDetails> budgetList = [];
 
-  List<CategoryData> categoryList = [];
+  List<Category> categoryList = [];
 
   List<CategoryBudgetData> categoryBudgetDataList = [];
 
@@ -67,7 +73,13 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
 
     budgetList = await BudgetService.instance.getAllUserBudgets(datetime, uid);
 
-    categoryList = await db.categoryDao.getAllCategory(uid);
+    categoryList =
+        await db.category
+            .filter()
+            .user(
+              (q) => q.idEqualTo(uid),
+            ) // Assuming `id` is the field in `User`
+            .findAll();
 
     setState(ViewState.idle);
   }
@@ -78,15 +90,24 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
     if (budget != null) {
       budgetId = budget.id;
       // Update
-      await (db.update(db.budgets)..where((b) => b.id.equals(budget.id)))
-          .write(
-            BudgetsCompanion(
-              title: Value(formVal["title"]),
-              planned: Value(double.parse(formVal["planned"].toString())),
-              period: Value(formVal["period"]),
-            ),
-          )
-          .then((s) {
+      await db.isar
+          .writeTxn(() async {
+            await db.budget.put(
+              Budget()
+                ..id =
+                    budget
+                        .id // Update the existing budget's ID
+                ..title = formVal["title"]
+                ..planned = double.parse(formVal["planned"].toString())
+                ..period = formVal["period"]
+                ..user.value = await db.user.get(
+                  uid,
+                ) // Assuming you are linking user
+                ..updatedAt =
+                    DateTime.now(), // Assuming you're setting updatedAt here
+            );
+          })
+          .then((_) {
             toastification.show(
               style: ToastificationStyle.simple,
               title: Text("✅ Budget Updated"),
@@ -96,18 +117,20 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
           });
     } else {
       // Create
-      await db
-          .into(db.budgets)
-          .insert(
-            BudgetsCompanion.insert(
-              userId: Value(uid),
-              title: formVal["title"],
-              planned: double.parse(formVal["planned"].toString()),
-              period: Value(formVal["period"] ?? 'monthly'),
-            ),
-          )
-          .then((s) {
-            budgetId = s;
+      await db.isar
+          .writeTxn(() async {
+            budgetId = await db.budget.put(
+              Budget()
+                ..title = formVal["title"]
+                ..planned = double.parse(formVal["planned"].toString())
+                ..period = formVal["period"] ?? 'monthly'
+                ..user.value = await db.user.get(
+                  uid,
+                ) // Assuming you are linking user
+                ..createdAt = DateTime.now(),
+            );
+          })
+          .then((_) {
             toastification.show(
               style: ToastificationStyle.simple,
               title: Text("✅ New Budget Added"),
@@ -117,7 +140,8 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
           });
     }
 
-    await BudgetService.instance.setupUserBudgets(budgetId).then((s) {
+    // Assuming setupUserBudgets works the same way
+    await BudgetService.instance.setupUserBudgets(budgetId).then((_) {
       Navigator.of(context).pop();
     });
   }
@@ -136,24 +160,26 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
     List<CategoryBudgetData> selectedCategories = this.selectedCategories.value;
 
     List<CategoryBudget> existingCatBudgets =
-        await (db.select(db.categoryBudgets)
-          ..where((cb) => cb.userBudgetId.equals(ub.id))).get();
+        await db.categoryBudget
+            .filter()
+            .userBudget((q) => q.idEqualTo(ub.id))
+            .findAll();
 
-    await db.transaction(() async {
+    await db.isar.writeTxn(() async {
       // Delete Categories
       for (var existing in existingCatBudgets) {
         final stillSelected = selectedCategories.any(
-          (cat) => cat.categoryData.id == existing.categoryId,
+          (cat) => cat.categoryData.id == existing.category.value?.id,
         );
 
         if (!stillSelected) {
-          await (db.delete(db.categoryBudgets)
-            ..where((cb) => cb.id.equals(existing.id))).go();
+          await db.categoryBudget.filter().idEqualTo(existing.id).deleteFirst();
 
           // reduce the userbudget spent value
-          await (db.update(db.userBudgets)
-            ..where((cb) => cb.id.equals(ub.id))).write(
-            UserBudgetsCompanion(spent: Value(ub.spent - existing.spent)),
+          await db.userBudget.put(
+            UserBudget()
+              ..id = ub.id
+              ..spent = ub.spent - existing.spent,
           );
 
           return;
@@ -161,54 +187,66 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
       }
 
       for (final catTemplate in selectedCategories) {
-        CategoryData cbd = catTemplate.categoryData;
+        Category cbd = catTemplate.categoryData;
 
         // Check if category budget already exists for this userBudget
         final existingCatBudget =
-            await (db.select(db.categoryBudgets)
-                  ..where((cb) => cb.userBudgetId.equals(ub.id))
-                  ..where((cb) => cb.categoryId.equals(cbd.id)))
-                .getSingleOrNull();
+            await db.categoryBudget
+                .filter()
+                .userBudget((q) => q.idEqualTo(ub.id))
+                .category((q) => q.idEqualTo(cbd.id))
+                .findFirst();
 
         if (existingCatBudget != null) {
           // Update existing
-          await (db.update(db.categoryBudgets)
-            ..where((cb) => cb.id.equals(existingCatBudget.id))).write(
-            CategoryBudgetsCompanion(planned: Value(catTemplate.budget)),
-          );
+          await db.isar.writeTxn(() async {
+            final existingCatBudget =
+                await db.categoryBudget
+                    .filter()
+                    .userBudget((q) => q.idEqualTo(ub.id))
+                    .category((q) => q.idEqualTo(cbd.id))
+                    .findFirst();
+
+            if (existingCatBudget != null) {
+              // Update the existing category budget with new planned value
+              existingCatBudget.planned = catTemplate.budget;
+              await db.categoryBudget.put(existingCatBudget);
+            }
+          });
         } else {
           double spent = 0.0;
 
           // Get all the transaction by category this month
           var tc =
-              await (db.select(db.transactions)
-                    ..where((cb) => cb.category.equals(cbd.id))
-                ..where((cb) => cb.createdAt.isSmallerOrEqualValue(ub.endDate))
-                ..where((cb) => cb.createdAt.isBiggerOrEqualValue(ub.startDate))
-              )
-                  .get();
+              await db.transaction
+                  .filter()
+                  .category((q) => q.idEqualTo(cbd.id))
+                  .createdAtGreaterThan(ub.startDate)
+                  .createdAtLessThan(ub.endDate)
+                  .findAll();
 
           for (var t in tc) {
             spent += t.amount;
           }
 
           // Update user budget
-          await (db.update(db.userBudgets)..where(
-            (cb) => cb.id.equals(ub.id),
-          )).write(UserBudgetsCompanion(spent: Value(ub.spent + spent)));
+          await db.userBudget.put(
+            UserBudget()
+              ..id =
+                  ub
+                      .id // Ensure you're updating the correct entry by setting the id
+              ..spent = ub.spent + spent,
+          );
 
           // Insert new
-          await db
-              .into(db.categoryBudgets)
-              .insert(
-                CategoryBudgetsCompanion.insert(
-                  userId: Value(uid),
-                  categoryId: Value(cbd.id),
-                  userBudgetId: Value(ub.id),
-                  spent: Value(spent),
-                  planned: Value(catTemplate.budget),
-                ),
-              );
+          await db.categoryBudget.put(
+            CategoryBudget()
+              ..user.value = await db.user.get(uid)
+              ..category.value = await db.category.get(cbd.id)
+              ..userBudget.value = await db.userBudget.get(ub.id)
+              ..spent = spent
+              ..planned = catTemplate.budget,
+          );
         }
       }
     });
@@ -231,7 +269,7 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
 }
 
 class CategoryBudgetData {
-  final CategoryData categoryData;
+  final Category categoryData;
   final double budget;
 
   const CategoryBudgetData({required this.categoryData, required this.budget});
@@ -239,7 +277,7 @@ class CategoryBudgetData {
 
 extension CategoryBudgetListX on List<CategoryBudgetData> {
   void updateBudgetForCategory({
-    required CategoryData category,
+    required Category category,
     required double newBudget,
   }) {
     final index = indexWhere((cbd) => cbd.categoryData.id == category.id);

@@ -1,4 +1,3 @@
-import 'package:drift_db_viewer/drift_db_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/enums/view_state.dart';
@@ -12,8 +11,6 @@ import 'package:kuber/view/budget/widget/budget.card.dart';
 import 'package:kuber/view/budget/widget/category.sheet.dart';
 import 'package:kuber/view/budget/widget/month.widget.dart';
 
-import '../../../product/db/db.dart';
-import 'budget.form.dart';
 
 
 /// Created by Balaji Malathi on 4/26/2025 at 19:45.
@@ -47,18 +44,7 @@ class _BudgetViewState extends State<BudgetView>
             body:
                  PageScaffold(
                       title: 'Budgets(${model.budgetList.length})',
-                      actions: [
-                        IconButton(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => DriftDbViewer(db),
-                              ),
-                            );
-                          },
-                          icon: FlutterLogo(),
-                        ),
-                      ],
+                      actions: [],
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

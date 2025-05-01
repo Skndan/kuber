@@ -3,9 +3,10 @@ import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/product/db/db.dart';
 import 'package:kuber/view/account/account.viewmodel.dart';
 import 'package:kuber/view/account/view/account.widget.dart';
+
+import '../../../product/db/schema/account.schema.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 21:18.
 class AccountView extends StatefulWidget {
@@ -36,7 +37,7 @@ class _AccountViewState extends State<AccountView> {
                     )
                     : null,
             body: StreamBuilder<List<Account>>(
-              stream: model.getAccount(),
+              stream: model.watchAllAccount(),
               builder: (context, snapshot) {
                 // check the snapshot (hasError, hasData, etc.)
                 if (snapshot.hasError) {

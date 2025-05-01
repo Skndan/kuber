@@ -6,6 +6,8 @@ import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/db/db.dart';
 
+import '../../../product/db/schema/account.schema.dart';
+
 /// Created by Balaji Malathi on 4/24/2025 at 11:06.
 class AccountCard extends StatefulWidget {
   final Account account;
@@ -58,7 +60,7 @@ class _AccountCardState extends State<AccountCard> {
                         ),
                       ),
                       Text(
-                        account.balance.toAmount,
+                        account.balance?.toAmount ?? '0',
                         style: TextStyle(
                           fontSize: 28,
                           color: context.colors.onSurface,
@@ -68,7 +70,7 @@ class _AccountCardState extends State<AccountCard> {
                     ],
                   ),
                   Text(
-                    widget.account.icon,
+                    widget.account.icon ?? '',
                     style: Theme.of(context).textTheme.headlineLarge,
                   ),
                 ],
@@ -109,7 +111,7 @@ class _AccountCardState extends State<AccountCard> {
                             ),
                           ),
                           Text(
-                            account.name,
+                            account.name ?? '',
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                             style: context.textTheme.bodyLarge?.copyWith(

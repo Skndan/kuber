@@ -7,6 +7,7 @@ import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/view/category/category.viewmodel.dart';
 
+import '../../product/db/schema/category.schema.dart';
 import 'category.model.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 12:29.
@@ -47,7 +48,7 @@ class _CategoryViewState extends State<CategoryView> {
                       child: Icon(Icons.add),
                     )
                     : null,
-            body: StreamBuilder<List<CategoryData>>(
+            body: StreamBuilder<List<Category>>(
               stream: model.getCategory(),
               builder: (context, snapshot) {
                 // check the snapshot (hasError, hasData, etc.)

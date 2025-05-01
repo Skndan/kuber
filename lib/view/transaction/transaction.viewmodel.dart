@@ -1,9 +1,14 @@
-import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
+import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/enums.dart';
 import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/schema/account.schema.dart';
+import 'package:kuber/product/db/schema/transaction.schema.dart';
+import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:kuber/view/budget/budget.service.dart';
+
+import '../../product/db/schema/category.schema.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 21:12.
 class TransactionViewModel extends BaseModel with BaseViewModel {
@@ -80,20 +85,20 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
     notifyListeners();
   }
 
-  List<CategoryData> _categoryList = [];
+  List<Category> _categoryList = [];
 
-  List<CategoryData> get categoryList => _categoryList;
+  List<Category> get categoryList => _categoryList;
 
-  set categoryList(List<CategoryData> value) {
+  set categoryList(List<Category> value) {
     _categoryList = value;
     notifyListeners();
   }
 
-  List<CategoryData> _selectedCategories = [];
+  List<Category> _selectedCategories = [];
 
-  List<CategoryData> get selectedCategories => _selectedCategories;
+  List<Category> get selectedCategories => _selectedCategories;
 
-  set selectedCategories(List<CategoryData> value) {
+  set selectedCategories(List<Category> value) {
     _selectedCategories = value;
     notifyListeners();
   }
@@ -114,7 +119,7 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
   set currentStep(int value) {
     _currentStep = value;
 
-    CategoryData category = selectedCategories[_currentStep];
+    Category category = selectedCategories[_currentStep];
 
     var transaction = transactions.firstWhere(
       (t) => t["category"] == category.id,
@@ -139,11 +144,32 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
     uid = int.parse(localManager.getString(Pref.uid));
   }
 
+  Stream<List<Transaction>> watchAllTransaction() {
+    Query<Transaction> usersWithA =
+        db.transaction.filter().user((q) => q.idEqualTo(uid)).build();
+
+    return usersWithA.watch(fireImmediately: true);
+  }
+
   Future formInit() async {
     setState(ViewState.busy);
     count = 0;
-    categoryList = await db.categoryDao.getAllCategory(uid);
-    accountList = await db.accountsDao.getAllAccount(uid);
+
+    categoryList =
+        await db.category
+            .filter()
+            .user(
+              (q) => q.idEqualTo(uid),
+            ) // Assuming `id` is the field in `User`
+            .findAll();
+
+    accountList =
+        await db.account
+            .filter()
+            .user(
+              (q) => q.idEqualTo(uid),
+            ) // Assuming `id` is the field in `User`
+            .findAll();
 
     // Setting default when only one account is there
     if (accountList.length == 1) {
@@ -164,22 +190,27 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
 
   Future saveTransaction() async {
     for (var item in transactions) {
-      TransactionsCompanion transaction = TransactionsCompanion(
-        amount: Value(double.parse(item["amount"].toString())),
-        userId: Value(uid),
-        description: Value(item["description"]),
-        account: Value(item["account"]),
-        category: Value(item["category"]),
-        paymentMode: Value(item["paymentMode"]),
-        merchant: Value(item["merchant"]),
-        createdAt: Value(item["createdAt"] ?? DateTime.now()),
-        tagIds: Value(["daily"]),
-      );
+      final txn =
+          Transaction()
+            ..amount = double.parse(item["amount"].toString())
+            ..description = item["description"]
+            ..paymentMode = item["paymentMode"]
+            ..merchant = item["merchant"]
+            ..createdAt =
+                item["createdAt"] != null
+                    ? DateTime.parse(item["createdAt"])
+                    : DateTime.now()
+            ..tagIds = ["daily"];
 
-      var dd = await db.transactionDao.insertTransaction(transaction);
+      txn.user.value = await db.user.get(uid);
+      txn.account.value = await db.account.get(item["account"]);
+      txn.category.value = await db.category.get(item["category"]);
+
+      var dd = await db.transaction.put(txn);
 
       await BudgetService.instance.updateBudgetsOnTransaction(dd);
     }
+
     Navigator.pop(context);
   }
 

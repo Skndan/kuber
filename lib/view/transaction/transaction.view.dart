@@ -8,7 +8,6 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/product/db/dao/transactions.dao.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/view/transaction/transaction.form.dart';
 import 'package:kuber/view/transaction/transaction.tile.dart';
@@ -16,6 +15,7 @@ import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../core/enums/view_state.dart';
+import '../../product/db/schema/transaction.schema.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 20:13.
 class TransactionView extends StatefulWidget {
@@ -139,8 +139,8 @@ class _TransactionViewState extends State<TransactionView> {
             body: Column(
               children: [
                 Expanded(
-                  child: StreamBuilder<List<TransactionWithDetails>>(
-                    stream: db.transactionDao.watchAllTransactions(),
+                  child: StreamBuilder<List<Transaction>>(
+                    stream: model.watchAllTransaction(),
                     builder: (context, snapshot) {
                       if (!snapshot.hasData) {
                         return Center(
@@ -158,23 +158,23 @@ class _TransactionViewState extends State<TransactionView> {
                         );
                       }
 
-                      final grouped = <String, List<TransactionWithDetails>>{};
+                      final grouped = <String, List<Transaction>>{};
 
                       int count = 0;
 
                       for (var tx in transactions) {
                         if (model.selectedCategory != null &&
-                            tx.category?.id != model.selectedCategory) {
+                            tx.category.value?.id != model.selectedCategory) {
                           continue;
                         }
                         if (model.selectedType != null &&
-                            tx.transaction.transactionType !=
+                            tx.transactionType !=
                                 model.selectedType) {
                           continue;
                         }
 
                         final date = DateFormat.yMMMMd().format(
-                          tx.transaction.createdAt,
+                          tx.createdAt,
                         );
                         grouped.putIfAbsent(date, () => []).add(tx);
                         count += 1;

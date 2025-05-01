@@ -6,6 +6,7 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/column_spacing_widget.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
+import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/service/currency.service.dart';
 import 'package:kuber/view/account/account.viewmodel.dart';
 

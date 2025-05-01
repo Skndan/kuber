@@ -1,0 +1,52 @@
+import 'package:isar/isar.dart';
+import 'package:kuber/product/db/schema/user.schema.dart';
+
+import 'transaction.schema.dart';
+
+part 'account.schema.g.dart';
+
+/// Created by Balaji Malathi on 5/1/2025 at 12:20.
+@Collection()
+class Account {
+
+  Id id = Isar.autoIncrement;
+
+  @Index()
+  final user = IsarLink<User>();
+
+  int? type;
+  String? name;
+  String? icon;
+  String? accountNumber;
+  String? accountType;
+  double? balance;
+
+  bool isSynced = false;
+  DateTime createdAt = DateTime.now();
+  DateTime? updatedAt;
+
+  @Backlink(to: 'account')
+  final transactions = IsarLinks<Transaction>();
+
+  // Convert to Map
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'userId': user.value?.id, // Assuming you want to store the user ID, not the entire object
+      'type': type,
+      'name': name,
+      'icon': icon,
+      'accountNumber': accountNumber,
+      'accountType': accountType,
+      'balance': balance,
+      'isSynced': isSynced,
+      'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt?.toIso8601String(),
+    };
+  }
+
+  // Convert to JSON (which is basically a Map)
+  Map<String, dynamic> toJson() {
+    return toMap(); // JSON is essentially a Map, so we can use toMap here
+  }
+}

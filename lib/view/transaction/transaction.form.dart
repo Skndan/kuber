@@ -9,10 +9,12 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/service/currency.service.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 
 import '../../product/db/db.dart';
+import '../../product/db/schema/transaction.schema.dart' show Transaction;
 
 /// Created by Balaji Malathi on 4/24/2025 at 21:11.
 class TransactionForm extends StatefulWidget {
@@ -76,7 +78,7 @@ class _TransactionFormState extends State<TransactionForm> {
   final ExpansionTileController controller = ExpansionTileController();
 
   Widget _buildTransactionForm(TransactionViewModel model) {
-    CategoryData category = model.selectedCategories[model.currentStep];
+    Category category = model.selectedCategories[model.currentStep];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -205,14 +207,14 @@ class _TransactionFormState extends State<TransactionForm> {
                                                     MainAxisAlignment.center,
                                                 children: [
                                                   Text(
-                                                    a.icon,
+                                                    a.icon ?? '',
                                                     style:
                                                         context
                                                             .textTheme
                                                             .titleLarge,
                                                   ),
                                                   Text(
-                                                    a.name,
+                                                    a.name ?? '',
                                                     style:
                                                         context
                                                             .textTheme
@@ -399,7 +401,7 @@ class _TransactionFormState extends State<TransactionForm> {
                                         model.currentStep++;
                                         model.formKey.currentState?.reset();
 
-                                        CategoryData category =
+                                        Category category =
                                             model.selectedCategories[model
                                                 .currentStep];
 
@@ -464,7 +466,7 @@ class _TransactionFormState extends State<TransactionForm> {
               mainAxisSpacing: 8,
             ),
             itemBuilder: (BuildContext context, int index) {
-              CategoryData c = model.categoryList[index];
+              Category c = model.categoryList[index];
               final selected = model.selectedCategories.contains(c);
               return InkWell(
                 onTap: () {

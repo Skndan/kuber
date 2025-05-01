@@ -1,114 +1,22 @@
-import 'package:drift/drift.dart';
-import 'package:kuber/product/db/dao/transactions.dao.dart';
+import 'package:isar/isar.dart';
 import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/schema/user.schema.dart';
 
-/// Created by Balaji Malathi on 4/26/2025 at 21:16.
-// class BudgetCalculationService {
-//   final AppDatabase db;
-//
-//   BudgetCalculationService(this.db);
-//
-//   Future<void> updateBudgetsAfterTransaction(int tid) async {
-//     //   final now = DateTime.now();
-//     //   TransactionWithDetails? transactionDetails = await db.transactionDao.getTransactionById(tid);
-//     //
-//     //   if(transactionDetails == null) {
-//     //     return;
-//     //   }
-//     //
-//     //   Transaction transaction = transactionDetails.transaction;
-//     //
-//     //   final budget =
-//     //       await (db.select(db.budgets)..where(
-//     //         (tbl) =>
-//     //             tbl.userId.equals(transaction.userId!) &
-//     //             tbl.startDate.isSmallerOrEqualValue(now) &
-//     //             tbl.endDate.isBiggerOrEqualValue(now),
-//     //       )).getSingleOrNull();
-//     //
-//     //   if (budget != null) {
-//     //     await db
-//     //         .update(db.budgets)
-//     //         .replace(budget.copyWith(spent: budget.spent + transaction.amount));
-//     //   }
-//     //
-//     //   if (transaction.category != null) {
-//     //     final catBudget =
-//     //         await (db.select(db.categoryBudgets)..where(
-//     //           (tbl) =>
-//     //               tbl.userId.equals(transaction.userId!) &
-//     //               tbl.categoryId.equals(transaction.category!),
-//     //         )).getSingleOrNull();
-//     //
-//     //     if (catBudget != null) {
-//     //       await db
-//     //           .update(db.categoryBudgets)
-//     //           .replace(
-//     //             catBudget.copyWith(spent: catBudget.spent + transaction.amount),
-//     //           );
-//     //     }
-//     //   }
-//   }
-//
-//   Future<Budget?> initializeBudgetsIfNeeded(int userId) async {
-//     //
-//     // final now = DateTime.now();
-//     //
-//     // final existing =
-//     //     await (db.select(db.budgets)..where(
-//     //       (tbl) =>
-//     //           tbl.userId.equals(userId) &
-//     //           tbl.startDate.isSmallerOrEqualValue(now) &
-//     //           tbl.endDate.isBiggerOrEqualValue(now),
-//     //     )).getSingleOrNull();
-//     //
-//     // if (existing == null) {
-//     //   final transactionsThisMonth =
-//     //       await (db.select(db.transactions)..where(
-//     //         (t) =>
-//     //             t.userId.equals(userId) &
-//     //             t.createdAt.month.equals(now.month) &
-//     //             t.createdAt.year.equals(now.year),
-//     //       )).get();
-//     //
-//     //   final totalSpent = transactionsThisMonth.fold<double>(
-//     //     0,
-//     //     (sum, t) => sum + t.amount,
-//     //   );
-//     //
-//     //   var budgetId = await db
-//     //       .into(db.budgets)
-//     //       .insert(
-//     //         BudgetsCompanion.insert(
-//     //           userId: Value(userId),
-//     //           planned: 0,
-//     //           spent: Value(totalSpent),
-//     //           startDate: DateTime(now.year, now.month, 1),
-//     //           endDate: DateTime(now.year, now.month + 1, 0), title: 'ss',
-//     //         ),
-//     //       );
-//     //
-//     //   var budget =
-//     //       await (db.select(db.budgets)
-//     //         ..where((t) => t.id.equals(budgetId))).getSingleOrNull();
-//     //
-//     //   return budget;
-//     // }
-//     // return existing;
-//     return null;
-//   }
-// }
+import '../../product/db/schema/budget.schema.dart';
+import '../../product/db/schema/category.schema.dart';
+import '../../product/db/schema/categoryBudget.schema.dart';
+import '../../product/db/schema/userBudget.schema.dart';
 
 class BudgetService {
   BudgetService._();
 
   static final instance = BudgetService._();
-  final db = AppDatabase.instance;
 
   // 1. Get all Budgets by userId
-  Future<List<Budget>> getAllBudgets(int userId) {
-    return (db.select(db.budgets)
-      ..where((tbl) => tbl.userId.equals(userId))).get();
+  Future<List<Budget>> getAllBudgets(int userId) async {
+    final budgets =
+        await db.budget.filter().user((q) => q.idEqualTo(userId)).findAll();
+    return budgets;
   }
 
   // 2. Get all UserBudgets by userId
@@ -141,16 +49,16 @@ class BudgetService {
 
     for (final budgetRow in budgetRows) {
       final categoryBudgets =
-          await (db.select(db.categoryBudgets).join([
+          await (db.select(db.categoryBudget).join([
             innerJoin(
               db.category,
-              db.category.id.equalsExp(db.categoryBudgets.categoryId),
+              db.category.id.equalsExp(db.categoryBudget.categoryId),
             ),
           ])..where(
-            db.categoryBudgets.userBudgetId.equals(budgetRow.userBudget.id),
+            db.categoryBudget.userBudgetId.equals(budgetRow.userBudget.id),
           )).map((row) {
             return CategoryWiseBudget(
-              categoryBudget: row.readTable(db.categoryBudgets),
+              categoryBudget: row.readTable(db.categoryBudget),
               category: row.readTable(db.category),
             );
           }).get();
@@ -390,40 +298,55 @@ class BudgetService {
     }
 
     // Now handle CategoryBudgets
-    final categoryTemplates =
-        await (db.select(db.categoryBudgets)
-              ..where((c) => c.userId.equals(userId))
-              ..where(
-                (c) => c.userBudgetId.isNull(),
-              ) // Only templates (not linked)
-              )
-            .get();
+    // final categoryTemplates =
+    //     await (db.select(db.categoryBudgets)
+    //           ..where((c) => c.userId.equals(userId))
+    //           ..where(
+    //             (c) => c.userBudgetId.isNull(),
+    //           ) // Only templates (not linked)
+    //           )
+    //         .get();
+
+    // TODO: Userbudget not null need to test
+    final  categoryTemplates =
+    await db.categoryBudget
+        .filter()
+        .userBudget((q) => q.userIsNull())
+        .user((q) => q.idEqualTo(userId))
+        .findAll();
 
     for (final catTemplate in categoryTemplates) {
       // Check if category budget already exists for this userBudget
-      final existingCatBudget =
-          await (db.select(db.categoryBudgets)
-                ..where((cb) => cb.userBudgetId.equals(userBudgetId))
-                ..where((cb) => cb.categoryId.equals(catTemplate.categoryId!)))
-              .getSingleOrNull();
+      var existingCatBudget =
+          await db.categoryBudget
+              .filter()
+              .userBudget((q) => q.idEqualTo(userBudgetId))
+              .category((q) => q.idEqualTo(catTemplate.category.value!.id))
+              .findFirst();
 
       if (existingCatBudget != null) {
         // Update existing
-        await (db.update(db.categoryBudgets)..where(
-          (cb) => cb.id.equals(existingCatBudget.id),
-        )).write(CategoryBudgetsCompanion(planned: Value(catTemplate.planned)));
+        await db.isar.writeTxn(() async {
+          final existingCatBudget2 = await db.categoryBudget.get(
+            existingCatBudget.id,
+          );
+          if (existingCatBudget2 != null) {
+            existingCatBudget.planned = catTemplate.planned;
+            await db.categoryBudget.put(existingCatBudget);
+          }
+        });
       } else {
         // Insert new
-        await db
-            .into(db.categoryBudgets)
-            .insert(
-              CategoryBudgetsCompanion.insert(
-                userId: Value(userId),
-                categoryId: Value(catTemplate.categoryId),
-                userBudgetId: Value(userBudgetId),
-                planned: Value(catTemplate.planned),
-              ),
-            );
+        await db.isar.writeTxn(() async {
+          final newCategoryBudget =
+              CategoryBudget()
+                ..user.value = await db.user.get(userId)
+                ..category.value = await db.category.get(catTemplate.category.value!.id)
+                ..userBudget.value = await db.userBudget.get(userBudgetId)
+                ..planned = catTemplate.planned;
+
+          await db.categoryBudget.put(newCategoryBudget);
+        });
       }
     }
   }
@@ -439,7 +362,23 @@ class BudgetDetails {
 
 class CategoryWiseBudget {
   final CategoryBudget categoryBudget;
-  final CategoryData category;
+  final Category category;
 
   CategoryWiseBudget({required this.categoryBudget, required this.category});
 }
+
+// await db.isar.writeTxn(() async {
+//   final existingCatBudget =
+//   await db.categoryBudget
+//       .filter()
+//       .userBudget((q) => q.idEqualTo(ub.id))
+//       .category((q) => q.idEqualTo(cbd.id))
+//       .findFirst();
+//
+//   if (existingCatBudget != null) {
+//     // Update the existing category budget with new planned value
+//     existingCatBudget.planned = catTemplate.budget;
+//     await db.categoryBudget.put(existingCatBudget);
+//   }
+// });
+//

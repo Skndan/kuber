@@ -1,62 +1,67 @@
-import 'dart:io';
-import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:kuber/product/db/tables/base_entity.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as p;
 
-import 'tables/accounts.dart';
-import 'dao/accounts.dao.dart';
-import 'tables/transactions.dart';
-import 'dao/transactions.dao.dart';
-import 'dao/category.dao.dart';
-import 'tables/category.dart';
-import 'tables/task.dart';
-import 'dao/task_dao.dart';
-import 'tables/user_budgets.dart';
-import 'tables/users.dart';
-import 'dao/users.dao.dart';
-import 'tables/budgets.dart';
-import 'tables/category_budgets.dart';
+import 'schema/account.schema.dart';
+import 'schema/budget.schema.dart';
+import 'schema/category.schema.dart';
+import 'schema/categoryBudget.schema.dart';
+import 'schema/transaction.schema.dart';
+import 'schema/user.schema.dart';
+import 'schema/userBudget.schema.dart';
 
-part 'db.g.dart';
+class DatabaseService {
+  static final DatabaseService _instance = DatabaseService._internal();
+  late Isar _isar;
 
-/// Created by Balaji Malathi on 4/18/2025 at 23:17.
-@DriftDatabase(tables: [Task, Users, Category, Accounts, Transactions, Budgets, CategoryBudgets, UserBudgets], daos: [TaskDao, UsersDao, CategoryDao, AccountsDao, TransactionDao])
-class AppDatabase extends _$AppDatabase {
-  AppDatabase._internal() : super(_openConnection());
+  DatabaseService._internal();
 
-  static final AppDatabase instance = AppDatabase._internal();
+  static DatabaseService get instance => _instance;
 
-  @override
-  int get schemaVersion => 15;
+  Future<void> init() async {
+    if (Isar.instanceNames.contains('default')) {
+      _isar = Isar.getInstance('default')!;
+      return;
+    }
 
-  @override
-  MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) async {
-      await m.createAll();
-    },
-    onUpgrade: (m, from, to) async {
-
-      if(from < 14) {
-        await m.addColumn(budgets, budgets.alert);
-      } else {
-
-      for (final table in allTables) {
-        await m.deleteTable(table.actualTableName);
-      }
-      await m.createAll();
-      }
-    },
-  );
-}
-
-LazyDatabase _openConnection() {
-  return LazyDatabase(() async {
     final dir = await getApplicationDocumentsDirectory();
-    final dbPath = p.join(dir.path, 'app.db');
-    return NativeDatabase(File(dbPath));
-  });
+    _isar = await Isar.open(
+      [
+        UserSchema,
+        AccountSchema,
+        CategorySchema,
+        BudgetSchema,
+        UserBudgetSchema,
+        CategoryBudgetSchema,
+        TransactionSchema,
+      ],
+      directory: dir.path,
+      inspector: kDebugMode,
+    );
+  }
+
+  // Accessor for the raw isar instance
+  Isar get isar => _isar;
+
+  // Collection accessors
+  IsarCollection<User> get user => _isar.users;
+
+  IsarCollection<Account> get account => _isar.accounts;
+
+  IsarCollection<Category> get category => _isar.categorys;
+
+  IsarCollection<Budget> get budget => _isar.budgets;
+
+  IsarCollection<UserBudget> get userBudget => _isar.userBudgets;
+
+  IsarCollection<CategoryBudget> get categoryBudget => _isar.categoryBudgets;
+
+  IsarCollection<Transaction> get transaction => _isar.transactions;
+
+  // Supabase Sync Helpers
+  Future<void> syncWithSupabase() async {
+    // example: await _syncUsers();
+  }
 }
 
-final db = AppDatabase.instance;
+final db = DatabaseService.instance;

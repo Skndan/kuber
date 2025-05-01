@@ -8,6 +8,8 @@ import 'package:kuber/product/db/db.dart';
 import 'package:kuber/view/budget/budget.service.dart';
 import 'package:kuber/view/budget/budget.viewmodel.dart';
 
+import '../../../product/db/schema/category.schema.dart';
+
 /// Created by Balaji Malathi on 4/28/2025 at 18:11.
 
 Future showEnhancedBottomSheet(
@@ -105,7 +107,7 @@ Future showEnhancedBottomSheet(
                             bottom: context.height * 0.2,
                           ),
                           itemBuilder: (context, index) {
-                            CategoryData category =
+                            Category category =
                             model.categoryList[index];
 
                             final isSelected = selectedCategoryIds
@@ -251,7 +253,7 @@ Future showEnhancedBottomSheet(
   ).then((value) => model.getBudget(null));
 }
 
-void _toggleCategorySelection(CategoryData category, model) {
+void _toggleCategorySelection(Category category, model) {
   final newList = List<CategoryBudgetData>.from(
     model.selectedCategories.value,
   );

@@ -1,10 +1,12 @@
-import 'package:drift/drift.dart';
 import 'package:flutter/material.dart';
+import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/navigation/route_constant.dart';
 import 'package:kuber/product/service/device.service.dart';
+
+import '../product/db/schema/user.schema.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 13:16.
 class SplashViewModel extends BaseModel with BaseViewModel {
@@ -19,42 +21,6 @@ class SplashViewModel extends BaseModel with BaseViewModel {
     _getLoggedInStatus();
   }
 
-  Future<void> initializeUserSession({
-    String? email,
-    String? phone,
-    String? authProvider,
-  }) async {
-    final deviceInfo = await DeviceInfoService.instance.getDeviceInfo();
-
-    // Check if already exists
-    final existingUser = await AppDatabase.instance.usersDao.findByDeviceId(
-      deviceInfo["id"],
-    );
-
-    if (existingUser != null) {
-      // await AppDatabase.instance.usersDao.setCurrentUser(existingUser.id);
-      localManager.setString(Pref.uid, existingUser.id.toString());
-      localManager.setBool(Pref.isLoggedIn, true);
-      nav();
-      return;
-    }
-
-    final anonymousUser = UsersCompanion(
-      deviceId: Value(deviceInfo["id"].toString()),
-      email: email != null ? Value(email) : const Value.absent(),
-      authProvider:
-          authProvider != null ? Value(authProvider) : const Value.absent(),
-      createdAt: Value(DateTime.now()),
-      updatedAt: Value(DateTime.now()),
-    );
-
-    var user = await db.into(db.users).insert(anonymousUser);
-
-    localManager.setString(Pref.uid, user.toString());
-    localManager.setBool(Pref.isLoggedIn, true);
-    nav();
-  }
-
   nav() {
     routerService.pushAndClear(Routes.home);
   }
@@ -65,5 +31,44 @@ class SplashViewModel extends BaseModel with BaseViewModel {
     localManager.getBool(Pref.isLoggedIn);
 
     setState(ViewState.idle);
+  }
+
+  Future<void> initializeUserSession({
+    String? email,
+    String? phone,
+    String? authProvider,
+  }) async {
+    final deviceInfo = await DeviceInfoService.instance.getDeviceInfo();
+
+    // Check if already exists
+    final existingUser = await db.user
+        .where()
+        .deviceIdEqualTo(deviceInfo["id"].toString())
+        .findFirst();
+
+    if (existingUser != null) {
+      // await AppDatabase.instance.usersDao.setCurrentUser(existingUser.id);
+      localManager.setString(Pref.uid, existingUser.id.toString());
+      localManager.setBool(Pref.isLoggedIn, true);
+      nav();
+      return;
+    }
+
+    final anonymousUser =
+        User()
+          ..deviceId = deviceInfo["id"].toString()
+          ..email = email
+          ..authProvider = authProvider
+          ..createdAt = DateTime.now()
+          ..updatedAt = DateTime.now();
+
+    var user = 0;
+    await db.isar.writeTxn(() async {
+      user = await db.user.put(anonymousUser);
+    });
+
+    localManager.setString(Pref.uid, user.toString());
+    localManager.setBool(Pref.isLoggedIn, true);
+    nav();
   }
 }
