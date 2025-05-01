@@ -21,19 +21,31 @@ class BudgetService {
   }
 
   // 2. Get all UserBudgets by userId
+  // FIXME: Date between logic need to change
   Future<List<BudgetDetails>> getAllUserBudgets(
     DateTime? dateTime,
     int userId,
   ) async {
-    final now = dateTime ?? DateTime.now();
+    var now = (dateTime ?? DateTime.now());
+    now = DateTime(now.year, now.month, now.day);
 
-    var budgetRows =
-        await db.userBudget
-            .filter()
-            .user((q) => q.idEqualTo(userId))
-            .startDateLessThan(now)
-            .endDateLessThan(now)
-            .findAll();
+    var budgetRows = [];
+    if (now.day == 1) {
+      budgetRows =
+          await db.userBudget
+              .filter()
+              .user((q) => q.idEqualTo(userId))
+              .startDateEqualTo(now)
+              .findAll();
+    } else {
+      budgetRows =
+          await db.userBudget
+              .filter()
+              .user((q) => q.idEqualTo(userId))
+              .startDateGreaterThan(now)
+              .endDateLessThan(now)
+              .findAll();
+    }
 
     var budgetRows_ = await Future.wait(
       budgetRows.map((userBudget) async {
@@ -68,6 +80,10 @@ class BudgetService {
         ),
       );
     }
+
+    print(userId);
+    print(results.length);
+    print(budgetRows.length);
     return results;
   }
 
@@ -150,6 +166,8 @@ class BudgetService {
 
         await db.isar.writeTxn(() async {
           await db.isar.userBudgets.put(userBudget);
+          await userBudget.user.save();
+          await userBudget.budget.save();
         });
 
         final userBudgetId = userBudget.id;
@@ -194,7 +212,11 @@ class BudgetService {
             final userBudget = await db.userBudget.get(bd.userBudget.id);
             if (userBudget != null) {
               userBudget.spent += amount;
-              await db.userBudget.put(userBudget);
+              await db.isar.writeTxn(() async {
+                await db.userBudget.put(userBudget);
+                await userBudget.user.save();
+                await userBudget.budget.save();
+              });
             }
           });
         }
@@ -213,7 +235,10 @@ class BudgetService {
 
           if (catBudget != null) {
             catBudget.spent += amount;
-            await db.isar.categoryBudgets.put(catBudget);
+
+            await db.isar.writeTxn(() async {
+              await db.isar.categoryBudgets.put(catBudget);
+            });
           }
         });
       }
@@ -228,7 +253,9 @@ class BudgetService {
 
     final userId = budget.user.value?.id ?? 1;
     final period = budget.period;
-    final now = DateTime.now();
+
+    var now = DateTime.now();
+    now = DateTime(now.year, now.month, now.day);
 
     DateTime startDate;
     DateTime endDate;
@@ -260,7 +287,6 @@ class BudgetService {
         await db.userBudget
             .filter()
             .user((u) => u.idEqualTo(userId))
-            .budget((u) => u.idEqualTo(budgetId))
             .budget((u) => u.idEqualTo(budgetId))
             .startDateEqualTo(startDate)
             .endDateEqualTo(endDate)
@@ -294,7 +320,9 @@ class BudgetService {
           existingUserBudget_.planned = budget.planned;
           existingUserBudget_.spent = spentSofar;
 
-          await db.userBudget.put(existingUserBudget_);
+          await db.isar.writeTxn(() async {
+            await db.userBudget.put(existingUserBudget_);
+          });
         }
       });
 
@@ -302,15 +330,21 @@ class BudgetService {
     } else {
       // Insert new UserBudget
       userBudgetId = await db.isar.writeTxn(() async {
-        return await db.userBudget.put(
-          UserBudget()
-            ..user.value = await db.user.get(userId)
-            ..budget.value = await db.budget.get(budgetId)
-            ..planned = budget.planned
-            ..spent = spentSofar
-            ..startDate = startDate
-            ..endDate = endDate,
-        );
+        var newBudget =
+            UserBudget()
+              ..user.value = await db.user.get(userId)
+              ..budget.value = await db.budget.get(budgetId)
+              ..planned = budget.planned
+              ..spent = spentSofar
+              ..startDate = startDate
+              ..endDate = endDate;
+
+        var newBudgetId = await db.userBudget.put(newBudget);
+
+        await newBudget.user.save();
+        await newBudget.budget.save();
+
+        return newBudgetId;
       });
     }
 
@@ -339,7 +373,11 @@ class BudgetService {
           );
           if (existingCatBudget2 != null) {
             existingCatBudget.planned = catTemplate.planned;
-            await db.categoryBudget.put(existingCatBudget);
+
+            await db.isar.writeTxn(() async {
+              await db.categoryBudget.put(existingCatBudget);
+
+            });
           }
         });
       } else {
@@ -354,7 +392,12 @@ class BudgetService {
                 ..userBudget.value = await db.userBudget.get(userBudgetId)
                 ..planned = catTemplate.planned;
 
-          await db.categoryBudget.put(newCategoryBudget);
+          await db.isar.writeTxn(() async {
+            await db.categoryBudget.put(newCategoryBudget);
+            await newCategoryBudget.user.save();
+            await newCategoryBudget.category.save();
+            await newCategoryBudget.userBudget.save();
+          });
         });
       }
     }

@@ -69,8 +69,6 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
   Future getBudget(DateTime? datetime) async {
     setState(ViewState.busy);
 
-    budgetList.clear();
-
     budgetList = await BudgetService.instance.getAllUserBudgets(datetime, uid);
 
     categoryList =
@@ -85,65 +83,40 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
   }
 
   Future submit(Budget? budget, Map<String, dynamic> formVal) async {
-    var budgetId = 0;
+    final user = await db.user.get(uid);
+    final now = DateTime.now();
+    var isUpdate = budget != null;
+    var newBudget =
+        Budget()
+          ..title = formVal["title"]
+          ..planned = double.parse(formVal["planned"].toString())
+          ..period = formVal["period"] ?? 'monthly'
+          ..user.value = user;
 
-    if (budget != null) {
-      budgetId = budget.id;
-      // Update
-      await db.isar
-          .writeTxn(() async {
-            await db.budget.put(
-              Budget()
-                ..id =
-                    budget
-                        .id // Update the existing budget's ID
-                ..title = formVal["title"]
-                ..planned = double.parse(formVal["planned"].toString())
-                ..period = formVal["period"]
-                ..user.value = await db.user.get(
-                  uid,
-                ) // Assuming you are linking user
-                ..updatedAt =
-                    DateTime.now(), // Assuming you're setting updatedAt here
-            );
-          })
-          .then((_) {
-            toastification.show(
-              style: ToastificationStyle.simple,
-              title: Text("✅ Budget Updated"),
-              autoCloseDuration: const Duration(seconds: 3),
-              icon: null,
-            );
-          });
+    if (isUpdate) {
+      newBudget
+        ..id = budget.id
+        ..updatedAt = now;
     } else {
-      // Create
-      await db.isar
-          .writeTxn(() async {
-            budgetId = await db.budget.put(
-              Budget()
-                ..title = formVal["title"]
-                ..planned = double.parse(formVal["planned"].toString())
-                ..period = formVal["period"] ?? 'monthly'
-                ..user.value = await db.user.get(
-                  uid,
-                ) // Assuming you are linking user
-                ..createdAt = DateTime.now(),
-            );
-          })
-          .then((_) {
-            toastification.show(
-              style: ToastificationStyle.simple,
-              title: Text("✅ New Budget Added"),
-              autoCloseDuration: const Duration(seconds: 3),
-              icon: null,
-            );
-          });
+      newBudget.createdAt = now;
     }
 
-    // Assuming setupUserBudgets works the same way
-    await BudgetService.instance.setupUserBudgets(budgetId).then((_) {
-      Navigator.of(context).pop();
+    int budgetId = 0;
+
+    await db.isar.writeTxn(() async {
+      budgetId = await db.budget.put(newBudget);
+      await newBudget.user.save();
     });
+
+    toastification.show(
+      style: ToastificationStyle.simple,
+      title: Text(isUpdate ? "✅ Budget Updated" : "✅ New Budget Added"),
+      autoCloseDuration: const Duration(seconds: 3),
+      icon: null,
+    );
+
+    await BudgetService.instance.setupUserBudgets(budgetId);
+    Navigator.of(context).pop();
   }
 
   PeriodItem getPeriod(Budget? budget) {
@@ -165,31 +138,38 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
             .userBudget((q) => q.idEqualTo(ub.id))
             .findAll();
 
-    await db.isar.writeTxn(() async {
-      // Delete Categories
-      for (var existing in existingCatBudgets) {
-        final stillSelected = selectedCategories.any(
-          (cat) => cat.categoryData.id == existing.category.value?.id,
-        );
+    // Delete Categories
+    for (var existing in existingCatBudgets) {
+      final stillSelected = selectedCategories.any(
+        (cat) => cat.categoryData.id == existing.category.value?.id,
+      );
 
-        if (!stillSelected) {
-          await db.categoryBudget.filter().idEqualTo(existing.id).deleteFirst();
+      if (!stillSelected) {
+        await db.categoryBudget.filter().idEqualTo(existing.id).deleteFirst();
+        ub.spent = (ub.spent - existing.spent);
 
-          // reduce the userbudget spent value
-          await db.userBudget.put(
-            UserBudget()
-              ..id = ub.id
-              ..spent = ub.spent - existing.spent,
-          );
-
-          return;
-        }
+        // reduce the userbudget spent value
+        await db.isar.writeTxn(() async {
+          await db.userBudget.put(ub);
+        });
+        return;
       }
+    }
 
-      for (final catTemplate in selectedCategories) {
-        Category cbd = catTemplate.categoryData;
+    for (final catTemplate in selectedCategories) {
+      Category cbd = catTemplate.categoryData;
 
-        // Check if category budget already exists for this userBudget
+      // Check if category budget already exists for this userBudget
+      final existingCatBudget =
+          await db.categoryBudget
+              .filter()
+              .userBudget((q) => q.idEqualTo(ub.id))
+              .category((q) => q.idEqualTo(cbd.id))
+              .findFirst();
+
+      if (existingCatBudget != null) {
+        // Update existing
+        // await db.isar.writeTxn(() async {
         final existingCatBudget =
             await db.categoryBudget
                 .filter()
@@ -198,58 +178,53 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
                 .findFirst();
 
         if (existingCatBudget != null) {
-          // Update existing
+          // Update the existing category budget with new planned value
+          existingCatBudget.planned = catTemplate.budget;
           await db.isar.writeTxn(() async {
-            final existingCatBudget =
-                await db.categoryBudget
-                    .filter()
-                    .userBudget((q) => q.idEqualTo(ub.id))
-                    .category((q) => q.idEqualTo(cbd.id))
-                    .findFirst();
-
-            if (existingCatBudget != null) {
-              // Update the existing category budget with new planned value
-              existingCatBudget.planned = catTemplate.budget;
-              await db.categoryBudget.put(existingCatBudget);
-            }
+            await db.categoryBudget.put(existingCatBudget);
           });
-        } else {
-          double spent = 0.0;
+        }
+        // });
+      } else {
+        double spent = 0.0;
 
-          // Get all the transaction by category this month
-          var tc =
-              await db.transaction
-                  .filter()
-                  .category((q) => q.idEqualTo(cbd.id))
-                  .createdAtGreaterThan(ub.startDate)
-                  .createdAtLessThan(ub.endDate)
-                  .findAll();
+        // Get all the transaction by category this month
+        var tc =
+            await db.transaction
+                .filter()
+                .category((q) => q.idEqualTo(cbd.id))
+                .createdAtGreaterThan(ub.startDate)
+                .createdAtLessThan(ub.endDate)
+                .findAll();
 
-          for (var t in tc) {
-            spent += t.amount;
-          }
+        for (var t in tc) {
+          spent += t.amount;
+        }
 
-          // Update user budget
-          await db.userBudget.put(
-            UserBudget()
-              ..id =
-                  ub
-                      .id // Ensure you're updating the correct entry by setting the id
-              ..spent = ub.spent + spent,
-          );
+        // Update user budget
+        ub.spent = (ub.spent + spent);
+        await db.isar.writeTxn(() async {
+          await db.userBudget.put(ub);
+        });
 
-          // Insert new
-          await db.categoryBudget.put(
+        // Insert new
+        var newCatBud =
             CategoryBudget()
               ..user.value = await db.user.get(uid)
               ..category.value = await db.category.get(cbd.id)
               ..userBudget.value = await db.userBudget.get(ub.id)
               ..spent = spent
-              ..planned = catTemplate.budget,
-          );
-        }
+              ..planned = catTemplate.budget;
+
+        await db.isar.writeTxn(() async {
+          await db.categoryBudget.put(newCatBud);
+
+          await newCatBud.user.save();
+          await newCatBud.category.save();
+          await newCatBud.userBudget.save();
+        });
       }
-    });
+    }
   }
 
   Future getCategoryWiseBudget(List<CategoryWiseBudget> list) async {

@@ -54,7 +54,7 @@ class _BudgetFormState extends State<BudgetForm> {
                       : {
                         ...widget.budget!.toJson(),
                         'planned': widget.budget?.planned.toString() ?? 0,
-                        'alert': widget.budget?.alert?.toDouble() ?? 0.5,
+                        'alert': widget.budget?.alert.toDouble() ?? 0.5,
                       },
               child: SingleChildScrollView(
                 child: Column(
