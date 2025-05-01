@@ -32,58 +32,52 @@ class AccountViewModel extends BaseModel with BaseViewModel {
     uid = int.parse(localManager.getString(Pref.uid));
   }
 
-  Future submit(initialValue, form) async {
-    if (initialValue?["id"] != null) {
-      // Update existing Account
-      await db.account
-          .put(
-            Account()
-              ..id = initialValue["id"]
-              ..user.value = await db.user.get(
-                uid,
-              ) // Assuming you are linking user
-              ..type = int.parse(form["type"])
-              ..name = form["name"]
-              ..icon = form["icon"]
-              ..accountNumber = form["accountNumber"]
-              ..accountType = form["accountType"]
-              ..updatedAt = DateTime.now()
-              ..balance = double.parse(form["balance"].toString()),
-          )
-          .then((_) {
-            toastification.show(
-              style: ToastificationStyle.simple,
-              title: Text("✅ Account Updated"),
-              autoCloseDuration: const Duration(seconds: 3),
-              icon: null,
-            );
-          });
-    } else {
-      // Insert new Account
-      await db.account
-          .put(
-            Account()
-              ..user.value = await db.user.get(
-                uid,
-              ) // Assuming you are linking user
-              ..type = int.parse(form["type"])
-              ..name = form["name"]
-              ..icon = form["icon"]
-              ..accountNumber = form["accountNumber"]
-              ..accountType = form["accountType"]
-              ..balance = double.parse(form["balance"].toString()),
-          )
-          .then((_) {
-            toastification.show(
-              style: ToastificationStyle.simple,
-              title: Text("✅ New Account Added"),
-              autoCloseDuration: const Duration(seconds: 3),
-              icon: null,
-            );
-          });
-    }
+  Future<void> submit(Map? initialValue, Map<String, dynamic> form) async {
+    try {
+      final account =
+          Account()
+            ..type = int.tryParse(form["type"].toString()) ?? 0
+            ..name = form["name"]?.toString() ?? ''
+            ..icon = form["icon"]?.toString() ?? ''
+            ..accountNumber = form["accountNumber"]?.toString()
+            ..accountType = form["accountType"]?.toString() ?? ''
+            ..balance = double.tryParse(form["balance"].toString()) ?? 0.0;
 
-    Navigator.of(context).pop();
+      // Set common fields
+      if (initialValue?["id"] != null) {
+        account
+          ..id = initialValue?["id"]
+          ..updatedAt = DateTime.now();
+      }
+
+      await db.isar.writeTxn(() async {
+        // Load user once and reuse
+        final user = await db.user.get(uid);
+        account.user.value = user;
+
+        await db.account.put(account);
+        await account.user.save(); // Save relationship
+      });
+
+      toastification.show(
+        context: context, // Make sure context is available
+        style: ToastificationStyle.simple,
+        title: Text(
+          initialValue != null ? "✅ Account Updated" : "✅ New Account Added",
+        ),
+        autoCloseDuration: const Duration(seconds: 3),
+      );
+
+      Navigator.of(context).pop();
+    } catch (e) {
+      toastification.show(
+        context: context,
+        style: ToastificationStyle.simple,
+        title: const Text("❌ Failed to save account"),
+        autoCloseDuration: const Duration(seconds: 3),
+      );
+      debugPrint('Error saving account: $e');
+    }
   }
 
   Future getAccountList() async {

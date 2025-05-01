@@ -188,30 +188,57 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
     notifyListeners();
   }
 
-  Future saveTransaction() async {
-    for (var item in transactions) {
-      final txn =
-          Transaction()
-            ..amount = double.parse(item["amount"].toString())
-            ..description = item["description"]
-            ..paymentMode = item["paymentMode"]
-            ..merchant = item["merchant"]
-            ..createdAt =
-                item["createdAt"] != null
-                    ? DateTime.parse(item["createdAt"])
-                    : DateTime.now()
-            ..tagIds = ["daily"];
+  Future<void> saveTransaction() async {
+    // try {
 
-      txn.user.value = await db.user.get(uid);
-      txn.account.value = await db.account.get(item["account"]);
-      txn.category.value = await db.category.get(item["category"]);
+    var transactionId = 0;
+    await db.isar.writeTxn(() async {
+      // Pre-load all necessary data in bulk
+      final user = await db.user.get(uid);
+      final accountIds = transactions.map((t) => t["account"] as int).toList();
+      final categoryIds =
+          transactions.map((t) => t["category"] as int).toList();
 
-      var dd = await db.transaction.put(txn);
+      final accounts = await db.account.getAll(accountIds);
+      final categories = await db.category.getAll(categoryIds);
 
-      await BudgetService.instance.updateBudgetsOnTransaction(dd);
-    }
+      // Process all transactions in a single batch
+      for (var item in transactions) {
+        final txn =
+            Transaction()
+              ..amount = double.parse(item["amount"].toString())
+              ..description = item["description"] as String?
+              ..paymentMode = item["paymentMode"] as String?
+              ..merchant = item["merchant"] as String?
+              ..createdAt = _parseDateTime(item["createdAt"])
+              ..tagIds = ["daily"]
+              ..user.value = user
+              ..account.value = accounts.firstWhere(
+                (a) => a?.id == item["account"],
+                orElse: () => null,
+              )
+              ..category.value = categories.firstWhere(
+                (c) => c?.id == item["category"],
+                orElse: () => null,
+              );
+
+        transactionId = await db.transaction.put(txn);
+        await txn.user.save();
+        await txn.account.save();
+        await txn.category.save();
+      }
+    });
+
+    await BudgetService.instance.updateBudgetsOnTransaction(transactionId);
 
     Navigator.pop(context);
+    // } catch (e) {
+    //   debugPrint('Error saving transactions: $e');
+    //   // Show error feedback to user
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(content: Text('Failed to save transactions: ${e.toString()}')),
+    //   );
+    // }
   }
 
   void setDefaultTransactions() {
@@ -219,6 +246,14 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
 
     for (var category in selectedCategories) {
       transactions.add({"category": category.id});
+    }
+  }
+
+  DateTime _parseDateTime(dynamic date) {
+    try {
+      return date != null ? DateTime.parse(date.toString()) : DateTime.now();
+    } catch (_) {
+      return DateTime.now();
     }
   }
 }

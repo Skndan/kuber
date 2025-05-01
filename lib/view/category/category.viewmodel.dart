@@ -7,7 +7,6 @@ import 'package:toastification/toastification.dart';
 
 import '../../product/db/db.dart';
 import '../../product/db/schema/category.schema.dart';
-import 'category.model.dart';
 import 'category.widget.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 15:05.
@@ -39,19 +38,21 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
   }
 
   void addCategory(Category? data) async {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (BuildContext context) {
-          return CategoryFormWidget(
-            formKey: formKey,
-            initialValue: data?.toJson(),
-          );
-        },
-        fullscreenDialog: true,
-      ),
-    ).then((s){
-      getCategoryList();
-    });
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext context) {
+              return CategoryFormWidget(
+                formKey: formKey,
+                initialValue: data?.toJson(),
+              );
+            },
+            fullscreenDialog: true,
+          ),
+        )
+        .then((s) {
+          getCategoryList();
+        });
     // showModalBottomSheet(
     //   context: context,
     //   isScrollControlled: true,
@@ -61,37 +62,65 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
     // ).then((value) {});
   }
 
-  Future submit(initialValue, form) async {
-    final category = Category()
-      ..color = form["color"]
-      ..icon = form["icon"]
-      ..name = form["name"];
+  Future<void> submit(Map? initialValue, Map<String, dynamic> form) async {
+    try {
+      // 1. Create category object
+      final category =
+          Category()
+            ..color =
+                form["color"] as int? ??
+                0xFF000000 // Default color if null
+            ..icon =
+                form["icon"] as String? ??
+                '📁' // Default icon
+            ..name = form["name"] as String? ?? 'Unnamed'; // Default name
 
-    category.user.value = await db.user.get(uid);
+      // 2. Set ID if updating
+      if (initialValue?["id"] != null) {
+        category.id = initialValue?["id"] as int;
+      }
 
-    if (initialValue?["id"] != null) {
-      category.id = initialValue["id"];  // Set the ID for updating
+      // 3. Perform transaction
+      await db.isar.writeTxn(() async {
+        // Load user once and set relationship
+        final user = await db.user.get(uid);
+        if (user != null) {
+          category.user.value = user;
+        }
 
-      await db.category.put(category).then((s) {
+        // Save category
+        await db.category.put(category);
+
+        // Save relationship
+        if (user != null) {
+          await category.user.save();
+        }
+
+        // Show appropriate toast
         toastification.show(
+          context: context, // Ensure context is available
           style: ToastificationStyle.simple,
-          title: Text("✅ Category Updated"),
+          title: Text(
+            initialValue != null
+                ? "✅ Category Updated"
+                : "✅ New Category Added",
+          ),
           autoCloseDuration: const Duration(seconds: 3),
-          icon: null,
         );
       });
-    } else {
-      await db.category.put(category).then((s) {
-        toastification.show(
-          style: ToastificationStyle.simple,
-          title: Text("✅ New Category Added"),
-          autoCloseDuration: const Duration(seconds: 3),
-          icon: null,
-        );
-      });
+
+      // 4. Navigate back if still mounted
+      Navigator.of(context).pop();
+    } catch (e) {
+      // Error handling
+      toastification.show(
+        context: context,
+        style: ToastificationStyle.simple,
+        title: const Text("❌ Failed to save category"),
+        autoCloseDuration: const Duration(seconds: 3),
+      );
+      debugPrint('Error saving category: $e');
     }
-
-    Navigator.of(context).pop();
   }
 
   Future getCategoryList() async {
@@ -103,9 +132,8 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
 
   Stream<List<Category>> getCategory() {
     Query<Category> usersWithA =
-    db.category.filter().user((q) => q.idEqualTo(uid)).build();
+        db.category.filter().user((q) => q.idEqualTo(uid)).build();
 
     return usersWithA.watch(fireImmediately: true);
-
   }
 }
