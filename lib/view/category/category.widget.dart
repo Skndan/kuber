@@ -48,10 +48,10 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
       builder: (context, model, child) {
         var smiling = [
           // Essentials
-          '🏠', '🍽️', '🍲', '💧', '🍗',
-          '🥩', '🐟', '🥚', '🥛', '🛒',
-          '☕', '🎛️', '🥦', '🥕', '🍎',
-          '🍌'
+          '🏠', '🍽️', '🍲', '💧', '🥦',
+          '🥕', '🍎', '🍌', '🍗', '🛒',
+          '🥩', '🐟', '🥚', '🥛', '🎛️',
+          '☕',
 
           // Health
           '🏥', '🧘', '💨',

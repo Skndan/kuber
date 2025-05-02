@@ -16,10 +16,6 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
 
   //region Variable Initialization
 
-  // List<CategoryModel> data = [
-  //   CategoryModel(id: 1, color: 4294913811, icon: '2', name: 'Groceries'),
-  // ];
-
   int uid = 0;
   bool _isEmpty = true;
 
@@ -53,13 +49,6 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
         .then((s) {
           getCategoryList();
         });
-    // showModalBottomSheet(
-    //   context: context,
-    //   isScrollControlled: true,
-    //   builder: (context) {
-    //     return CategoryFormWidget(formKey: formKey, initialValue: data?.toJson());
-    //   },
-    // ).then((value) {});
   }
 
   Future<void> submit(Map? initialValue, Map<String, dynamic> form) async {
@@ -72,7 +61,7 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
                 0xFF000000 // Default color if null
             ..icon =
                 form["icon"] as String? ??
-                '📁' // Default icon
+                '🏠' // Default icon
             ..name = form["name"] as String? ?? 'Unnamed'; // Default name
 
       // 2. Set ID if updating

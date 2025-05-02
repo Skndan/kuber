@@ -19,15 +19,6 @@ class CategoryView extends StatefulWidget {
 }
 
 class _CategoryViewState extends State<CategoryView> {
-  List<CategoryModel> data = [
-    CategoryModel(id: 1, color: 4294913811, icon: '📚', name: 'Category1'),
-    CategoryModel(id: 2, color: 4294913811, icon: '🍟', name: 'Category2'),
-    CategoryModel(id: 3, color: 4294913811, icon: '☕', name: 'Category3'),
-    CategoryModel(id: 4, color: 4294913811, icon: '🛵', name: 'Category4'),
-    CategoryModel(id: 5, color: 4294913811, icon: '🖥️', name: 'Category5'),
-  ];
-
-  bool ss = false;
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +99,7 @@ class _CategoryViewState extends State<CategoryView> {
                         Expanded(
                           child: GridView.builder(
                             itemCount: data.length,
-                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            padding: EdgeInsets.fromLTRB(16, 0, 16, 80),
                             gridDelegate:
                                 const SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
