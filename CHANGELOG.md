@@ -10,6 +10,43 @@
 - Added new routes for the onboarding and questionnaire screens in `route_constant.dart`.
 - Integrated `OnboardingScreen` and `QuestionView` into the router configuration to facilitate navigation.
 - Implemented a `submit` method in `QuestionViewModel` to handle saving user data and navigating to the home screen.
+- Added `confetti.html` file for enhanced visual effects.
+- Incorporated Lottie animations and confetti effects in the `YayView` for a more engaging user experience.
+
+### Changed
+- Updated `ThemedWebView` to include a URL parameter for dynamic content loading.
+- Modified button styling in `ShadcnStyle` to ensure consistent sizing across components.
+- Updated navigation logic in `onboarding.view.dart` to use `RouterService` for transitioning to the questionnaire screen.
+- Refined the `configureDashboard` method in `QuestionViewModel` for improved readability and maintainability.
+- Adjusted navigation in `SplashViewModel` to route to the onboarding screen instead of the home screen.
+- Enhanced user feedback in `TransactionView` with `toastification` for missing categories.
+
+### Fixed
+- Corrected the `onLoadStop` method in `ThemedWebView` to ensure proper theme application.
+- Streamlined the `configureDashboard` method in `QuestionViewModel` to improve readability and maintainability.
+
+### Deprecated
+- Deprecated the `_getPersona` method in `QuestionViewModel` as persona handling is now managed directly.
+
+### Removed
+- Removed obsolete code and comments in `transaction.form.dart` for cleaner implementation.
+- Eliminated the `_getPersona` helper function in `QuestionViewModel`.
+
+### Security
+- N/A
+
+This release focuses on enhancing the onboarding experience for new users by connecting the splash screen to a new onboarding process with integrated questions, improving user data handling, and refining navigation logic throughout the application.
+
+**Version 1.3.0**
+
+**GitHub Username:** balajimalathi  
+**Date:** Fri May 02, 2025
+
+### Added
+- Introduced a new optional `fuid` field to the `User` schema to enhance user identification and management.
+- Added new routes for the onboarding and questionnaire screens in `route_constant.dart`.
+- Integrated `OnboardingScreen` and `QuestionView` into the router configuration to facilitate navigation.
+- Implemented a `submit` method in `QuestionViewModel` to handle saving user data and navigating to the home screen.
 
 ### Changed
 - Updated navigation logic in `onboarding.view.dart` to use `RouterService` for transitioning to the questionnaire screen.
