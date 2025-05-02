@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/view/onboarding/onboarding.content.dart';
 import 'package:kuber/view/onboarding/size_config.dart';
 import 'package:kuber/view/questionaire/question.view.dart';
@@ -136,7 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           padding: const EdgeInsets.all(30),
                           child: ElevatedButton(
                             onPressed: () {
-                              Navigator.push(context, MaterialPageRoute(builder: (context) => QuestionView()));
+                              RouterService.instance.pushAndReplace(Routes.question);
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor:

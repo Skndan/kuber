@@ -11,4 +11,6 @@ class Routes {
   static const budgetView = '/budget';
   static const budgetForm = '/budget/form';
   static const budgetDetail = '/budget/detail';
+  static const onboarding = '/onboarding';
+  static const question = '/question';
 }

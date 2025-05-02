@@ -12,6 +12,8 @@ class User {
 
   Id id = Isar.autoIncrement; // Matches Supabase ID
 
+  String? fuid;
+
   @Index(unique: true)
   String? email;
 

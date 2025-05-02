@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_model.dart';
+import 'package:kuber/core/enums/pref.dart';
+import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/navigation/route_constant.dart';
 import 'package:kuber/view/questionaire/question.model.dart';
+import 'package:toastification/toastification.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 18:21.
 class QuestionViewModel extends BaseModel with BaseViewModel {
@@ -65,37 +69,37 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
     OnboardingQuestion(
       index: 4,
       question: "Do you want to receive daily reminders to log expenses?",
-      options: [
-        OnboardingOption("No", "❌"),
-        OnboardingOption("Yes", "✅")
-      ],
+      options: [OnboardingOption("No", "❌"), OnboardingOption("Yes", "✅")],
     ),
   ];
 
+  int currentStep = 0, uid = 0;
 
-  int currentStep = 0;
   final Map<int, List<String>> selectedAnswers = {};
+
   //endregion
+
   @override
-  void init() {}
+  void init() {
+    uid = int.parse(localManager.getString(Pref.uid));
+  }
 
   void toggleOption(int stepIndex, String option) {
+    final question = questions[stepIndex];
+    final selected = selectedAnswers[stepIndex] ?? [];
 
-      final question = questions[stepIndex];
-      final selected = selectedAnswers[stepIndex] ?? [];
-
-      if (question.isMultiSelect) {
-        if (selected.contains(option)) {
-          selected.remove(option);
-        } else {
-          selected.add(option);
-        }
-        selectedAnswers[stepIndex] = selected;
+    if (question.isMultiSelect) {
+      if (selected.contains(option)) {
+        selected.remove(option);
       } else {
-        selectedAnswers[stepIndex] = [option];
+        selected.add(option);
       }
+      selectedAnswers[stepIndex] = selected;
+    } else {
+      selectedAnswers[stepIndex] = [option];
+    }
 
-      notifyListeners();
+    notifyListeners();
   }
 
   DashboardConfig configureDashboard(Map<int, List<String>> answers) {
@@ -110,7 +114,7 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
       'monthlySpend',
       'categoryBreakdown',
       'personaCard',
-      'quickAdd'
+      'quickAdd',
     ]);
 
     // Conditional Widgets
@@ -122,7 +126,8 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
       widgets.add('goalProgress');
       bottomNavs.add('goals');
     }
-    if (answers[1]!.contains('Track spending') || answers[0]!.first == 'Freelancer') {
+    if (answers[1]!.contains('Track spending') ||
+        answers[0]!.first == 'Freelancer') {
       widgets.add('weeklyReport');
       bottomNavs.add('insights');
     }
@@ -133,7 +138,8 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
       widgets.add('sharedExpenses');
       bottomNavs.add('family');
     }
-    if (answers[1]!.contains('Monthly budgeting') || ['Student', 'Freelancer'].contains(answers[0]!.first)) {
+    if (answers[1]!.contains('Monthly budgeting') ||
+        ['Student', 'Freelancer'].contains(answers[0]!.first)) {
       widgets.add('milestoneTrack');
       bottomNavs.add('budgeting');
     }
@@ -155,7 +161,7 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
       'family',
       'insights',
       'notifications',
-      'transactions'
+      'transactions',
     ];
 
     final navsSorted = <String>{'home'};
@@ -192,5 +198,31 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
       default:
         return "Mindful User";
     }
+  }
+
+  Future submit(DashboardConfig config) async {
+
+    var user = await db.user.get(uid);
+
+    if(user == null) {
+      toastification.show(
+        style: ToastificationStyle.simple,
+        title: const Text("❌ Something wrong with your account"),
+        autoCloseDuration: const Duration(seconds: 3),
+      );
+      return;
+    }
+
+    user.personaType = config.persona;
+    user.dashboardWidgets = config.dashboardWidgets;
+    user.bottomNavMenus = config.bottomNavMenus;
+    user.overflowMenus = config.overflowMenus;
+
+    // Save and proceed
+    await db.isar.writeTxn(() async {
+      await db.user.put(user);
+    });
+
+    routerService.pushAndClear(Routes.home);
   }
 }

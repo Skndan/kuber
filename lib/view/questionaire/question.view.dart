@@ -147,12 +147,14 @@ class _QuestionViewState extends State<QuestionView> {
                                 // print("Widgets: ${config.dashboardWidgets}");
                                 // print("Bottom Navs: ${config.bottomNavMenus}");
 
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => HomeView(),
-                                  ),
-                                );
+                                // Todo: Save and navigate
+                                model.submit(config);
+                                // Navigator.push(
+                                //   context,
+                                //   MaterialPageRoute(
+                                //     builder: (context) => HomeView(),
+                                //   ),
+                                // );
                               } else {
                                 setState(() => model.currentStep++);
                               }

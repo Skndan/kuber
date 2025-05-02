@@ -60,7 +60,6 @@ class AccountViewModel extends BaseModel with BaseViewModel {
       });
 
       toastification.show(
-        context: context, // Make sure context is available
         style: ToastificationStyle.simple,
         title: Text(
           initialValue != null ? "✅ Account Updated" : "✅ New Account Added",
@@ -71,7 +70,6 @@ class AccountViewModel extends BaseModel with BaseViewModel {
       Navigator.of(context).pop();
     } catch (e) {
       toastification.show(
-        context: context,
         style: ToastificationStyle.simple,
         title: const Text("❌ Failed to save account"),
         autoCloseDuration: const Duration(seconds: 3),

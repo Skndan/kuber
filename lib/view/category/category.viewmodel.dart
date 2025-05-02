@@ -98,7 +98,6 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
 
         // Show appropriate toast
         toastification.show(
-          context: context, // Ensure context is available
           style: ToastificationStyle.simple,
           title: Text(
             initialValue != null
@@ -114,7 +113,6 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
     } catch (e) {
       // Error handling
       toastification.show(
-        context: context,
         style: ToastificationStyle.simple,
         title: const Text("❌ Failed to save category"),
         autoCloseDuration: const Duration(seconds: 3),
