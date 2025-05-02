@@ -80,10 +80,6 @@ class BudgetService {
         ),
       );
     }
-
-    print(userId);
-    print(results.length);
-    print(budgetRows.length);
     return results;
   }
 

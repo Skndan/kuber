@@ -151,9 +151,6 @@ class _AccountFormState extends State<AccountForm> {
                           "accountType": accountType.name,
                         };
 
-                        print(form);
-                        print(widget.account?.toJson());
-
                         await model.submit(widget.account?.toJson(), form);
                       } else {
                         debugPrint(

@@ -27,9 +27,9 @@ class SMSService {
         )
         .listen((data) {
           // Handle SMS in Flutter
-          print(
-            "SMS from ${data['sender']}: ${data['message']} on ${data["timestamp"]}",
-          );
+          // print(
+          //   "SMS from ${data['sender']}: ${data['message']} on ${data["timestamp"]}",
+          // );
         });
   }
 }

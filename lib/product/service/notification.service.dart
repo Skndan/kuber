@@ -123,9 +123,9 @@ class NotificationService {
         final userInput = receivedAction.actionType; // For text replies
 
 
-        print("Button Pressed: $buttonPressed");
-        print("User Input: $userInput");
-        print("Payload: $payload");
+        // print("Button Pressed: $buttonPressed");
+        // print("User Input: $userInput");
+        // print("Payload: $payload");
 
         // Example navigation or function trigger
         final route = payload['route'];
@@ -141,12 +141,6 @@ class NotificationService {
         }
 
 
-
-        if (userInput != null) {
-          // e.g., reply to a chat message
-          print(userInput);
-          print(payload);
-        }
 
 
       },

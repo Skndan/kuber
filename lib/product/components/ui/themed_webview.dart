@@ -60,8 +60,6 @@ class _ThemedWebViewState extends State<ThemedWebView> {
         final theme = themeNotifier.currentThemeEnum;
         final themeString = theme == AppThemes.dark ? "dark" : "light";
 
-        print("themeString ==> $themeString");
-
         // This ensures that on rebuild (due to theme change), we push new theme into webview
         WidgetsBinding.instance.addPostFrameCallback((_) {
           updateTheme(theme);

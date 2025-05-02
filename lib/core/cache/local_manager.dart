@@ -77,6 +77,6 @@ class LocalManager {
       prefsMap[key] = prefs.get(key);
     }
 
-    print(prefsMap);
+    // print(prefsMap);
   }
 }

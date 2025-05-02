@@ -6,6 +6,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
@@ -44,9 +45,10 @@ class _TransactionFormState extends State<TransactionForm> {
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               title: Text(
-                widget.transaction == null
-                    ? 'Add Transaction'
-                    : 'Edit Transaction',
+                  "${model.selectedCategories[model.currentStep].icon} ${model.selectedCategories[model.currentStep].name}"
+                // widget.transaction == null
+                //     ? 'Add Transaction'
+                //     : 'Edit Transaction',
               ),
               actions: [
                 (model.step == 1)
@@ -82,15 +84,15 @@ class _TransactionFormState extends State<TransactionForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              "${category.icon} ${category.name}",
-              style: Theme.of(context).textTheme.titleLarge,
-            ).pa(16),
-          ],
-        ),
+        // Row(
+        //   mainAxisAlignment: MainAxisAlignment.center,
+        //   children: [
+        //     Text(
+        //       "${category.icon} ${category.name}",
+        //       style: Theme.of(context).textTheme.titleLarge,
+        //     ).pa(16),
+        //   ],
+        // ),
         Expanded(
           child: Container(
             decoration: BoxDecoration(
@@ -106,6 +108,28 @@ class _TransactionFormState extends State<TransactionForm> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                          child: TextField(
+
+                            keyboardType: TextInputType.number,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 56,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            decoration: InputDecoration(
+                              border: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                            ),
+                            inputFormatters: [
+                              CurrencyPrefixInputFormatter(prefix: "".toAmount),
+                            ],
+                          ),
+                        ),
+
                         FormBuilderField<DateTime?>(
                           name: 'createdAt',
                           builder: (FormFieldState field) {
@@ -132,46 +156,47 @@ class _TransactionFormState extends State<TransactionForm> {
                             );
                           },
                         ).pt(16),
-                        FieldBuilder(
-                          label: "Amount",
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              FormBuilderTextField(
-                                name: 'amount',
-                                autofocus: true,
-                                decoration: const InputDecoration(
-                                  hintText: 'Amount',
-                                  prefixIcon: Icon(Icons.currency_rupee),
-                                  prefixIconConstraints: BoxConstraints(
-                                    minHeight: 48,
-                                    minWidth: 36,
-                                    maxHeight: 48,
-                                    maxWidth: 36,
-                                  ),
-                                ),
-                                inputFormatters: [
-                                  FilteringTextInputFormatter.digitsOnly,
-                                  LengthLimitingTextInputFormatter(6),
-                                ],
-                                onChanged: (s) {
-                                  setState(() {
-                                    amountInWords = s ?? '';
-                                  });
-                                },
-                                keyboardType: TextInputType.number,
-                                validator: FormBuilderValidators.compose([
-                                  FormBuilderValidators.required(),
-                                ]),
-                              ),
-                              amountInWords.isNotEmpty
-                                  ? Text(
-                                    getCurrencyInWords(amountInWords),
-                                  ).pt(8)
-                                  : SizedBox.shrink(),
-                            ],
-                          ),
-                        ).phv(16, 0),
+                        // FieldBuilder(
+                        //   label: "Amount",
+                        //   child: Column(
+                        //     crossAxisAlignment: CrossAxisAlignment.start,
+                        //     children: [
+                        //       FormBuilderTextField(
+                        //         name: 'amount',
+                        //         autofocus: true,
+                        //         textAlign: TextAlign.center,
+                        //         decoration: const InputDecoration(
+                        //           hintText: 'Amount',
+                        //           // prefix: Icon(Icons.currency_rupee),
+                        //           // prefixIconConstraints: BoxConstraints(
+                        //           //   minHeight: 48,
+                        //           //   minWidth: 36,
+                        //           //   maxHeight: 48,
+                        //           //   maxWidth: 36,
+                        //           // ),
+                        //         ),
+                        //         inputFormatters: [
+                        //           FilteringTextInputFormatter.digitsOnly,
+                        //           LengthLimitingTextInputFormatter(6),
+                        //         ],
+                        //         onChanged: (s) {
+                        //           setState(() {
+                        //             amountInWords = s ?? '';
+                        //           });
+                        //         },
+                        //         keyboardType: TextInputType.number,
+                        //         validator: FormBuilderValidators.compose([
+                        //           FormBuilderValidators.required(),
+                        //         ]),
+                        //       ),
+                        //       amountInWords.isNotEmpty
+                        //           ? Text(
+                        //             getCurrencyInWords(amountInWords),
+                        //           ).pt(8)
+                        //           : SizedBox.shrink(),
+                        //     ],
+                        //   ),
+                        // ).phv(16, 0),
 
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,8 +419,6 @@ class _TransactionFormState extends State<TransactionForm> {
                                                 .id,
                                       });
 
-                                      print(model.transactions);
-
                                       if (model.currentStep <
                                           model.selectedCategories.length - 1) {
                                         model.currentStep++;
@@ -517,5 +540,38 @@ class _TransactionFormState extends State<TransactionForm> {
         ).pa(16),
       ],
     );
+  }
+}
+
+
+class CurrencyPrefixInputFormatter extends TextInputFormatter {
+  final String prefix;
+
+  CurrencyPrefixInputFormatter({this.prefix = "\$"});
+
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+      ) {
+    final newText = newValue.text;
+
+    // If prefix is deleted, re-add it
+    if (!newText.startsWith(prefix)) {
+      final rawNumber = newText.replaceAll(RegExp(r'[^\d.]'), '');
+      final updated = prefix + rawNumber;
+
+      return TextEditingValue(
+        text: updated,
+        selection: TextSelection.collapsed(offset: updated.length),
+      );
+    }
+
+    // Prevent deleting the prefix
+    if (newValue.selection.start < prefix.length) {
+      return oldValue;
+    }
+
+    return newValue;
   }
 }
