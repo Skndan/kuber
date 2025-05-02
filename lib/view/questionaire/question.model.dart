@@ -26,11 +26,13 @@ class DashboardConfig {
   final List<String> dashboardWidgets;
   final List<String> bottomNavMenus;
   final List<String>? overflowMenus;
+  final List<String>? category;
 
   DashboardConfig({
     required this.persona,
     required this.dashboardWidgets,
     required this.bottomNavMenus,
     this.overflowMenus,
+    this.category,
   });
 }

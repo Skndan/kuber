@@ -137,20 +137,22 @@ class _QuestionViewState extends State<QuestionView> {
                               if (model.currentStep ==
                                   model.questions.length - 1) {
                                 // Final step complete
-                                // print(
-                                //   "User responses: ${model.selectedAnswers}",
-                                // );
+                                print(
+                                  "User responses: ${model.selectedAnswers}",
+                                );
                                 // Navigate to dashboard or next screen
                                 final config = model.configureDashboard(
                                   model.selectedAnswers,
                                 );
 
-                                // print("Persona: ${config.persona}");
-                                // print("Widgets: ${config.dashboardWidgets}");
-                                // print("Bottom Navs: ${config.bottomNavMenus}");
+                                print("Persona: ${config.persona}");
+                                print("Widgets: ${config.dashboardWidgets}");
+                                print("Bottom Navs: ${config.bottomNavMenus}");
+                                print("category: ${config.category}");
 
                                 // Todo: Save and navigate
                                 model.submit(config);
+
                                 // Navigator.push(
                                 //   context,
                                 //   MaterialPageRoute(

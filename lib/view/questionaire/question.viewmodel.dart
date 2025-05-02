@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/db.dart';
-import 'package:kuber/product/navigation/route_constant.dart';
 import 'package:kuber/view/questionaire/question.model.dart';
 import 'package:kuber/view/questionaire/yay.view.dart';
 import 'package:toastification/toastification.dart';
+
+import '../../product/db/schema/category.schema.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 18:21.
 class QuestionViewModel extends BaseModel with BaseViewModel {
@@ -54,15 +55,22 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
       options: [
         OnboardingOption("Food & Dining", "🍽️"),
         OnboardingOption("Groceries", "🛒"),
-        OnboardingOption("Savings & MFs", "💰"),
+        OnboardingOption("Vegetables", "🥕"),
+
+        OnboardingOption("Savings & MFs", "📈"),
         OnboardingOption("EMI & Loans", "🧾️"),
+        OnboardingOption("Insurance", "📉"),
+
         OnboardingOption("Travel", "🚗️"),
         OnboardingOption("Bills & Utilities", "💡️"),
         OnboardingOption("Personal Care", "💅"),
+
         OnboardingOption("Entertainment", "🎬"),
         OnboardingOption("Healthcare", "🏥"),
         OnboardingOption("Learning", "🎓"),
+
         OnboardingOption("Pets", "🐶"),
+        OnboardingOption("Sports", "🏀"),
         OnboardingOption("Others", "🧩"),
       ],
       isMultiSelect: true,
@@ -104,10 +112,13 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
   }
 
   DashboardConfig configureDashboard(Map<int, List<String>> answers) {
+    print(answers);
+
     final persona = answers[0]!.first;
     final widgets = <String>{};
     final bottomNavs = <String>{"home"};
     final ctaMenus = <String>{};
+    final category = answers[3];
 
     // Widgets - Always
     widgets.addAll([
@@ -176,6 +187,7 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
 
     return DashboardConfig(
       persona: persona,
+      category: category,
       dashboardWidgets: widgets.toList(),
       bottomNavMenus: navsSorted.toList(),
       overflowMenus: ctaMenus.toList(), // optional: for dashboard CTAs
@@ -183,10 +195,9 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
   }
 
   Future submit(DashboardConfig config) async {
-
     var user = await db.user.get(uid);
 
-    if(user == null) {
+    if (user == null) {
       toastification.show(
         style: ToastificationStyle.simple,
         title: const Text("❌ Something wrong with your account"),
@@ -207,6 +218,206 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
       await db.user.put(user);
     });
 
-    Navigator.push(context, MaterialPageRoute(builder: (context) => YayView(persona: config.persona)));
+    await db.isar.writeTxn(() async {
+      var categories = getInitialCategories(config.category ?? []);
+      for (var category in categories) {
+        category.user.value = user;
+        await db.category.put(category);
+        await category.user.save();
+      }
+    });
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => YayView(persona: config.persona)),
+    );
+  }
+
+  List<Category> getInitialCategories(List<String> selectedCategories) {
+    final Map<String, List<Category>> categoryMap = {
+      "Food & Dining": [
+        Category()
+          ..name = "Dining Out"
+          ..icon = "🍽️"
+          ..color = 4294198070,
+        Category()
+          ..name = "Coffee & Snacks"
+          ..icon = "☕"
+          ..color = 4289686120,
+        Category()
+          ..name = "Takeaways"
+          ..icon = "🍕"
+          ..color = 4294924067,
+      ],
+      "Groceries": [
+        Category()
+          ..name = "Groceries"
+          ..icon = "🛒"
+          ..color = 4289987364,
+        Category()
+          ..name = "Fruits"
+          ..icon = "🍎"
+          ..color = 4291741111,
+        Category()
+          ..name = "Dairy"
+          ..icon = "🥛"
+          ..color = 4289921622,
+      ],
+      "Vegetables": [
+        Category()
+          ..name = "Vegetables"
+          ..icon = "🥕"
+          ..color = 4294961979,
+        Category()
+          ..name = "Organic Greens"
+          ..icon = "🌿"
+          ..color = 4289440684,
+      ],
+      "Savings & MFs": [
+        Category()
+          ..name = "Mutual Funds"
+          ..icon = "📈"
+          ..color = 4289440684,
+        Category()
+          ..name = "Savings"
+          ..icon = "🏦"
+          ..color = 4289958650,
+      ],
+      "EMI & Loans": [
+        Category()
+          ..name = "Home Loan EMI"
+          ..icon = "🏠"
+          ..color = 4288335153,
+        Category()
+          ..name = "Personal Loan"
+          ..icon = "🧾️"
+          ..color = 4287406187,
+      ],
+      "Insurance": [
+        Category()
+          ..name = "Health Insurance"
+          ..icon = "🏥"
+          ..color = 4294198070,
+        Category()
+          ..name = "Vehicle Insurance"
+          ..icon = "🚗️"
+          ..color = 4289904175,
+      ],
+      "Travel": [
+        Category()
+          ..name = "Fuel"
+          ..icon = "⛽"
+          ..color = 4294959142,
+        Category()
+          ..name = "Public Transport"
+          ..icon = "🚌"
+          ..color = 4289440684,
+        Category()
+          ..name = "Flights"
+          ..icon = "✈️"
+          ..color = 4289921622,
+      ],
+      "Bills & Utilities": [
+        Category()
+          ..name = "Electricity"
+          ..icon = "💡"
+          ..color = 4294963446,
+        Category()
+          ..name = "Internet"
+          ..icon = "📱"
+          ..color = 4289958650,
+        Category()
+          ..name = "Water Bill"
+          ..icon = "💧"
+          ..color = 4289792383,
+      ],
+      "Personal Care": [
+        Category()
+          ..name = "Salon"
+          ..icon = "💅"
+          ..color = 4291290866,
+        Category()
+          ..name = "Skin Care"
+          ..icon = "🧴"
+          ..color = 4289686120,
+      ],
+      "Entertainment": [
+        Category()
+          ..name = "Movies"
+          ..icon = "🎬"
+          ..color = 4289921622,
+        Category()
+          ..name = "Gaming"
+          ..icon = "🎮"
+          ..color = 4288335153,
+        Category()
+          ..name = "Parties"
+          ..icon = "🎉"
+          ..color = 4294936741,
+      ],
+      "Healthcare": [
+        Category()
+          ..name = "Doctor Visits"
+          ..icon = "🏥"
+          ..color = 4294198070,
+        Category()
+          ..name = "Medicine"
+          ..icon = "💊"
+          ..color = 4289914049,
+        Category()
+          ..name = "Yoga & Fitness"
+          ..icon = "🧘"
+          ..color = 4289987364,
+      ],
+      "Learning": [
+        Category()
+          ..name = "Online Courses"
+          ..icon = "🎓"
+          ..color = 4287406187,
+        Category()
+          ..name = "Books"
+          ..icon = "📚"
+          ..color = 4288585375,
+      ],
+      "Pets": [
+        Category()
+          ..name = "Pet Food"
+          ..icon = "🐶"
+          ..color = 4289440684,
+        Category()
+          ..name = "Vet Visits"
+          ..icon = "🏥"
+          ..color = 4294198070,
+      ],
+      "Sports": [
+        Category()
+          ..name = "Sports Gear"
+          ..icon = "🏀"
+          ..color = 4294959142,
+        Category()
+          ..name = "Gym Membership"
+          ..icon = "🏋️"
+          ..color = 4289987364,
+      ],
+      "Others": [
+        Category()
+          ..name = "Clothing"
+          ..icon = "👗"
+          ..color = 4289686120,
+        Category()
+          ..name = "Gifts"
+          ..icon = "🎁"
+          ..color = 4293114367,
+        Category()
+          ..name = "Miscellaneous"
+          ..icon = "🧩"
+          ..color = 4292072403,
+      ],
+    };
+
+    return selectedCategories
+        .where((key) => categoryMap.containsKey(key))
+        .expand((key) => categoryMap[key]!)
+        .toList();
   }
 }
