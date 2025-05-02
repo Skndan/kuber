@@ -77,19 +77,9 @@ class _TransactionFormState extends State<TransactionForm> {
   final ExpansionTileController controller = ExpansionTileController();
 
   Widget _buildTransactionForm(TransactionViewModel model) {
-    Category category = model.selectedCategories[model.currentStep];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Row(
-        //   mainAxisAlignment: MainAxisAlignment.center,
-        //   children: [
-        //     Text(
-        //       "${category.icon} ${category.name}",
-        //       style: Theme.of(context).textTheme.titleLarge,
-        //     ).pa(16),
-        //   ],
-        // ),
         Expanded(
           child: Container(
             decoration: BoxDecoration(
@@ -107,7 +97,9 @@ class _TransactionFormState extends State<TransactionForm> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 32.0),
-                          child: TextField(
+                          child: FormBuilderTextField(
+                            name: 'amount',
+                            autofocus: true,
                             keyboardType: TextInputType.number,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
@@ -115,6 +107,11 @@ class _TransactionFormState extends State<TransactionForm> {
                               fontWeight: FontWeight.bold,
                             ),
                             decoration: InputDecoration(
+                              hintText: "0".toAmount,
+                              hintStyle: const TextStyle(
+                                fontSize: 56,
+                                fontWeight: FontWeight.bold,
+                              ),
                               border: InputBorder.none,
                               focusedBorder: InputBorder.none,
                               enabledBorder: InputBorder.none,
@@ -123,8 +120,7 @@ class _TransactionFormState extends State<TransactionForm> {
                               CurrencyPrefixInputFormatter(prefix: "".toAmount),
                             ],
                           ),
-                        ),
-
+                        ).pt(16),
                         FormBuilderField<DateTime?>(
                           name: 'createdAt',
                           builder: (FormFieldState field) {
@@ -150,7 +146,7 @@ class _TransactionFormState extends State<TransactionForm> {
                               },
                             );
                           },
-                        ).pt(16),
+                        ),
 
                         // FieldBuilder(
                         //   label: "Amount",
