@@ -3,7 +3,6 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/view/onboarding/onboarding.content.dart';
 import 'package:kuber/view/onboarding/size_config.dart';
-import 'package:kuber/view/questionaire/question.view.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 15:54.
 class OnboardingScreen extends StatefulWidget {
@@ -137,13 +136,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           padding: const EdgeInsets.all(30),
                           child: ElevatedButton(
                             onPressed: () {
-                              RouterService.instance.pushAndReplace(Routes.question);
+                              RouterService.instance.pushAndReplace(
+                                Routes.question,
+                              );
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor:
-                                  Theme.of(context).colorScheme.primaryContainer,
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.primaryContainer,
                               foregroundColor:
-                                  Theme.of(context).colorScheme.onPrimaryContainer,
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimaryContainer,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
@@ -182,6 +187,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     fontWeight: FontWeight.w600,
                                     fontSize: (width <= 550) ? 13 : 17,
                                   ),
+                                  minimumSize: Size(64, 40),
                                 ),
                                 child: Text(
                                   "SKIP",
@@ -200,26 +206,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor:
-                                      Theme.of(context).colorScheme.primaryContainer,
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.primaryContainer,
                                   foregroundColor:
-                                      Theme.of(context).colorScheme.onPrimaryContainer,
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.onPrimaryContainer,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   elevation: 0,
-                                  padding:
-                                      (width <= 550)
-                                          ? const EdgeInsets.symmetric(
-                                            horizontal: 30,
-                                            vertical: 20,
-                                          )
-                                          : const EdgeInsets.symmetric(
-                                            horizontal: 30,
-                                            vertical: 25,
-                                          ),
-                                  textStyle: TextStyle(
-                                    fontSize: (width <= 550) ? 13 : 17,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                    vertical: 16,
                                   ),
+                                  textStyle: TextStyle(
+                                    fontSize: 16,
+                                  ),
+                                  minimumSize: Size(64, 40),
                                 ),
                                 child: const Text(
                                   "NEXT",

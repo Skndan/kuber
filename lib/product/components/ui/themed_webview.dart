@@ -7,7 +7,8 @@ import 'package:provider/provider.dart';
 
 /// Created by Balaji Malathi on 4/29/2025 at 15:15.
 class ThemedWebView extends StatefulWidget {
-  const ThemedWebView({super.key});
+  final String url;
+  const ThemedWebView({super.key, this.url = 'assets/html/radical-stacked.html'});
 
   @override
   State<ThemedWebView> createState() => _ThemedWebViewState();
@@ -16,6 +17,8 @@ class ThemedWebView extends StatefulWidget {
 class _ThemedWebViewState extends State<ThemedWebView> {
   late InAppWebViewController _controller;
   String? _currentTheme;
+
+  bool _isLoaded = false;
 
   @override
   Widget build(BuildContext context) {
@@ -54,32 +57,39 @@ class _ThemedWebViewState extends State<ThemedWebView> {
       );
     }
 
-    return Consumer<ThemeNotifier>(
-      builder: (context, themeNotifier, _) {
+    return AnimatedOpacity(
+      opacity: _isLoaded ? 1.0 : 0.0,
+      duration: Duration(milliseconds: 500),
+      child: Consumer<ThemeNotifier>(
+        builder: (context, themeNotifier, _) {
 
-        final theme = themeNotifier.currentThemeEnum;
-        final themeString = theme == AppThemes.dark ? "dark" : "light";
+          final theme = themeNotifier.currentThemeEnum;
+          final themeString = theme == AppThemes.dark ? "dark" : "light";
 
-        // This ensures that on rebuild (due to theme change), we push new theme into webview
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          updateTheme(theme);
-        });
+          // This ensures that on rebuild (due to theme change), we push new theme into webview
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            updateTheme(theme);
+          });
 
-        return InAppWebView(
-          initialFile: "assets/html/radical-stacked.html",
-          onWebViewCreated: (controller) async {
-            _controller = controller;
-            await controller.evaluateJavascript(
-              source: "window.setTheme('$themeString');",
-            );
-          },
-          onLoadStop: (controller, url) async {
-            await controller.evaluateJavascript(
-              source: "window.setTheme('$themeString');",
-            );
-          },
-        ).phv(16, 0);
-      },
+          return InAppWebView(
+            initialFile: widget.url,
+            onWebViewCreated: (controller) async {
+              _controller = controller;
+              await controller.evaluateJavascript(
+                source: "window.setTheme('$themeString');",
+              );
+            },
+            onLoadStop: (controller, url) async {
+              await controller.evaluateJavascript(
+                source: "window.setTheme('$themeString');",
+              );
+              setState(() {
+                _isLoaded = true;
+              });
+            },
+          ).phv(16, 0);
+        },
+      ),
     );
   }
 }

@@ -7,6 +7,7 @@ import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/themed_webview.dart';
 import 'package:kuber/view/home/home.viewmodel.dart';
 import 'package:kuber/view/home/widget/card.widget.dart';
+import 'package:kuber/view/questionaire/yay.view.dart';
 import 'package:provider/provider.dart';
 
 import '../../product/components/ui/empty_state.dart';
@@ -30,8 +31,10 @@ class _HomeViewState extends State<HomeView> {
         await model.init();
       },
       builder: (context, model, child) {
-        var theme = context.watch<ThemeNotifier>();
         return Scaffold(
+          // floatingActionButton: FloatingActionButton(onPressed: (){
+          //   Navigator.push(context, MaterialPageRoute(builder: (context) => YayView(persona: 'Student',)));
+          // }),
           body: SingleChildScrollView(
             child: Column(
               children: [

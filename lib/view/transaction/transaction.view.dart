@@ -13,6 +13,7 @@ import 'package:kuber/view/transaction/transaction.form.dart';
 import 'package:kuber/view/transaction/transaction.tile.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 import 'package:solar_icons/solar_icons.dart';
+import 'package:toastification/toastification.dart';
 
 import '../../core/enums/view_state.dart';
 import '../../product/db/schema/transaction.schema.dart';
@@ -124,7 +125,14 @@ class _TransactionViewState extends State<TransactionView> {
           (context, model, child) => Scaffold(
             floatingActionButton: FloatingActionButton(
               onPressed: () {
-                // Navigator.push(context, MaterialPageRoute(builder: (context) => MultiCategoryTransactionForm()));
+                if(model.categoryList.isEmpty) {
+                  toastification.show(
+                    style: ToastificationStyle.simple,
+                    title: const Text("❌ Please add categories to continue"),
+                    autoCloseDuration: const Duration(seconds: 3),
+                  );
+                  return;
+                }
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (BuildContext context) {

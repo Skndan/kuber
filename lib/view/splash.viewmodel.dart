@@ -22,7 +22,6 @@ class SplashViewModel extends BaseModel with BaseViewModel {
   }
 
   nav() {
-    // routerService.pushAndClear(Routes.question);
     routerService.pushAndReplace(Routes.onboarding);
   }
 
@@ -50,7 +49,6 @@ class SplashViewModel extends BaseModel with BaseViewModel {
     if (existingUser != null) {
       // await AppDatabase.instance.usersDao.setCurrentUser(existingUser.id);
       localManager.setString(Pref.uid, existingUser.id.toString());
-      localManager.setBool(Pref.isLoggedIn, true);
       nav();
       return;
     }
@@ -69,7 +67,6 @@ class SplashViewModel extends BaseModel with BaseViewModel {
     });
 
     localManager.setString(Pref.uid, user.toString());
-    localManager.setBool(Pref.isLoggedIn, true);
     nav();
   }
 }

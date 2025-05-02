@@ -4,6 +4,7 @@ import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/navigation/route_constant.dart';
 import 'package:kuber/view/questionaire/question.model.dart';
+import 'package:kuber/view/questionaire/yay.view.dart';
 import 'package:toastification/toastification.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 18:21.
@@ -103,7 +104,7 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
   }
 
   DashboardConfig configureDashboard(Map<int, List<String>> answers) {
-    final persona = _getPersona(answers[0]!.first);
+    final persona = answers[0]!.first;
     final widgets = <String>{};
     final bottomNavs = <String>{"home"};
     final ctaMenus = <String>{};
@@ -181,25 +182,6 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
     );
   }
 
-  String _getPersona(String role) {
-    switch (role) {
-      case 'Student':
-        return "Smart Student";
-      case 'Salaried':
-        return "Working Professional";
-      case 'Freelancer':
-        return "Agile Earner";
-      case 'Business Owner':
-        return "Growth Hustler";
-      case 'Homemaker':
-        return "Home CFO";
-      case 'Retired':
-        return "Relaxed Spender";
-      default:
-        return "Mindful User";
-    }
-  }
-
   Future submit(DashboardConfig config) async {
 
     var user = await db.user.get(uid);
@@ -218,11 +200,13 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
     user.bottomNavMenus = config.bottomNavMenus;
     user.overflowMenus = config.overflowMenus;
 
+    localManager.setBool(Pref.isLoggedIn, true);
+
     // Save and proceed
     await db.isar.writeTxn(() async {
       await db.user.put(user);
     });
 
-    routerService.pushAndClear(Routes.home);
+    Navigator.push(context, MaterialPageRoute(builder: (context) => YayView(persona: config.persona)));
   }
 }

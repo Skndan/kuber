@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/style/button.dart';
-import 'package:kuber/view/home/home.view.dart';
 import 'package:kuber/view/questionaire/question.viewmodel.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 17:15.
@@ -52,7 +51,7 @@ class _QuestionViewState extends State<QuestionView> {
               Expanded(
                 child: GridView.count(
                   crossAxisCount: question.index == 3 ? 3 : 2,
-                  childAspectRatio: question.index == 3 ? 0.85 : 1.4,
+                  childAspectRatio: question.index == 3 ? 0.8 : 1.4,
                   crossAxisSpacing: 8,
                   mainAxisSpacing: 8,
                   padding: EdgeInsets.symmetric(horizontal: 16),
@@ -89,7 +88,7 @@ class _QuestionViewState extends State<QuestionView> {
                             ),
                             padding: const EdgeInsets.all(16),
                             child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Text(
                                   option.icon,
@@ -121,7 +120,10 @@ class _QuestionViewState extends State<QuestionView> {
                 children: [
                   if (model.currentStep > 0)
                     ElevatedButton(
-                      style: ButtonStyle(elevation: WidgetStateProperty.all(0)),
+                      style: ButtonStyle(
+                        elevation: WidgetStateProperty.all(0),
+                        minimumSize: WidgetStateProperty.all(Size(64, 40)),
+                      ),
                       onPressed: () => setState(() => model.currentStep--),
                       child: const Text("Previous"),
                     ),

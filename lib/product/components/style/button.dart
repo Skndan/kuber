@@ -26,9 +26,7 @@ class ShadcnStyle {
         ),
       ),
       padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
-      minimumSize: WidgetStateProperty.all(
-          Size(context.width, 40), // full width, custom height
-      ),
+
     );
   }
 
@@ -47,6 +45,7 @@ class ShadcnStyle {
         return Theme.of(context).colorScheme.primaryContainer;
       }),
       padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
+      minimumSize: WidgetStateProperty.all(Size(64, 40)),
     );
   }
 
@@ -64,9 +63,7 @@ class ShadcnStyle {
         ),
       ),
       padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
-      minimumSize: WidgetStateProperty.all(
-        const Size(double.infinity, 40), // full width, custom height
-      ),
+
     );
   }
 
@@ -102,9 +99,7 @@ class ShadcnStyle {
 
       padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
 
-      minimumSize: WidgetStateProperty.all(
-        const Size(double.infinity, 40),
-      ),
+
     );
   }
 

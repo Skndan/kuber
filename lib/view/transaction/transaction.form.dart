@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
@@ -11,10 +10,8 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
-import 'package:kuber/product/service/currency.service.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 
-import '../../product/db/db.dart';
 import '../../product/db/schema/transaction.schema.dart' show Transaction;
 
 /// Created by Balaji Malathi on 4/24/2025 at 21:11.
@@ -44,12 +41,12 @@ class _TransactionFormState extends State<TransactionForm> {
                     : Color(model.selectedCategories[model.currentStep].color),
             appBar: AppBar(
               backgroundColor: Colors.transparent,
-              title: Text(
-                  "${model.selectedCategories[model.currentStep].icon} ${model.selectedCategories[model.currentStep].name}"
-                // widget.transaction == null
-                //     ? 'Add Transaction'
-                //     : 'Edit Transaction',
-              ),
+              title:
+                  model.selectedCategories.isNotEmpty
+                      ? Text(
+                        "${model.selectedCategories[model.currentStep].icon} ${model.selectedCategories[model.currentStep].name}",
+                      )
+                      : null,
               actions: [
                 (model.step == 1)
                     ? SizedBox(
@@ -108,11 +105,9 @@ class _TransactionFormState extends State<TransactionForm> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 32.0),
                           child: TextField(
-
                             keyboardType: TextInputType.number,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
@@ -156,6 +151,7 @@ class _TransactionFormState extends State<TransactionForm> {
                             );
                           },
                         ).pt(16),
+
                         // FieldBuilder(
                         //   label: "Amount",
                         //   child: Column(
@@ -197,7 +193,6 @@ class _TransactionFormState extends State<TransactionForm> {
                         //     ],
                         //   ),
                         // ).phv(16, 0),
-
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -543,7 +538,6 @@ class _TransactionFormState extends State<TransactionForm> {
   }
 }
 
-
 class CurrencyPrefixInputFormatter extends TextInputFormatter {
   final String prefix;
 
@@ -551,9 +545,9 @@ class CurrencyPrefixInputFormatter extends TextInputFormatter {
 
   @override
   TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue,
-      TextEditingValue newValue,
-      ) {
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     final newText = newValue.text;
 
     // If prefix is deleted, re-add it
