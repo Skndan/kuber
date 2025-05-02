@@ -6,9 +6,11 @@ import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/amount.widget.dart';
-import 'package:kuber/view/budget/budget.viewmodel.dart';
+import 'package:kuber/product/components/ui/spacing.dart';
+import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:kuber/view/budget/widget/stack.widget.dart';
 import 'package:provider/provider.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import '../budget.model.dart';
 import '../budget.service.dart';
@@ -37,6 +39,7 @@ class BudgetCard extends StatelessWidget {
 
     var theme = context.watch<ThemeNotifier>().currentThemeEnum;
 
+    var percent = ((ub.spent / ub.planned) * 100).ceil();
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -57,12 +60,6 @@ class BudgetCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  "${period.icon} ${period.name}",
-                  style: context.textTheme.titleMedium?.copyWith(
-                    color: context.colors.onSurface.withOpacity(0.5),
-                  ),
-                ).phv(0, 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -77,25 +74,78 @@ class BudgetCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    AmountWidget(
-                      amountString: ub.planned.toAmount,
-                      mainTextStyle: context.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        border: GradientBoxBorder(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              context.colors.outline,
+                              context.colors.outlineVariant,
+                            ],
+                          ),
+                          width: 1,
+                        ),
                       ),
-                      subTextStyle: context.textTheme.titleSmall,
+                      child: Text("${period.icon} ${period.name}"),
                     ),
                   ],
                 ),
-              ],
-            ).phv(16, 8),
-            Divider(),
+                Row(
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(SolarIconsBold.wallet, color: context.colors.onSurface.withOpacity(0.5), size: 18,).pr(2),
+                        AmountWidget(
+                          amountString: ub.planned.toAmount,
+                          mainTextStyle: context.textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                          subTextStyle: context.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                    Expanded(
+                      child: Center(
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 0),
+                          decoration: BoxDecoration(
+                            color: getProgressColor(percent).withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text("$percent% used", style: context.textTheme.bodyMedium?.copyWith(color: getProgressColor(percent)),),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(SolarIconsBold.squareDoubleAltArrowDown, color: context.colors.error.withOpacity(0.5), size: 18,).pr(2),
+                        AmountWidget(
+                          amountString: ub.spent.toAmount,
+                          mainTextStyle: context.textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                          subTextStyle: context.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ].divide(Spacing.horizontal(16)),
+                ),
+              ].divide(Spacing.vertical(8)),
+            ).pa(16),
+            Divider(height: 1,),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 WidgetStack(
                   itemSize: 36,
-                  overlap: 20,
-                  maxVisible: 6,
+                  overlap: 10,
+                  maxVisible: 5,
                   stackedWidgets: [
                     ...cb.map(
                       (c) => Stack(
@@ -104,7 +154,10 @@ class BudgetCard extends StatelessWidget {
                             width: 36,
                             height: 36,
                             decoration: BoxDecoration(
-                              color: theme == AppThemes.dark ?  context.colors.secondaryContainer : Colors.white,
+                              color:
+                                  theme == AppThemes.dark
+                                      ? context.colors.secondaryContainer
+                                      : Colors.white,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -161,10 +214,77 @@ class BudgetCard extends StatelessWidget {
                   icon: Icon(Icons.add),
                 ).pr(16),
               ],
-            ).pb(12),
+            ).pb(0),
           ],
         ),
       ),
     );
+  }
+
+  Widget cont(BuildContext context, UserBudget ub) {
+    return Container(
+      padding: context.paddingNormalAll,
+      decoration: BoxDecoration(
+        color: context.colors.surfaceContainer,
+        borderRadius: BorderRadius.circular(16),
+        border: GradientBoxBorder(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [context.colors.outline, context.colors.outlineVariant],
+          ),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Planned",
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: context.colors.onSurface.withOpacity(0.5),
+            ),
+          ),
+          AmountWidget(
+            amountString: ub.planned.toAmount,
+            mainTextStyle: context.textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+            subTextStyle: context.textTheme.bodySmall,
+          ),
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: GradientBoxBorder(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    context.colors.outline,
+                    context.colors.outlineVariant,
+                  ],
+                ),
+                width: 1,
+              ),
+            ),
+            child: Text("${period.icon} ${period.name}"),
+          ),
+
+        ],
+      ),
+    );
+  }
+
+  Color getProgressColor(int progress) {
+    if (progress < 50) {
+      return Colors.green;
+    } else if (progress < 70) {
+      return Colors.amber;
+    } else if (progress < 90) {
+      return Colors.orange;
+    } else {
+      return Colors.red;
+    }
   }
 }

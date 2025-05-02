@@ -76,7 +76,7 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
             .filter()
             .user(
               (q) => q.idEqualTo(uid),
-            ) // Assuming `id` is the field in `User`
+            )
             .findAll();
 
     setState(ViewState.idle);
@@ -145,7 +145,9 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
       );
 
       if (!stillSelected) {
-        await db.categoryBudget.filter().idEqualTo(existing.id).deleteFirst();
+        await db.isar.writeTxn(() async {
+          await db.categoryBudget.filter().idEqualTo(existing.id).deleteFirst();
+        });
         ub.spent = (ub.spent - existing.spent);
 
         // reduce the userbudget spent value

@@ -61,7 +61,7 @@ class _TransactionViewState extends State<TransactionView> {
                           .map(
                             (c) => DropdownMenuItem(
                               value: c.id,
-                              child: Text(c.name),
+                              child: Text("${c.icon} ${c.name}"),
                             ),
                           )
                           .toList(),

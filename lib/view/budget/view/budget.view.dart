@@ -5,6 +5,7 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/page.scaffold.dart';
+import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/view/budget/budget.service.dart';
 import 'package:kuber/view/budget/budget.viewmodel.dart';
 import 'package:kuber/view/budget/widget/budget.card.dart';
@@ -39,88 +40,86 @@ class _BudgetViewState extends State<BudgetView>
       },
       builder:
           (context, model, child) => Scaffold(
-            body:
-                 PageScaffold(
-                      title: 'Budgets(${model.budgetList.length})',
-                      actions: [],
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          BudgetMonthNavigator(
-                            onMonthChanged: (newMonth) async {
-                              model.selectedDateTime = newMonth;
-                              await model.getBudget(newMonth);
-                            },
-                          ),
+            floatingActionButton:
+                model.budgetList.isEmpty
+                    ? null
+                    : FloatingActionButton(
+                      onPressed: () {
+                        RouterService.instance
+                            .pushTo(Routes.budgetForm)
+                            .then((value) => model.getBudget(null));
+                      },
+                      child: Icon(Icons.add),
+                    ),
+            body: PageScaffold(
+              title: 'Budgets(${model.budgetList.length})',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  BudgetMonthNavigator(
+                    onMonthChanged: (newMonth) async {
+                      model.selectedDateTime = newMonth;
+                      await model.getBudget(newMonth);
+                    },
+                  ),
 
-                          model.state == ViewState.busy
-                              ? const Center(child: CircularProgressIndicator())
-                              : model.budgetList.isEmpty
-                              ? EmptyStateWidget(
-                            asset: 'assets/svg/illustrations/goal.svg',
-                            title: "No Conscious Budgets",
-                            message:
+                  model.state == ViewState.busy
+                      ? const Center(child: CircularProgressIndicator())
+                      : model.budgetList.isEmpty
+                      ? EmptyStateWidget(
+                        asset: 'assets/svg/illustrations/goal.svg',
+                        title: "No Conscious Budgets",
+                        message:
                             "Create intentional spending plans aligned with your values and goals",
-                            ratio: 1.5,
-                            action: ElevatedButton(
-                              onPressed: () {
-                                RouterService.instance
-                                    .pushTo(Routes.budgetForm)
-                                    .then((value) => model.getBudget(null));
+                        ratio: 1.5,
+                        action: ElevatedButton(
+                          onPressed: () {
+                            RouterService.instance
+                                .pushTo(Routes.budgetForm)
+                                .then((value) => model.getBudget(null));
+                          },
+                          child: Text('Start Mindful Budgeting'),
+                        ),
+                      )
+                      : Expanded(
+                        child: ListView.separated(
+                          padding: context.paddingHighHorizontal,
+                          itemCount: model.budgetList.length,
+                          itemBuilder: (context, index) {
+                            BudgetDetails budget = model.budgetList[index];
+                            return BudgetCard(
+                              budget: budget,
+                              period: model.getPeriod(budget.budget),
+                              onAddCategory: () async {
+                                // Get the category wise budget and load the valuelistener
+                                await model.getCategoryWiseBudget(
+                                  budget.categoryBudget ?? [],
+                                );
+
+                                await showEnhancedBottomSheet(
+                                  budget,
+                                  context,
+                                  model,
+                                ).then((v) {
+                                  model.getBudget(null);
+                                });
                               },
-                              child: Text('Start Mindful Budgeting'),
-                            ),
-                          )
-                              :
-                          Expanded(
-                            child: ListView.builder(
-                              padding: context.paddingHighHorizontal,
-                              itemCount: model.budgetList.length,
-                              itemBuilder: (context, index) {
-                                BudgetDetails budget = model.budgetList[index];
-                                return BudgetCard(
-                                  budget: budget,
-                                  period: model.getPeriod(budget.budget),
-                                  onAddCategory: () async {
-                                    // Get the category wise budget and load the valuelistener
-                                    await model.getCategoryWiseBudget(
-                                      budget.categoryBudget ?? [],
-                                    );
-
-                                    await showEnhancedBottomSheet(
-                                      budget,
-                                      context,
-                                      model,
-                                    ).then((v){
-                                      model.getBudget(null);
-                                    });
-                                  },
-                                  onTap: () {
-                                    // Budget Details
-                                    RouterService.instance.pushTo(Routes.budgetDetail, data: {'budget': budget});
-
-                                    // Navigator.push(
-                                    //   context,
-                                    //   MaterialPageRoute(
-                                    //     builder:
-                                    //         (context) => BudgetForm(
-                                    //           budget:
-                                    //               model
-                                    //                   .budgetList[index]
-                                    //                   .budget,
-                                    //         ),
-                                    //   ),
-                                    // ).then((v) async {
-                                    //   await model.getBudget(null);
-                                    // });
-                                  },
+                              onTap: () {
+                                // Budget Details
+                                RouterService.instance.pushTo(
+                                  Routes.budgetDetail,
+                                  data: {'budget': budget},
                                 );
                               },
-                            ),
-                          ),
-                        ],
+                            );
+                          },
+                          separatorBuilder:
+                              (context, index) => Spacing.vertical(16),
+                        ),
                       ),
-                    ),
+                ],
+              ),
+            ),
           ),
     );
   }

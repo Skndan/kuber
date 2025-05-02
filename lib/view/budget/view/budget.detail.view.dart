@@ -5,6 +5,7 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/button_tab.dart';
+import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/view/budget/budget.service.dart';
 import 'package:kuber/view/budget/widget/budget.category.tile.dart';
@@ -106,31 +107,31 @@ class _BudgetDetailState extends State<BudgetDetail>
     // Get Allocated Budget
     var allocatedBudget = 0.0;
 
-    for(var c in cb) {
+    for (var c in cb) {
       allocatedBudget += c.categoryBudget.planned;
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text('')),
+      appBar: AppBar(title: Text('Budget Overview')),
       body: Column(
         children: [
           Container(
             padding: context.paddingHighAll,
-            // margin: context.paddingHighAll,
-            // decoration: BoxDecoration(
-            //   borderRadius: BorderRadius.circular(16),
-            //   border: GradientBoxBorder(
-            //     gradient: LinearGradient(
-            //       begin: Alignment.topLeft,
-            //       end: Alignment.bottomRight,
-            //       colors: [
-            //         context.colors.outline,
-            //         context.colors.outlineVariant,
-            //       ],
-            //     ),
-            //     width: 1,
-            //   ),
-            // ),
+            margin: context.paddingHighAll,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: GradientBoxBorder(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    context.colors.outline,
+                    context.colors.outlineVariant,
+                  ],
+                ),
+                width: 1,
+              ),
+            ),
             child: Column(
               children: [
                 Row(
@@ -253,23 +254,28 @@ class _BudgetDetailState extends State<BudgetDetail>
             child: TabBarView(
               controller: _controller,
               children: [
-                ListView.separated(
-                  itemCount: cb.length,
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  itemBuilder: (context, index) {
-                    CategoryWiseBudget cwb = cb[index];
-                    return BudgetCategoryTile(cb: cwb);
-                  },
-                  separatorBuilder: (context, index) {
-                    return Spacing.vertical(16);
-                  },
-                ),
+                cb.isEmpty
+                    ? EmptyStateWidget(
+                      asset: "assets/svg/illustrations/goal.svg",
+                      title: "No Category-wise budget is set",
+                      message: "No Category-wise budget is set",
+                    )
+                    : ListView.separated(
+                      itemCount: cb.length,
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      itemBuilder: (context, index) {
+                        CategoryWiseBudget cwb = cb[index];
+                        return BudgetCategoryTile(cb: cwb);
+                      },
+                      separatorBuilder: (context, index) {
+                        return Divider();
+                      },
+                    ),
                 ListView(
                   children: [
                     CardScaffold(
                       title: "Spending Insights",
-                      description:
-                          "Key insights about your budget",
+                      description: "Key insights about your budget",
                       child: Container(
                         padding: context.paddingNormalVertical,
                         decoration: BoxDecoration(
@@ -278,10 +284,22 @@ class _BudgetDetailState extends State<BudgetDetail>
                         ),
                         child: Column(
                           children: [
-                            _row(context, "Total Categories", cb.length.toString()),
-                            _row(context, "Allocated Budget", allocatedBudget.ceil().toAmount),
+                            _row(
+                              context,
+                              "Total Categories",
+                              cb.length.toString(),
+                            ),
+                            _row(
+                              context,
+                              "Allocated Budget",
+                              allocatedBudget.ceil().toAmount,
+                            ),
                             _row(context, "Total Spent", spent.ceil().toAmount),
-                            _row(context, "Budget Utilization", "${percent.round()}%"),
+                            _row(
+                              context,
+                              "Budget Utilization",
+                              "${percent.round()}%",
+                            ),
                           ].divide(Divider()),
                         ),
                       ),

@@ -27,7 +27,7 @@ class _RootViewState extends State<RootView> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: Center(child: Avatar(image: '').pl(16)),
+        leading: Center(child: Container()),
         title: Logo(height: 36),
         actions: [
           IconButton(

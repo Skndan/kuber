@@ -29,23 +29,13 @@ class BudgetService {
     var now = (dateTime ?? DateTime.now());
     now = DateTime(now.year, now.month, now.day);
 
-    var budgetRows = [];
-    if (now.day == 1) {
-      budgetRows =
+    var budgetRows =
           await db.userBudget
               .filter()
               .user((q) => q.idEqualTo(userId))
-              .startDateEqualTo(now)
+              .startDateLessThan(now, include: true)
+              .endDateGreaterThan(now, include: true)
               .findAll();
-    } else {
-      budgetRows =
-          await db.userBudget
-              .filter()
-              .user((q) => q.idEqualTo(userId))
-              .startDateGreaterThan(now)
-              .endDateLessThan(now)
-              .findAll();
-    }
 
     var budgetRows_ = await Future.wait(
       budgetRows.map((userBudget) async {
