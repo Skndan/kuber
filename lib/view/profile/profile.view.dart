@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_view.dart';
+import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/page.scaffold.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:provider/provider.dart';
-import 'package:solar_icons/solar_icons.dart';
 
 import '../../core/enums/app_theme.dart';
 
@@ -35,46 +35,78 @@ class _ProfileViewState extends State<ProfileView> {
       builder:
           (context, model, child) => Scaffold(
             body: PageScaffold(
-              title: "Profile",
+              title: "Kuber",
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  // Profile Card
-                  // Row(
-                  //   children: [
-                  //     Center(child: Avatar(image: '').phv(16, 0)),
-                  //     Column(
-                  //       crossAxisAlignment: CrossAxisAlignment.start,
-                  //       children: [
-                  //         Text(
-                  //           'displayName',
-                  //           style: Theme.of(context).textTheme.bodyLarge
-                  //               ?.copyWith(fontWeight: FontWeight.w500),
-                  //         ),
-                  //         Text(
-                  //           'email',
-                  //           style: Theme.of(
-                  //             context,
-                  //           ).textTheme.bodyMedium?.copyWith(
-                  //             color: Theme.of(
-                  //               context,
-                  //             ).colorScheme.onSurface.withOpacity(0.8),
-                  //           ),
-                  //         ),
-                  //       ],
-                  //     ),
-                  //   ],
-                  // ),
-                  // const SizedBox(height: 16),
-                  // Change Theme
+                  subTitle(text: "Account"),
                   ListTile(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    leading: Icon(
-                      theme == AppThemes.dark
-                          ? SolarIconsBold.moon
-                          : SolarIconsBold.sun,
+                    leading: Text(
+                      '👤',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Profile',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      RouterService.instance.pushTo(Routes.budget);
+                    },
+                  ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '🔒',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Security',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      RouterService.instance.pushTo(Routes.budget);
+                    },
+                  ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '💳',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Subscription',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      RouterService.instance.pushTo(Routes.budget);
+                    },
+                  ),
+
+                  // Change Theme
+                  subTitle(text: "Appearance"),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      theme == AppThemes.dark ? '🌙' : '🔆',
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                     title: Text(
                       theme == AppThemes.dark ? 'Dark Mode' : 'Light Mode',
@@ -92,17 +124,76 @@ class _ProfileViewState extends State<ProfileView> {
                       model.changeTheme();
                     },
                   ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '🌐',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Language',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Pill(status: PillStatus.inprogress),
+                    onTap: null,
+                  ),
 
                   // Notifications
+                  subTitle(text: "Notifications"),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '🔔',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Daily Reminder',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      RouterService.instance.pushTo(Routes.budget);
+                    },
+                  ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '🚨',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Budget Alerts',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      RouterService.instance.pushTo(Routes.budget);
+                    },
+                  ),
 
-
-
+                  // Planning
+                  subTitle(text: "Planning"),
                   // Budget
                   ListTile(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    leading: const Icon(SolarIconsBold.pieChart2),
+                    leading: Text(
+                      '📊',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     title: Text(
                       'Budget',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -114,10 +205,184 @@ class _ProfileViewState extends State<ProfileView> {
                       RouterService.instance.pushTo(Routes.budget);
                     },
                   ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '⏰',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Scheduled Transactions',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Pill(status: PillStatus.inprogress),
+                    onTap: null,
+                  ),
+                  subTitle(text: "More"),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '⚙️',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Settings',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: null,
+                  ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '👫️',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Invite a friend',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: null,
+                  ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '⭐',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Rate App',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: null,
+                  ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '📋',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Feedback',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: null,
+                  ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '❓',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'FAQs',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: null,
+                  ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      'ℹ️',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'About App',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: null,
+                  ),
                 ],
               ),
             ),
           ),
+    );
+  }
+
+  Widget subTitle({required String text}) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Text(
+        text,
+        style: context.textTheme.bodyMedium?.copyWith(
+          color: context.colors.onSurface.withOpacity(0.5),
+        ),
+      ),
+    );
+  }
+}
+
+enum PillStatus { inprogress, completed, failed }
+
+class Pill extends StatelessWidget {
+  final PillStatus status;
+
+  const Pill({super.key, required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    String label;
+    Color color;
+
+    switch (status) {
+      case PillStatus.inprogress:
+        label = "In Progress";
+        color = Colors.orange;
+        break;
+      case PillStatus.completed:
+        label = "Completed";
+        color = Colors.green;
+        break;
+      case PillStatus.failed:
+        label = "Failed";
+        color = Colors.red;
+        break;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.2),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+
+        style: context.textTheme.bodySmall?.copyWith(color: color),
+      ),
     );
   }
 }
