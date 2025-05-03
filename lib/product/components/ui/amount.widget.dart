@@ -7,12 +7,14 @@ class AmountWidget extends StatelessWidget {
   final String amountString;
   final TextStyle? mainTextStyle;
   final TextStyle? subTextStyle;
+  final Color? textColor;
 
   const AmountWidget({
     super.key,
     required this.amountString,
     this.mainTextStyle,
     this.subTextStyle,
+    this.textColor,
   });
 
   @override
@@ -23,19 +25,21 @@ class AmountWidget extends StatelessWidget {
     TextStyle? mainTextStyle_ = mainTextStyle ?? context.textTheme.titleLarge;
     TextStyle? subTextStyle_ = subTextStyle ?? context.textTheme.titleSmall;
 
+    Color color = textColor ?? context.colors.onSurface;
+
     return RichText(
       text: TextSpan(
         children: [
           TextSpan(
             text: parts[0],
-            style: mainTextStyle_?.copyWith(fontWeight: FontWeight.w600),
+            style: mainTextStyle_?.copyWith(fontWeight: FontWeight.w600, color: color),
           ),
           if (hasDecimal)
             TextSpan(
               text: '.${parts[1]}',
               style: subTextStyle_?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: context.colors.onSurface.withOpacity(0.5),
+                color: color.withOpacity(0.5),
               ),
             ),
         ],
