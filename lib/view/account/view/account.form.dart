@@ -46,7 +46,7 @@ class _AccountFormState extends State<AccountForm> {
                         ...widget.account?.toJson() ?? {},
                         "balance": widget.account?.balance.toString(),
                         "type": accountList.firstWhere(
-                          (e) => e.id == widget.account?.type.toString(),
+                          (e) => e.id == widget.account?.accountType?.id,
                         ),
                       },
 

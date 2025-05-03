@@ -42,7 +42,7 @@
 
 
 class AccountTypeList {
-  String id;
+  int id;
   String name;
   String icon;
 
@@ -55,18 +55,43 @@ class AccountTypeList {
 
 List<AccountTypeList> accountList = [
   AccountTypeList(
-    id: "1",
+    id: 1,
+    name: "General",
+    icon: "📁",
+  ),
+  AccountTypeList(
+    id: 2,
     name: "Cash",
-    icon: "💵"
+    icon: "💵",
   ),
   AccountTypeList(
-    id: "2",
-    name: "Bank Account",
-    icon: "🏦"
+    id: 3,
+    name: "Credit Card",
+    icon: "💳",
   ),
   AccountTypeList(
-    id: "3",
-    name: "Card",
-    icon: "💳"
+    id: 4,
+    name: "Savings Account",
+    icon: "🏦",
+  ),
+  AccountTypeList(
+    id: 5,
+    name: "Insurance",
+    icon: "🛡️",
+  ),
+  AccountTypeList(
+    id: 6,
+    name: "Investment",
+    icon: "📈",
+  ),
+  AccountTypeList(
+    id: 7,
+    name: "Loan",
+    icon: "🧾",
+  ),
+  AccountTypeList(
+    id: 8,
+    name: "Mortgage",
+    icon: "🏠",
   ),
 ];

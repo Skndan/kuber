@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:gradient_borders/gradient_borders.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/product/db/db.dart';
 
 import '../../../product/db/schema/account.schema.dart';
 
@@ -70,7 +68,7 @@ class _AccountCardState extends State<AccountCard> {
                     ],
                   ),
                   Text(
-                    widget.account.icon ?? '',
+                    widget.account.accountType?.icon ?? '',
                     style: Theme.of(context).textTheme.headlineLarge,
                   ),
                 ],
@@ -149,7 +147,7 @@ class _AccountCardState extends State<AccountCard> {
               ),
             ],
           ),
-        ).animate().fadeIn(duration: 300.ms).moveY(begin: 30),
+        ),
       ),
     );
   }

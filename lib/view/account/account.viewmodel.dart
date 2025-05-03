@@ -34,14 +34,19 @@ class AccountViewModel extends BaseModel with BaseViewModel {
 
   Future<void> submit(Map? initialValue, Map<String, dynamic> form) async {
     try {
+
+      final accountType =
+          AccountType()
+            ..id = int.tryParse(form["type"].toString()) ?? 0
+            ..name = form["accountType"]?.toString() ?? ''
+            ..icon = form["icon"]?.toString() ?? '';
+
       final account =
           Account()
-            ..type = int.tryParse(form["type"].toString()) ?? 0
             ..name = form["name"]?.toString() ?? ''
-            ..icon = form["icon"]?.toString() ?? ''
             ..accountNumber = form["accountNumber"]?.toString()
-            ..accountType = form["accountType"]?.toString() ?? ''
-            ..balance = double.tryParse(form["balance"].toString()) ?? 0.0;
+            ..balance = double.tryParse(form["balance"].toString()) ?? 0.0
+            ..accountType = accountType;
 
       // Set common fields
       if (initialValue?["id"] != null) {

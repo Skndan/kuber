@@ -1,6 +1,7 @@
 import 'package:isar/isar.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
 
+import 'category.schema.dart';
 import 'transaction.schema.dart';
 
 part 'account.schema.g.dart';
@@ -14,12 +15,11 @@ class Account {
   @Index()
   final user = IsarLink<User>();
 
-  int? type;
   String? name;
-  String? icon;
   String? accountNumber;
-  String? accountType;
   double? balance;
+
+  AccountType? accountType;
 
   bool isSynced = false;
   DateTime createdAt = DateTime.now();
@@ -28,16 +28,16 @@ class Account {
   @Backlink(to: 'account')
   final transactions = IsarLinks<Transaction>();
 
+  @Enumerated(EnumType.name)
+  CategoryType? type;
+
   // Convert to Map
   Map<String, dynamic> toMap() {
     return {
       'id': id,
       'userId': user.value?.id, // Assuming you want to store the user ID, not the entire object
-      'type': type,
       'name': name,
-      'icon': icon,
       'accountNumber': accountNumber,
-      'accountType': accountType,
       'balance': balance,
       'isSynced': isSynced,
       'createdAt': createdAt.toIso8601String(),
@@ -49,4 +49,12 @@ class Account {
   Map<String, dynamic> toJson() {
     return toMap(); // JSON is essentially a Map, so we can use toMap here
   }
+}
+
+
+@embedded
+class AccountType {
+  int? id;
+  String? icon;
+  String? name;
 }
