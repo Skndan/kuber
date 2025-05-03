@@ -4,10 +4,12 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/page.scaffold.dart';
+import 'package:kuber/product/data/content.dart';
 import 'package:kuber/view/profile/menu/faq.view.dart';
 import 'package:kuber/view/profile/menu/feedback.view.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:provider/provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/enums/app_theme.dart';
 
@@ -257,7 +259,11 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
-                    onTap: null,
+                    onTap: () {
+                      SharePlus.instance.share(
+                        ShareParams(text: Content.invite),
+                      );
+                    },
                   ),
                   ListTile(
                     shape: RoundedRectangleBorder(
@@ -274,7 +280,7 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
-                    onTap: (){
+                    onTap: () {
                       model.showRateUs();
                     },
                   ),
@@ -319,8 +325,11 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
-                    onTap: (){
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => FaqsView()));
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => FaqsView()),
+                      );
                     },
                   ),
                   ListTile(
