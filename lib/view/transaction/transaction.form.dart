@@ -10,8 +10,10 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/view/account/view/account.form.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 
+import '../../product/components/ui/callout.dart';
 import '../../product/db/schema/transaction.schema.dart' show Transaction;
 
 /// Created by Balaji Malathi on 4/24/2025 at 21:11.
@@ -193,67 +195,95 @@ class _TransactionFormState extends State<TransactionForm> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text('Account').pb(4).phv(16, 0),
-                            Container(
-                              decoration: BoxDecoration(
-                                color: context.colors.onPrimaryFixed,
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Column(
-                                children: model.accountList
-                                    .map(
-                                      (a) => InkWell(
-                                        borderRadius: BorderRadius.circular(16),
-                                        onTap: () {
-                                          model.accountId = a.id;
-                                        },
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color:
-                                                context.colors.onPrimaryFixed,
+
+                            model.accountList.isEmpty
+                                ? CalloutBox(
+                                  onTap: () {
+                                    Navigator.of(context)
+                                        .push(
+                                          MaterialPageRoute<void>(
+                                            builder: (BuildContext context) {
+                                              return AccountForm(account: null);
+                                            },
+                                            fullscreenDialog: true,
+                                          ),
+                                        )
+                                        .then((value) async {
+                                          await model.formInit();
+                                        });
+                                  },
+                                  title: 'No Accounts',
+                                  subtitle: 'Please add an account to continue',
+                                )
+                                : Container(
+                                  decoration: BoxDecoration(
+                                    color: context.colors.onPrimaryFixed,
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Column(
+                                    children: model.accountList
+                                        .map(
+                                          (a) => InkWell(
                                             borderRadius: BorderRadius.circular(
                                               16,
                                             ),
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Text(
-                                                    a.accountType?.icon ?? '',
-                                                    style:
-                                                        context
-                                                            .textTheme
-                                                            .titleLarge,
-                                                  ),
-                                                  Text(
-                                                    a.name ?? '',
-                                                    style:
-                                                        context
-                                                            .textTheme
-                                                            .bodyLarge,
-                                                  ),
-                                                ].divide(Spacing.horizontal(8)),
-                                              ).pl(16),
-                                              Radio(
-                                                value: a.id,
-                                                groupValue: model.accountId,
-                                                onChanged: (s) {
-                                                  model.accountId = s ?? 0;
-                                                },
+                                            onTap: () {
+                                              model.accountId = a.id;
+                                            },
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    context
+                                                        .colors
+                                                        .onPrimaryFixed,
+                                                borderRadius:
+                                                    BorderRadius.circular(16),
                                               ),
-                                            ],
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    children: [
+                                                      Text(
+                                                        a.accountType?.icon ??
+                                                            '',
+                                                        style:
+                                                            context
+                                                                .textTheme
+                                                                .titleLarge,
+                                                      ),
+                                                      Text(
+                                                        a.name ?? '',
+                                                        style:
+                                                            context
+                                                                .textTheme
+                                                                .bodyLarge,
+                                                      ),
+                                                    ].divide(
+                                                      Spacing.horizontal(8),
+                                                    ),
+                                                  ).pl(16),
+                                                  Radio(
+                                                    value: a.id,
+                                                    groupValue: model.accountId,
+                                                    onChanged: (s) {
+                                                      model.accountId = s ?? 0;
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ),
-                                    )
-                                    .toList()
-                                    .divide(Divider(height: 1)),
-                              ),
-                            ),
+                                        )
+                                        .toList()
+                                        .divide(Divider(height: 1)),
+                                  ),
+                                ),
                             model.accountError.isEmpty
                                 ? SizedBox.shrink()
                                 : Text(
