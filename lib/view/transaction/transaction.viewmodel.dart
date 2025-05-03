@@ -160,7 +160,7 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
             .filter()
             .user(
               (q) => q.idEqualTo(uid),
-            ) // Assuming `id` is the field in `User`
+            ).sortByName()
             .findAll();
 
     accountList =
