@@ -1,5 +1,20 @@
 # Changelog
 
+### Version 1.4.4
+
+**GitHub Username:** balajimalathi  
+**Date:** Sat May 03, 2025
+
+#### Added
+- **FAQ Section:** Implemented a new FAQ feature to help users find common answers about using Kuber. This includes a searchable list of questions and answers related to budgeting, transaction logging, data export, bank account linking, and data security.
+- **Rate Us Feature:** Introduced a "Rate Us" bottom sheet allowing users to rate their experience with the app and provide feedback. This feature includes interactive elements like Lottie animations for visual feedback and a text input for suggestions on improvements.
+
+#### Changed
+- **Profile View Navigation:** Enhanced the profile view by adding navigation to the new FAQ section. Users can now access FAQs directly from the profile menu.
+- **Profile View Model Update:** Updated the profile view model to include functionality for displaying the Rate Us bottom sheet, improving user engagement with the feedback process.
+
+This update enriches the user experience by offering improved support and feedback mechanisms, aiding users in better understanding and interacting with the Kuber app.
+
 ### Version 1.4.3
 
 **GitHub Username:** balajimalathi  
