@@ -109,7 +109,9 @@ class _BudgetViewState extends State<BudgetView>
                                 RouterService.instance.pushTo(
                                   Routes.budgetDetail,
                                   data: {'budget': budget},
-                                );
+                                ).then((value) {
+                                  model.getBudget(null);
+                                });
                               },
                             );
                           },

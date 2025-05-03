@@ -30,12 +30,12 @@ class BudgetService {
     now = DateTime(now.year, now.month, now.day);
 
     var budgetRows =
-          await db.userBudget
-              .filter()
-              .user((q) => q.idEqualTo(userId))
-              .startDateLessThan(now, include: true)
-              .endDateGreaterThan(now, include: true)
-              .findAll();
+        await db.userBudget
+            .filter()
+            .user((q) => q.idEqualTo(userId))
+            .startDateLessThan(now, include: true)
+            .endDateGreaterThan(now, include: true)
+            .findAll();
 
     var budgetRows_ = await Future.wait(
       budgetRows.map((userBudget) async {
@@ -289,7 +289,10 @@ class BudgetService {
     double spentSofar = 0.0;
 
     for (var tx in transactions) {
-      spentSofar += tx.amount;
+      if ((tx.category.value?.type == CategoryType.debit) ||
+          (tx.category.value?.type == CategoryType.debt)) {
+        spentSofar += tx.amount;
+      }
     }
 
     int userBudgetId;
@@ -362,7 +365,6 @@ class BudgetService {
 
             await db.isar.writeTxn(() async {
               await db.categoryBudget.put(existingCatBudget);
-
             });
           }
         });

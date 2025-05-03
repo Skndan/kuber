@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:gradient_borders/box_borders/gradient_box_border.dart';
 import 'package:intl/intl.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
@@ -6,12 +9,17 @@ import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/button_tab.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
+import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
+import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/schema/budget.schema.dart';
+import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:kuber/view/budget/budget.service.dart';
 import 'package:kuber/view/budget/widget/budget.category.tile.dart';
 import 'package:kuber/view/budget/widget/card.scaffold.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../../../product/components/ui/scrollhandle.widget.dart';
 import '../budget.model.dart';
 
 /// Created by Balaji Malathi on 4/28/2025 at 18:28.
@@ -28,10 +36,18 @@ class _BudgetDetailState extends State<BudgetDetail>
     with SingleTickerProviderStateMixin {
   late TabController _controller;
 
+  Budget? b;
+  late UserBudget ub;
+  List<CategoryWiseBudget> cb = [];
+
   @override
   void initState() {
     super.initState();
     _controller = TabController(vsync: this, length: 2);
+
+    b = widget.budget.budget;
+    ub = widget.budget.userBudget;
+    cb = widget.budget.categoryBudget ?? [];
   }
 
   PeriodItem getPeriod(String? period) {
@@ -77,10 +93,6 @@ class _BudgetDetailState extends State<BudgetDetail>
 
   @override
   Widget build(BuildContext context) {
-    var b = widget.budget.budget;
-    var ub = widget.budget.userBudget;
-    var cb = widget.budget.categoryBudget ?? [];
-
     // Stats
     var total = ub.planned;
     var spent = ub.spent;
@@ -111,8 +123,179 @@ class _BudgetDetailState extends State<BudgetDetail>
       allocatedBudget += c.categoryBudget.planned;
     }
 
+    final formKey = GlobalKey<FormBuilderState>();
+
     return Scaffold(
-      appBar: AppBar(title: Text('Budget Overview')),
+      appBar: AppBar(
+        title: Text('Budget Overview'),
+        actions: [
+          IconButton(
+            onPressed: () async {
+              await showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (context) {
+                  return GestureDetector(
+                    onTap: () {}, // Prevents dismiss when tapping on sheet
+                    behavior: HitTestBehavior.opaque,
+                    child: DraggableScrollableSheet(
+                      snap: true,
+                      // Snap to initial size when released
+                      snapSizes: const [0.4, 0.7],
+                      // Snap points
+                      expand: false,
+                      initialChildSize: 0.6,
+                      minChildSize: 0.3,
+                      maxChildSize: 0.9,
+                      builder: (context, scrollController) {
+                        return Container(
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).scaffoldBackgroundColor,
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(20),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                blurRadius: 10,
+                                spreadRadius: 5,
+                              ),
+                            ],
+                          ),
+                          child: FormBuilder(
+                            key: formKey,
+                            child: Column(
+                              children: [
+                                // Drag handle
+                                ScrollHandle(),
+                                Row(
+                                  children: [
+                                    Text(
+                                      'Adjust Budget',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.headlineSmall?.copyWith(
+                                        letterSpacing: -0.8,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    IconButton(
+                                      icon: const Icon(Icons.close),
+                                      onPressed:
+                                          () => Navigator.of(context).pop(null),
+                                    ),
+                                  ],
+                                ).phv(16, 8),
+
+                                // Divider
+                                const Divider(height: 1),
+
+                                SingleChildScrollView(
+                                  controller: scrollController,
+                                  physics: const BouncingScrollPhysics(),
+                                  padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      FieldBuilder(
+                                        label: 'Budget Spent',
+                                        child: FormBuilderTextField(
+                                          name: 'spent',
+                                          autofocus: true,
+                                          decoration: const InputDecoration(
+                                            hintText: 'Budget Spent',
+                                            prefixIcon: Icon(
+                                              Icons.currency_rupee,
+                                            ),
+                                            prefixIconConstraints:
+                                                BoxConstraints(
+                                                  minHeight: 48,
+                                                  minWidth: 36,
+                                                  maxHeight: 48,
+                                                  maxWidth: 36,
+                                                ),
+                                          ),
+                                          inputFormatters: [
+                                            FilteringTextInputFormatter
+                                                .digitsOnly,
+                                            LengthLimitingTextInputFormatter(
+                                              10,
+                                            ),
+                                          ],
+                                          keyboardType: TextInputType.number,
+                                          validator:
+                                              FormBuilderValidators.compose([
+                                                FormBuilderValidators.required(),
+                                              ]),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                ElevatedButton(
+                                  onPressed: () async {
+                                    if (formKey.currentState
+                                            ?.saveAndValidate() ??
+                                        false) {
+                                      FocusManager.instance.primaryFocus
+                                          ?.unfocus();
+                                      var formVal = formKey.currentState!.value;
+                                      debugPrint(formVal.toString());
+
+                                      var spent = formVal["spent"];
+
+                                      Navigator.of(context).pop(spent);
+                                    } else {
+                                      debugPrint(
+                                        formKey.currentState?.value.toString(),
+                                      );
+                                      debugPrint('validation failed');
+                                    }
+                                  },
+                                  child: Text("Save"),
+                                ).pa(16),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ).then((value) async {
+                if (value == null) {
+                  return;
+                }
+
+                // update budget and setState
+
+                var ub2 = await db.userBudget.get(ub.id);
+
+                await db.isar.writeTxn(() async {
+                  if (ub2 == null) {
+                    return;
+                  }
+
+                  ub2.spent = double.parse(value);
+                  await db.userBudget.put(ub2);
+                });
+
+                ub2 = await db.userBudget.get(ub.id);
+
+                if (ub2 == null) {
+                  return;
+                }
+                setState(() {
+                  ub = ub2!;
+                });
+              });
+            },
+            icon: Icon(SolarIconsBold.pen2),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Container(
@@ -260,15 +443,12 @@ class _BudgetDetailState extends State<BudgetDetail>
                       title: "No Category-wise budget is set",
                       message: "No Category-wise budget is set",
                     )
-                    : ListView.separated(
+                    : ListView.builder(
                       itemCount: cb.length,
                       padding: EdgeInsets.symmetric(vertical: 16),
                       itemBuilder: (context, index) {
                         CategoryWiseBudget cwb = cb[index];
                         return BudgetCategoryTile(cb: cwb);
-                      },
-                      separatorBuilder: (context, index) {
-                        return Divider();
                       },
                     ),
                 ListView(
