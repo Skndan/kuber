@@ -1,5 +1,19 @@
 # Changelog
 
+### Version 1.2.3
+
+**Contributor:** balajimalathi  
+**Date:** May 03, 2025
+
+#### Fixed
+- **Category Sorting:** 
+  - Improved the sorting functionality for categories within the application. Categories are now sorted by name for better organization and user experience.
+  
+- **Transaction Sorting:** 
+  - Enhanced the transaction list by implementing sorting by name. This ensures that users can easily locate transactions within their accounts, improving navigability and efficiency. 
+
+These changes enhance the usability of the Kuber expense manager by providing more intuitive and structured sorting mechanisms for both categories and transactions.
+
 ### Version 1.4.4
 
 **GitHub Username:** balajimalathi  
