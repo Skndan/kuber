@@ -1,5 +1,36 @@
 # Changelog
 
+### Version 1.2.3
+
+- **GitHub Username:** balajimalathi
+- **Date:** Sat May 03, 2025
+
+#### Added
+- Introduced a new property `fuid` to the user schema to enhance user identification and management capabilities.
+- Implemented various query filters for the `fuid` property, including:
+  - `fuidIsNull()`
+  - `fuidIsNotNull()`
+  - `fuidEqualTo()`
+  - `fuidGreaterThan()`
+  - `fuidLessThan()`
+  - `fuidBetween()`
+  - `fuidStartsWith()`
+  - `fuidEndsWith()`
+  - `fuidContains()`
+  - `fuidMatches()`
+  - `fuidIsEmpty()`
+  - `fuidIsNotEmpty()`
+- Added sorting options for the `fuid` property:
+  - `sortByFuid()`
+  - `sortByFuidDesc()`
+  - `thenByFuid()`
+  - `thenByFuidDesc()`
+- Incorporated distinct property query for `fuid` with `distinctByFuid()`.
+- Included `fuidProperty()` for querying the `fuid` property specifically.
+
+#### Fixed
+- Resolved an issue where the `fuid` property was not properly integrated into the user serialization and deserialization processes. This ensures consistent data handling for the new `fuid` field.
+
 **Version 1.4.0**
 
 **GitHub Username:** balajimalathi  
