@@ -1,5 +1,34 @@
 # Changelog
 
+### Version 1.2.3
+
+**Contributor:** balajimalathi  
+**Date:** May 03, 2025
+
+#### Fixed
+- **Category Sorting:** 
+  - Improved the sorting functionality for categories within the application. Categories are now sorted by name for better organization and user experience.
+  
+- **Transaction Sorting:** 
+  - Enhanced the transaction list by implementing sorting by name. This ensures that users can easily locate transactions within their accounts, improving navigability and efficiency. 
+
+These changes enhance the usability of the Kuber expense manager by providing more intuitive and structured sorting mechanisms for both categories and transactions.
+
+### Version 1.4.4
+
+**GitHub Username:** balajimalathi  
+**Date:** Sat May 03, 2025
+
+#### Added
+- **FAQ Section:** Implemented a new FAQ feature to help users find common answers about using Kuber. This includes a searchable list of questions and answers related to budgeting, transaction logging, data export, bank account linking, and data security.
+- **Rate Us Feature:** Introduced a "Rate Us" bottom sheet allowing users to rate their experience with the app and provide feedback. This feature includes interactive elements like Lottie animations for visual feedback and a text input for suggestions on improvements.
+
+#### Changed
+- **Profile View Navigation:** Enhanced the profile view by adding navigation to the new FAQ section. Users can now access FAQs directly from the profile menu.
+- **Profile View Model Update:** Updated the profile view model to include functionality for displaying the Rate Us bottom sheet, improving user engagement with the feedback process.
+
+This update enriches the user experience by offering improved support and feedback mechanisms, aiding users in better understanding and interacting with the Kuber app.
+
 ### Version 1.4.3
 
 **GitHub Username:** balajimalathi  
