@@ -15,7 +15,7 @@ class ThemedWebView extends StatefulWidget {
 }
 
 class _ThemedWebViewState extends State<ThemedWebView> {
-  late InAppWebViewController _controller;
+  InAppWebViewController? _controller;
   String? _currentTheme;
 
   bool _isLoaded = false;
@@ -52,7 +52,11 @@ class _ThemedWebViewState extends State<ThemedWebView> {
 
      void updateTheme(AppThemes theme) {
       final themeString = theme == AppThemes.dark ? "dark" : "light";
-      _controller.evaluateJavascript(
+
+      if(_controller == null) {
+        return;
+      }
+      _controller!.evaluateJavascript(
         source: "window.setTheme('$themeString');",
       );
     }
