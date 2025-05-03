@@ -192,21 +192,25 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
     // try {
 
     var transactionId = 0;
-    await db.isar.writeTxn(() async {
+
       // Pre-load all necessary data in bulk
-      final user = await db.user.get(uid);
-      final accountIds = transactions.map((t) => t["account"] as int).toList();
-      final categoryIds =
-          transactions.map((t) => t["category"] as int).toList();
+    final user = await db.user.get(uid);
+    final accountIds = transactions.map((t) => t["account"] as int).toList();
+    final categoryIds =
+    transactions.map((t) => t["category"] as int).toList();
 
-      final accounts = await db.account.getAll(accountIds);
-      final categories = await db.category.getAll(categoryIds);
-
+    final accounts = await db.account.getAll(accountIds);
+    final categories = await db.category.getAll(categoryIds);
+    await db.isar.writeTxn(() async {
       // Process all transactions in a single batch
       for (var item in transactions) {
+
+        String cleaned = item["amount"].toString().replaceAll(RegExp(r'[^0-9.]'), '');
+        print(cleaned);
+
         final txn =
             Transaction()
-              ..amount = double.parse(item["amount"].toString())
+              ..amount = double.parse(cleaned)
               ..description = item["description"] as String?
               ..paymentMode = item["paymentMode"] as String?
               ..merchant = item["merchant"] as String?

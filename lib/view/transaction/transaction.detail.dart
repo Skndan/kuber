@@ -97,7 +97,7 @@ class TransactionDetail extends StatelessWidget {
                       "Account",
                       account == null
                           ? 'No Account'
-                          : "${account.icon} ${account.name}",
+                          : "${account.accountType?.icon} ${account.name}",
                       "",
                     ),
                     _row(

@@ -223,7 +223,7 @@ class _TransactionFormState extends State<TransactionForm> {
                                                     MainAxisAlignment.center,
                                                 children: [
                                                   Text(
-                                                    a.icon ?? '',
+                                                    a.accountType?.icon ?? '',
                                                     style:
                                                         context
                                                             .textTheme
@@ -311,9 +311,10 @@ class _TransactionFormState extends State<TransactionForm> {
                                             value: pm['name'],
                                             child: Row(
                                               children: [
-                                                Text(pm['emoji'] ?? ''),
-                                                Text(pm['name'] ?? ''),
-                                              ].divide(Spacing.horizontal(8)),
+                                                Text(
+                                                  "${pm['emoji']} ${pm['name']}",
+                                                ),
+                                              ],
                                             ),
                                           ),
                                         )
