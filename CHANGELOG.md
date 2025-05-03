@@ -1,5 +1,33 @@
 # Changelog
 
+### Version 1.4.3
+
+**GitHub Username:** balajimalathi  
+**Date:** Sat May 03, 2025
+
+#### Added
+- **Profile Menu Enhancements:** Introduced new sections and list items in the profile view, including Account, Appearance, Notifications, Planning, and More. Each section provides intuitive navigation options for users to manage their profile settings more effectively.
+- **Pill Component:** Added a new `Pill` component in the profile view to indicate the status of certain features like 'Scheduled Transactions' and 'Language'. The pill can display statuses such as In Progress, Completed, and Failed.
+- **Subtitle Widget:** Added a `subTitle` widget for better section separation and readability within the profile menu.
+
+#### Changed
+- **Profile Title Update:** Changed the profile page title from "Profile" to "Kuber" for brand consistency.
+- **Icon Update:** Updated icons to use emoji symbols for a more visually appealing and modern look in the profile menu.
+
+#### Fixed
+- **Null Check on WebView Controller:** Implemented a null check on `_controller` in `themed_webview.dart` to prevent potential null reference errors when evaluating JavaScript.
+
+### Version 1.4.2
+
+**GitHub Username:** balajimalathi  
+**Date:** Sat May 03, 2025
+
+#### Added
+- **Callout Box Component:** Introduced a new `CalloutBox` widget in `lib/product/components/ui/callout.dart`. This component provides a UI element for displaying messages categorized as error, warning, success, or information, enhancing user interaction through visual cues.
+- **Empty Account List Notification:** Incorporated a callout box in the `transaction.form.dart` to notify users when no accounts are available, prompting them to add an account for continued usage.
+
+This release introduces a new user interface component that improves communication with users by providing visual notifications for various types of messages within the application.
+
 ### Version 1.4.2
 
 **GitHub Username:** balajimalathi  
