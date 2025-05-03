@@ -120,7 +120,7 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
 
   Stream<List<Category>> getCategory() {
     Query<Category> usersWithA =
-        db.category.filter().user((q) => q.idEqualTo(uid)).build();
+        db.category.filter().user((q) => q.idEqualTo(uid)).sortByName().build();
 
     return usersWithA.watch(fireImmediately: true);
   }
