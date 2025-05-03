@@ -1,5 +1,24 @@
 # Changelog
 
+### Version 1.5.0
+
+**GitHub Username:** balajimalathi  
+**Date:** May 03, 2025
+
+#### Added
+- **Feedback View:**
+  - Introduced a new Feedback View allowing users to provide feedback on the app's performance and features. This includes a form with fields for feedback type, email, and feedback text.
+  - Added a list of predefined feedback types with icons, such as 'Feature request', 'App is slow', and 'Love the design', to categorize user feedback effectively.
+
+- **Navigation to Feedback View:**
+  - Integrated navigation from the Profile View to the new Feedback View. Users can now access the feedback form directly from their profile menu, making it easier to submit feedback.
+
+#### Changed
+- **FieldBuilder Widget:**
+  - Updated the FieldBuilder widget to include an optional message parameter, providing additional context or instructions for form fields.
+
+These enhancements aim to improve user engagement by facilitating easier feedback submission and offering more structured and informative form interactions.
+
 ### Version 1.2.3
 
 **Contributor:** balajimalathi  
