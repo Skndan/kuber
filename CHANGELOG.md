@@ -1,5 +1,26 @@
 # Changelog
 
+### Version 1.4.1
+
+**GitHub Username:** balajimalathi  
+**Date:** Sat May 03, 2025
+
+#### Changed
+- **Budget Calculation Logic:** Updated the budget calculation logic in `budget.service.dart` to add amounts only for transactions categorized as debit or debt.
+- **Budget Detail Initialization:** Refactored the initialization of the budget, user budget, and category budgets in `budget.detail.view.dart` for improved code clarity and efficiency.
+- **UI Enhancements:** Switched from using Divider in ListView to a simpler ListView.builder for category budgets in `budget.detail.view.dart`.
+- **Budget Tile UI:** Replaced custom container layout with ListTile in `budget.category.tile.dart` for consistency and better UI alignment.
+
+#### Added
+- **Budget Adjustment Feature:** Introduced an adjustable budget feature in `budget.detail.view.dart` using a bottom sheet with a draggable scrollable area and form validation.
+- **Form Validation:** Added form validation for budget adjustments using `flutter_form_builder` and `form_builder_validators` in `budget.detail.view.dart` to ensure user input accuracy.
+
+#### Fixed
+- **Amount Calculation Accuracy:** Addressed a calculation issue where only relevant transaction types (debit and debt) are considered for spent total in `budget.service.dart`.
+- **State Management:** Resolved a state management issue by ensuring budget updates trigger the correct UI refresh in `budget.view.dart`.
+
+This update focuses on enhancing budget management accuracy and improving the user interface for budget adjustments. The changes ensure that only relevant transactions affect the budget calculations and provide users with an intuitive way to adjust budgets directly from the app interface.
+
 ### Version 1.4.0
 
 **GitHub Username:** balajimalathi  
