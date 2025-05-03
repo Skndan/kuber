@@ -1,5 +1,32 @@
 # Changelog
 
+**Version 1.4.0**
+
+**GitHub Username:** balajimalathi  
+**Date:** Sat May 03, 2025
+
+### Added
+- **Account Type:** Introduced `AccountType` class with properties `id`, `icon`, and `name` to enhance account management.
+- **Category Type:** Added `CategoryType` enumeration to the `Category` class, supporting types such as credit, debit, savings, investment, and debt.
+- **Persona-Based Categories:** Implemented persona-based category suggestions in `question.viewmodel.dart`, adding categories tailored to different user personas like Student, Salaried, Freelancer, Business Owner, Homemaker, and Retired.
+- **Category Form:** Integrated a category type dropdown in `category.widget.dart` to allow users to select category types during creation.
+
+### Changed
+- **Account Schema:** Modified `account.schema.dart` to replace the `accountType` and `type` properties with an embedded `AccountType` object and `CategoryType` enumeration.
+- **Category Schema:** Updated `category.schema.dart` to include the new `CategoryType` enumeration for enhanced categorization.
+- **Account Model:** Changed `id` type from `String` to `int` in `account.model.dart` for consistency with the new `AccountType` class structure.
+- **Transaction Form:** Updated transaction form to use `AccountType` icon in `transaction.detail.dart` and `transaction.form.dart`.
+
+### Removed
+- **Obsolete Properties:** Eliminated the `icon` property from the `Account` schema and related query methods that were no longer needed.
+- **Deprecated Code:** Removed deprecated `accountType` string handling throughout the codebase, including query and filter methods.
+
+### Fixed
+- **Transaction Amount Parsing:** Improved transaction amount handling by cleaning non-numeric characters in `transaction.viewmodel.dart`.
+- **Account Form Handling:** Corrected the account type selection in `account.form.dart` to ensure proper mapping between the dropdown and the form data.
+
+This release focuses on enhancing the management of accounts and categories by introducing structured types and improving the user interface for category selection. The addition of persona-based categories aims to personalize the expense tracking experience for different user profiles.
+
 **Version 1.3.1**
 
 **GitHub Username:** balajimalathi  
