@@ -1,5 +1,26 @@
 # Changelog
 
+### Version 1.5.1
+
+**GitHub Username:** balajimalathi  
+**Date:** May 03, 2025
+
+#### Added
+- **Content Class:**
+  - Introduced a `Content` class in `lib/product/data/content.dart` to manage static content strings. This class includes an invite string for sharing purposes.
+
+- **Share Functionality:**
+  - Integrated `share_plus` package (version 11.0.0) to enable content sharing from the Profile View. Users can now share an invite link directly from their profile.
+
+#### Changed
+- **Profile View Enhancements:**
+  - Modified the `onTap` behavior of a list tile in the Profile View. It now triggers the sharing functionality using `SharePlus`, providing a seamless way to share the invitation link.
+
+- **Package Dependencies:**
+  - Updated the `pubspec.yaml` and `pubspec.lock` files to include the `share_plus` package.
+
+These updates focus on enhancing user interaction by allowing easy sharing of content, thus broadening the app's reach through user referrals.
+
 ### Version 1.5.0
 
 **GitHub Username:** balajimalathi  
