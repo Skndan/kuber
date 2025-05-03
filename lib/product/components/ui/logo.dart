@@ -5,24 +5,24 @@ import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:provider/provider.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 12:02.
-class Logo extends StatefulWidget {
-  const Logo({super.key, required this.height});
+class Logo extends StatelessWidget {
+  const Logo({super.key, required this.height, this.text = false});
 
+  final bool text;
   final double height;
 
-  @override
-  State<Logo> createState() => _LogoState();
-}
-
-class _LogoState extends State<Logo> {
   @override
   Widget build(BuildContext context) {
     var theme = context.watch<ThemeNotifier>().currentThemeEnum;
     return SvgPicture.asset(
       theme == AppThemes.light
-          ? "assets/svg/logo-lite.svg"
+          ? text
+              ? "assets/svg/kuber_light.svg"
+              : "assets/svg/logo-lite.svg"
+          : text
+          ? "assets/svg/kuber_dark.svg"
           : "assets/svg/logo-dark.svg",
-      height: widget.height,
+      height: height,
     );
   }
 }
