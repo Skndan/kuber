@@ -1,5 +1,33 @@
 # Changelog
 
+**Version 1.3.1**
+
+**GitHub Username:** balajimalathi  
+**Date:** Fri May 02, 2025
+
+### Fixed
+- **Transaction Form:** Replaced `TextField` with `FormBuilderTextField` for the 'amount' input in `transaction.form.dart`, improving data handling and validation.
+- **Category Initialization:** Addressed issues with category creation and assignment in `question.viewmodel.dart`, ensuring categories are initialized correctly based on user responses.
+- **Category View Padding:** Adjusted padding in `category.view.dart` to enhance layout consistency and visual appeal.
+
+### Added
+- **Category Field:** Introduced a new `category` field to `DashboardConfig` in `question.model.dart` to support category-based configurations.
+- **Category Print Statements:** Added print statements in `question.view.dart` for better debugging and visibility of user selections and configurations.
+
+### Changed
+- **Category Options:** Updated onboarding options in `question.viewmodel.dart` by adding new categories such as "Vegetables" and "Insurance", and rearranging existing ones for improved user experience.
+- **Default Icon for Category:** Changed the default icon from '📁' to '🏠' in `category.viewmodel.dart` to standardize the visual representation of unnamed categories.
+- **Icon Order:** Modified the order of icons in `category.widget.dart` to better reflect the essentials and health categories.
+
+### Removed
+- **Obsolete Code:** Cleaned up obsolete code in `category.view.dart` and `category.viewmodel.dart` for a leaner and more maintainable codebase.
+- **Commented Code:** Removed commented-out code in `transaction.form.dart` for a cleaner implementation.
+
+### Security
+- N/A
+
+This update enhances category management and transaction form handling, ensuring a more intuitive experience for users tracking their expenses.
+
 **Version 1.3.0**
 
 **GitHub Username:** balajimalathi  
