@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 
 /// Created by Balaji Malathi on 22-03-2023 at 17:06.
 class FieldBuilder extends StatelessWidget {
   final String label;
   final Widget child;
-  const FieldBuilder({super.key, required this.label, required this.child});
+  final String? message;
+
+  const FieldBuilder({
+    super.key,
+    required this.label,
+    required this.child,
+    this.message,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +22,15 @@ class FieldBuilder extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label).pb(4),
-        child
+        child,
+        message != null
+            ? Text(
+              message ?? '',
+              style: context.textTheme.bodySmall?.copyWith(
+                color: context.colors.onSurface.withOpacity(0.5),
+              ),
+            ).pt(4)
+            : const SizedBox.shrink(),
       ],
     );
   }
