@@ -273,7 +273,9 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
-                    onTap: null,
+                    onTap: (){
+                      model.showRateUs();
+                    },
                   ),
                   ListTile(
                     shape: RoundedRectangleBorder(
