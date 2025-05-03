@@ -471,20 +471,10 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
           ..type = CategoryType.debit
           ..color = 4289921622,
         Category()
-          ..name = "Tuition Fees"
-          ..icon = "🎓"
-          ..type = CategoryType.debit
-          ..color = 4287406187,
-        Category()
           ..name = "Pocket Money"
           ..icon = "💰"
           ..type = CategoryType.credit
           ..color = 4294957806,
-        Category()
-          ..name = "Scholarship"
-          ..icon = "📜"
-          ..type = CategoryType.credit
-          ..color = 4289958650,
       ],
       "Salaried": [
         Category()
@@ -492,16 +482,6 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
           ..icon = "💼"
           ..type = CategoryType.credit
           ..color = 4289686120,
-        Category()
-          ..name = "PF Contribution"
-          ..icon = "🏦"
-          ..type = CategoryType.savings
-          ..color = 4289440684,
-        Category()
-          ..name = "Tax Deduction"
-          ..icon = "🧾"
-          ..type = CategoryType.debit
-          ..color = 4288585375,
       ],
       "Freelancer": [
         Category()
@@ -527,37 +507,12 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
           ..type = CategoryType.credit
           ..color = 4289987364,
         Category()
-          ..name = "Business Expense"
-          ..icon = "🏢"
-          ..type = CategoryType.debit
-          ..color = 4292072403,
-        Category()
           ..name = "Investments"
           ..icon = "💸"
           ..type = CategoryType.savings
           ..color = 4289686120,
-        Category()
-          ..name = "Employee Salary"
-          ..icon = "👥"
-          ..type = CategoryType.debit
-          ..color = 4288335153,
       ],
       "Homemaker": [
-        Category()
-          ..name = "Household Needs"
-          ..icon = "🧼"
-          ..type = CategoryType.debit
-          ..color = 4289792383,
-        Category()
-          ..name = "Kids Education"
-          ..icon = "📚"
-          ..type = CategoryType.debit
-          ..color = 4287406187,
-        Category()
-          ..name = "Gifts"
-          ..icon = "🎁"
-          ..type = CategoryType.debit
-          ..color = 4293114367,
         Category()
           ..name = "Emergency Fund"
           ..icon = "🚨"
@@ -575,11 +530,6 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
           ..icon = "🏥"
           ..type = CategoryType.debit
           ..color = 4294198070,
-        Category()
-          ..name = "Charity"
-          ..icon = "🤝"
-          ..type = CategoryType.debit
-          ..color = 4289440684,
         Category()
           ..name = "Fixed Deposit"
           ..icon = "🏦"
