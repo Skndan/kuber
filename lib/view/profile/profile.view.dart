@@ -4,6 +4,7 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/page.scaffold.dart';
+import 'package:kuber/view/profile/menu/faq.view.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:provider/provider.dart';
 
@@ -306,7 +307,9 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
-                    onTap: null,
+                    onTap: (){
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => FaqsView()));
+                    },
                   ),
                   ListTile(
                     shape: RoundedRectangleBorder(
@@ -380,7 +383,6 @@ class Pill extends StatelessWidget {
       ),
       child: Text(
         label,
-
         style: context.textTheme.bodySmall?.copyWith(color: color),
       ),
     );
