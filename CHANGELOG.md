@@ -1,5 +1,16 @@
 # Changelog
 
+### Version 1.4.2
+
+**GitHub Username:** balajimalathi  
+**Date:** Sat May 03, 2025
+
+#### Added
+- **Callout Box Component:** Introduced a new `CalloutBox` widget in `lib/product/components/ui/callout.dart`. This component provides a UI element for displaying messages categorized as error, warning, success, or information, enhancing user interaction through visual cues.
+- **Empty Account List Notification:** Incorporated a callout box in the `transaction.form.dart` to notify users when no accounts are available, prompting them to add an account for continued usage.
+
+This release introduces a new user interface component that improves communication with users by providing visual notifications for various types of messages within the application.
+
 ### Version 1.4.1
 
 **GitHub Username:** balajimalathi  
