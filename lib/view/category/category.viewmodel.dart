@@ -56,6 +56,7 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
       // 1. Create category object
       final category =
           Category()
+            ..type = form['type'] as CategoryType
             ..color =
                 form["color"] as int? ??
                 0xFF000000 // Default color if null

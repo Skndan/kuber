@@ -1,35 +1,29 @@
-import 'dart:convert';
+import 'package:kuber/product/db/schema/category.schema.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 15:07.
-class CategoryModel {
+class CatType {
   int id;
-  int color;
-  String icon;
   String name;
+  String icon;
+  CategoryType value;
 
-  CategoryModel({
+  CatType({
     required this.id,
-    required this.color,
-    required this.icon,
     required this.name,
+    required this.value,
+    required this.icon,
   });
-
-  factory CategoryModel.fromRawJson(String str) =>
-      CategoryModel.fromJson(json.decode(str));
-
-  String toRawJson() => json.encode(toJson());
-
-  factory CategoryModel.fromJson(Map<String, dynamic> json) => CategoryModel(
-    id: json["id"],
-    color: json["color"],
-    icon: json["icon"],
-    name: json["name"],
-  );
-
-  Map<String, dynamic> toJson() => {
-    "id": id,
-    "color": color,
-    "icon": icon,
-    "name": name,
-  };
 }
+
+List<CatType> typeList = [
+  CatType(id: 1, name: "Credit", value: CategoryType.credit, icon: "💳"),
+  CatType(id: 2, name: "Debit", value: CategoryType.debit, icon: "💸"),
+  CatType(id: 3, name: "Savings", value: CategoryType.savings, icon: "🏦"),
+  CatType(
+    id: 4,
+    name: "Investment",
+    value: CategoryType.investment,
+    icon: "📈",
+  ),
+  CatType(id: 5, name: "Debt", value: CategoryType.debt, icon: "🧾"),
+];

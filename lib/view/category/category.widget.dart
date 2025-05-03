@@ -8,7 +8,11 @@ import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
+import 'package:kuber/product/components/ui/spacing.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/view/category/category.viewmodel.dart';
+
+import 'category.model.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 15:59.
 class CategoryFormWidget extends StatefulWidget {
@@ -29,12 +33,15 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
   String iconPicked = '💡';
   Color iconPickedColor = Colors.amber;
   String category = '';
+  CategoryType type = CategoryType.debit;
 
   @override
   void initState() {
     iconPickedColor = Color(widget.initialValue?["color"] ?? 0xFFFFB300);
     iconPicked = widget.initialValue?["icon"] ?? '💡';
     category = widget.initialValue?["name"] ?? '';
+    type = widget.initialValue?["type"] ?? CategoryType.debit;
+
     super.initState();
   }
 
@@ -89,28 +96,56 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
               FormBuilder(
                 key: widget.formKey,
                 initialValue: widget.initialValue ?? {},
-                child: FieldBuilder(
-                  label: "Category Name",
-                  child: FormBuilderTextField(
-                    name: "name",
-                    autofocus: true,
-                    decoration: InputDecoration(
-                      hintText: 'Enter category name',
+                child: Column(
+                  children: [
+                    FieldBuilder(
+                      label: "Category Name",
+                      child: FormBuilderTextField(
+                        name: "name",
+                        autofocus: true,
+                        decoration: InputDecoration(
+                          hintText: 'Enter category name',
+                        ),
+                        onChanged: (s) {
+                          setState(() {
+                            category = s ?? '';
+                          });
+                        },
+                        textCapitalization: TextCapitalization.words,
+                        keyboardType: TextInputType.name,
+                        inputFormatters: [LengthLimitingTextInputFormatter(20)],
+                        validator: FormBuilderValidators.compose([
+                          FormBuilderValidators.required(),
+                        ]),
+                      ),
+                    ).pb(16),
+                    FieldBuilder(
+                      label: "Category Type",
+                      child: FormBuilderDropdown(
+                        name: 'type',
+                        decoration: const InputDecoration(
+                          hintText: 'Category Type',
+                        ),
+                        hint: Row(
+                          children: [
+                            Text("👀"),
+                            Text("Select Category Type"),
+                          ].divide(Spacing.horizontal(8)),
+                        ),
+                        items:
+                            typeList
+                                .map(
+                                  (pm) => DropdownMenuItem(
+                                    value: pm.value,
+                                    child: Row(
+                                      children: [Text("${pm.icon}  ${pm.name}")],
+                                    ),
+                                  ),
+                                )
+                                .toList(),
+                      ),
                     ),
-                    onChanged: (s) {
-                      setState(() {
-                        category = s ?? '';
-                      });
-                    },
-                    textCapitalization: TextCapitalization.words,
-                    keyboardType: TextInputType.name,
-                    inputFormatters: [
-                      LengthLimitingTextInputFormatter(20)
-                    ],
-                    validator: FormBuilderValidators.compose([
-                      FormBuilderValidators.required(),
-                    ]),
-                  ),
+                  ],
                 ),
               ).phv(16, 0).toSliver,
               Text("Choose category color").phv(16, 16).toSliver,
@@ -253,7 +288,7 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
 
                     var formVal = widget.formKey.currentState!.value;
                     var form = {
-                      "name": formVal["name"],
+                      ...formVal,
                       "icon": iconPicked,
                       "color": iconPickedColor.value,
                     };

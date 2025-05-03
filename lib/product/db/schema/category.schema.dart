@@ -22,6 +22,9 @@ class Category {
   DateTime createdAt = DateTime.now();
   DateTime? updatedAt;
 
+  @Enumerated(EnumType.name)
+  CategoryType? type;
+
   @Backlink(to: 'category')
   final transactions = IsarLinks<Transaction>();
 
@@ -37,6 +40,7 @@ class Category {
       'name': name,
       'icon': icon,
       'color': color,
+      'type': type,
       'isSynced': isSynced,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt?.toIso8601String(),
@@ -47,4 +51,9 @@ class Category {
   Map<String, dynamic> toJson() {
     return toMap(); // JSON is essentially a Map, so we can use toMap here
   }
+}
+
+
+enum CategoryType {
+  credit, debit, savings, investment, debt
 }
