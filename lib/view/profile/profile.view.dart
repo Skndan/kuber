@@ -8,6 +8,7 @@ import 'package:kuber/product/data/content.dart';
 import 'package:kuber/view/profile/menu/about.view.dart';
 import 'package:kuber/view/profile/menu/faq.view.dart';
 import 'package:kuber/view/profile/menu/feedback.view.dart';
+import 'package:kuber/view/profile/menu/settings.view.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -243,7 +244,12 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
-                    onTap: null,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => SettingsView()),
+                      );
+                    },
                   ),
                   ListTile(
                     shape: RoundedRectangleBorder(
@@ -357,7 +363,6 @@ class _ProfileViewState extends State<ProfileView> {
                           fullscreenDialog: true,
                         ),
                       );
-
                     },
                   ),
                 ],
