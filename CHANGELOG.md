@@ -1,5 +1,19 @@
 # Changelog
 
+### Version 1.5.3
+
+**GitHub Username:** balajimalathi  
+**Date:** May 07, 2025
+
+#### Added
+- **Settings Feature:**
+  - Introduced a new `Settings` data class (`lib/product/data/settings.dart`) to manage URLs for terms, privacy policy, and contact information.
+  - Added a `SettingsView` in `lib/view/profile/menu/settings.view.dart` to allow users to navigate to terms, privacy policy, and contact pages directly from the app. This view includes a user-friendly interface with icons and navigation capabilities.
+
+#### Changed
+- **Profile View:**
+  - Enhanced the `ProfileView` (`lib/view/profile/profile.view.dart`) to include navigation to the new `SettingsView`. This allows users to easily access settings and view important app-related information.
+
 ### Version 1.5.2
 
 **GitHub Username:** balajimalathi  
