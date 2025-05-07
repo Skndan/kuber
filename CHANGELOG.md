@@ -1,5 +1,25 @@
 # Changelog
 
+### Version 1.5.2
+
+**GitHub Username:** balajimalathi  
+**Date:** May 03, 2025
+
+#### Added
+- **About View:**
+  - Introduced a new `AboutView` in `lib/view/profile/menu/about.view.dart` to display app information, including version, release date, developer, and social media links.
+  - Added `AppInfo` and `SocialLink` classes in `lib/product/data/about.dart` to manage about information and social media links.
+- **Logo Component Enhancement:**
+  - Added the ability to display text alongside the logo in the `Logo` component (`lib/product/components/ui/logo.dart`).
+
+#### Changed
+- **Logo Component Update:**
+  - The `Logo` component has been refactored from a `StatefulWidget` to a `StatelessWidget` for a simpler structure and added an optional `text` parameter to toggle text display.
+- **Profile View:**
+  - Updated the Profile View (`lib/view/profile/profile.view.dart`) to include navigation to the new `AboutView` for users to access app details.
+
+These updates introduce an intuitive `About` section to provide users with key app details and enhance the logo component for better flexibility.
+
 ### Version 1.5.1
 
 **GitHub Username:** balajimalathi  
