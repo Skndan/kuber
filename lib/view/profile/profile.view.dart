@@ -10,17 +10,11 @@ import 'package:kuber/view/profile/menu/faq.view.dart';
 import 'package:kuber/view/profile/menu/feedback.view.dart';
 import 'package:kuber/view/profile/menu/settings.view.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
+import 'package:kuber/view/profile/sheets/notification.sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/enums/app_theme.dart';
-
-class NotificationSetting {
-  final String title;
-  bool isEnabled;
-
-  NotificationSetting({required this.title, this.isEnabled = true});
-}
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -166,7 +160,12 @@ class _ProfileViewState extends State<ProfileView> {
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
                     onTap: () {
-                      RouterService.instance.pushTo(Routes.budget);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => NotificationSheet(),
+                        ),
+                      );
                     },
                   ),
                   ListTile(
@@ -183,7 +182,12 @@ class _ProfileViewState extends State<ProfileView> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    trailing: Icon(Icons.chevron_right_rounded),
+                    trailing: Switch(
+                      value: model.budgetAlert,
+                      onChanged: (bool value) {
+                        model.changeBudgetAlert(value);
+                      },
+                    ),
                     onTap: () {
                       RouterService.instance.pushTo(Routes.budget);
                     },

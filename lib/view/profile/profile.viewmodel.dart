@@ -23,7 +23,7 @@ class ProfileViewModel extends BaseModel with BaseViewModel {
     // profile = localManager.getString(Pref.profile);
     // displayName = localManager.getString(Pref.displayName);
     // uid = FirebaseAuth.instance.currentUser?.uid ?? '';
-    notifyListeners();
+    budgetAlert = localManager.getBool(Pref.budgetAlert);
   }
 
   AppThemes _appThemes = AppThemes.system;
@@ -67,8 +67,24 @@ class ProfileViewModel extends BaseModel with BaseViewModel {
             initialChildSize: 0.8,
             minChildSize: 0.3,
             maxChildSize: 0.9,
-            builder: (context, scrollController) => RateAppBottomSheet(controller: scrollController),
+            builder:
+                (context, scrollController) =>
+                    RateAppBottomSheet(controller: scrollController),
           ),
     );
+  }
+
+  bool _budgetAlert = false;
+
+  bool get budgetAlert => _budgetAlert;
+
+  set budgetAlert(bool value) {
+    _budgetAlert = value;
+    notifyListeners();
+  }
+
+  void changeBudgetAlert(bool value) {
+    localManager.setBool(Pref.budgetAlert, value);
+    budgetAlert = value;
   }
 }

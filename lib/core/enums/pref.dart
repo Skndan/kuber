@@ -6,5 +6,14 @@ enum Pref {
   refreshToken,
   isLoggedIn,
   retryCount,
-  switcher
+  switcher,
+
+  // Reminder
+  reminderTime,
+  reminderEnabled,
+  reminderType,
+
+  budgetAlert,
+
+  //
 }

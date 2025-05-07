@@ -64,6 +64,21 @@ class LocalManager {
 
   bool getBool(Pref key) => _preferences!.getBool(key.toString()) ?? false;
 
+  Future<void> setInt(Pref key, int value) async {
+    await _preferences!.setInt(key.toString(), value);
+  }
+
+  int getInt(Pref key) => _preferences!.getInt(key.toString()) ?? 0;
+
+  Future<void> setDateTime(Pref key, DateTime value) async {
+    await _preferences!.setString(key.toString(), value.toIso8601String());
+  }
+
+  DateTime getDateTime(Pref key) {
+    final value = _preferences!.getString(key.toString());
+    return value != null ? DateTime.parse(value) : DateTime.now();
+  }
+
   int getRetryCount() => _preferences!.getInt(Pref.retryCount.toString()) ?? 1;
 
   Future<void> dump() async {

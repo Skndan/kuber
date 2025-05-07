@@ -60,6 +60,8 @@ dependencies:
   isar_generator: ^3.1.0+1
   supabase_flutter: ^2.9.0
   share_plus: ^11.0.0
+  flame: ^1.28.1
+  time_picker_spinner_pop_up: ^2.0.0
 
 dev_dependencies:
   flutter_test:
@@ -79,6 +81,7 @@ flutter:
     - assets/image/
     - assets/svg/
     - assets/svg/bank/
+    - assets/images/
     - assets/svg/illustrations/
     - assets/html/
 
