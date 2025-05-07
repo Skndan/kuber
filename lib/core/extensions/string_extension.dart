@@ -160,6 +160,10 @@ extension DateTimeExtension2 on DateTime {
   String readable() {
     return DateFormat('dd MMM, yyyy hh:mm a').format(this);
   }
+
+  String timeOnly() {
+    return DateFormat('hh:mm').format(this);
+  }
 }
 
 extension DateTimeExtension on DateTime {

@@ -1,5 +1,8 @@
+import 'package:flutter/material.dart';
+import 'package:kuber/product/service/notification.service.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:toastification/toastification.dart';
 
 /// Created by Balaji Malathi on 4/20/2025 at 10:13.
 abstract class IConsentService {
@@ -67,6 +70,17 @@ class ConsentService extends IConsentService {
     }
     final status = await Permission.sms.request();
     _setConsent("sms", status.isGranted);
+
+    // If granted, initialize notifications
+    if(status.isGranted) {
+      await NotificationService.instance.initialize();
+    } else {
+      toastification.show(
+        style: ToastificationStyle.simple,
+        title: const Text("🥺 Please enable notification permission to receive reminders"),
+        autoCloseDuration: const Duration(seconds: 3),
+      );
+    }
   }
 
   @override

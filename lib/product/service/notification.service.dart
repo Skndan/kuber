@@ -55,19 +55,20 @@ AwesomeNotifications().initialize(
 );
 * */
 class NotificationService {
+  static const int _dailyExpenseId = 101;
+  static const String _dailyExpenseChannel = 'expense_reminder_channel';
+
   static final NotificationService instance = NotificationService._internal();
 
   NotificationService._internal();
 
   Future<void> initialize() async {
-
     var consents = await ConsentService.instance.getAllConsents();
 
     // If notification permission is not there
-    if(!consents["notifications"]!) {
+    if (!consents["notifications"]!) {
       return;
     }
-
 
     await AwesomeNotifications().initialize(null, [
       NotificationChannel(
@@ -94,6 +95,13 @@ class NotificationService {
         channelDescription: 'Notifications with big images',
         importance: NotificationImportance.High,
       ),
+      NotificationChannel(
+        channelKey: 'expense_reminder_channel',
+        channelName: 'Expense Reminders',
+        channelDescription: 'Reminds users to record daily expenses',
+        importance: NotificationImportance.High,
+        channelShowBadge: true,
+      ),
     ], debug: true);
 
     _setupListeners();
@@ -102,47 +110,17 @@ class NotificationService {
   void _setupListeners() {
     AwesomeNotifications().setListeners(
       onActionReceivedMethod: (receivedAction) async {
-        // final payload = receivedAction.payload ?? {};
-        // final targetRoute = payload['route'];
-
-        // print(payload);
-        //
-        // // Route to page
-        // if (targetRoute != null) {
-        //   // RouterService.instance.pushTo(targetRoute);
-        // }
-        //
-        // // Trigger a dialog or callback function if needed
-        // if (payload['dialog'] == 'showRateUs') {
-        //   // trigger rate us dialog or custom callback
-        // }
-
-
         final payload = receivedAction.payload ?? {};
+        final channelKey = receivedAction.channelKey;
         final buttonPressed = receivedAction.buttonKeyPressed; // For button
         final userInput = receivedAction.actionType; // For text replies
 
-
-        // print("Button Pressed: $buttonPressed");
-        // print("User Input: $userInput");
-        // print("Payload: $payload");
-
-        // Example navigation or function trigger
-        final route = payload['route'];
-        if (route != null) {
-          RouterService.instance.pushTo(route);
+        switch (channelKey) {
+          case _dailyExpenseChannel:
+            _handleDailyExpenseReminder(payload, buttonPressed);
+          default:
+            break;
         }
-
-        // Handle specific button
-        if (buttonPressed == 'accept') {
-          // call accept logic
-        } else if (buttonPressed == 'decline') {
-          // call decline logic
-        }
-
-
-
-
       },
 
       onNotificationCreatedMethod: (event) async {
@@ -241,6 +219,47 @@ class NotificationService {
     );
   }
 
+  Future<void> scheduleDailyExpenseReminder({
+    required int hour,
+    required int minute,
+    required String title,
+    required String body,
+    Map<String, String>? payload,
+  }) async {
+    // Cancel existing
+    await cancelExpenseReminder();
+
+    await AwesomeNotifications().createNotification(
+      content: NotificationContent(
+        id: _dailyExpenseId,
+        channelKey: _dailyExpenseChannel,
+        title: title,
+        body: body,
+        payload: payload,
+      ),
+      schedule: NotificationCalendar(
+        hour: hour,
+        minute: minute,
+        second: 0,
+        millisecond: 0,
+        repeats: true,
+        timeZone: await AwesomeNotifications().getLocalTimeZoneIdentifier(),
+      ),
+      actionButtons: [
+        NotificationActionButton(key: 'YES', label: 'Done!'),
+        NotificationActionButton(
+          key: 'NO',
+          label: 'Log Now!',
+          isDangerousOption: true,
+        ),
+      ],
+    );
+  }
+
+  Future<void> cancelExpenseReminder() async {
+    await AwesomeNotifications().cancel(_dailyExpenseId);
+  }
+
   Future<bool> isNotificationLaunchedApp() async {
     final receivedAction = await AwesomeNotifications()
         .getInitialNotificationAction(removeFromActionEvents: true);
@@ -258,5 +277,24 @@ class NotificationService {
       }
     }
     return false;
+  }
+
+  void _handleDailyExpenseReminder(
+    Map<String, String?> payload,
+    String buttonPressed,
+  ) {
+    if (buttonPressed == 'YES') {
+      // User marked it as done
+      print("✅ User confirmed expense logging");
+    } else if (buttonPressed == 'NO') {
+      // User tapped "Log Now!"
+      print("📲 User wants to log now");
+
+      // You can launch the app or navigate to the logging screen
+      // You may use a custom method here if the app is in the foreground
+    } else {
+      // Notification tapped, but not action buttons
+      print("🔔 Expense reminder notification tapped");
+    }
   }
 }
