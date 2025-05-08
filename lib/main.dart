@@ -10,6 +10,7 @@ import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/core/responsive/size_config.dart';
 import 'package:kuber/env/app_env.dart';
 import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/supabase.dart';
 import 'package:kuber/product/navigation/router_generator.dart';
 import 'package:kuber/product/service/notification.service.dart';
 import 'package:kuber/sync_worker.dart';
@@ -48,6 +49,8 @@ Future<void> main({AppEnvironment? appEnv}) async {
 
     // Event listener for SMS
     SMSService.instance.startSmsListener(),
+
+    SupabaseService.instance.init(appEnv),
 
     // Workmanager to sync data
     Workmanager().registerPeriodicTask(

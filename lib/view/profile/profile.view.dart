@@ -9,12 +9,14 @@ import 'package:kuber/view/profile/menu/about.view.dart';
 import 'package:kuber/view/profile/menu/faq.view.dart';
 import 'package:kuber/view/profile/menu/feedback.view.dart';
 import 'package:kuber/view/profile/menu/settings.view.dart';
+import 'package:kuber/view/profile/menu/subscription.view.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:kuber/view/profile/sheets/notification.sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/enums/app_theme.dart';
+import 'menu/security.view.dart';
 import 'menu/user.view.dart';
 
 class ProfileView extends StatefulWidget {
@@ -80,7 +82,13 @@ class _ProfileViewState extends State<ProfileView> {
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
                     onTap: () {
-                      RouterService.instance.pushTo(Routes.budget);
+                      // RouterService.instance.pushTo(Routes.budget);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SecurityView(),
+                        ),
+                      );
                     },
                   ),
                   ListTile(
@@ -99,7 +107,13 @@ class _ProfileViewState extends State<ProfileView> {
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
                     onTap: () {
-                      RouterService.instance.pushTo(Routes.budget);
+                      // RouterService.instance.pushTo(Routes.budget);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SubscriptionView(),
+                        ),
+                      );
                     },
                   ),
 

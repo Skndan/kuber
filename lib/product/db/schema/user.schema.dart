@@ -12,12 +12,14 @@ class User {
 
   Id id = Isar.autoIncrement; // Matches Supabase ID
 
-  String? fuid;
+  String? suid;
 
   @Index(unique: true)
   String? email;
 
   String? name;
+
+  String? avatarUrl;
 
   @Index()
   String? deviceId;
@@ -31,7 +33,13 @@ class User {
 
   @Index()
   bool isSynced = false;
+
+  bool isAnonymous = true;
+
+  bool isPaid = false;
+
   DateTime createdAt = DateTime.now();
+
   DateTime? updatedAt;
 
   // Backlinks for relations

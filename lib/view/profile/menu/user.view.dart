@@ -3,12 +3,12 @@ import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/avatar.dart';
-import 'package:kuber/product/components/ui/button_tab.dart';
 import 'package:kuber/product/components/ui/logo.dart';
-import 'package:kuber/product/components/ui/page.scaffold.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/product/data/subscription.dart';
+import 'package:kuber/product/db/supabase.dart';
+import 'package:kuber/view/profile/menu/logout.view.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 /// Created by Balaji Malathi on 5/7/2025 at 22:02.
 class UserView extends StatefulWidget {
@@ -18,49 +18,77 @@ class UserView extends StatefulWidget {
   State<UserView> createState() => _UserViewState();
 }
 
-class _UserViewState extends State<UserView>
-    with SingleTickerProviderStateMixin {
-  late TabController _controller;
-
-  @override
-  void initState() {
-    _controller = TabController(vsync: this, length: 2);
-    super.initState();
-  }
-
+class _UserViewState extends State<UserView> {
   @override
   Widget build(BuildContext context) {
     return BaseView<ProfileViewModel>(
       onModelReady: (ProfileViewModel model) {
         model.setContext(context);
         model.init();
+        model.setupAuthListener();
       },
       builder:
           (context, model, child) => Scaffold(
-            body: PageScaffold(
-              title: "Profile",
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    userDetails(model),
-                    statRow(model),
-                    subscriptionDetails(model),
-                  ],
+            appBar: AppBar(
+              title: Text("Profile"),
+              actions: [
+                IconButton(
+                  onPressed: () {
+                    handleLogout();
+                  },
+                  icon: Icon(SolarIconsBold.logout_3),
                 ),
+              ],
+            ),
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  StreamBuilder(
+                    stream: supabase.auth.onAuthStateChange,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return CircularProgressIndicator();
+                      }
+
+                      final session = snapshot.data?.session;
+
+                      final userSession = (session == null);
+
+                      final user = session?.user;
+
+                      final name = user?.userMetadata?['name'];
+                      final imageUrl = user?.userMetadata?['picture'];
+
+                      return userDetails(
+                        model,
+                        userSession,
+                        imageUrl: imageUrl,
+                        name: name,
+                      );
+                    },
+                  ),
+
+                  statRow(model),
+                ],
               ),
             ),
           ),
     );
   }
 
-  Widget userDetails(ProfileViewModel model) {
+  Widget userDetails(
+    ProfileViewModel model,
+    bool userSession, {
+    String? imageUrl = 'https://example.com/avatar.jpg',
+    String? name = 'Guest User',
+  }) {
     return Column(
       children: [
         Stack(
           alignment: Alignment.bottomCenter,
           children: [
             Avatar(
-              imageUrl: 'https://example.com/avatar.jpg',
+              imageUrl: imageUrl ?? '',
               fallbackText: 'AB',
               size: 80,
             ).pa(16),
@@ -80,7 +108,7 @@ class _UserViewState extends State<UserView>
           ],
         ).pb(16),
         Text(
-          "SwiftSquirrel",
+          name ?? 'Guest User',
           style: context.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w700,
           ),
@@ -91,19 +119,23 @@ class _UserViewState extends State<UserView>
             color: context.colors.onSurface.withOpacity(0.5),
           ),
         ),
-        OutlinedButton(
-          onPressed: () {},
-          style: ButtonStyle(
-            minimumSize: WidgetStatePropertyAll(Size(120, 40)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              GoogleLogo(height: 20).pr(8),
-              Text("Sign in with Google"),
-            ],
-          ),
-        ).pt(16),
+        userSession
+            ? OutlinedButton(
+              onPressed: () {
+                model.googleSignIn();
+              },
+              style: ButtonStyle(
+                minimumSize: WidgetStatePropertyAll(Size(120, 40)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GoogleLogo(height: 20).pr(8),
+                  Text("Sign in with Google"),
+                ],
+              ),
+            ).pt(16)
+            : const SizedBox.shrink(),
       ],
     );
   }
@@ -116,75 +148,6 @@ class _UserViewState extends State<UserView>
         statCard(model, icon: '🥸', title: 'Status', value: 'Anonymous'),
       ].divide(Spacing.horizontal(16)),
     ).phv(16, 16);
-  }
-
-  Widget subscriptionDetails(ProfileViewModel model) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "👑 Your Plan: Free",
-              style: context.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ).pb(8),
-            Text(
-              "Upgrade to unlock premium features and sync across devices",
-              style: context.textTheme.bodySmall?.copyWith(
-                color: context.colors.onSurface.withOpacity(0.5),
-              ),
-            ),
-          ],
-        ).phv(16, 16),
-        ButtonsTabBar(
-          controller: _controller,
-          radius: 12,
-          contentCenter: true,
-          width: (context.width / 2) - 16,
-          physics: const ClampingScrollPhysics(),
-          backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-          unselectedBackgroundColor:
-              Theme.of(context).colorScheme.onPrimaryFixed,
-          unselectedLabelStyle: TextStyle(
-            fontSize: 14,
-            fontFamily: "Gabarito",
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          labelStyle: TextStyle(
-            fontFamily: "Gabarito",
-            color: Theme.of(context).colorScheme.onSurface,
-            fontWeight: FontWeight.w600,
-          ),
-          tabs: [Tab(text: "🌟 Free"), Tab(text: "👑 Premium")],
-        ).phv(16, 0),
-        SizedBox(
-          height: context.height * 0.5,
-          child: TabBarView(
-            controller: _controller,
-            children: [
-              SubscriptionCard(subscription: subscriptionList[0]),
-              SubscriptionCard(subscription: subscriptionList[1]),
-            ],
-          ),
-        ),
-
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),
-          child: ElevatedButton(
-            onPressed: () {
-              // handle subscription
-            },
-            child: Text("Subscribe"),
-            style: ElevatedButton.styleFrom(
-              minimumSize: Size(double.infinity, 40),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 
   Widget statCard(
@@ -228,51 +191,13 @@ class _UserViewState extends State<UserView>
     );
   }
 
-  Widget pricingCard(Subscription subscriptionList) {
-    return Container(child: Text("data"));
-  }
-}
-
-class SubscriptionCard extends StatelessWidget {
-  final Subscription subscription;
-
-  const SubscriptionCard({Key? key, required this.subscription})
-    : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            subscription.title,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            subscription.description,
-            style: const TextStyle(fontSize: 16, color: Colors.grey),
-          ),
-          const SizedBox(height: 16),
-          Column(
-            children: [
-              ...subscription.benefits.map(
-                (b) =>
-                    Container(child: Row(children: [Text('✅').pr(8), Text(b)])),
-              ),
-              ...subscription.limitations.map(
-                (l) =>
-                    Container(child: Row(children: [Text('⬜').pr(8), Text(l)])),
-              ),
-            ].divide(Spacing.vertical(8)),
-          ),
-          Text(
-            '₹${subscription.price}/lifetime',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ).pt(16),
-        ],
+  void handleLogout() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext context) {
+          return LogoutView();
+        },
+        fullscreenDialog: true,
       ),
     );
   }

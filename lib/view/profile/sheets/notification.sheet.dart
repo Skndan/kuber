@@ -36,6 +36,7 @@ class _NotificationSheetState extends State<NotificationSheet> {
 
     int localReminderType = LocalManager.instance.getInt(Pref.reminderType);
     reminderType = localReminderType == 0 ? 1 : localReminderType;
+
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {

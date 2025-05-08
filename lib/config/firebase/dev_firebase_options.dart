@@ -50,21 +50,19 @@ class DevFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyC2C-VKY2_vkPZdCclP7uuesKvYmA9oWn0',
-    appId: '1:449223671429:android:a6564c20b121a200c9b3ec',
-    messagingSenderId: '449223671429',
-    projectId: 'skndan-8f970',
-    storageBucket: 'skndan-8f970.firebasestorage.app',
+    apiKey: 'AIzaSyBhRub6PMzxE68ifSty_EIqHU0ZYfc_rE4',
+    appId: '1:556363759464:android:cdd935efe185cf1435e0dd',
+    messagingSenderId: '556363759464',
+    projectId: 'skndan-dev',
+    storageBucket: 'skndan-dev.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDaGJjG1jX5joZ279RCG_GyFs42nv0yGIk',
-    appId: '1:449223671429:ios:764959363bc43f26c9b3ec',
-    messagingSenderId: '449223671429',
-    projectId: 'skndan-8f970',
-    storageBucket: 'skndan-8f970.firebasestorage.app',
-    androidClientId: '449223671429-ou9502f83g9po6vmvv0b4p0kdtrr43p5.apps.googleusercontent.com',
-    iosClientId: '449223671429-dpnslpqifdan4st5726jlorcu1lrnvbt.apps.googleusercontent.com',
+    apiKey: 'AIzaSyCMpABAYiQAkieMoI4GtQFzHDLwXAfBFk0',
+    appId: '1:556363759464:ios:fec77c790f9f6ad935e0dd',
+    messagingSenderId: '556363759464',
+    projectId: 'skndan-dev',
+    storageBucket: 'skndan-dev.firebasestorage.app',
     iosBundleId: 'com.skndan.kuber',
   );
 }

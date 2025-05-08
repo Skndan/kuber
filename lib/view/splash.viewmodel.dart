@@ -3,6 +3,7 @@ import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/supabase.dart';
 import 'package:kuber/product/navigation/route_constant.dart';
 import 'package:kuber/product/service/device.service.dart';
 
@@ -53,11 +54,15 @@ class SplashViewModel extends BaseModel with BaseViewModel {
       return;
     }
 
+    var suUser = await supabase.auth.signInAnonymously();
+
     final anonymousUser =
         User()
           ..deviceId = deviceInfo["id"].toString()
           ..email = email
+          ..suid = suUser.user?.id
           ..authProvider = authProvider
+          ..isAnonymous = true
           ..createdAt = DateTime.now()
           ..updatedAt = DateTime.now();
 
