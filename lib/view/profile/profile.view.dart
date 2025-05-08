@@ -15,6 +15,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/enums/app_theme.dart';
+import 'menu/user.view.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -56,7 +57,11 @@ class _ProfileViewState extends State<ProfileView> {
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
                     onTap: () {
-                      RouterService.instance.pushTo(Routes.budget);
+                      // RouterService.instance.pushTo(Routes.budget);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => UserView()),
+                      );
                     },
                   ),
                   ListTile(
@@ -389,7 +394,7 @@ class _ProfileViewState extends State<ProfileView> {
   }
 }
 
-enum PillStatus { inprogress, completed, failed }
+enum PillStatus { inprogress, completed, failed, free, pro }
 
 class Pill extends StatelessWidget {
   final PillStatus status;
@@ -413,6 +418,14 @@ class Pill extends StatelessWidget {
       case PillStatus.failed:
         label = "Failed";
         color = Colors.red;
+        break;
+      case PillStatus.free:
+        label = "Free";
+        color = Colors.blueGrey[600]!;
+        break;
+      case PillStatus.pro:
+        label = "Pro";
+        color = Colors.green[600]!;
         break;
     }
 

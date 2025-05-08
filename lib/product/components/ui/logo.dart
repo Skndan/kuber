@@ -26,3 +26,14 @@ class Logo extends StatelessWidget {
     );
   }
 }
+
+class GoogleLogo extends StatelessWidget {
+  final double height;
+
+  const GoogleLogo({super.key, required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return SvgPicture.asset("assets/svg/google.svg", height: height);
+  }
+}
