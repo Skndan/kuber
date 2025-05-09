@@ -52,19 +52,12 @@ class _UserViewState extends State<UserView> {
 
                       final session = snapshot.data?.session;
 
-                      final userSession = (session == null);
-
                       final user = session?.user;
 
                       final name = user?.userMetadata?['name'];
                       final imageUrl = user?.userMetadata?['picture'];
 
-                      return userDetails(
-                        model,
-                        userSession,
-                        imageUrl: imageUrl,
-                        name: name,
-                      );
+                      return userDetails(model, imageUrl: imageUrl, name: name);
                     },
                   ),
 
@@ -77,8 +70,7 @@ class _UserViewState extends State<UserView> {
   }
 
   Widget userDetails(
-    ProfileViewModel model,
-    bool userSession, {
+    ProfileViewModel model, {
     String? imageUrl = 'https://example.com/avatar.jpg',
     String? name = 'Guest User',
   }) {
@@ -119,7 +111,7 @@ class _UserViewState extends State<UserView> {
             color: context.colors.onSurface.withOpacity(0.5),
           ),
         ),
-        userSession
+        (name == null)
             ? OutlinedButton(
               onPressed: () {
                 model.googleSignIn();

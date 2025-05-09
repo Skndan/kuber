@@ -28,14 +28,12 @@ class _AccountViewState extends State<AccountView> {
       builder:
           (context, model, child) => Scaffold(
             floatingActionButton:
-                !model.isEmpty
-                    ? FloatingActionButton(
-                      onPressed: () {
-                        model.addAccount(null);
-                      },
-                      child: Icon(Icons.add),
-                    )
-                    : null,
+            FloatingActionButton(
+              onPressed: () {
+                model.addAccount(null);
+              },
+              child: Icon(Icons.add),
+            ),
             body: StreamBuilder<List<Account>>(
               stream: model.watchAllAccount(),
               builder: (context, snapshot) {
@@ -73,12 +71,7 @@ class _AccountViewState extends State<AccountView> {
                         asset: 'assets/image/empty-document.png',
                         title: "No Accounts",
                         message: "Add new accounts to manage your budget",
-                        action: ElevatedButton(
-                          onPressed: () {
-                            model.addAccount(null);
-                          },
-                          child: Text("Add new"),
-                        ).pt(56),
+
                       ),
                     )
                     : Column(

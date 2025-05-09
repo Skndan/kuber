@@ -4,6 +4,7 @@ import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
+import 'package:kuber/product/components/ui/page.scaffold.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/view/category/category.viewmodel.dart';
 
@@ -72,96 +73,96 @@ class _CategoryViewState extends State<CategoryView> {
 
                 return data.isEmpty
                     ? Center(
-                      child: EmptyStateWidget(
-                        asset: 'assets/image/empty-document.png',
-                        title: "No Categories",
-                        message: "Add new category to manage your budget",
-                        action: ElevatedButton(
-                          onPressed: () {
-                            model.addCategory(null);
-                          },
-                          child: Text("Add new"),
-                        ).pt(56),
-                      ),
-                    )
-                    : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Categories(${data.length})',
-                          style: Theme.of(
-                            context,
-                          ).textTheme.headlineMedium?.copyWith(
-                            letterSpacing: -0.8,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ).pa(16),
-                        Expanded(
-                          child: GridView.builder(
-                            itemCount: data.length,
-                            padding: EdgeInsets.fromLTRB(16, 0, 16, 80),
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  childAspectRatio: 1.6,
-                                  crossAxisSpacing: 8,
-                                  mainAxisSpacing: 8,
-                                ),
-                            itemBuilder: (BuildContext context, int index) {
-                              return InkWell(
-                                onTap: () {
-                                  model.addCategory(data[index]);
-                                },
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: Color(
-                                      data[index].color,
-                                    ).withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(12),
-                                    // border: GradientBoxBorder(
-                                    //   gradient: LinearGradient(
-                                    //     colors: [
-                                    //       Color(data[index].color),
-                                    //       Color(data[index].color),
-                                    //     ],
-                                    //     begin: Alignment.topLeft,
-                                    //     end: Alignment.bottomRight,
-                                    //   ),
-                                    // ),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        data[index].icon,
-                                        style: context.textTheme.titleLarge,
-                                      ),
-                                      Text(
-                                        data[index].name,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: context.textTheme.titleMedium
-                                            ?.copyWith(
-                                              color:
-                                                  Theme.of(
-                                                    context,
-                                                  ).colorScheme.onSurface,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
+                  child: EmptyStateWidget(
+                    asset: 'assets/image/empty-document.png',
+                    title: "No Categories",
+                    message: "Add new category to manage your budget",
+                    action: ElevatedButton(
+                      onPressed: () {
+                        model.addCategory(null);
+                      },
+                      child: Text("Add new"),
+                    ).pt(56),
+                  ),
+                )
+                    : PageScaffold(title: "Categories(${data.length})", child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Text(
+                    //   'Categories(${data.length})',
+                    //   style: Theme.of(
+                    //     context,
+                    //   ).textTheme.headlineMedium?.copyWith(
+                    //     letterSpacing: -0.8,
+                    //     fontWeight: FontWeight.w600,
+                    //   ),
+                    // ).pa(16),
+                    Expanded(
+                      child: GridView.builder(
+                        itemCount: data.length,
+                        padding: EdgeInsets.fromLTRB(16, 16, 16, 80),
+                        gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          childAspectRatio: 1.6,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
                         ),
-                      ],
-                    );
+                        itemBuilder: (BuildContext context, int index) {
+                          return InkWell(
+                            onTap: () {
+                              model.addCategory(data[index]);
+                            },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Color(
+                                  data[index].color,
+                                ).withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(12),
+                                // border: GradientBoxBorder(
+                                //   gradient: LinearGradient(
+                                //     colors: [
+                                //       Color(data[index].color),
+                                //       Color(data[index].color),
+                                //     ],
+                                //     begin: Alignment.topLeft,
+                                //     end: Alignment.bottomRight,
+                                //   ),
+                                // ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                                mainAxisAlignment:
+                                MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    data[index].icon,
+                                    style: context.textTheme.titleLarge,
+                                  ),
+                                  Text(
+                                    data[index].name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: context.textTheme.titleMedium
+                                        ?.copyWith(
+                                      color:
+                                      Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ));
               },
             ),
           ),

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/enums/view_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
-import 'package:kuber/product/components/ui/page.scaffold.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/view/budget/budget.service.dart';
 import 'package:kuber/view/budget/budget.viewmodel.dart';
@@ -51,76 +51,84 @@ class _BudgetViewState extends State<BudgetView>
                       },
                       child: Icon(Icons.add),
                     ),
-            body: PageScaffold(
-              title: 'Budgets(${model.budgetList.length})',
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  BudgetMonthNavigator(
-                    onMonthChanged: (newMonth) async {
-                      model.selectedDateTime = newMonth;
-                      await model.getBudget(newMonth);
-                    },
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Budgets(${model.budgetList.length})',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineMedium?.copyWith(
+                    letterSpacing: -0.8,
+                    fontWeight: FontWeight.w600,
                   ),
+                ).pltrb(16, 16, 16, 0),
+                BudgetMonthNavigator(
+                  onMonthChanged: (newMonth) async {
+                    model.selectedDateTime = newMonth;
+                    await model.getBudget(newMonth);
+                  },
+                ),
 
-                  model.state == ViewState.busy
-                      ? const Center(child: CircularProgressIndicator())
-                      : model.budgetList.isEmpty
-                      ? EmptyStateWidget(
-                        asset: 'assets/svg/illustrations/goal.svg',
-                        title: "No Conscious Budgets",
-                        message:
-                            "Create intentional spending plans aligned with your values and goals",
-                        ratio: 1.5,
-                        action: ElevatedButton(
-                          onPressed: () {
-                            RouterService.instance
-                                .pushTo(Routes.budgetForm)
-                                .then((value) => model.getBudget(null));
-                          },
-                          child: Text('Start Mindful Budgeting'),
-                        ),
-                      )
-                      : Expanded(
-                        child: ListView.separated(
-                          padding: context.paddingHighHorizontal,
-                          itemCount: model.budgetList.length,
-                          itemBuilder: (context, index) {
-                            BudgetDetails budget = model.budgetList[index];
-                            return BudgetCard(
-                              budget: budget,
-                              period: model.getPeriod(budget.budget),
-                              onAddCategory: () async {
-                                // Get the category wise budget and load the valuelistener
-                                await model.getCategoryWiseBudget(
-                                  budget.categoryBudget ?? [],
-                                );
-
-                                await showEnhancedBottomSheet(
-                                  budget,
-                                  context,
-                                  model,
-                                ).then((v) {
-                                  model.getBudget(null);
-                                });
-                              },
-                              onTap: () {
-                                // Budget Details
-                                RouterService.instance.pushTo(
-                                  Routes.budgetDetail,
-                                  data: {'budget': budget},
-                                ).then((value) {
-                                  model.getBudget(null);
-                                });
-                              },
-                            );
-                          },
-                          separatorBuilder:
-                              (context, index) => Spacing.vertical(16),
-                        ),
+                model.state == ViewState.busy
+                    ? const Center(child: CircularProgressIndicator())
+                    : model.budgetList.isEmpty
+                    ? EmptyStateWidget(
+                      asset: 'assets/svg/illustrations/goal.svg',
+                      title: "No Conscious Budgets",
+                      message:
+                          "Create intentional spending plans aligned with your values and goals",
+                      ratio: 1.5,
+                      action: ElevatedButton(
+                        onPressed: () {
+                          RouterService.instance
+                              .pushTo(Routes.budgetForm)
+                              .then((value) => model.getBudget(null));
+                        },
+                        child: Text('Start Mindful Budgeting'),
                       ),
-                ],
-              ),
+                    )
+                    : Expanded(
+                      child: ListView.separated(
+                        padding: context.paddingHighHorizontal,
+                        itemCount: model.budgetList.length,
+                        itemBuilder: (context, index) {
+                          BudgetDetails budget = model.budgetList[index];
+                          return BudgetCard(
+                            budget: budget,
+                            period: model.getPeriod(budget.budget),
+                            onAddCategory: () async {
+                              // Get the category wise budget and load the valuelistener
+                              await model.getCategoryWiseBudget(
+                                budget.categoryBudget ?? [],
+                              );
+
+                              await showEnhancedBottomSheet(
+                                budget,
+                                context,
+                                model,
+                              ).then((v) {
+                                model.getBudget(null);
+                              });
+                            },
+                            onTap: () {
+                              // Budget Details
+                              RouterService.instance
+                                  .pushTo(
+                                    Routes.budgetDetail,
+                                    data: {'budget': budget},
+                                  )
+                                  .then((value) {
+                                    model.getBudget(null);
+                                  });
+                            },
+                          );
+                        },
+                        separatorBuilder:
+                            (context, index) => Spacing.vertical(16),
+                      ),
+                    ),
+              ],
             ),
           ),
     );

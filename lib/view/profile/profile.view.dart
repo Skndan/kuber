@@ -5,6 +5,7 @@ import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/page.scaffold.dart';
 import 'package:kuber/product/data/content.dart';
+import 'package:kuber/view/category/category.view.dart';
 import 'package:kuber/view/profile/menu/about.view.dart';
 import 'package:kuber/view/profile/menu/faq.view.dart';
 import 'package:kuber/view/profile/menu/feedback.view.dart';
@@ -85,9 +86,7 @@ class _ProfileViewState extends State<ProfileView> {
                       // RouterService.instance.pushTo(Routes.budget);
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => SecurityView(),
-                        ),
+                        MaterialPageRoute(builder: (context) => SecurityView()),
                       );
                     },
                   ),
@@ -161,6 +160,66 @@ class _ProfileViewState extends State<ProfileView> {
                     onTap: null,
                   ),
 
+
+                  // Planning
+                  subTitle(text: "Planning"),
+                  // Budget
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '📚',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Category',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Icon(Icons.chevron_right_rounded),
+                    onTap: () {
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => CategoryView()));
+                    },
+                  ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '📊',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Budget Templates',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Pill(status: PillStatus.inprogress),
+                    onTap: () {
+                      // RouterService.instance.pushTo(Routes.budget);
+                    },
+                  ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '⏰',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Scheduled Transactions',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Pill(status: PillStatus.inprogress),
+                    onTap: null,
+                  ),
+
                   // Notifications
                   subTitle(text: "Notifications"),
                   ListTile(
@@ -178,12 +237,31 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                     ),
                     trailing: Icon(Icons.chevron_right_rounded),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => NotificationSheet(),
-                        ),
+                    onTap: () async {
+                      await showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) {
+                          return GestureDetector(
+                            onTap: () {},
+                            // Prevents dismiss when tapping on sheet
+                            behavior: HitTestBehavior.opaque,
+                            child: DraggableScrollableSheet(
+                              snap: true,
+                              // Snap to initial size when released
+                              snapSizes: const [0.4, 0.7],
+                              // Snap points
+                              expand: false,
+                              initialChildSize: 0.6,
+                              minChildSize: 0.3,
+                              maxChildSize: 0.9,
+                              builder: (context, scrollController) {
+                                return NotificationSheet();
+                              },
+                            ),
+                          );
+                        },
                       );
                     },
                   ),
@@ -208,48 +286,8 @@ class _ProfileViewState extends State<ProfileView> {
                       },
                     ),
                     onTap: () {
-                      RouterService.instance.pushTo(Routes.budget);
+                      model.changeBudgetAlert(!model.budgetAlert);
                     },
-                  ),
-
-                  // Planning
-                  subTitle(text: "Planning"),
-                  // Budget
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    leading: Text(
-                      '📊',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    title: Text(
-                      'Budget',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    trailing: Icon(Icons.chevron_right_rounded),
-                    onTap: () {
-                      RouterService.instance.pushTo(Routes.budget);
-                    },
-                  ),
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    leading: Text(
-                      '⏰',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    title: Text(
-                      'Scheduled Transactions',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    trailing: Pill(status: PillStatus.inprogress),
-                    onTap: null,
                   ),
                   subTitle(text: "More"),
                   ListTile(

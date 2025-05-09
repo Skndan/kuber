@@ -39,7 +39,7 @@ class _HomeViewState extends State<HomeView> {
                   stream: supabase.auth.onAuthStateChange,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return CircularProgressIndicator();
+                      return const SizedBox.shrink();
                     }
 
                     final session = snapshot.data?.session;

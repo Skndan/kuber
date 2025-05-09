@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/product/components/ui/danger_zone.card.dart';
 import 'package:kuber/product/data/settings.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -67,6 +68,8 @@ class SettingsView extends StatelessWidget {
               launchUrl(Uri.parse(Settings.contactUrl));
             },
           ),
+          // Danger Zone
+          DangerZoneCard()
         ],
       ),
     );

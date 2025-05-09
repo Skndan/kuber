@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
+import 'package:kuber/product/db/supabase.dart';
 import 'package:lottie/lottie.dart';
 
 /// Created by Balaji Malathi on 5/8/2025 at 18:17.
@@ -15,10 +16,12 @@ class LogoutView extends StatefulWidget {
 class _LogoutViewState extends State<LogoutView> {
   bool submitted = false;
 
-  void handleSubmit() {
+  Future handleSubmit() async {
     setState(() {
       submitted = true;
     });
+
+    await supabase.auth.signOut();
 
     Future.delayed(const Duration(seconds: 2), () {
       Navigator.of(context).pop();
@@ -64,73 +67,83 @@ class _LogoutViewState extends State<LogoutView> {
                 ],
               )
               : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Lottie.network(
-                    'https://fonts.gstatic.com/s/e/notoemoji/latest/1f979/lottie.json',
-                    width: context.width / 2,
-                    height: context.width / 2,
-                  ),
-                  Text(
-                    "Oh no! You're leaving...",
-                    style: context.textTheme.titleSmall?.copyWith(
-                      color: context.colors.onSurface.withOpacity(0.5),
-                    ),
-                  ).pb(16),
-                  Text(
-                    "Are you sure?",
-                    style: context.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: handleSubmit,
-                          child: Text("Yes, Log me out"),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Lottie.network(
+                          'https://fonts.gstatic.com/s/e/notoemoji/latest/1f979/lottie.json',
+                          width: context.width / 2,
+                          height: context.width / 2,
                         ),
-                      ),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          child: Text("Nah, Just Kidding"),
+                        Text(
+                          "Oh no! You're leaving...",
+                          style: context.textTheme.titleSmall?.copyWith(
+                            color: context.colors.onSurface.withOpacity(0.5),
+                          ),
+                        ).pb(16),
+                        Text(
+                          "Are you sure?",
+                          style: context.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                    ].divide(Spacing.horizontal(16)),
-                  ).pa(16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: handleSubmit,
+                                child: Text("Yes, Log me out"),
+                              ),
+                            ),
+                            Expanded(
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                },
+                                child: Text("Nah, Just Kidding"),
+                              ),
+                            ),
+                          ].divide(Spacing.horizontal(16)),
+                        ).pa(16),
+                      ],
+                    ),
+                  ),
 
-                  Row(
+                  Column(
                     children: [
-                      Text(
-                        "FAQs",
-                        style: context.textTheme.titleMedium,
-                      ).phv(16, 8),
-                    ],
-                  ),
-                  ExpansionTile(
-                    backgroundColor: context.colors.onPrimaryFixed,
-                    collapsedShape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    title: Text(
-                      "What will happen to my data?",
-                      style: TextStyle(color: colors.onSurface),
-                    ),
-                    expandedAlignment: Alignment.centerLeft,
-                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        child: Text(
-                          "Your data on this device will remain the same. Best advise is to take a backup before logging out.",
+                      Row(
+                        children: [
+                          Text(
+                            "FAQs",
+                            style: context.textTheme.titleMedium,
+                          ).phv(16, 8),
+                        ],
+                      ),
+                      ExpansionTile(
+                        backgroundColor: context.colors.onPrimaryFixed,
+                        collapsedShape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        title: Text(
+                          "What will happen to my data?",
+                          style: TextStyle(color: colors.onSurface),
+                        ),
+                        expandedAlignment: Alignment.centerLeft,
+                        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                            child: Text(
+                              "Your data on this device will remain the same. Best advise is to take a backup before logging out.",
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),

@@ -119,7 +119,7 @@ class _QuestionViewState extends State<QuestionView> {
               Row(
                 children: [
                   if (model.currentStep > 0)
-                    ElevatedButton(
+                    TextButton(
                       style: ButtonStyle(
                         elevation: WidgetStateProperty.all(0),
                         minimumSize: WidgetStateProperty.all(Size(64, 40)),

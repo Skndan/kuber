@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
@@ -74,6 +75,7 @@ class _SecurityViewState extends State<SecurityView> {
                   });
 
                   LocalManager.instance.setBool(Pref.securityEnabled, val);
+                  HapticFeedback.heavyImpact();
                 },
                 title: Text('Enable Fingerprint Authentication'),
                 subtitle: Text(

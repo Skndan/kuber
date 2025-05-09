@@ -133,7 +133,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     _currentPage + 1 == contents.length
                         ? Padding(
-                          padding: const EdgeInsets.all(30),
+                          padding: const EdgeInsets.all(24),
                           child: ElevatedButton(
                             onPressed: () {
                               RouterService.instance.pushAndReplace(
@@ -152,19 +152,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
-                              padding:
-                                  (width <= 550)
-                                      ? const EdgeInsets.symmetric(
-                                        horizontal: 100,
-                                        vertical: 20,
-                                      )
-                                      : EdgeInsets.symmetric(
-                                        horizontal: width * 0.2,
-                                        vertical: 25,
-                                      ),
-                              textStyle: TextStyle(
-                                fontSize: (width <= 550) ? 13 : 17,
-                              ),
                             ),
                             child: const Text(
                               "START",
@@ -173,7 +160,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                         )
                         : Padding(
-                          padding: const EdgeInsets.all(30),
+                          padding: const EdgeInsets.all(24),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -182,18 +169,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   _controller.jumpToPage(3);
                                 },
                                 style: TextButton.styleFrom(
-                                  elevation: 0,
-                                  textStyle: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: (width <= 550) ? 13 : 17,
-                                  ),
-                                  minimumSize: Size(64, 40),
+                                  minimumSize: Size(80, 40),
                                 ),
                                 child: Text(
                                   "SKIP",
-                                  style: TextStyle(
+                                  style: context.textTheme.bodyMedium?.copyWith(
                                     color:
                                         Theme.of(context).colorScheme.onSurface,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
@@ -205,30 +188,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   );
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor:
-                                      Theme.of(
-                                        context,
-                                      ).colorScheme.primaryContainer,
-                                  foregroundColor:
-                                      Theme.of(
-                                        context,
-                                      ).colorScheme.onPrimaryContainer,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  elevation: 0,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 24,
-                                    vertical: 16,
-                                  ),
-                                  textStyle: TextStyle(
-                                    fontSize: 16,
-                                  ),
-                                  minimumSize: Size(64, 40),
+                                  minimumSize: Size(80, 40),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   "NEXT",
-                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                  style: context.textTheme.bodyMedium?.copyWith(
+                                    color:
+                                        Theme.of(context).colorScheme.surface,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                               ),
                             ],

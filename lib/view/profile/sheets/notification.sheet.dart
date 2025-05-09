@@ -1,11 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
+import 'package:kuber/product/components/ui/scrollhandle.widget.dart';
 import 'package:kuber/product/data/notification.dart';
 import 'package:kuber/product/service/notification.service.dart';
 import 'package:kuber/view/consent/consent.service.dart';
@@ -46,10 +48,45 @@ class _NotificationSheetState extends State<NotificationSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Daily Reminder')),
-      body: Column(
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(20),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 10,
+            spreadRadius: 5,
+          ),
+        ],
+      ),
+      child: Column(
         children: [
+          // Drag handle
+          ScrollHandle(),
+          Row(
+            children: [
+              Text(
+                'Reminders',
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineSmall?.copyWith(
+                  letterSpacing: -0.8,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const Spacer(),
+              IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ],
+          ).phv(16, 8),
+
+          // Divider
+          const Divider(height: 1),
           SwitchListTile(
             value: reminderEnabled,
             shape: RoundedRectangleBorder(
@@ -64,8 +101,11 @@ class _NotificationSheetState extends State<NotificationSheet> {
               if (val == false) {
                 cancelNotification();
               }
+
+              HapticFeedback.heavyImpact();
             },
-            title: Text('Enable Reminder', style: context.textTheme.bodyLarge),
+            title: const Text('Enable Reminders'),
+            subtitle: const Text('Get daily reminders to log your expenses'),
           ),
           if (reminderEnabled) ...[
             // FieldBuilder(

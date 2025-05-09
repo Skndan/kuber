@@ -63,6 +63,7 @@ dependencies:
   flame: ^1.28.1
   time_picker_spinner_pop_up: ^2.0.0
   google_sign_in: ^6.3.0
+  local_auth: ^2.3.0
 
 dev_dependencies:
   flutter_test:
