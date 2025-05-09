@@ -5,7 +5,9 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/scrollhandle.widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
+import 'package:kuber/product/db/supabase.dart';
 import 'package:lottie/lottie.dart';
+import 'package:toastification/toastification.dart';
 
 /// Created by Balaji Malathi on 5/3/2025 at 18:33.
 class RateAppBottomSheet extends StatefulWidget {
@@ -22,13 +24,18 @@ class _RateAppBottomSheetState extends State<RateAppBottomSheet> {
   String feedback = '';
   bool submitted = false;
 
-  void handleSubmit() {
+  Future handleSubmit() async {
     debugPrint('Rating: $rating, Feedback: $feedback');
     setState(() {
       submitted = true;
     });
 
+    await submitRating(feedback: feedback, rating: rating);
+
     Future.delayed(const Duration(seconds: 2), () {
+      if (!mounted) {
+        return;
+      }
       Navigator.of(context).pop();
       Future.delayed(const Duration(milliseconds: 300), () {
         setState(() {
@@ -147,13 +154,18 @@ class _RateAppBottomSheetState extends State<RateAppBottomSheet> {
                                           : BlendMode.saturation,
                                 ),
                                 child: GestureDetector(
-                                  onTap: () => setState(() => rating = starValue),
+                                  onTap:
+                                      () => setState(() => rating = starValue),
                                   child: Lottie.network(
                                     lottie[index],
                                     height:
-                                        ((rating - 1) == index) ? bWidth : sWidth,
+                                        ((rating - 1) == index)
+                                            ? bWidth
+                                            : sWidth,
                                     width:
-                                        ((rating - 1) == index) ? bWidth : sWidth,
+                                        ((rating - 1) == index)
+                                            ? bWidth
+                                            : sWidth,
                                     animate:
                                         ((rating - 1) == index) ? true : false,
                                   ),
@@ -169,7 +181,8 @@ class _RateAppBottomSheetState extends State<RateAppBottomSheet> {
                                     (val) => setState(() => feedback = val),
                                 maxLines: 3,
                                 decoration: InputDecoration(
-                                  hintText: 'Your feedback is valuable to us...',
+                                  hintText:
+                                      'Your feedback is valuable to us...',
                                 ),
                               ),
                             ).pa(16),
@@ -192,7 +205,12 @@ class _RateAppBottomSheetState extends State<RateAppBottomSheet> {
                                 ),
                               ),
                               padding: const EdgeInsets.all(16),
-                              margin: EdgeInsets.fromLTRB(16, rating > 2 ? 16 : 0, 16, 0),
+                              margin: EdgeInsets.fromLTRB(
+                                16,
+                                rating > 2 ? 16 : 0,
+                                16,
+                                0,
+                              ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -224,5 +242,27 @@ class _RateAppBottomSheetState extends State<RateAppBottomSheet> {
         ),
       ),
     );
+  }
+
+  Future<void> submitRating({
+    required int rating,
+    required String feedback,
+  }) async {
+    await supabase.from('rating').insert({
+      'rating': rating,
+      'feedback': feedback,
+      'created_at': DateTime.now().toIso8601String(),
+    });
+
+    // toastification.show(
+    //   style: ToastificationStyle.simple,
+    //   title: Text("🙏 Thanks for your ra"),
+    //   autoCloseDuration: const Duration(seconds: 3),
+    // );
+    //
+    // if (!mounted) {
+    //   return;
+    // }
+    // Navigator.of(context).pop();
   }
 }
