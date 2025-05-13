@@ -206,7 +206,6 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
       for (var item in transactions) {
 
         String cleaned = item["amount"].toString().replaceAll(RegExp(r'[^0-9.]'), '');
-        print(cleaned);
 
         final txn =
             Transaction()

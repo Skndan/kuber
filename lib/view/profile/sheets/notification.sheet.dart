@@ -6,7 +6,6 @@ import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/scrollhandle.widget.dart';
 import 'package:kuber/product/data/notification.dart';
 import 'package:kuber/product/service/notification.service.dart';
@@ -51,9 +50,7 @@ class _NotificationSheetState extends State<NotificationSheet> {
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).scaffoldBackgroundColor,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.2),
@@ -70,9 +67,7 @@ class _NotificationSheetState extends State<NotificationSheet> {
             children: [
               Text(
                 'Reminders',
-                style: Theme.of(
-                  context,
-                ).textTheme.headlineSmall?.copyWith(
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   letterSpacing: -0.8,
                   fontWeight: FontWeight.w600,
                 ),
@@ -142,27 +137,30 @@ class _NotificationSheetState extends State<NotificationSheet> {
             //   ),
             // ).phv(16, 0),
             // Spacing.vertical(16),
-            FieldBuilder(
-              label: "Reminder Time",
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TimePickerSpinnerPopUp(
-                      mode: CupertinoDatePickerMode.time,
-                      initTime: reminderDateTime,
-                      onChange: (dateTime) async {
-                        reminderDateTime = dateTime;
-                        LocalManager.instance.setDateTime(
-                          Pref.reminderTime,
-                          dateTime,
-                        );
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Reminder Time", style: context.textTheme.bodyLarge,).pb(4),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TimePickerSpinnerPopUp(
+                        mode: CupertinoDatePickerMode.time,
+                        initTime: reminderDateTime,
+                        onChange: (dateTime) async {
+                          reminderDateTime = dateTime;
+                          LocalManager.instance.setDateTime(
+                            Pref.reminderTime,
+                            dateTime,
+                          );
 
-                        await setNotification();
-                      },
+                          await setNotification();
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ).phv(16, 0),
           ],
         ],

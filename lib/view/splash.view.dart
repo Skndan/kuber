@@ -6,7 +6,6 @@ import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
-import 'package:kuber/product/components/style/button.dart';
 import 'package:kuber/view/splash.viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -32,92 +31,92 @@ class _SplashViewState extends State<SplashView> {
       },
       builder:
           (context, model, child) => Scaffold(
-            body: SafeArea(
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: -100,
-                    child: Image.asset(
-                      "assets/image/expenses.png",
-                      height: context.height * 0.5,
-                      width: context.width,
-                    ),
-                  ),
-                  SizedBox(
+            body: Stack(
+              children: [
+                Positioned(
+                  top: -120,
+                  child: Image.asset(
+                    theme == AppThemes.light
+                        ? "assets/image/light.png"
+                        : "assets/image/dark.png",
+                    height: context.height * 0.5,
                     width: context.width,
-                    height: context.height,
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          SvgPicture.asset(
-                            theme == AppThemes.light
-                                ? "assets/svg/kuber_light.svg"
-                                : "assets/svg/kuber_dark.svg",
-                            height: 160,
-                          ).pt(160),
-                          Expanded(
-                            child: SvgPicture.asset(
-                              "assets/svg/union.svg",
-                              height: 200,
-                            ),
+                  ),
+                ),
+                SizedBox(
+                  width: context.width,
+                  height: context.height,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        SvgPicture.asset(
+                          theme == AppThemes.light
+                              ? "assets/svg/kuber_light.svg"
+                              : "assets/svg/kuber_dark.svg",
+                          height: 160,
+                        ).pt(200),
+                        Expanded(
+                          child: SvgPicture.asset(
+                            "assets/svg/union.svg",
+                            height: 200,
                           ),
-                          ElevatedButton(
-                            onPressed: () {
-                              model.initializeUserSession();
-                            },
-                            child: Text("Start Now"),
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            model.initializeUserSession();
+                          },
+                          child: Text("Start Now"),
+                        ),
+                        RichText(
+                          textAlign: TextAlign.center,
+                          text: TextSpan(
+                            style: Theme.of(context).textTheme.labelLarge,
+                            children: [
+                              const TextSpan(
+                                text: "By continuing you accept the ",
+                              ),
+                              TextSpan(
+                                text: "Privacy Policy",
+                                style: const TextStyle(
+                                  decoration: TextDecoration.underline,
+                                ),
+                                recognizer:
+                                    TapGestureRecognizer()
+                                      ..onTap = () {
+                                        launchUrl(
+                                          Uri.parse(
+                                            "https://yourdomain.com/privacy",
+                                          ),
+                                        );
+                                      },
+                              ),
+                              const TextSpan(text: " and the "),
+                              TextSpan(
+                                text: "Terms & Conditions",
+                                style: const TextStyle(
+                                  decoration: TextDecoration.underline,
+                                ),
+                                recognizer:
+                                    TapGestureRecognizer()
+                                      ..onTap = () {
+                                        launchUrl(
+                                          Uri.parse(
+                                            "https://yourdomain.com/terms",
+                                          ),
+                                        );
+                                      },
+                              ),
+                              const TextSpan(text: "."),
+                            ],
                           ),
-                          RichText(
-                            textAlign: TextAlign.center,
-                            text: TextSpan(
-                              style: Theme.of(context).textTheme.labelLarge,
-                              children: [
-                                const TextSpan(
-                                  text: "By continuing you accept the ",
-                                ),
-                                TextSpan(
-                                  text: "Privacy Policy",
-                                  style: const TextStyle(
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                  recognizer:
-                                      TapGestureRecognizer()
-                                        ..onTap = () {
-                                          launchUrl(
-                                            Uri.parse(
-                                              "https://yourdomain.com/privacy",
-                                            ),
-                                          );
-                                        },
-                                ),
-                                const TextSpan(text: " and the "),
-                                TextSpan(
-                                  text: "Terms & Conditions",
-                                  style: const TextStyle(
-                                    decoration: TextDecoration.underline,
-                                  ),
-                                  recognizer:
-                                      TapGestureRecognizer()
-                                        ..onTap = () {
-                                          launchUrl(
-                                            Uri.parse(
-                                              "https://yourdomain.com/terms",
-                                            ),
-                                          );
-                                        },
-                                ),
-                                const TextSpan(text: "."),
-                              ],
-                            ),
-                          ).pb(8),
-                        ],
-                      ),
+                        ).pb(8),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
     );

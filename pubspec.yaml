@@ -82,8 +82,6 @@ flutter:
     - assets/
     - assets/image/
     - assets/svg/
-    - assets/svg/bank/
-    - assets/images/
     - assets/svg/illustrations/
     - assets/html/
 

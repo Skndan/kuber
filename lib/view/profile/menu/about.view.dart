@@ -87,6 +87,7 @@ class AboutView extends StatelessWidget {
                       onTap: () {
                         launchUrl(Uri.parse(appInfo.website));
                       },
+                      borderRadius: BorderRadius.circular(16),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,

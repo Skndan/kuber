@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
+import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
@@ -10,6 +11,7 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/service/currency.service.dart';
 import 'package:kuber/view/account/view/account.form.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 
@@ -95,31 +97,62 @@ class _TransactionFormState extends State<TransactionForm> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 32.0),
-                          child: FormBuilderTextField(
-                            name: 'amount',
-                            autofocus: true,
-                            keyboardType: TextInputType.number,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 56,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            decoration: InputDecoration(
-                              hintText: "0".toAmount,
-                              hintStyle: const TextStyle(
-                                fontSize: 56,
-                                fontWeight: FontWeight.bold,
+                          child: Column(
+                            children: [
+                              FormBuilderTextField(
+                                name: 'amount',
+                                autofocus: true,
+                                keyboardType: TextInputType.number,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 56,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: "0".toAmount,
+                                  hintStyle: const TextStyle(
+                                    fontSize: 56,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  border: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedErrorBorder: InputBorder.none,
+                                  errorBorder: InputBorder.none
+                                ),
+                                onChanged: (s) {
+                                  setState(() {
+                                    amountInWords = s ?? '';
+                                  });
+                                },
+                                validator: FormBuilderValidators.compose([
+                                  FormBuilderValidators.required(
+                                    errorText: "",
+                                  ),
+                                  FormBuilderValidators.minLength(
+                                    2,
+                                    errorText: "",
+                                  ),
+                                ]),
+                                inputFormatters: [
+                                  CurrencyPrefixInputFormatter(
+                                    prefix: "".toAmount,
+                                  ),
+                                ],
                               ),
-                              border: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                            ),
-                            inputFormatters: [
-                              CurrencyPrefixInputFormatter(prefix: "".toAmount),
+                              amountInWords.isNotEmpty
+                                  ? Text(
+                                    getCurrencyInWords(amountInWords),
+                                    style: context.textTheme.bodyMedium
+                                        ?.copyWith(
+                                          color: context.colors.onSurface
+                                              .withOpacity(0.5),
+                                        ),
+                                  ).pt(8)
+                                  : SizedBox.shrink(),
                             ],
                           ),
                         ).pt(16),
@@ -298,7 +331,6 @@ class _TransactionFormState extends State<TransactionForm> {
                     ),
 
                     ExpansionTile(
-                      controller: controller,
                       collapsedBackgroundColor: context.colors.onPrimaryFixed,
                       backgroundColor: context.colors.onPrimaryFixed,
                       collapsedShape: RoundedRectangleBorder(
@@ -405,7 +437,9 @@ class _TransactionFormState extends State<TransactionForm> {
                                       var formVal =
                                           model.formKey.currentState!.value;
 
-                                      // debugPrint("formVal.toString()$formVal");
+                                      debugPrint(
+                                        "formVal.toString() => $formVal",
+                                      );
 
                                       var form = {
                                         ...formVal,
@@ -568,27 +602,39 @@ class _TransactionFormState extends State<TransactionForm> {
 class CurrencyPrefixInputFormatter extends TextInputFormatter {
   final String prefix;
 
-  CurrencyPrefixInputFormatter({this.prefix = "\$"});
+  CurrencyPrefixInputFormatter({this.prefix = "₹"});
 
   @override
   TextEditingValue formatEditUpdate(
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final newText = newValue.text;
+    final rawText = newValue.text;
 
-    // If prefix is deleted, re-add it
-    if (!newText.startsWith(prefix)) {
-      final rawNumber = newText.replaceAll(RegExp(r'[^\d.]'), '');
-      final updated = prefix + rawNumber;
-
+    // Ensure prefix is preserved
+    if (!rawText.startsWith(prefix)) {
+      final cleaned = rawText.replaceAll(RegExp(r'[^\d]'), '');
+      final newFormatted = prefix + cleaned;
       return TextEditingValue(
-        text: updated,
-        selection: TextSelection.collapsed(offset: updated.length),
+        text: newFormatted,
+        selection: TextSelection.collapsed(offset: newFormatted.length),
       );
     }
 
-    // Prevent deleting the prefix
+    // Extract digits after prefix
+    final body = rawText.substring(prefix.length);
+
+    // Prevent non-digits (no ., comma, space)
+    if (RegExp(r'[^\d]').hasMatch(body)) {
+      return oldValue;
+    }
+
+    // Prevent leading zero unless it's just ₹0
+    if (body.startsWith('0')) {
+      return oldValue;
+    }
+
+    // Prevent cursor before prefix
     if (newValue.selection.start < prefix.length) {
       return oldValue;
     }

@@ -88,7 +88,7 @@ class AmountToWords {
   /// ```
   String convertAmountToWords(double number, {bool ignoreDecimal = false}) {
     if (number < 0) {
-      return "Zero";
+      return "Zero ";
     }
     if (number > 999999999) {
       if (number == 1000000000) {
@@ -152,11 +152,11 @@ class AmountToWords {
     paise = str2.reversed.join('');
 
     if (rupees == '') {
-      rupees = 'Zero';
+      rupees = 'Zero ';
     }
 
     if (ignoreDecimal) {
-      return '$rupees';
+      return rupees;
     }
 
     return '$rupees ${paise != '' ? ' and $paise Paise' : ''}';
