@@ -170,7 +170,17 @@ class _TransactionViewState extends State<TransactionView> {
 
                       int count = 0;
 
-                      for (var tx in transactions) {
+                      // Step 1: Filter the list
+                      final filtered = transactions.where((tx) {
+                        final matchCategory = model.selectedCategory == null || tx.category.value?.id == model.selectedCategory;
+                        final matchType = model.selectedType == null || tx.transactionType == model.selectedType;
+                        return matchCategory && matchType;
+                      }).toList();
+
+                      // Step 2: Sort by createdAt (latest first)
+                      filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+                      for (var tx in filtered) {
                         if (model.selectedCategory != null &&
                             tx.category.value?.id != model.selectedCategory) {
                           continue;

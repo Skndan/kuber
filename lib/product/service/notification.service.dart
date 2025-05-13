@@ -257,7 +257,11 @@ class NotificationService {
   }
 
   Future<void> cancelExpenseReminder() async {
-    await AwesomeNotifications().cancel(_dailyExpenseId);
+    try {
+      await AwesomeNotifications().cancel(_dailyExpenseId);
+    } catch (e) {
+      debugPrint(e.toString());
+    }
   }
 
   Future<bool> isNotificationLaunchedApp() async {

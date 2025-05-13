@@ -5,15 +5,18 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:kuber/core/base/base_view.dart';
+import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
+import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/service/currency.service.dart';
 import 'package:kuber/view/account/view/account.form.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
+import 'package:provider/provider.dart';
 
 import '../../product/components/ui/callout.dart';
 import '../../product/db/schema/transaction.schema.dart' show Transaction;
@@ -29,8 +32,18 @@ class TransactionForm extends StatefulWidget {
 }
 
 class _TransactionFormState extends State<TransactionForm> {
+  Color dynamicColor(Color color, AppThemes theme, [double amount = 0.2]) {
+    if (theme == AppThemes.dark) {
+      return Color.lerp(color, Colors.black, amount)!;
+    }
+
+    return Color.lerp(color, Colors.white, amount)!;
+  }
+
   @override
   Widget build(BuildContext context) {
+    var theme = context.watch<ThemeNotifier>().currentThemeEnum;
+
     return BaseView<TransactionViewModel>(
       onModelReady: (TransactionViewModel model) {
         model.setContext(context);
@@ -42,11 +55,17 @@ class _TransactionFormState extends State<TransactionForm> {
             backgroundColor:
                 (model.selectedCategories.isEmpty || (model.step == 0))
                     ? null
-                    : Color(model.selectedCategories[model.currentStep].color),
+                    : dynamicColor(
+                      Color(model.selectedCategories[model.currentStep].color),
+                      theme,
+                      0.4,
+                    ),
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               title:
-                  model.selectedCategories.isNotEmpty
+                  model.step == 0
+                      ? null
+                      : model.selectedCategories.isNotEmpty
                       ? Text(
                         "${model.selectedCategories[model.currentStep].icon} ${model.selectedCategories[model.currentStep].name}",
                       )
@@ -121,7 +140,7 @@ class _TransactionFormState extends State<TransactionForm> {
                                   focusedBorder: InputBorder.none,
                                   enabledBorder: InputBorder.none,
                                   focusedErrorBorder: InputBorder.none,
-                                  errorBorder: InputBorder.none
+                                  errorBorder: InputBorder.none,
                                 ),
                                 onChanged: (s) {
                                   setState(() {
@@ -129,9 +148,7 @@ class _TransactionFormState extends State<TransactionForm> {
                                   });
                                 },
                                 validator: FormBuilderValidators.compose([
-                                  FormBuilderValidators.required(
-                                    errorText: "",
-                                  ),
+                                  FormBuilderValidators.required(errorText: ""),
                                   FormBuilderValidators.minLength(
                                     2,
                                     errorText: "",

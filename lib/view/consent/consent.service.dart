@@ -55,6 +55,9 @@ class ConsentService extends IConsentService {
   Future<void> requestNotificationPermission() async {
     final status = await Permission.notification.request();
     _setConsent("notifications", status.isGranted);
+    if(status.isGranted) {
+     await NotificationService.instance.initialize();
+    }
   }
 
   @override

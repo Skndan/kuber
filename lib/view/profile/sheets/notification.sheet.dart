@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
@@ -96,8 +95,6 @@ class _NotificationSheetState extends State<NotificationSheet> {
               if (val == false) {
                 cancelNotification();
               }
-
-              HapticFeedback.heavyImpact();
             },
             title: const Text('Enable Reminders'),
             subtitle: const Text('Get daily reminders to log your expenses'),
