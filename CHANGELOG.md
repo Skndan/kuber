@@ -1,5 +1,27 @@
 # Changelog
 
+### Version 1.2.1
+
+**GitHub Username:** balajimalathi  
+**Date:** Tue May 13, 2025  
+
+#### Added
+- Introduced new image assets: `dark.png` and `light.png` in the `assets/image/` directory to support theme-based visuals.
+
+#### Changed
+- Updated `currency.service.dart` to improve the conversion logic of numbers to words by refining string formatting.
+- Enhanced `about.view.dart` by adding a border radius to interactive elements for a smoother user interface.
+- Simplified `notification.sheet.dart` by removing an unused import and optimizing the widget layout for better readability and maintainability.
+- Adjusted the `splash.view.dart` to dynamically switch between light and dark theme images, enhancing visual consistency with theme settings.
+- Refactored `transaction.form.dart` by incorporating form validators and improving the currency input formatting, enhancing user input accuracy and display.
+- Removed unnecessary debug print lines from `transaction.viewmodel.dart` to clean up console output.
+- Updated `pubspec.yaml` to remove unused asset paths, streamlining the asset management.
+
+#### Fixed
+- Corrected minor styling issues in transaction forms and notification sheets to ensure consistent visual presentation.
+
+**Note:** This release focuses on enhancing the user interface with new theme-based assets, improving code readability, and refining user input handling in forms. Users are encouraged to update for a more polished experience.
+
 ### Version 1.2.0
 
 **GitHub Username:** balajimalathi  
