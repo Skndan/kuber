@@ -1,5 +1,48 @@
 # Changelog
 
+### Version 1.2.0
+
+**GitHub Username:** balajimalathi  
+**Date:** Fri May 09, 2025  
+
+#### Added
+- Integrated feedback submission to the backend with a new `id` field for each feedback type in `feedback.dart`.
+- Added a new `DangerZoneCard` widget for managing account and data deletion.
+- Integrated backend for rating submissions with the `submitRating` function.
+- Added biometric authentication using the `local_auth` package.
+- Added new dependencies: `local_auth` for biometric authentication.
+- Added new UI component `page.scaffold` for consistent page layout.
+
+#### Changed
+- Refactored `FeedbackView` to include form validation and submission logic.
+- Updated `RateAppBottomSheet` to integrate backend rating submission.
+- Made UI adjustments in `OnboardingScreen`, including padding and text style updates.
+- Converted `MainActivity` from `FlutterActivity` to `FlutterFragmentActivity`.
+- Modified `RootView` to utilize `BaseView` for improved structure and lifecycle management.
+- Reorganized profile menu items and updated the profile view structure.
+
+#### Fixed
+- Fixed handling of empty user sessions in the `UserView`.
+- Adjusted onboarding button styles for consistency across device sizes.
+
+#### Security
+- Added permission for biometric authentication in `AndroidManifest.xml`.
+- Implemented biometric authentication checks within the app.
+
+**Note:** This release includes significant backend integrations for feedback and rating systems, UI enhancements, and security updates with biometric authentication. Users are encouraged to update to benefit from improved user experience and security features.
+
+---
+
+### Version 1.1.0
+
+**GitHub Username:** balajimalathi  
+**Date:** Previous Release Date  
+
+#### Removed
+- Removed multiple SVG assets for banks, including `axis.svg`, `bob.svg`, `cb.svg`, `citi.svg`, `cub.svg`, `iob.svg`, `ippb.svg`, `kotak.svg`, `pnb.svg`, `sbi.svg`, `scb.svg`, `tmb.svg`, `ub.svg`, and `yes.svg`.
+
+**Note:** This version focused on asset cleanup, removing unused SVG files for banks to streamline the assets directory.
+
 **Version 1.2.0**
 
 **GitHub Username:** balajimalathi  
