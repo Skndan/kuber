@@ -8,6 +8,34 @@
 #### Added
 - Introduced a new `CategoryCollectionView` for users to select categories they care about, enhancing the user onboarding experience.
 - Added a new function `updateUserBudget` in `budget.service.dart` to manage budget updates when transactions are modified.
+- Integrated the `solar_icons` package to enhance iconography in transaction forms.
+
+#### Changed
+- Enhanced the `transaction.form.dart` to dynamically adjust colors based on the theme (dark/light) for improved visual clarity.
+- Refactored transaction form initialization to support editing existing transactions, allowing users to update transaction details seamlessly.
+- Improved the notification permission request in `consent.service.dart` to initialize notifications only when permissions are granted.
+- Updated typography settings in `typography.dart`, specifically adjusting the letter spacing for `labelSmall` for better text alignment.
+
+#### Removed
+- Removed `sync_worker.dart` and related `workmanager` dependencies from the project, streamlining the codebase and removing periodic background tasks.
+- Deleted unnecessary imports from `notification.sheet.dart` for optimized performance and reduced application load time.
+
+#### Fixed
+- Added error handling in `notification.service.dart` to catch exceptions when canceling expense reminders, improving application stability.
+- Resolved styling discrepancies in the transaction forms to ensure a consistent user interface across various sections.
+- Fixed the sorting and filtering logic in `transaction.view.dart` to accurately display transactions based on category and type.
+- Corrected color identification on credit and debit transactions for clearer distinction.
+
+**Note:** This release focuses on enhancing the user interface with theme-based visual improvements, refining user interaction by enabling transaction edits, and optimizing background task management by removing unused components. Users are encouraged to update for a more efficient and user-friendly experience.
+
+### Version 1.2.2
+
+**GitHub Username:** balajimalathi  
+**Date:** Thu May 15, 2025
+
+#### Added
+- Introduced a new `CategoryCollectionView` for users to select categories they care about, enhancing the user onboarding experience.
+- Added a new function `updateUserBudget` in `budget.service.dart` to manage budget updates when transactions are modified.
 
 #### Changed
 - Enhanced the `transaction.form.dart` to dynamically adjust colors based on the theme (dark/light) for improved visual clarity.
