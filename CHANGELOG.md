@@ -1,5 +1,21 @@
 # Changelog
 
+### Version 1.2.0
+
+**GitHub Username:** balajimalathi  
+**Date:** Thu May 15, 2025
+
+#### Changed
+- Updated the GitHub Actions workflow for building Android ARM64 to include uploading of build artifacts.
+- Changed the GitHub Actions `checkout` action from version `v3` to `v4`.
+- Modified the GitHub Actions `upload-artifact` action from version `v3` to `v4`.
+- Renamed the artifact name from `llama-android-arm64` to `libllama-android-arm64` for clarity.
+- Configured the uploaded artifact `libllama.so` to have a retention period of 30 days.
+
+#### Added
+- Introduced a new job in the GitHub Actions workflow to download the `libllama.so` artifact.
+- Added a step to list the downloaded files in the `download-artifact` job for verification purposes.
+
 ### Version 1.3.2
 
 - **GitHub Username:** balajimalathi
