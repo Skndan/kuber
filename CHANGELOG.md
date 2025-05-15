@@ -1,5 +1,21 @@
 # Changelog
 
+### Version 1.2.0  
+**GitHub Username:** balajimalathi  
+**Date:** May 15, 2025  
+
+#### Changed  
+- Updated the GitHub Actions workflow file `android_llama.yml` to improve the build process for the Android application.  
+
+#### Added  
+- A new step in the workflow to clone the `llama.cpp` repository from GitHub. This ensures that the latest version of the `llama.cpp` code is used during the build process.  
+- Commands to create a directory `build-android` within the cloned `llama.cpp` directory before proceeding with the build steps.
+
+#### Removed  
+- The `download-artifact` job and its associated steps, which were responsible for downloading the `libllama.so` artifact and listing downloaded files. This step has been deemed unnecessary after restructuring the workflow.  
+
+This version adheres to semantic versioning principles. The changes aim to streamline the workflow by integrating the `llama.cpp` repository directly into the build process, removing redundant steps, and ensuring the latest code is always used.
+
 ### Version 1.2.0
 
 **GitHub Username:** balajimalathi  
