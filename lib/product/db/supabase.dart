@@ -11,8 +11,8 @@ class SupabaseService {
 
   Future<void> init(AppEnvironment? env) async {
     await Supabase.initialize(
-      url: 'https://viccdisccxcotoiifpjp.supabase.co',
-      anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZpY2NkaXNjY3hjb3RvaWlmcGpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDY2OTQ1NDksImV4cCI6MjA2MjI3MDU0OX0.gQ--PmmZ-dduYqlyxfMOnf5R3za5YKuTfJVfXI0JImU',
+      url: env?.supabaseUrl ?? '',
+      anonKey: env?.supabaseAnonKey ?? '',
     );
   }
 }

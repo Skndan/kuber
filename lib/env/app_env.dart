@@ -35,5 +35,20 @@ abstract class AppEnvironment{
 
   set baseUrl(value) => _baseUrl = value;
 
+
+  String get supabaseUrl => _supabaseUrl ?? '';
+
+  String? _supabaseUrl;
+
+  set supabaseUrl(value) => _supabaseUrl = value;
+
+  //-----------------------------------------------------------------
+
+  String get supabaseAnonKey => _supabaseAnonKey ?? '';
+
+  String? _supabaseAnonKey;
+
+  set supabaseAnonKey(value) => _supabaseAnonKey = value;
+
   FirebaseOptions get firebaseOptions;
 }

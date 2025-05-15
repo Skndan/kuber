@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/enums.dart';
+import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
@@ -9,6 +10,7 @@ import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:kuber/view/budget/budget.service.dart';
 
 import '../../product/db/schema/category.schema.dart';
+import '../../product/navigation/route_constant.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 21:12.
 class TransactionViewModel extends BaseModel with BaseViewModel {
@@ -17,6 +19,7 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
 
   //region Variable Initialization
   int uid = 0;
+  final ExpansionTileController controller = ExpansionTileController();
 
   int? _selectedCategory;
 
@@ -132,6 +135,7 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
       "category": transaction["category"],
       "merchant": transaction["merchant"],
       "paymentMode": transaction["paymentMode"],
+      "description": transaction["description"],
     });
 
     notifyListeners();
@@ -151,16 +155,35 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
     return usersWithA.watch(fireImmediately: true);
   }
 
-  Future formInit() async {
+  Future formInit(Transaction? transaction) async {
     setState(ViewState.busy);
+
+    if (transaction != null) {
+      // fill the form
+      selectedCategories.clear();
+
+      var tx = {
+        "amount": transaction.amount.toAmount,
+        "account": transaction.account.value?.id,
+        "category": transaction.category.value?.id,
+        "merchant": transaction.merchant,
+        "paymentMode": transaction.paymentMode,
+        "description": transaction.description,
+      };
+
+      transactions.add(tx);
+      selectedCategories.add(transaction.category.value!);
+      step = 1;
+      currentStep = 0;
+    }
+
     count = 0;
 
     categoryList =
         await db.category
             .filter()
-            .user(
-              (q) => q.idEqualTo(uid),
-            ).sortByName()
+            .user((q) => q.idEqualTo(uid))
+            .sortByName()
             .findAll();
 
     accountList =
@@ -177,6 +200,19 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
     }
 
     setState(ViewState.idle);
+
+    if (transaction != null) {
+
+      formKey.currentState?.patchValue({
+        "amount": transaction.amount.toString().toAmount,
+        "createdAt": transaction.createdAt,
+        "account": transaction.account.value?.id,
+        "category": transaction.category.value?.id,
+        "merchant": transaction.merchant,
+        "paymentMode": transaction.paymentMode,
+        "description": transaction.description,
+      });
+    }
   }
 
   Future selectCategory(category) async {
@@ -188,24 +224,75 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
     notifyListeners();
   }
 
-  Future<void> saveTransaction() async {
+  Future<void> saveTransaction(Transaction? transaction) async {
+    var transactionId = 0;
     // try {
 
-    var transactionId = 0;
+    if (transaction != null) {
+      // Get old transaction
+      var tx = await db.transaction.get(transaction.id);
 
-      // Pre-load all necessary data in bulk
+      final accountIds = transactions.map((t) => t["account"] as int).toList();
+      final accounts = await db.account.getAll(accountIds);
+
+      // Update the transaction
+      var item = transactions[0];
+
+      String cleaned = item["amount"].toString().replaceAll(
+        RegExp(r'[^0-9.]'),
+        '',
+      );
+
+      await db.isar.writeTxn(() async {
+        final txn =
+            Transaction()
+              ..id = transaction.id
+              ..amount = double.parse(cleaned)
+              ..description = item["description"] as String?
+              ..paymentMode = item["paymentMode"] as String?
+              ..merchant = item["merchant"] as String?
+              ..createdAt = _parseDateTime(item["createdAt"])
+              ..tagIds = ["daily"]
+              ..account.value = accounts.firstWhere(
+                (a) => a?.id == item["account"],
+                orElse: () => null,
+              );
+
+        transactionId = await db.transaction.put(txn);
+        await txn.user.save();
+        await txn.account.save();
+        await txn.category.save();
+      });
+
+      // Update the userbudget
+      BudgetService.instance.updateUserBudget(tx!, transactionId);
+
+      // update the category budget
+      tx = await db.transaction.get(transaction.id);
+      // Navigate
+      routerService.pushAndReplace(
+        Routes.transactionDetail,
+        data: {"transaction": tx},
+      );
+
+      return;
+    }
+
+    // Pre-load all necessary data in bulk
     final user = await db.user.get(uid);
     final accountIds = transactions.map((t) => t["account"] as int).toList();
-    final categoryIds =
-    transactions.map((t) => t["category"] as int).toList();
+    final categoryIds = transactions.map((t) => t["category"] as int).toList();
 
     final accounts = await db.account.getAll(accountIds);
     final categories = await db.category.getAll(categoryIds);
+
     await db.isar.writeTxn(() async {
       // Process all transactions in a single batch
       for (var item in transactions) {
-
-        String cleaned = item["amount"].toString().replaceAll(RegExp(r'[^0-9.]'), '');
+        String cleaned = item["amount"].toString().replaceAll(
+          RegExp(r'[^0-9.]'),
+          '',
+        );
 
         final txn =
             Transaction()

@@ -13,12 +13,10 @@ import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/supabase.dart';
 import 'package:kuber/product/navigation/router_generator.dart';
 import 'package:kuber/product/service/notification.service.dart';
-import 'package:kuber/sync_worker.dart';
 import 'package:kuber/view/consent/consent.service.dart';
 import 'package:kuber/view/consent/sms.service.dart';
 import 'package:provider/provider.dart';
 import 'package:toastification/toastification.dart';
-import 'package:workmanager/workmanager.dart';
 
 import 'config/firebase_config.dart';
 import 'core/enums/pref.dart';
@@ -36,8 +34,7 @@ Future<void> main({AppEnvironment? appEnv}) async {
   // Setting up SharedPreferences
   await LocalManager.preferencesInit();
 
-  await Workmanager().initialize(callbackDispatcher, isInDebugMode: true);
-
+  // Database service
   await DatabaseService.instance.init();
 
   await Future.wait<dynamic>([
@@ -52,12 +49,6 @@ Future<void> main({AppEnvironment? appEnv}) async {
 
     SupabaseService.instance.init(appEnv),
 
-    // Workmanager to sync data
-    Workmanager().registerPeriodicTask(
-      'sync_sms_data',
-      'sync_sms_data_task',
-      frequency: Duration(minutes: 15),
-    ),
   ]);
 
 

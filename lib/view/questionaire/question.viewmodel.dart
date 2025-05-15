@@ -7,6 +7,7 @@ import 'package:kuber/view/questionaire/yay.view.dart';
 import 'package:toastification/toastification.dart';
 
 import '../../product/db/schema/category.schema.dart';
+import 'caegory.collection.view.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 18:21.
 class QuestionViewModel extends BaseModel with BaseViewModel {
@@ -51,7 +52,7 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
     ),
     OnboardingQuestion(
       index: 3,
-      question: "What spending categories do you usually care about?",
+      question: "What categories do you usually care about?",
       options: [
         OnboardingOption("Food & Dining", "🍽️"),
         OnboardingOption("Groceries", "🛒"),
@@ -223,18 +224,11 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
 
     categories.addAll(categories2);
 
-    await db.isar.writeTxn(() async {
-      for (var category in categories) {
-        category.user.value = user;
-        await db.category.put(category);
-        await category.user.save();
-      }
-    });
-
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => YayView(persona: config.persona)),
+      MaterialPageRoute(builder: (context) => CategoryCollectionView(categories: categories, persona: config.persona)),
     );
+
   }
 
   List<Category> getInitialCategories(List<String> selectedCategories) {

@@ -16,4 +16,10 @@ class DevEnvironment extends AppEnvironment {
   @override
   FirebaseOptions get firebaseOptions => DevFirebaseOptions.currentPlatform;
 
+  @override
+  String get supabaseUrl => 'https://viccdisccxcotoiifpjp.supabase.co';
+
+  @override
+  String get supabaseAnonKey => 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZpY2NkaXNjY3hjb3RvaWlmcGpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDY2OTQ1NDksImV4cCI6MjA2MjI3MDU0OX0.gQ--PmmZ-dduYqlyxfMOnf5R3za5YKuTfJVfXI0JImU';
+
 }

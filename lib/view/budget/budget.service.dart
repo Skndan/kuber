@@ -390,6 +390,73 @@ class BudgetService {
       }
     }
   }
+
+  Future updateUserBudget(Transaction oTx, int id) async {
+    Transaction? transaction = await db.transaction.get(id);
+
+    final txn = transaction;
+
+    if (txn == null) return;
+
+    final userId = txn.user.value?.id ?? 1;
+    final amount = txn.amount;
+    final txnDate = txn.createdAt;
+    final categoryId = txn.category.value;
+
+    // Refresh UserBudgets
+    final updatedUserBudgets = await getAllUserBudgets(txnDate, userId);
+
+    for (final bd in updatedUserBudgets) {
+      // Update UserBudget spent
+      var cbd = bd.categoryBudget ?? [];
+
+      for (var cb in cbd) {
+        if (txn.category.value?.id == cb.category.id) {
+          await db.isar.writeTxn(() async {
+            final userBudget = await db.userBudget.get(bd.userBudget.id);
+            if (userBudget != null) {
+
+              // Reducing the old one
+              userBudget.spent -= oTx.amount;
+
+              userBudget.spent += amount;
+
+              await db.isar.writeTxn(() async {
+                await db.userBudget.put(userBudget);
+                await userBudget.user.save();
+                await userBudget.budget.save();
+              });
+            }
+          });
+        }
+      }
+
+      // If transaction has category, update CategoryBudget
+      if (categoryId != null) {
+        await db.isar.writeTxn(() async {
+          final catBudget =
+              await db.categoryBudget
+                  .filter()
+                  .user((u) => u.idEqualTo(userId))
+                  .category((u) => u.idEqualTo(categoryId.id))
+                  .userBudget((u) => u.idEqualTo(bd.userBudget.id))
+                  .findFirst();
+
+          if (catBudget != null) {
+
+            // Reducing the old one
+            catBudget.spent -= oTx.amount;
+
+            catBudget.spent += amount;
+
+            await db.isar.writeTxn(() async {
+              await db.isar.categoryBudgets.put(catBudget);
+            });
+          }
+        });
+      }
+    }
+  }
 }
 
 class BudgetDetails {

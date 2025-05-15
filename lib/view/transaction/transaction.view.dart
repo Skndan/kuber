@@ -119,7 +119,7 @@ class _TransactionViewState extends State<TransactionView> {
       onModelReady: (TransactionViewModel model) {
         model.setContext(context);
         model.init();
-        model.formInit();
+        model.formInit(null);
       },
       builder:
           (context, model, child) => Scaffold(

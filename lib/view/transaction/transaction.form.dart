@@ -48,7 +48,7 @@ class _TransactionFormState extends State<TransactionForm> {
       onModelReady: (TransactionViewModel model) {
         model.setContext(context);
         model.init();
-        model.formInit();
+        model.formInit(widget.transaction);
       },
       builder:
           (context, model, child) => Scaffold(
@@ -76,6 +76,10 @@ class _TransactionFormState extends State<TransactionForm> {
                       width: 56,
                       child: TextButton(
                         onPressed: () {
+                          if (widget.transaction != null) {
+                            Navigator.of(context).pop();
+                            return;
+                          }
                           if (model.currentStep == 0) {
                             model.step = 0;
                           } else {
@@ -97,7 +101,6 @@ class _TransactionFormState extends State<TransactionForm> {
   }
 
   String amountInWords = '';
-  final ExpansionTileController controller = ExpansionTileController();
 
   Widget _buildTransactionForm(TransactionViewModel model) {
     return Column(
@@ -259,7 +262,9 @@ class _TransactionFormState extends State<TransactionForm> {
                                           ),
                                         )
                                         .then((value) async {
-                                          await model.formInit();
+                                          await model.formInit(
+                                            widget.transaction,
+                                          );
                                         });
                                   },
                                   title: 'No Accounts',
@@ -350,6 +355,9 @@ class _TransactionFormState extends State<TransactionForm> {
                     ExpansionTile(
                       collapsedBackgroundColor: context.colors.onPrimaryFixed,
                       backgroundColor: context.colors.onPrimaryFixed,
+                      controller: model.controller,
+                      initiallyExpanded:
+                          widget.transaction == null ? false : true,
                       collapsedShape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -519,7 +527,7 @@ class _TransactionFormState extends State<TransactionForm> {
                                         });
                                       } else {
                                         // _showConfetti();
-                                        model.saveTransaction();
+                                        model.saveTransaction(widget.transaction);
                                       }
                                     }
                                     : null,
@@ -619,43 +627,42 @@ class _TransactionFormState extends State<TransactionForm> {
 class CurrencyPrefixInputFormatter extends TextInputFormatter {
   final String prefix;
 
-  CurrencyPrefixInputFormatter({this.prefix = "₹"});
+  CurrencyPrefixInputFormatter({this.prefix = '₹'});
 
   @override
   TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    final rawText = newValue.text;
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+      ) {
+    String raw = newValue.text;
 
-    // Ensure prefix is preserved
-    if (!rawText.startsWith(prefix)) {
-      final cleaned = rawText.replaceAll(RegExp(r'[^\d]'), '');
-      final newFormatted = prefix + cleaned;
-      return TextEditingValue(
-        text: newFormatted,
-        selection: TextSelection.collapsed(offset: newFormatted.length),
-      );
+    // Strip prefix
+    if (raw.startsWith(prefix)) {
+      raw = raw.substring(prefix.length);
     }
 
-    // Extract digits after prefix
-    final body = rawText.substring(prefix.length);
+    // Remove non-digit and non-dot
+    raw = raw.replaceAll(RegExp(r'[^\d.]'), '');
 
-    // Prevent non-digits (no ., comma, space)
-    if (RegExp(r'[^\d]').hasMatch(body)) {
+    // Only one dot allowed
+    if ('.'.allMatches(raw).length > 1) return oldValue;
+
+    // Enforce 2 decimal precision
+    if (raw.contains('.')) {
+      final parts = raw.split('.');
+      if (parts.length > 2 || parts[1].length > 2) return oldValue;
+    }
+
+    // Prevent leading 0 unless it's 0. or just 0
+    if (raw.length > 1 && raw.startsWith('0') && !raw.startsWith('0.')) {
       return oldValue;
     }
 
-    // Prevent leading zero unless it's just ₹0
-    if (body.startsWith('0')) {
-      return oldValue;
-    }
+    final formatted = '$prefix$raw';
 
-    // Prevent cursor before prefix
-    if (newValue.selection.start < prefix.length) {
-      return oldValue;
-    }
-
-    return newValue;
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
+    );
   }
 }

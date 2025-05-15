@@ -3,7 +3,7 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/product/db/db.dart';
+import 'package:kuber/view/transaction/transaction.form.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../product/db/schema/account.schema.dart';
@@ -26,7 +26,20 @@ class TransactionDetail extends StatelessWidget {
       appBar: AppBar(
         title: Text(''),
         backgroundColor: Color(category!.color).withOpacity(0.2),
-        actions: [IconButton(onPressed: () {}, icon: Icon(SolarIconsBold.pen))],
+        actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder:
+                      (context) => TransactionForm(transaction: transaction),
+                ),
+              );
+            },
+            icon: Icon(SolarIconsBold.pen),
+          ),
+        ],
       ),
       body: Container(
         decoration: BoxDecoration(
