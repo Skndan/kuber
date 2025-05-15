@@ -243,6 +243,8 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
         '',
       );
 
+      debugPrint(item.toString());
+
       await db.isar.writeTxn(() async {
         final txn =
             Transaction()

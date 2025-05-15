@@ -17,6 +17,7 @@ import 'package:kuber/product/service/currency.service.dart';
 import 'package:kuber/view/account/view/account.form.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 import 'package:provider/provider.dart';
+import 'package:solar_icons/solar_icons.dart';
 
 import '../../product/components/ui/callout.dart';
 import '../../product/db/schema/transaction.schema.dart' show Transaction;
@@ -94,7 +95,7 @@ class _TransactionFormState extends State<TransactionForm> {
             ),
             body:
                 model.step == 0
-                    ? _buildCategorySelection(model)
+                    ? _buildCategorySelection(model, theme)
                     : _buildTransactionForm(model),
           ),
     );
@@ -450,6 +451,9 @@ class _TransactionFormState extends State<TransactionForm> {
                             ),
                         Expanded(
                           child: ElevatedButton(
+                            style: categoryButtonStyle(
+                              model.selectedCategories[model.currentStep],
+                            ),
                             onPressed:
                                 (model.formKey.currentState
                                             ?.saveAndValidate() ??
@@ -527,7 +531,9 @@ class _TransactionFormState extends State<TransactionForm> {
                                         });
                                       } else {
                                         // _showConfetti();
-                                        model.saveTransaction(widget.transaction);
+                                        model.saveTransaction(
+                                          widget.transaction,
+                                        );
                                       }
                                     }
                                     : null,
@@ -551,7 +557,7 @@ class _TransactionFormState extends State<TransactionForm> {
     );
   }
 
-  Widget _buildCategorySelection(TransactionViewModel model) {
+  Widget _buildCategorySelection(TransactionViewModel model, AppThemes theme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -592,7 +598,13 @@ class _TransactionFormState extends State<TransactionForm> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(c.icon, style: context.textTheme.titleLarge),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(c.icon, style: context.textTheme.titleLarge),
+                          inOut(c, theme),
+                        ],
+                      ),
                       Text(
                         c.name,
                         maxLines: 2,
@@ -622,6 +634,74 @@ class _TransactionFormState extends State<TransactionForm> {
       ],
     );
   }
+
+  Widget inOut(Category c, AppThemes theme) {
+    Color color = Colors.blueGrey;
+    String content = "IN";
+    var icons = SolarIconsBold.roundDoubleAltArrowDown;
+
+    switch (c.type) {
+      case CategoryType.credit:
+      case CategoryType.savings:
+      case CategoryType.investment:
+        color = dynamicColor(Colors.green, theme);
+        content = "IN";
+        icons = SolarIconsBold.roundDoubleAltArrowUp;
+        break;
+      case CategoryType.debit:
+      case CategoryType.debt:
+        color = dynamicColor(Colors.red, theme);
+        content = "OUT";
+        icons = SolarIconsBold.roundDoubleAltArrowDown;
+        break;
+      default:
+        color = dynamicColor(Colors.blue, theme);
+        content = "TRANSFER";
+        icons = SolarIconsBold.doubleAltArrowDown;
+        break;
+    }
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.2),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Text(
+          //   content,
+          //   style: context.textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w700),
+          // ),
+          Icon(icons, size: 16, color: color),
+        ],
+      ),
+    );
+  }
+
+  ButtonStyle categoryButtonStyle(Category c) {
+    Color color = Colors.blueGrey;
+
+    switch (c.type) {
+      case CategoryType.credit:
+      case CategoryType.savings:
+      case CategoryType.investment:
+        color = Colors.green;
+        break;
+      case CategoryType.debit:
+      case CategoryType.debt:
+        color = Colors.red;
+        break;
+      default:
+        color = Colors.blue;
+        break;
+    }
+
+    return ElevatedButton.styleFrom(
+      backgroundColor: color,
+      foregroundColor: Colors.white,
+    );
+  }
 }
 
 class CurrencyPrefixInputFormatter extends TextInputFormatter {
@@ -631,9 +711,9 @@ class CurrencyPrefixInputFormatter extends TextInputFormatter {
 
   @override
   TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue,
-      TextEditingValue newValue,
-      ) {
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     String raw = newValue.text;
 
     // Strip prefix
