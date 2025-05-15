@@ -1,5 +1,13 @@
 # Changelog
 
+### Version 1.3.2
+
+- **GitHub Username:** balajimalathi
+- **Date:** May 15, 2025
+
+#### Changed
+- **Workflow Update:** The GitHub Actions workflow for building the Android ARM64 version of `llama.cpp` has been modified. The branch trigger has been changed from `main` to `dev`. This update alters the workflow's execution to occur on pushes to the `dev` branch, accommodating the development process more effectively.
+
 **Version Number:** No version change specified  
 **GitHub Username:** balajimalathi  
 **Date:** May 15, 2025  
