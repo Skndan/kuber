@@ -1,5 +1,21 @@
 # Changelog
 
+### Version 1.2.0
+**GitHub Username:** balajimalathi  
+**Date:** Thu May 15, 2025
+
+#### Added
+- Introduced a new GitHub Actions workflow file named `android-llama.yml` to automate the build process for the llama.cpp project targeting Android ARM64 architecture.
+  - The workflow triggers on pushes to the main branch and on pull requests.
+  - Utilizes `ubuntu-latest` as the runner environment.
+  - Sets up JDK 17 using `actions/setup-java@v3`.
+  - Configures Android SDK with API level 33 and build-tools version 33.0.2.
+  - Installs and caches Android NDK version 25.1.8937393.
+  - Includes steps to configure and build the llama.cpp library using CMake for `arm64-v8a` architecture.
+  - Uploads the resulting build artifacts (`libllama.so`) as a GitHub Actions artifact.
+
+This release marks the addition of automated Android build support for the ARM64 architecture, simplifying the deployment process for developers and contributors.
+
 ### Version 1.2.2
 
 **GitHub Username:** balajimalathi  
