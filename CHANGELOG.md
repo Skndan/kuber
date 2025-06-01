@@ -1,5 +1,96 @@
 # Changelog
 
+### Version 1.2.0  
+**GitHub Username:** balajimalathi  
+**Date:** May 15, 2025  
+
+#### Changed  
+- Updated the GitHub Actions workflow file `android_llama.yml` to improve the build process for the Android application.  
+
+#### Added  
+- A new step in the workflow to clone the `llama.cpp` repository from GitHub. This ensures that the latest version of the `llama.cpp` code is used during the build process.  
+- Commands to create a directory `build-android` within the cloned `llama.cpp` directory before proceeding with the build steps.
+
+#### Removed  
+- The `download-artifact` job and its associated steps, which were responsible for downloading the `libllama.so` artifact and listing downloaded files. This step has been deemed unnecessary after restructuring the workflow.  
+
+This version adheres to semantic versioning principles. The changes aim to streamline the workflow by integrating the `llama.cpp` repository directly into the build process, removing redundant steps, and ensuring the latest code is always used.
+
+### Version 1.2.0
+
+**GitHub Username:** balajimalathi  
+**Date:** Thu May 15, 2025
+
+#### Changed
+- Updated the GitHub Actions workflow for building Android ARM64 to include uploading of build artifacts.
+- Changed the GitHub Actions `checkout` action from version `v3` to `v4`.
+- Modified the GitHub Actions `upload-artifact` action from version `v3` to `v4`.
+- Renamed the artifact name from `llama-android-arm64` to `libllama-android-arm64` for clarity.
+- Configured the uploaded artifact `libllama.so` to have a retention period of 30 days.
+
+#### Added
+- Introduced a new job in the GitHub Actions workflow to download the `libllama.so` artifact.
+- Added a step to list the downloaded files in the `download-artifact` job for verification purposes.
+
+### Version 1.3.2
+
+- **GitHub Username:** balajimalathi
+- **Date:** May 15, 2025
+
+#### Changed
+- **Workflow Update:** The GitHub Actions workflow for building the Android ARM64 version of `llama.cpp` has been modified. The branch trigger has been changed from `main` to `dev`. This update alters the workflow's execution to occur on pushes to the `dev` branch, accommodating the development process more effectively.
+
+**Version Number:** No version change specified  
+**GitHub Username:** balajimalathi  
+**Date:** May 15, 2025  
+
+### Changed
+- The file `android-llama.yml` has been renamed to `android_llama.yml` in the `.github/workflows` directory. This change is likely aimed at standardizing file naming conventions or improving compatibility.
+
+### Version 1.2.0
+**GitHub Username:** balajimalathi  
+**Date:** Thu May 15, 2025
+
+#### Added
+- Introduced a new GitHub Actions workflow file named `android-llama.yml` to automate the build process for the llama.cpp project targeting Android ARM64 architecture.
+  - The workflow triggers on pushes to the main branch and on pull requests.
+  - Utilizes `ubuntu-latest` as the runner environment.
+  - Sets up JDK 17 using `actions/setup-java@v3`.
+  - Configures Android SDK with API level 33 and build-tools version 33.0.2.
+  - Installs and caches Android NDK version 25.1.8937393.
+  - Includes steps to configure and build the llama.cpp library using CMake for `arm64-v8a` architecture.
+  - Uploads the resulting build artifacts (`libllama.so`) as a GitHub Actions artifact.
+
+This release marks the addition of automated Android build support for the ARM64 architecture, simplifying the deployment process for developers and contributors.
+
+### Version 1.2.2
+
+**GitHub Username:** balajimalathi  
+**Date:** Thu May 15, 2025
+
+#### Added
+- Introduced a new `CategoryCollectionView` for users to select categories they care about, enhancing the user onboarding experience.
+- Added a new function `updateUserBudget` in `budget.service.dart` to manage budget updates when transactions are modified.
+- Integrated the `solar_icons` package to enhance iconography in transaction forms.
+
+#### Changed
+- Enhanced the `transaction.form.dart` to dynamically adjust colors based on the theme (dark/light) for improved visual clarity.
+- Refactored transaction form initialization to support editing existing transactions, allowing users to update transaction details seamlessly.
+- Improved the notification permission request in `consent.service.dart` to initialize notifications only when permissions are granted.
+- Updated typography settings in `typography.dart`, specifically adjusting the letter spacing for `labelSmall` for better text alignment.
+
+#### Removed
+- Removed `sync_worker.dart` and related `workmanager` dependencies from the project, streamlining the codebase and removing periodic background tasks.
+- Deleted unnecessary imports from `notification.sheet.dart` for optimized performance and reduced application load time.
+
+#### Fixed
+- Added error handling in `notification.service.dart` to catch exceptions when canceling expense reminders, improving application stability.
+- Resolved styling discrepancies in the transaction forms to ensure a consistent user interface across various sections.
+- Fixed the sorting and filtering logic in `transaction.view.dart` to accurately display transactions based on category and type.
+- Corrected color identification on credit and debit transactions for clearer distinction.
+
+**Note:** This release focuses on enhancing the user interface with theme-based visual improvements, refining user interaction by enabling transaction edits, and optimizing background task management by removing unused components. Users are encouraged to update for a more efficient and user-friendly experience.
+
 ### Version 1.2.2
 
 **GitHub Username:** balajimalathi  
