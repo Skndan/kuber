@@ -6,6 +6,7 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 class CalloutBox extends StatelessWidget {
   final VoidCallback onTap;
   final String title, subtitle;
+  final String? icon;
   final CalloutType type;
 
   const CalloutBox({
@@ -13,6 +14,7 @@ class CalloutBox extends StatelessWidget {
     required this.onTap,
     required this.title,
     required this.subtitle,
+    this.icon,
     this.type = CalloutType.error,
   });
 
@@ -42,6 +44,7 @@ class CalloutBox extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
@@ -49,15 +52,16 @@ class CalloutBox extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.5),
+                color: color.withOpacity(0.2),
                 shape: BoxShape.circle,
               ),
               child: Center(
-                child: Text(emoji, style: context.textTheme.bodySmall),
+                child: Text(icon ?? emoji, style: context.textTheme.bodySmall),
               ),
             ).pr(8),
             Expanded(

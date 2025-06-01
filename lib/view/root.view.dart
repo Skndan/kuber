@@ -71,7 +71,9 @@ class _RootViewState extends State<RootView> {
               ],
             ),
             body: [
-              HomeView(),
+              HomeView(onTap: () {
+                bottom.toggle(1);
+              }),
               TransactionView(),
               // CategoryView(),
               AccountView(),
@@ -80,12 +82,12 @@ class _RootViewState extends State<RootView> {
             bottomNavigationBar: BottomNavigationBar(
               elevation: 4,
               enableFeedback: true,
-              showUnselectedLabels: false,
+              showUnselectedLabels: true,
               // Hide labels for unselected items
               showSelectedLabels: true,
               // Show labels for selected items
-              selectedItemColor: Theme.of(context).colorScheme.secondary,
-              unselectedItemColor: Theme.of(context).colorScheme.primary,
+              selectedItemColor: Theme.of(context).colorScheme.primaryContainer,
+              unselectedItemColor: Theme.of(context).colorScheme.secondaryContainer,
               items: [
                 const BottomNavigationBarItem(
                   key: ValueKey("Home"),

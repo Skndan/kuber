@@ -142,7 +142,7 @@ class _CardWidgetState extends State<CardWidget> {
           ],
         ),
       ],
-    ).phv(16, 16);
+    ).phv(16, 0);
   }
 }
 

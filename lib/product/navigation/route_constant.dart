@@ -10,6 +10,7 @@ class Routes {
   static const transactionDetail = '/transaction/detail';
   static const budgetView = '/budget';
   static const budgetForm = '/budget/form';
+  static const accountForm = '/account/form';
   static const budgetDetail = '/budget/detail';
   static const onboarding = '/onboarding';
   static const question = '/question';

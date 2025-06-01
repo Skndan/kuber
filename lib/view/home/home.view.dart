@@ -2,15 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
+import 'package:kuber/core/navigation/router_service.dart';
+import 'package:kuber/product/components/ui/callout.dart';
+import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/components/ui/themed_webview.dart';
 import 'package:kuber/view/home/home.viewmodel.dart';
 import 'package:kuber/view/home/widget/card.widget.dart';
+import 'package:kuber/view/home/widget/stackedbar.widget.dart';
 
 import '../../product/db/supabase.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 22:23.
 class HomeView extends StatefulWidget {
-  const HomeView({super.key});
+  final VoidCallback onTap;
+
+  const HomeView({super.key, required this.onTap});
 
   @override
   State<HomeView> createState() => _HomeViewState();
@@ -64,12 +70,89 @@ class _HomeViewState extends State<HomeView> {
                     ).phv(16, 0).pt(16);
                   },
                 ),
-                CardWidget(funds: 1, spentToday: 1, dailyLimit: 1),
+                CalloutBox(
+                  icon: "🎯",
+                  title: "Set Your Limits",
+                  subtitle:
+                      "Plan your monthly spend by setting category-wise budgets.",
+                  type: CalloutType.error,
+                  onTap: () {
+                    RouterService.instance.pushTo(Routes.budgetForm);
+                  },
+                ),
+                CalloutBox(
+                  icon: "🏦",
+                  title: "Add an Account",
+                  subtitle:
+                      "Start fresh by adding your wallets, banks, or cash.",
+                  type: CalloutType.error,
+                  onTap: () {
+                    RouterService.instance.pushTo(Routes.accountForm);
+                  },
+                ),
+                CardWidget(funds: 14970, spentToday: 30, dailyLimit: 400),
+                StackedBar(
+                  colors: [
+                    Colors.blue,
+                    Colors.amber,
+                    Colors.deepOrange,
+                    Colors.indigo,
+                    Colors.green.shade900,
+                    Colors.blueGrey,
+                  ],
+                  values: [10, 20, 20, 15, 5, 30],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Today’s Expenses",
+                      style: context.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: widget.onTap,
+                      style: ButtonStyle(
+                        elevation: WidgetStateProperty.all(0),
+                        minimumSize: WidgetStateProperty.all(Size(64, 40)),
+                      ),
+                      child: Text(
+                        "View All",
+                        style: context.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ).phv(16, 0),
+                // TransactionTile(),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Center(
+                      child: Image.asset('assets/image/empty-document.png'),
+                    ),
+                    Text(
+                      "No transactions so far",
+                      style: context.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(
+                  height: context.height * 0.42,
+                  child: ThemedWebView(url: 'assets/html/bar-multiple.html'),
+                ),
                 SizedBox(
                   height: context.height * 0.515,
-                  child: ThemedWebView(),
+                  child: ThemedWebView(url: 'assets/html/pie-legend.html'),
                 ),
-              ],
+              ].divide(Spacing.vertical(16)), //.addToEnd(Spacing.vertical(24)),
             ),
           ),
         );
