@@ -190,7 +190,7 @@ class _RateAppBottomSheetState extends State<RateAppBottomSheet> {
                           if (rating > 1) ...[
                             Container(
                               decoration: BoxDecoration(
-                                color: colors.onPrimaryFixed,
+                                color: colors.secondaryContainer,
                                 borderRadius: BorderRadius.circular(10),
                                 border: GradientBoxBorder(
                                   gradient: LinearGradient(

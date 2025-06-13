@@ -420,7 +420,7 @@ class _BudgetDetailState extends State<BudgetDetail>
             physics: const ClampingScrollPhysics(),
             backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
             unselectedBackgroundColor:
-                Theme.of(context).colorScheme.onPrimaryFixed,
+                Theme.of(context).colorScheme.secondaryContainer,
             unselectedLabelStyle: TextStyle(
               fontSize: 14,
               fontFamily: "Gabarito",
@@ -459,7 +459,7 @@ class _BudgetDetailState extends State<BudgetDetail>
                       child: Container(
                         padding: context.paddingNormalVertical,
                         decoration: BoxDecoration(
-                          color: context.colors.onPrimaryFixed,
+                          color: context.colors.secondaryContainer,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Column(

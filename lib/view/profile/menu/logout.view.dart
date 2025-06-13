@@ -123,7 +123,7 @@ class _LogoutViewState extends State<LogoutView> {
                         ],
                       ),
                       ExpansionTile(
-                        backgroundColor: context.colors.onPrimaryFixed,
+                        backgroundColor: context.colors.secondaryContainer,
                         collapsedShape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),

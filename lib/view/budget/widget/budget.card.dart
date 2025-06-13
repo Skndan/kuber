@@ -45,6 +45,7 @@ class BudgetCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
+          color: context.colors.secondaryContainer,
           border: GradientBoxBorder(
             gradient: LinearGradient(
               begin: Alignment.topLeft,

@@ -86,8 +86,8 @@ class _RootViewState extends State<RootView> {
               // Hide labels for unselected items
               showSelectedLabels: true,
               // Show labels for selected items
-              selectedItemColor: Theme.of(context).colorScheme.primaryContainer,
-              unselectedItemColor: Theme.of(context).colorScheme.secondaryContainer,
+              selectedItemColor: Theme.of(context).colorScheme.primary,
+              unselectedItemColor: Theme.of(context).colorScheme.primary.withOpacity(0.7),
               items: [
                 const BottomNavigationBarItem(
                   key: ValueKey("Home"),

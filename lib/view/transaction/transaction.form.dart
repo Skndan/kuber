@@ -273,7 +273,7 @@ class _TransactionFormState extends State<TransactionForm> {
                                 )
                                 : Container(
                                   decoration: BoxDecoration(
-                                    color: context.colors.onPrimaryFixed,
+                                    color: context.colors.secondaryContainer,
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   child: Column(
@@ -291,7 +291,7 @@ class _TransactionFormState extends State<TransactionForm> {
                                                 color:
                                                     context
                                                         .colors
-                                                        .onPrimaryFixed,
+                                                        .secondaryContainer,
                                                 borderRadius:
                                                     BorderRadius.circular(16),
                                               ),
@@ -354,8 +354,8 @@ class _TransactionFormState extends State<TransactionForm> {
                     ),
 
                     ExpansionTile(
-                      collapsedBackgroundColor: context.colors.onPrimaryFixed,
-                      backgroundColor: context.colors.onPrimaryFixed,
+                      collapsedBackgroundColor: context.colors.secondaryContainer,
+                      backgroundColor: context.colors.secondaryContainer,
                       controller: model.controller,
                       initiallyExpanded:
                           widget.transaction == null ? false : true,

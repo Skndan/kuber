@@ -58,7 +58,7 @@ class _SubscriptionViewState extends State<SubscriptionView>
             physics: const ClampingScrollPhysics(),
             backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
             unselectedBackgroundColor:
-                Theme.of(context).colorScheme.onPrimaryFixed,
+                Theme.of(context).colorScheme.secondaryContainer,
             unselectedLabelStyle: TextStyle(
               fontSize: 14,
               fontFamily: "Gabarito",

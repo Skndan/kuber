@@ -75,7 +75,7 @@ class _HomeViewState extends State<HomeView> {
                   title: "Set Your Limits",
                   subtitle:
                       "Plan your monthly spend by setting category-wise budgets.",
-                  type: CalloutType.error,
+                  type: CalloutType.warning,
                   onTap: () {
                     RouterService.instance.pushTo(Routes.budgetForm);
                   },
@@ -85,7 +85,7 @@ class _HomeViewState extends State<HomeView> {
                   title: "Add an Account",
                   subtitle:
                       "Start fresh by adding your wallets, banks, or cash.",
-                  type: CalloutType.error,
+                  type: CalloutType.warning,
                   onTap: () {
                     RouterService.instance.pushTo(Routes.accountForm);
                   },

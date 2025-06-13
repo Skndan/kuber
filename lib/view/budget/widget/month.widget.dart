@@ -55,7 +55,7 @@ class _BudgetMonthNavigatorState extends State<BudgetMonthNavigator> {
           // padding: context.paddingNormalVertical,
           margin: context.paddingHighAll,
           decoration: BoxDecoration(
-            color: context.colors.onPrimaryFixed,
+            color: context.colors.secondaryContainer,
             borderRadius: BorderRadius.circular(16)
           ),
           child: Row(

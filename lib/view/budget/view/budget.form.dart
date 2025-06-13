@@ -127,7 +127,7 @@ class _BudgetFormState extends State<BudgetForm> {
 
                             return Container(
                               decoration: BoxDecoration(
-                                color: context.colors.onPrimaryFixed,
+                                color: context.colors.secondaryContainer,
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Column(
@@ -144,7 +144,7 @@ class _BudgetFormState extends State<BudgetForm> {
                                         child: Container(
                                           decoration: BoxDecoration(
                                             color:
-                                                context.colors.onPrimaryFixed,
+                                                context.colors.secondaryContainer,
                                             borderRadius: BorderRadius.circular(
                                               16,
                                             ),
@@ -213,7 +213,7 @@ class _BudgetFormState extends State<BudgetForm> {
                         Text('Alert').pb(4).phv(16, 0),
                         Container(
                           decoration: BoxDecoration(
-                            color: context.colors.onPrimaryFixed,
+                            color: context.colors.secondaryContainer,
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: FormBuilderField<double>(

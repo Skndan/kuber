@@ -469,7 +469,7 @@ class _ButtonsTabBarState extends State<ButtonsTabBar>
               key: _tabsContainerKey,
               height: widget.preferredSize.height,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.onPrimaryFixed,
+                color: Theme.of(context).colorScheme.secondaryContainer,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: SingleChildScrollView(

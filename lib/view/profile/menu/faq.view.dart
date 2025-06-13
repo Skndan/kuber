@@ -108,7 +108,7 @@ class _FaqsViewState extends State<FaqsView> {
                         else
                           ...filteredFaqs.map(
                             (faq) => ExpansionTile(
-                              backgroundColor: context.colors.onPrimaryFixed,
+                              backgroundColor: context.colors.secondaryContainer,
                               collapsedShape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),

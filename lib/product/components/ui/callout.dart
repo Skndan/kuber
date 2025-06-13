@@ -48,8 +48,9 @@ class CalloutBox extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: context.colors.onPrimaryFixed,
+          color: context.colors.secondaryContainer,
           borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.grey.shade50.withOpacity(0.1))
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
