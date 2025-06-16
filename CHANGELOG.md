@@ -1,5 +1,55 @@
 # Changelog
 
+### Version 1.3.3
+**GitHub Username:** balajimalathi  
+**Date:** Sun Jun 01, 2025
+
+#### Added
+- Introduced `StackedBar` widget to display data in a stacked bar format, enhancing the visual representation of budget allocations.
+- Added new navigation route `accountForm` to facilitate account management.
+- Included a `CalloutBox` feature with customizable icons for improved user guidance within the home view.
+- Implemented a new GitHub Actions workflow `android_llama.yml` for building and uploading the Android ARM64 version of `llama.cpp`.
+
+#### Changed
+- Modified `CalloutBox` to support an optional `icon` parameter for more flexible UI customization.
+- Updated `borderRadius` in `CalloutBox` and adjusted padding and color opacity for improved UI consistency.
+- Enhanced the `HomeView` to include new callout messages and interactive elements for setting budget limits and adding accounts.
+- Adjusted `BottomNavigationBar` settings to show labels for both selected and unselected items, and updated the color scheme for better visual feedback.
+
+#### Fixed
+- Resolved the padding issue in `CardWidget` by adjusting horizontal padding for better alignment.
+
+### Version 1.3.2
+**GitHub Username:** balajimalathi  
+**Date:** May 15, 2025
+
+#### Changed
+- Updated the GitHub Actions workflow for Android ARM64, altering the branch trigger to the `dev` branch to better align with development workflows.
+
+### Version 1.2.2
+**GitHub Username:** balajimalathi  
+**Date:** May 15, 2025
+
+#### Added
+- Introduced `CategoryCollectionView` for enhanced user onboarding experience.
+- Added `updateUserBudget` function in `budget.service.dart` for managing budget updates.
+- Integrated `solar_icons` package for improved iconography.
+
+#### Changed
+- Enhanced theme-based visual clarity in `transaction.form.dart`.
+- Refactored transaction form initialization for editing capabilities.
+- Improved notification permission requests and typography settings.
+
+#### Removed
+- Removed `sync_worker.dart` and related dependencies, streamlining the codebase.
+
+#### Fixed
+- Added error handling in `notification.service.dart`.
+- Resolved styling discrepancies in transaction forms.
+- Fixed sorting and filtering logic in `transaction.view.dart` and corrected transaction color identification.
+
+**Note:** This release focuses on UI improvements, transaction edit functionalities, and codebase optimization for an enhanced user experience.
+
 ### Version 1.2.0  
 **GitHub Username:** balajimalathi  
 **Date:** May 15, 2025  
