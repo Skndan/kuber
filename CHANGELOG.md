@@ -1,5 +1,30 @@
 # Changelog
 
+### Version 1.3.4
+**GitHub Username:** balajimalathi  
+**Date:** Mon Jun 16, 2025  
+
+#### Changed
+- Unified color scheme across the application by replacing `colorScheme.onPrimaryFixed` with `colorScheme.secondaryContainer` for consistent UI theming.
+- Updated the `CalloutType` from `error` to `warning` to better represent informational messages in the home view.
+- Modified `BottomNavigationBar` settings to change the `selectedItemColor` to `primary` and `unselectedItemColor` to a lighter shade of `primary` for improved visibility.
+- Adjusted `supabaseUrl` and `supabaseAnonKey` in `DevEnvironment` for updated Supabase integration.
+- Refactored user ID handling by changing data type conversions from `int.parse()` to `getInt()` for improved data handling.
+
+#### Added
+- Introduced a `DeviceInfo` class for structured device information management, enhancing device-related operations.
+- Added `suid` as a new preference key in `Pref` enum for unique identifier management.
+- Implemented `supaWebClientId` for Supabase web client identification in `AppEnvironment`.
+
+#### Fixed
+- Corrected device ID retrieval in splash view model to ensure proper user identification during app initialization.
+- Fixed potential error handling in `DeviceInfoService` by structuring device information retrieval into a consistent `DeviceInfo` object.
+
+#### Security
+- Enhanced security by updating Supabase credentials and usage patterns.
+
+**Note:** This release focuses on enhancing UI consistency, improving user identification processes, and updating backend integration for a more robust user experience.
+
 ### Version 1.3.3
 **GitHub Username:** balajimalathi  
 **Date:** Sun Jun 01, 2025
