@@ -30,7 +30,7 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
 
   @override
   void init() {
-    uid = int.parse(localManager.getString(Pref.uid));
+    uid = localManager.getInt(Pref.uid);
   }
 
   void addCategory(Category? data) async {

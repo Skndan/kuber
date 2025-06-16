@@ -11,15 +11,18 @@ class DevEnvironment extends AppEnvironment {
   AppEnvType get appEnvType => AppEnvType.dev;
 
   @override
-  String get baseUrl => 'https://abcduat1.abcscuat.com/';
+  String get baseUrl => '';
 
   @override
   FirebaseOptions get firebaseOptions => DevFirebaseOptions.currentPlatform;
 
   @override
-  String get supabaseUrl => 'https://viccdisccxcotoiifpjp.supabase.co';
+  String get supabaseUrl => 'https://qlvezlipeqsybdxwcfkq.supabase.co';
 
   @override
-  String get supabaseAnonKey => 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZpY2NkaXNjY3hjb3RvaWlmcGpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDY2OTQ1NDksImV4cCI6MjA2MjI3MDU0OX0.gQ--PmmZ-dduYqlyxfMOnf5R3za5YKuTfJVfXI0JImU';
+  String get supabaseAnonKey => 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFsdmV6bGlwZXFzeWJkeHdjZmtxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDk4MjQ3MTcsImV4cCI6MjA2NTQwMDcxN30.x6JpbXcghPzn7psgW6MGVWWw7OnDbL_Uo5nerQ356P8';
+
+  @override
+  String get supaWebClientId => '449223671429-c1upeg9bn0ff1t2nlppm6o955re0mp2n.apps.googleusercontent.com';
 
 }

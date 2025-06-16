@@ -7,6 +7,7 @@ import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/navigation/route_constant.dart';
 import 'package:kuber/product/service/device.service.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:uuid/uuid.dart';
 
 import '../product/db/schema/user.schema.dart';
 
@@ -52,33 +53,35 @@ class SplashViewModel extends BaseModel with BaseViewModel {
 
     // Check if already exists
     final existingUser =
-        await db.user
-            .where()
-            .deviceIdEqualTo(deviceInfo["id"].toString())
-            .findFirst();
+        await db.user.where().deviceIdEqualTo(deviceInfo.deviceId).findFirst();
 
     if (existingUser != null) {
-      // await AppDatabase.instance.usersDao.setCurrentUser(existingUser.id);
-      localManager.setString(Pref.uid, existingUser.id.toString());
+      localManager.setString(Pref.suid, existingUser.suid.toString());
+      localManager.setInt(Pref.uid, existingUser.id);
       nav();
       return;
     }
 
+    var uuid = Uuid();
+    String suid = uuid.v4();
+
     final anonymousUser =
         User()
-          ..deviceId = deviceInfo["id"].toString()
+          ..suid = suid
+          ..deviceId = deviceInfo.deviceId
           ..email = email
           ..authProvider = authProvider
           ..isAnonymous = true
           ..createdAt = DateTime.now()
           ..updatedAt = DateTime.now();
 
-    var user = 0;
+    var isarId = 0;
     await db.isar.writeTxn(() async {
-      user = await db.user.put(anonymousUser);
+      isarId = await db.user.put(anonymousUser);
     });
 
-    localManager.setString(Pref.uid, user.toString());
+    localManager.setString(Pref.suid, suid);
+    localManager.setInt(Pref.uid, isarId);
     nav();
   }
 

@@ -167,8 +167,8 @@ class NotificationModel {
   };
 
   Future<String> getPersona() async {
-    int uid = int.parse(LocalManager.instance.getString(Pref.uid));
-    var user = await db.user.get(0);
+    int uid = LocalManager.instance.getInt(Pref.uid);
+    var user = await db.user.get(uid);
 
     return user?.personaType ?? '';
   }

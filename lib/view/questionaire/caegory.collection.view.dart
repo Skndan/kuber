@@ -25,7 +25,7 @@ class _CategoryCollectionViewState extends State<CategoryCollectionView> {
   List<Category> selectedCategories = [];
 
   Future submit() async {
-    int uid = int.parse(LocalManager.instance.getString(Pref.uid));
+    int uid = LocalManager.instance.getInt(Pref.uid);
     var user = await db.user.get(uid);
 
     await db.isar.writeTxn(() async {

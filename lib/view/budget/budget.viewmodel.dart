@@ -63,7 +63,7 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
   //endregion
   @override
   void init() {
-    uid = int.parse(localManager.getString(Pref.uid));
+    uid = localManager.getInt(Pref.uid);
   }
 
   Future getBudget(DateTime? datetime) async {

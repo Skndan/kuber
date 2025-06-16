@@ -2,6 +2,7 @@
 enum Pref {
   theme,
   uid,
+  suid,
   authToken,
   refreshToken,
   isLoggedIn,

@@ -25,7 +25,7 @@ class _SubscriptionCtaState extends State<SubscriptionCta> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
 
-      int uid = int.parse(LocalManager.instance.getString(Pref.uid));
+      int uid = LocalManager.instance.getInt(Pref.uid);
       var user = await db.user.get(uid);
 
       if(user == null) {

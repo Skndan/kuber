@@ -29,7 +29,7 @@ class AccountViewModel extends BaseModel with BaseViewModel {
   //endregion
   @override
   void init() {
-    uid = int.parse(localManager.getString(Pref.uid));
+    uid = localManager.getInt(Pref.uid);
   }
 
   Future<void> submit(Map? initialValue, Map<String, dynamic> form) async {

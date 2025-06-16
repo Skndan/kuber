@@ -4,6 +4,7 @@ import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
+import 'package:kuber/env/app_env.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/supabase.dart';
 import 'package:provider/provider.dart';
@@ -24,7 +25,7 @@ class ProfileViewModel extends BaseModel with BaseViewModel {
   //endregion
   @override
   void init() {
-    uid = int.parse(localManager.getString(Pref.uid));
+    uid = localManager.getInt(Pref.uid);
     budgetAlert = localManager.getBool(Pref.budgetAlert);
   }
 
@@ -116,9 +117,9 @@ class ProfileViewModel extends BaseModel with BaseViewModel {
     });
   }
 
-  Future<AuthResponse> googleSignIn() async {
-    const webClientId =
-        '449223671429-c1upeg9bn0ff1t2nlppm6o955re0mp2n.apps.googleusercontent.com';
+  Future googleSignIn() async {
+
+    var webClientId = AppEnvironment().supaWebClientId;
 
     final GoogleSignIn googleSignIn = GoogleSignIn(
       scopes: ['email'],
@@ -137,10 +138,12 @@ class ProfileViewModel extends BaseModel with BaseViewModel {
       throw 'No ID Token found.';
     }
 
-    return supabase.auth.signInWithIdToken(
+    AuthResponse response = await supabase.auth.signInWithIdToken(
       provider: OAuthProvider.google,
       idToken: idToken,
       accessToken: accessToken,
     );
+
+
   }
 }

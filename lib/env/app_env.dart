@@ -50,5 +50,13 @@ abstract class AppEnvironment{
 
   set supabaseAnonKey(value) => _supabaseAnonKey = value;
 
+  //-----------------------------------------------------------------
+
+  String get supaWebClientId => _supaWebClientId ?? '';
+
+  String? _supaWebClientId;
+
+  set supaWebClientId(value) => _supaWebClientId = value;
+
   FirebaseOptions get firebaseOptions;
 }

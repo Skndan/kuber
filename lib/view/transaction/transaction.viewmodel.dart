@@ -145,7 +145,7 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
 
   @override
   void init() {
-    uid = int.parse(localManager.getString(Pref.uid));
+    uid = localManager.getInt(Pref.uid);
   }
 
   Stream<List<Transaction>> watchAllTransaction() {
