@@ -8,6 +8,8 @@ import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/components/ui/themed_webview.dart';
 import 'package:kuber/product/service/device.service.dart';
 import 'package:kuber/view/home/home.viewmodel.dart';
+import 'package:kuber/view/home/widget/account.card.dart';
+import 'package:kuber/view/home/widget/budget.card.dart';
 import 'package:kuber/view/home/widget/card.widget.dart';
 import 'package:kuber/view/home/widget/stackedbar.widget.dart';
 
@@ -35,11 +37,14 @@ class _HomeViewState extends State<HomeView> {
       },
       builder: (context, model, child) {
         return Scaffold(
-          floatingActionButton: FloatingActionButton(onPressed: () async {
-            // Navigator.push(context, MaterialPageRoute(builder: (context) => YayView(persona: 'Student',)));
-            final deviceInfo = await DeviceInfoService.instance.getDeviceInfo();
-            print(deviceInfo);
-          }),
+          floatingActionButton: FloatingActionButton(
+            onPressed: () async {
+              // Navigator.push(context, MaterialPageRoute(builder: (context) => YayView(persona: 'Student',)));
+              final deviceInfo =
+                  await DeviceInfoService.instance.getDeviceInfo();
+              print(deviceInfo);
+            },
+          ),
           body: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,25 +78,34 @@ class _HomeViewState extends State<HomeView> {
                     ).phv(16, 0).pt(16);
                   },
                 ),
-                CalloutBox(
-                  icon: "🎯",
-                  title: "Set Your Limits",
-                  subtitle:
-                      "Plan your monthly spend by setting category-wise budgets.",
-                  type: CalloutType.warning,
-                  onTap: () {
-                    RouterService.instance.pushTo(Routes.budgetForm);
-                  },
-                ),
-                CalloutBox(
-                  icon: "🏦",
-                  title: "Add an Account",
-                  subtitle:
-                      "Start fresh by adding your wallets, banks, or cash.",
-                  type: CalloutType.warning,
-                  onTap: () {
-                    RouterService.instance.pushTo(Routes.accountForm);
-                  },
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    BudgetCallout(
+                      child: CalloutBox(
+                        icon: "🎯",
+                        title: "Set Your Limits",
+                        subtitle:
+                            "Plan your monthly spend by setting category-wise budgets.",
+                        type: CalloutType.warning,
+                        onTap: () {
+                          RouterService.instance.pushTo(Routes.budgetForm);
+                        },
+                      ),
+                    ),
+                    AccountCallout(
+                      child: CalloutBox(
+                        icon: "🏦",
+                        title: "Add an Account",
+                        subtitle:
+                            "Start fresh by adding your wallets, banks, or cash.",
+                        type: CalloutType.warning,
+                        onTap: () {
+                          RouterService.instance.pushTo(Routes.accountForm);
+                        },
+                      ),
+                    ),
+                  ],
                 ),
                 CardWidget(funds: 14970, spentToday: 30, dailyLimit: 400),
                 StackedBar(
