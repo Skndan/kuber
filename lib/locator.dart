@@ -7,6 +7,12 @@ import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:kuber/view/questionaire/question.viewmodel.dart';
 import 'package:kuber/view/splash.viewmodel.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
+import 'package:kuber/view/consent/consent.service.dart';
+import 'package:kuber/core/cache/local_manager.dart';
+import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/service/notification.service.dart';
+import 'package:kuber/view/consent/sms.service.dart';
+import 'package:kuber/product/db/supabase.dart';
 
 import 'core/network/connectivity.service.dart';
 
@@ -14,10 +20,16 @@ import 'core/network/connectivity.service.dart';
 GetIt locator = GetIt.instance;
 
 void setupLocator() {
-  // API - Services
-  // locator.registerLazySingleton(() => ExampleRepositoryImpl());
+  // Services
+  locator.registerLazySingleton(() => ConsentService.instance);
+  locator.registerLazySingleton(() => LocalManager.instance);
+  locator.registerLazySingleton(() => DatabaseService.instance);
+  locator.registerLazySingleton(() => NotificationService.instance);
+  locator.registerLazySingleton(() => SMSService.instance);
+  locator.registerLazySingleton(() => SupabaseService.instance);
+  locator.registerLazySingleton(() => ConnectivityService());
 
-  // View model
+  // View models
   locator.registerFactory(() => QuestionViewModel());
   locator.registerFactory(() => ProfileViewModel());
   locator.registerFactory(() => HomeViewModel());
@@ -26,12 +38,4 @@ void setupLocator() {
   locator.registerFactory(() => AccountViewModel());
   locator.registerFactory(() => TransactionViewModel());
   locator.registerFactory(() => BudgetViewModel());
-
-  locator.registerSingleton<ConnectivityService>(
-    ConnectivityService(),
-    dispose: (service) => service.dispose(),
-  );
-
-  // Dio
-  // locator.registerFactory(() => NetworkManager());
 }

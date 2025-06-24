@@ -32,18 +32,19 @@ class Account {
   CategoryType? type;
 
   // Convert to Map
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'userId': user.value?.id, // Assuming you want to store the user ID, not the entire object
-      'name': name,
-      'accountNumber': accountNumber,
-      'balance': balance,
-      'isSynced': isSynced,
-      'createdAt': createdAt.toIso8601String(),
-      'updatedAt': updatedAt?.toIso8601String(),
-    };
-  }
+    Map<String, dynamic> toMap() {
+      return {
+        'id': id,
+        'userid': user.value?.id,
+        'name': name,
+        'account_number': accountNumber,
+        'balance': balance,
+        'account_type': accountType,
+        'type': type,
+        'created_at': createdAt.millisecondsSinceEpoch,
+        'updated_at': updatedAt?.millisecondsSinceEpoch,
+      };
+    }
 
   // Convert to JSON (which is basically a Map)
   Map<String, dynamic> toJson() {

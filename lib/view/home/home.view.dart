@@ -37,14 +37,14 @@ class _HomeViewState extends State<HomeView> {
       },
       builder: (context, model, child) {
         return Scaffold(
-          floatingActionButton: FloatingActionButton(
-            onPressed: () async {
-              // Navigator.push(context, MaterialPageRoute(builder: (context) => YayView(persona: 'Student',)));
-              final deviceInfo =
-                  await DeviceInfoService.instance.getDeviceInfo();
-              print(deviceInfo);
-            },
-          ),
+          // floatingActionButton: FloatingActionButton(
+          //   onPressed: () async {
+          //     // Navigator.push(context, MaterialPageRoute(builder: (context) => YayView(persona: 'Student',)));
+          //     final deviceInfo =
+          //         await DeviceInfoService.instance.getDeviceInfo();
+          //     print(deviceInfo);
+          //   },
+          // ),
           body: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

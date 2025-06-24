@@ -25,6 +25,7 @@ class _UserViewState extends State<UserView> {
       onModelReady: (ProfileViewModel model) {
         model.setContext(context);
         model.init();
+        model.getUser();
         model.setupAuthListener();
       },
       builder:
@@ -42,30 +43,80 @@ class _UserViewState extends State<UserView> {
             ),
             body: SingleChildScrollView(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  StreamBuilder(
-                    stream: supabase.auth.onAuthStateChange,
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return CircularProgressIndicator();
-                      }
+                  Center(
+                    child: StreamBuilder(
+                      stream: supabase.auth.onAuthStateChange,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return CircularProgressIndicator();
+                        }
 
-                      final session = snapshot.data?.session;
+                        final session = snapshot.data?.session;
 
-                      final user = session?.user;
+                        final user = session?.user;
 
-                      final name = user?.userMetadata?['name'];
-                      final imageUrl = user?.userMetadata?['picture'];
+                        final name = user?.userMetadata?['name'];
+                        final imageUrl = user?.userMetadata?['picture'];
 
-                      return userDetails(model, imageUrl: imageUrl, name: name);
+                        return userDetails(
+                          model,
+                          imageUrl: imageUrl,
+                          name: name,
+                        );
+                      },
+                    ),
+                  ),
+                  // statRow(model),
+                  subTitle(text: "Account"),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '☁️',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      model.isSynced ? "Synced with Cloud" : "Not Synced",
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    subtitle: Text(
+                      model.isSynced
+                          ? "Changes update automatically"
+                          : "Toggle on to enable cloud sync",
+                    ),
+                    trailing: Switch(
+                      value: model.isSynced,
+                      onChanged: (bool value) {
+                        model.isSynced = !model.isSynced;
+                      },
+                    ),
+                    onTap: () {
+                      model.isSynced = !model.isSynced;
+
                     },
                   ),
-
-                  statRow(model),
                 ],
               ),
             ),
           ),
+    );
+  }
+
+  Widget subTitle({required String text}) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Text(
+        text,
+        style: context.textTheme.bodyMedium?.copyWith(
+          color: context.colors.onSurface.withOpacity(0.5),
+        ),
+      ),
     );
   }
 
@@ -81,22 +132,22 @@ class _UserViewState extends State<UserView> {
           children: [
             Avatar(
               imageUrl: imageUrl ?? '',
-              fallbackText: 'AB',
+              fallbackText: 'GU',
               size: 80,
             ).pa(16),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.green[50],
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                'Pro',
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: Colors.green,
-                ),
-              ),
-            ),
+            // Container(
+            //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            //   decoration: BoxDecoration(
+            //     color: Colors.green[50],
+            //     borderRadius: BorderRadius.circular(20),
+            //   ),
+            //   child: Text(
+            //     'Pro',
+            //     style: context.textTheme.bodySmall?.copyWith(
+            //       color: Colors.green,
+            //     ),
+            //   ),
+            // ),
           ],
         ).pb(16),
         Text(
@@ -106,15 +157,15 @@ class _UserViewState extends State<UserView> {
           ),
         ),
         Text(
-          "Member since May 7, 2025",
+          "Member since ${model.user?.createdAt.toMMMddyyyy()}",
           style: context.textTheme.bodyMedium?.copyWith(
             color: context.colors.onSurface.withOpacity(0.5),
           ),
         ),
         (name == null)
             ? OutlinedButton(
-              onPressed: () {
-                model.googleSignIn();
+              onPressed: () async {
+                await model.googleSignIn();
               },
               style: ButtonStyle(
                 minimumSize: WidgetStatePropertyAll(Size(120, 40)),

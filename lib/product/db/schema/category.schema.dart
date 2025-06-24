@@ -35,15 +35,14 @@ class Category {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'userId': user.value?.id,
-      // Assuming you want to store the user ID, not the entire object
+      'userid': user.value!.id,
       'name': name,
       'icon': icon,
       'color': color,
       'type': type,
-      'isSynced': isSynced,
-      'createdAt': createdAt.toIso8601String(),
-      'updatedAt': updatedAt?.toIso8601String(),
+      'is_synced': isSynced,
+      'created_at': createdAt.millisecondsSinceEpoch,
+      'updated_at': updatedAt?.millisecondsSinceEpoch,
     };
   }
 

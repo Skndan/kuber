@@ -26,4 +26,24 @@ class CategoryBudget {
   bool isSynced = false;
   DateTime createdAt = DateTime.now();
   DateTime? updatedAt;
+
+  
+  // Convert to Map
+    Map<String, dynamic> toMap() {
+      return {
+        'id': id,
+        'userid': user.value!.id,
+        'budgetid': userBudget.value!.id,
+        'categoryid': category.value!.id,
+        'planned': planned,
+        'spent': spent,
+        'created_at': createdAt.millisecondsSinceEpoch,
+        'updated_at': updatedAt?.millisecondsSinceEpoch,
+      };
+    }
+
+  // Convert to JSON (which is basically a Map)
+  Map<String, dynamic> toJson() {
+    return toMap(); // JSON is essentially a Map, so we can use toMap here
+  }
 }

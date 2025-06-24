@@ -29,4 +29,24 @@ class UserBudget {
 
   @Backlink(to: 'userBudget')
   final categoryBudgets = IsarLinks<CategoryBudget>();
+
+  // Convert to Map
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'userid': user.value!.id,
+      'budgetid': budget.value!.id,
+      'planned': planned,
+      'spent': spent,
+      'start_date': startDate.millisecondsSinceEpoch,
+      'end_date': endDate.millisecondsSinceEpoch,
+      'created_at': createdAt.millisecondsSinceEpoch,
+      'updated_at': updatedAt?.millisecondsSinceEpoch,
+    };
+  }
+
+  // Convert to JSON (which is basically a Map)
+  Map<String, dynamic> toJson() {
+    return toMap();
+  }
 }

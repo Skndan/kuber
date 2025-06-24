@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/env/app_env.dart';
 import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/schema/account.schema.dart';
+import 'package:kuber/product/db/schema/user.schema.dart' as userSchema;
 import 'package:kuber/product/db/supabase.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -21,12 +24,30 @@ class ProfileViewModel extends BaseModel with BaseViewModel {
   //region Variable Initialization
   String? profile, displayName;
   int uid = 0;
+  userSchema.User? user;
+
+  bool _isSynced = false;
+
+  bool get isSynced => _isSynced;
+
+  set isSynced(bool value) {
+    _isSynced = value;
+    notifyListeners();
+  }
 
   //endregion
   @override
   void init() {
     uid = localManager.getInt(Pref.uid);
     budgetAlert = localManager.getBool(Pref.budgetAlert);
+  }
+
+  Future getUser() async {
+    user = await db.user
+        .filter()
+        .idEqualTo(uid).findFirst();
+
+    notifyListeners();
   }
 
   AppThemes _appThemes = AppThemes.system;
@@ -144,6 +165,31 @@ class ProfileViewModel extends BaseModel with BaseViewModel {
       accessToken: accessToken,
     );
 
+    // After signed in
+
+    // check the user table with device ID
+
+    // if present
+
+    // Update local
+          // isAnonymous
+          // email
+          // suid
+          // authProvider
+          // avatarUrl
+
+    // else
+
+    // create a record in user table
+        // persona
+        // bottomNavMenus
+        // dashboardWidgets
+        // platform
+        // deviceId
+        // manufacturer
+        // model
+        // osVersion
+        // sdk
 
   }
 }

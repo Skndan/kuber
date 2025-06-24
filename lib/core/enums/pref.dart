@@ -14,7 +14,7 @@ enum Pref {
   reminderEnabled,
   reminderType,
 
-  budgetAlert, securityEnabled,
+  budgetAlert, securityEnabled, sync,
 
   //
 }

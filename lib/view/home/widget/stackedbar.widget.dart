@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kuber/core/extensions/context_extension.dart';
 
 /// Created by Balaji Malathi on 6/1/2025 at 19:12.
 class StackedBar extends StatelessWidget {
@@ -16,7 +17,7 @@ class StackedBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.grey.shade300,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white, width: 4),
+        border: Border.all(color: context.colors.primary, width: 4),
       ),
       clipBehavior: Clip.hardEdge,
       child: ClipRRect(

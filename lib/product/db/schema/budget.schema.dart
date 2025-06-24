@@ -23,16 +23,15 @@ class Budget {
   DateTime? updatedAt;
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'userId': user.value?.id, // Assuming you want the userId to be saved
-      'title': title,
-      'planned': planned,
-      'period': period,
-      'alert': alert,
-      'isSynced': isSynced,
-      'createdAt': createdAt.toIso8601String(),
-      'updatedAt': updatedAt?.toIso8601String(),
-    };
-  }
+     return {
+       'id': id,
+       'userid': user.value!.id,
+       'title': title,
+       'planned': planned,
+       'period': period,
+       'alert': alert,
+       'created_at': createdAt.millisecondsSinceEpoch,
+       'updated_at': updatedAt?.millisecondsSinceEpoch,
+     };
+   }
 }

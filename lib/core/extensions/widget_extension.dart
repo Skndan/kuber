@@ -57,4 +57,9 @@ extension DateTimeExtension on DateTime {
     final DateFormat formatter = DateFormat('EEE, dd MMM yy hh:mm a');
     return formatter.format(this);
   }
+
+  String toMMMddyyyy() {
+    final DateFormat formatter = DateFormat('MMM, dd yyyy');
+    return formatter.format(this);
+  }
 }

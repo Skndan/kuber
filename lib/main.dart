@@ -7,7 +7,7 @@ import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/provider_list.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
-import 'package:kuber/core/responsive/size_config.dart';
+import 'package:kuber/core/responsive/responsive.builder.dart';
 import 'package:kuber/env/app_env.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/supabase.dart';
@@ -48,9 +48,7 @@ Future<void> main({AppEnvironment? appEnv}) async {
     SMSService.instance.startSmsListener(),
 
     SupabaseService.instance.init(appEnv),
-
   ]);
-
 
   // Firebase Crashlytics
   // FlutterError.onError = (errorDetails) {
@@ -97,31 +95,24 @@ class MarkApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [...ApplicationProvider.instance.dependItems],
-      child: LayoutBuilder(
-        builder: (context, constraint) {
-          return OrientationBuilder(
-            builder: (context, orientation) {
-              SizeConfig().init(constraint, orientation);
-              return ToastificationWrapper(
-                config: ToastificationConfig(alignment: Alignment.bottomCenter),
-                child: MaterialApp(
-                  title: "Kuber",
-                  // locale: context.locale,
-                  // localizationsDelegates: context.localizationDelegates,
-                  // supportedLocales: context.supportedLocales,
-                  initialRoute:
-                      LocalManager.instance.getBool(Pref.isLoggedIn)
-                          ? Routes.home
-                          : Routes.root,
-                  onGenerateRoute: RouterGenerator.instance.generateRoute,
-                  theme: Provider.of<ThemeNotifier>(context).currentTheme,
-                  navigatorKey: RouterService.instance.navigatorKey,
-                  debugShowCheckedModeBanner: kDebugMode,
-                ),
-              );
-            },
-          );
-        },
+      child: ResponsiveBuilder(
+        child: ToastificationWrapper(
+          config: ToastificationConfig(alignment: Alignment.bottomCenter),
+          child: MaterialApp(
+            title: "Kuber",
+            // locale: context.locale,
+            // localizationsDelegates: context.localizationDelegates,
+            // supportedLocales: context.supportedLocales,
+            initialRoute:
+                LocalManager.instance.getBool(Pref.isLoggedIn)
+                    ? Routes.home
+                    : Routes.root,
+            onGenerateRoute: RouterGenerator.instance.generateRoute,
+            theme: Provider.of<ThemeNotifier>(context).currentTheme,
+            navigatorKey: RouterService.instance.navigatorKey,
+            debugShowCheckedModeBanner: kDebugMode,
+          ),
+        ),
       ),
     );
   }

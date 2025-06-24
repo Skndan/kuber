@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
+import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
@@ -10,7 +11,7 @@ import '../../product/db/schema/account.schema.dart';
 import 'view/account.form.dart' show AccountForm;
 
 /// Created by Balaji Malathi on 4/24/2025 at 14:39.
-class AccountViewModel extends BaseModel with BaseViewModel {
+class AccountViewModel extends BaseModel with BaseViewModel, SupabaseSync {
   @override
   void setContext(BuildContext context) => this.context = context;
 
@@ -34,7 +35,6 @@ class AccountViewModel extends BaseModel with BaseViewModel {
 
   Future<void> submit(Map? initialValue, Map<String, dynamic> form) async {
     try {
-
       final accountType =
           AccountType()
             ..id = int.tryParse(form["type"].toString()) ?? 0
@@ -61,6 +61,9 @@ class AccountViewModel extends BaseModel with BaseViewModel {
         account.user.value = user;
 
         await db.account.put(account);
+
+        sync("account", account);
+
         await account.user.save(); // Save relationship
       });
 
@@ -119,4 +122,22 @@ class AccountViewModel extends BaseModel with BaseViewModel {
           await getAccountList();
         });
   }
+}
+
+mixin class SupabaseSync {
+
+  bool isSyncEnabled = LocalManager.instance.getBool(Pref.sync);
+
+  sync(String tableName, dynamic table) {
+    if (!isSyncEnabled) {
+      return;
+    }
+
+    switch(tableName) {
+      case "account":
+
+    }
+  }
+
+
 }

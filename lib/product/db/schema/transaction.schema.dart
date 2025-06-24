@@ -36,4 +36,31 @@ class Transaction {
   bool isSynced = false;
   DateTime createdAt = DateTime.now();
   DateTime? updatedAt;
+
+  // Convert to Map
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'userid': user.value!.id,
+      'amount': amount,
+      'bank': bank,
+      'description': description,
+      'is_ai_categorized': isAiCategorized,
+      'location': location,
+      'merchant': merchant,
+      'payment_mode': paymentMode,
+      'source': source,
+      'tag_ids': tagIds.join(','),
+      'categoryid': category.value?.id,
+      'accountid': account.value!.id,
+      'transaction_type': transactionType,
+      'created_at': createdAt.millisecondsSinceEpoch,
+      'updated_at': updatedAt?.millisecondsSinceEpoch,
+    };
+  }
+
+  // Convert to JSON (which is basically a Map)
+  Map<String, dynamic> toJson() {
+    return toMap();
+  }
 }
