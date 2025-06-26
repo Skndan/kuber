@@ -4,6 +4,7 @@ import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:intl/intl.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
@@ -74,18 +75,18 @@ class _TransactionViewState extends State<TransactionView> {
               FieldBuilder(
                 label: "Transaction Type",
                 child: DropdownButtonFormField<String>(
-                  value: model.selectedType,
+                  value: model.selectedType?.toCapitalize(),
                   decoration: const InputDecoration(
                     hintText: 'Transaction Type',
                   ),
                   items:
-                      ['credit', 'debit']
+                      ['Credit', 'Debit']
                           .map(
                             (t) => DropdownMenuItem(value: t, child: Text(t)),
                           )
                           .toList(),
                   onChanged: (value) {
-                    model.selectedType = value;
+                    model.selectedType = value?.toLowerCase();
                   },
                 ),
               ),

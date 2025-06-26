@@ -5,13 +5,11 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/product/components/ui/callout.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/product/components/ui/themed_webview.dart';
-import 'package:kuber/product/service/device.service.dart';
 import 'package:kuber/view/home/home.viewmodel.dart';
 import 'package:kuber/view/home/widget/account.card.dart';
 import 'package:kuber/view/home/widget/budget.card.dart';
 import 'package:kuber/view/home/widget/card.widget.dart';
-import 'package:kuber/view/home/widget/stackedbar.widget.dart';
+import 'package:kuber/view/home/widget/recent.widget.dart';
 
 import '../../product/db/supabase.dart';
 
@@ -39,10 +37,10 @@ class _HomeViewState extends State<HomeView> {
         return Scaffold(
           // floatingActionButton: FloatingActionButton(
           //   onPressed: () async {
-          //     // Navigator.push(context, MaterialPageRoute(builder: (context) => YayView(persona: 'Student',)));
-          //     final deviceInfo =
-          //         await DeviceInfoService.instance.getDeviceInfo();
-          //     print(deviceInfo);
+          //     Navigator.push(context, MaterialPageRoute(builder: (context) => SplashView()));
+          //     // final deviceInfo =
+          //     //     await DeviceInfoService.instance.getDeviceInfo();
+          //     // print(deviceInfo);
           //   },
           // ),
           body: SingleChildScrollView(
@@ -92,7 +90,7 @@ class _HomeViewState extends State<HomeView> {
                           RouterService.instance.pushTo(Routes.budgetForm);
                         },
                       ),
-                    ),
+                    ).pltrb(16, 0, 16, 8),
                     AccountCallout(
                       child: CalloutBox(
                         icon: "🏦",
@@ -104,72 +102,85 @@ class _HomeViewState extends State<HomeView> {
                           RouterService.instance.pushTo(Routes.accountForm);
                         },
                       ),
-                    ),
+                    ).pltrb(16, 0, 16, 0),
                   ],
                 ),
-                CardWidget(funds: 14970, spentToday: 30, dailyLimit: 400),
-                StackedBar(
-                  colors: [
-                    Colors.blue,
-                    Colors.amber,
-                    Colors.deepOrange,
-                    Colors.indigo,
-                    Colors.green.shade900,
-                    Colors.blueGrey,
-                  ],
-                  values: [10, 20, 20, 15, 5, 30],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Today’s Expenses",
-                      style: context.textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: widget.onTap,
-                      style: ButtonStyle(
-                        elevation: WidgetStateProperty.all(0),
-                        minimumSize: WidgetStateProperty.all(Size(64, 40)),
-                      ),
-                      child: Text(
-                        "View All",
-                        style: context.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ).phv(16, 0),
-                // TransactionTile(),
+                CardWidget(),
+                // StackedBar(
+                //   colors: [
+                //     Colors.blue,
+                //     Colors.amber,
+                //     Colors.deepOrange,
+                //     Colors.indigo,
+                //     Colors.green.shade900,
+                //     Colors.blueGrey,
+                //   ],
+                //   values: [10, 20, 20, 15, 5, 30],
+                // ),
                 Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Center(
-                      child: Image.asset('assets/image/empty-document.png'),
+                    Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text(
+                              "Recent Expenses",
+                              style: context.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.5,
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: widget.onTap,
+                              style: ButtonStyle(
+                                elevation: WidgetStateProperty.all(0),
+                                minimumSize: WidgetStateProperty.all(
+                                  Size(64, 40),
+                                ),
+                              ),
+                              child: Text(
+                                "View All",
+                                style: context.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ).phv(16, 0),
+                        RecentTransaction(),
+                      ],
                     ),
-                    Text(
-                      "No transactions so far",
-                      style: context.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                    Center(
+                      child: Image.asset(
+                        context.isDarkMode
+                            ? "assets/image/dark-bar.png"
+                            : "assets/image/light-bar.png",
+                        width: context.width - 32,
+                        fit: BoxFit.cover,
                       ),
                     ),
-                  ],
+                    Center(
+                      child: Image.asset(
+                        context.isDarkMode
+                            ? "assets/image/dark-pie.png"
+                            : "assets/image/light-pie.png",
+                        width: context.width - 32,
+                        fit: BoxFit.contain,
+                      ).pb(16),
+                    ),
+                  ].divide(Spacing.vertical(24)),
                 ),
-                SizedBox(
-                  height: context.height * 0.42,
-                  child: ThemedWebView(url: 'assets/html/bar-multiple.html'),
-                ),
-                SizedBox(
-                  height: context.height * 0.515,
-                  child: ThemedWebView(url: 'assets/html/pie-legend.html'),
-                ),
-              ].divide(Spacing.vertical(16)), //.addToEnd(Spacing.vertical(24)),
+                // SizedBox(
+                //   height: context.height * 0.42,
+                //   child: ThemedWebView(url: 'assets/html/bar-multiple.html'),
+                // ),
+                // SizedBox(
+                //   height: context.height * 0.515,
+                //   child: ThemedWebView(url: 'assets/html/pie-legend.html'),
+                // ),
+              ], //.addToEnd(Spacing.vertical(24)),
             ),
           ),
         );

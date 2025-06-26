@@ -33,7 +33,7 @@ class SplashViewModel extends BaseModel with BaseViewModel {
   }
 
   nav() {
-    routerService.pushAndReplace(Routes.onboarding);
+    routerService.pushAndClear(Routes.onboarding);
   }
 
   void _getLoggedInStatus() {

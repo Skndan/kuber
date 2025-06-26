@@ -37,58 +37,63 @@ const UserSchema = CollectionSchema(
       name: r'createdAt',
       type: IsarType.dateTime,
     ),
-    r'dashboardWidgets': PropertySchema(
+    r'currency': PropertySchema(
       id: 4,
+      name: r'currency',
+      type: IsarType.string,
+    ),
+    r'dashboardWidgets': PropertySchema(
+      id: 5,
       name: r'dashboardWidgets',
       type: IsarType.stringList,
     ),
     r'deviceId': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'deviceId',
       type: IsarType.string,
     ),
     r'email': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'email',
       type: IsarType.string,
     ),
     r'isAnonymous': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'isAnonymous',
       type: IsarType.bool,
     ),
     r'isPaid': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'isPaid',
       type: IsarType.bool,
     ),
     r'isSynced': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'isSynced',
       type: IsarType.bool,
     ),
     r'name': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'name',
       type: IsarType.string,
     ),
     r'overflowMenus': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'overflowMenus',
       type: IsarType.stringList,
     ),
     r'personaType': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'personaType',
       type: IsarType.string,
     ),
     r'suid': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'suid',
       type: IsarType.string,
     ),
     r'updatedAt': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'updatedAt',
       type: IsarType.dateTime,
     )
@@ -200,6 +205,12 @@ int _userEstimateSize(
     }
   }
   {
+    final value = object.currency;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
     final list = object.dashboardWidgets;
     if (list != null) {
       bytesCount += 3 + list.length * 3;
@@ -266,17 +277,18 @@ void _userSerialize(
   writer.writeString(offsets[1], object.avatarUrl);
   writer.writeStringList(offsets[2], object.bottomNavMenus);
   writer.writeDateTime(offsets[3], object.createdAt);
-  writer.writeStringList(offsets[4], object.dashboardWidgets);
-  writer.writeString(offsets[5], object.deviceId);
-  writer.writeString(offsets[6], object.email);
-  writer.writeBool(offsets[7], object.isAnonymous);
-  writer.writeBool(offsets[8], object.isPaid);
-  writer.writeBool(offsets[9], object.isSynced);
-  writer.writeString(offsets[10], object.name);
-  writer.writeStringList(offsets[11], object.overflowMenus);
-  writer.writeString(offsets[12], object.personaType);
-  writer.writeString(offsets[13], object.suid);
-  writer.writeDateTime(offsets[14], object.updatedAt);
+  writer.writeString(offsets[4], object.currency);
+  writer.writeStringList(offsets[5], object.dashboardWidgets);
+  writer.writeString(offsets[6], object.deviceId);
+  writer.writeString(offsets[7], object.email);
+  writer.writeBool(offsets[8], object.isAnonymous);
+  writer.writeBool(offsets[9], object.isPaid);
+  writer.writeBool(offsets[10], object.isSynced);
+  writer.writeString(offsets[11], object.name);
+  writer.writeStringList(offsets[12], object.overflowMenus);
+  writer.writeString(offsets[13], object.personaType);
+  writer.writeString(offsets[14], object.suid);
+  writer.writeDateTime(offsets[15], object.updatedAt);
 }
 
 User _userDeserialize(
@@ -290,18 +302,19 @@ User _userDeserialize(
   object.avatarUrl = reader.readStringOrNull(offsets[1]);
   object.bottomNavMenus = reader.readStringList(offsets[2]);
   object.createdAt = reader.readDateTime(offsets[3]);
-  object.dashboardWidgets = reader.readStringList(offsets[4]);
-  object.deviceId = reader.readStringOrNull(offsets[5]);
-  object.email = reader.readStringOrNull(offsets[6]);
+  object.currency = reader.readStringOrNull(offsets[4]);
+  object.dashboardWidgets = reader.readStringList(offsets[5]);
+  object.deviceId = reader.readStringOrNull(offsets[6]);
+  object.email = reader.readStringOrNull(offsets[7]);
   object.id = id;
-  object.isAnonymous = reader.readBool(offsets[7]);
-  object.isPaid = reader.readBool(offsets[8]);
-  object.isSynced = reader.readBool(offsets[9]);
-  object.name = reader.readStringOrNull(offsets[10]);
-  object.overflowMenus = reader.readStringList(offsets[11]);
-  object.personaType = reader.readStringOrNull(offsets[12]);
-  object.suid = reader.readStringOrNull(offsets[13]);
-  object.updatedAt = reader.readDateTimeOrNull(offsets[14]);
+  object.isAnonymous = reader.readBool(offsets[8]);
+  object.isPaid = reader.readBool(offsets[9]);
+  object.isSynced = reader.readBool(offsets[10]);
+  object.name = reader.readStringOrNull(offsets[11]);
+  object.overflowMenus = reader.readStringList(offsets[12]);
+  object.personaType = reader.readStringOrNull(offsets[13]);
+  object.suid = reader.readStringOrNull(offsets[14]);
+  object.updatedAt = reader.readDateTimeOrNull(offsets[15]);
   return object;
 }
 
@@ -321,26 +334,28 @@ P _userDeserializeProp<P>(
     case 3:
       return (reader.readDateTime(offset)) as P;
     case 4:
-      return (reader.readStringList(offset)) as P;
-    case 5:
       return (reader.readStringOrNull(offset)) as P;
+    case 5:
+      return (reader.readStringList(offset)) as P;
     case 6:
       return (reader.readStringOrNull(offset)) as P;
     case 7:
-      return (reader.readBool(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 8:
       return (reader.readBool(offset)) as P;
     case 9:
       return (reader.readBool(offset)) as P;
     case 10:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 11:
-      return (reader.readStringList(offset)) as P;
-    case 12:
       return (reader.readStringOrNull(offset)) as P;
+    case 12:
+      return (reader.readStringList(offset)) as P;
     case 13:
       return (reader.readStringOrNull(offset)) as P;
     case 14:
+      return (reader.readStringOrNull(offset)) as P;
+    case 15:
       return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1249,6 +1264,151 @@ extension UserQueryFilter on QueryBuilder<User, User, QFilterCondition> {
         includeLower: includeLower,
         upper: upper,
         includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'currency',
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'currency',
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'currency',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'currency',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'currency',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'currency',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'currency',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'currency',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyContains(String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'currency',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'currency',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'currency',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<User, User, QAfterFilterCondition> currencyIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'currency',
+        value: '',
       ));
     });
   }
@@ -2810,6 +2970,18 @@ extension UserQuerySortBy on QueryBuilder<User, User, QSortBy> {
     });
   }
 
+  QueryBuilder<User, User, QAfterSortBy> sortByCurrency() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'currency', Sort.asc);
+    });
+  }
+
+  QueryBuilder<User, User, QAfterSortBy> sortByCurrencyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'currency', Sort.desc);
+    });
+  }
+
   QueryBuilder<User, User, QAfterSortBy> sortByDeviceId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'deviceId', Sort.asc);
@@ -2953,6 +3125,18 @@ extension UserQuerySortThenBy on QueryBuilder<User, User, QSortThenBy> {
   QueryBuilder<User, User, QAfterSortBy> thenByCreatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<User, User, QAfterSortBy> thenByCurrency() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'currency', Sort.asc);
+    });
+  }
+
+  QueryBuilder<User, User, QAfterSortBy> thenByCurrencyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'currency', Sort.desc);
     });
   }
 
@@ -3104,6 +3288,13 @@ extension UserQueryWhereDistinct on QueryBuilder<User, User, QDistinct> {
     });
   }
 
+  QueryBuilder<User, User, QDistinct> distinctByCurrency(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'currency', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<User, User, QDistinct> distinctByDashboardWidgets() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'dashboardWidgets');
@@ -3204,6 +3395,12 @@ extension UserQueryProperty on QueryBuilder<User, User, QQueryProperty> {
   QueryBuilder<User, DateTime, QQueryOperations> createdAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'createdAt');
+    });
+  }
+
+  QueryBuilder<User, String?, QQueryOperations> currencyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'currency');
     });
   }
 

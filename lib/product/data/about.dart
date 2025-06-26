@@ -28,7 +28,7 @@ class SocialLink {
 }
 
 final appInfo = AppInfo(
-  version: '1.0.3',
+  version: '1.0.0',
   releaseDate: 'May 1, 2025',
   developer: 'Kuber Labs',
   website: 'https://kuber.money',
@@ -38,11 +38,11 @@ final socialLinks = [
   SocialLink(
     name: 'Twitter',
     url: 'https://twitter.com/kuberfinance',
-    icon: Icons.alternate_email,
+    icon: Icons.message,
   ),
-  SocialLink(
-    name: 'LinkedIn',
-    url: 'https://linkedin.com/company/kuberfinance',
-    icon: Icons.business,
-  ),
+  // SocialLink(
+  //   name: 'LinkedIn',
+  //   url: 'https://linkedin.com/company/kuberfinance',
+  //   icon: Icons.business,
+  // ),
 ];

@@ -5,18 +5,15 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:kuber/core/base/base_view.dart';
-import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/service/currency.service.dart';
 import 'package:kuber/view/account/view/account.form.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
-import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../product/components/ui/callout.dart';
@@ -33,8 +30,8 @@ class TransactionForm extends StatefulWidget {
 }
 
 class _TransactionFormState extends State<TransactionForm> {
-  Color dynamicColor(Color color, AppThemes theme, [double amount = 0.2]) {
-    if (theme == AppThemes.dark) {
+  Color dynamicColor(Color color, bool isDarkMode, [double amount = 0.2]) {
+    if (isDarkMode) {
       return Color.lerp(color, Colors.black, amount)!;
     }
 
@@ -43,8 +40,6 @@ class _TransactionFormState extends State<TransactionForm> {
 
   @override
   Widget build(BuildContext context) {
-    var theme = context.watch<ThemeNotifier>().currentThemeEnum;
-
     return BaseView<TransactionViewModel>(
       onModelReady: (TransactionViewModel model) {
         model.setContext(context);
@@ -58,7 +53,7 @@ class _TransactionFormState extends State<TransactionForm> {
                     ? null
                     : dynamicColor(
                       Color(model.selectedCategories[model.currentStep].color),
-                      theme,
+                      context.isDarkMode,
                       0.4,
                     ),
             appBar: AppBar(
@@ -95,7 +90,7 @@ class _TransactionFormState extends State<TransactionForm> {
             ),
             body:
                 model.step == 0
-                    ? _buildCategorySelection(model, theme)
+                    ? _buildCategorySelection(model, context.isDarkMode)
                     : _buildTransactionForm(model),
           ),
     );
@@ -354,7 +349,8 @@ class _TransactionFormState extends State<TransactionForm> {
                     ),
 
                     ExpansionTile(
-                      collapsedBackgroundColor: context.colors.secondaryContainer,
+                      collapsedBackgroundColor:
+                          context.colors.secondaryContainer,
                       backgroundColor: context.colors.secondaryContainer,
                       controller: model.controller,
                       initiallyExpanded:
@@ -557,7 +553,7 @@ class _TransactionFormState extends State<TransactionForm> {
     );
   }
 
-  Widget _buildCategorySelection(TransactionViewModel model, AppThemes theme) {
+  Widget _buildCategorySelection(TransactionViewModel model, bool isDarkMode) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -602,7 +598,7 @@ class _TransactionFormState extends State<TransactionForm> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(c.icon, style: context.textTheme.titleLarge),
-                          inOut(c, theme),
+                          inOut(c, context.isDarkMode),
                         ],
                       ),
                       Text(
@@ -635,7 +631,7 @@ class _TransactionFormState extends State<TransactionForm> {
     );
   }
 
-  Widget inOut(Category c, AppThemes theme) {
+  Widget inOut(Category c, bool isDarkMode) {
     Color color = Colors.blueGrey;
     String content = "IN";
     var icons = SolarIconsBold.roundDoubleAltArrowDown;
@@ -644,18 +640,18 @@ class _TransactionFormState extends State<TransactionForm> {
       case CategoryType.credit:
       case CategoryType.savings:
       case CategoryType.investment:
-        color = dynamicColor(Colors.green, theme);
+        color = dynamicColor(Colors.green, isDarkMode);
         content = "IN";
         icons = SolarIconsBold.roundDoubleAltArrowUp;
         break;
       case CategoryType.debit:
       case CategoryType.debt:
-        color = dynamicColor(Colors.red, theme);
+        color = dynamicColor(Colors.red, isDarkMode);
         content = "OUT";
         icons = SolarIconsBold.roundDoubleAltArrowDown;
         break;
       default:
-        color = dynamicColor(Colors.blue, theme);
+        color = dynamicColor(Colors.blue, isDarkMode);
         content = "TRANSFER";
         icons = SolarIconsBold.doubleAltArrowDown;
         break;

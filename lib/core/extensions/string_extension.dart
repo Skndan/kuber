@@ -136,6 +136,10 @@ extension StringExtension on String {
       return 'XX'; // Handle cases with no name or invalid input
     }
   }
+
+  String toCapitalize() {
+    return this[0].toUpperCase() + this.substring(1);
+  }
 }
 
 extension ColourExtension on String {

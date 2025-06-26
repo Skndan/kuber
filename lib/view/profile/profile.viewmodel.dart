@@ -6,10 +6,11 @@ import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/env/app_env.dart';
+import 'package:kuber/product/data/about.dart';
 import 'package:kuber/product/db/db.dart';
-import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/user.schema.dart' as userSchema;
 import 'package:kuber/product/db/supabase.dart';
+import 'package:kuber/product/service/device.service.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -35,17 +36,18 @@ class ProfileViewModel extends BaseModel with BaseViewModel {
     notifyListeners();
   }
 
+  late DeviceInfo deviceInfo;
+
   //endregion
   @override
   void init() {
     uid = localManager.getInt(Pref.uid);
     budgetAlert = localManager.getBool(Pref.budgetAlert);
+    getDeviceId();
   }
 
   Future getUser() async {
-    user = await db.user
-        .filter()
-        .idEqualTo(uid).findFirst();
+    user = await db.user.filter().idEqualTo(uid).findFirst();
 
     notifyListeners();
   }
@@ -133,13 +135,11 @@ class ProfileViewModel extends BaseModel with BaseViewModel {
 
       if (event == AuthChangeEvent.signedOut) {
         // TODO Update local database
-
       }
     });
   }
 
   Future googleSignIn() async {
-
     var webClientId = AppEnvironment().supaWebClientId;
 
     final GoogleSignIn googleSignIn = GoogleSignIn(
@@ -165,31 +165,117 @@ class ProfileViewModel extends BaseModel with BaseViewModel {
       accessToken: accessToken,
     );
 
+    return response;
+  }
+
+  Future<Map<String, dynamic>?> getUserByDeviceId() async {
+    final response =
+        await supabase
+            .from('user')
+            .select()
+            .eq('deviceid', deviceInfo.deviceId)
+            .maybeSingle(); // returns null if not found
+
+    if (response == null) {
+      print('User not found');
+      return null;
+    }
+
+    return response;
+  }
+
+  Future<void> insertUser({
+    required String deviceId,
+    String? suid,
+    String? platform,
+    String? manufacturer,
+    String? model,
+    String? osVersion,
+    String? sdk,
+    String? appVersion,
+    String? persona,
+    String? bottomNavMenus,
+    String? dashboardWidgets,
+    bool syncEnabled = false,
+    bool budgetAlert = false,
+    bool? dailyAlert,
+    String? dailyAlertTime,
+    String currency = 'INR',
+  }) async {
+    final data = {
+      'suid': suid,
+      'platform': platform,
+      'deviceid': deviceId,
+      'manufacturer': manufacturer,
+      'model': model,
+      'osversion': osVersion,
+      'sdk': sdk,
+      'appversion': appVersion,
+      'persona': persona,
+      'bottomnavmenus': bottomNavMenus,
+      'dashboardwidgets': dashboardWidgets,
+      'syncenabled': syncEnabled,
+      'budgetalert': budgetAlert,
+      'dailyalert': dailyAlert,
+      'dailyalerttime': dailyAlertTime,
+      'currency': currency,
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    };
+
+    // await supabase.from('user').insert(data).select().single();
+    final response =
+        await supabase
+            .from('user')
+            .upsert(data, onConflict: 'suid')
+            .select()
+            .single();
+  }
+
+  Future getDeviceId() async {
+    deviceInfo = await DeviceInfoService.instance.getDeviceInfo();
+  }
+
+  Future sync(AuthResponse response) async {
     // After signed in
 
     // check the user table with device ID
+    final user = await getUserByDeviceId();
 
     // if present
 
-    // Update local
-          // isAnonymous
-          // email
-          // suid
-          // authProvider
-          // avatarUrl
-
+    if (user != null) {
+      // Update local
+      // suid
+      localManager.setString(Pref.suid, response.user?.id ?? '');
+    }
     // else
+    else {
+      final user = await db.user.get(uid);
 
-    // create a record in user table
-        // persona
-        // bottomNavMenus
-        // dashboardWidgets
-        // platform
-        // deviceId
-        // manufacturer
-        // model
-        // osVersion
-        // sdk
+      final reminderTime = localManager.getString(Pref.reminderTime);
+      final reminderEnabled = localManager.getBool(Pref.reminderEnabled);
+      final budgetAlert = localManager.getBool(Pref.budgetAlert);
+      final securityEnabled = localManager.getBool(Pref.securityEnabled);
+      final sync = localManager.getBool(Pref.sync);
 
+      // create a record in user table
+      insertUser(
+        suid: response.user?.id,
+        deviceId: deviceInfo.deviceId,
+        platform: deviceInfo.platform,
+        manufacturer: deviceInfo.manufacturer,
+        model: deviceInfo.model,
+        osVersion: deviceInfo.osVersion,
+        sdk: deviceInfo.sdk,
+        appVersion: appInfo.version,
+        persona: user?.personaType,
+        bottomNavMenus: user?.bottomNavMenus?.join(','),
+        dashboardWidgets: user?.dashboardWidgets?.join(','),
+        budgetAlert: budgetAlert,
+        dailyAlertTime: reminderTime,
+        dailyAlert: reminderEnabled,
+      );
+    }
   }
 }

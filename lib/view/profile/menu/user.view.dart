@@ -10,6 +10,8 @@ import 'package:kuber/view/profile/menu/logout.view.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:solar_icons/solar_icons.dart';
 
+import '../profile.view.dart';
+
 /// Created by Balaji Malathi on 5/7/2025 at 22:02.
 class UserView extends StatefulWidget {
   const UserView({super.key});
@@ -98,8 +100,24 @@ class _UserViewState extends State<UserView> {
                     ),
                     onTap: () {
                       model.isSynced = !model.isSynced;
-
                     },
+                  ),
+                  ListTile(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Text(
+                      '🪙',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    title: Text(
+                      'Currency',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    trailing: Pill(status: PillStatus.baking),
+                    onTap: null,
                   ),
                 ],
               ),
@@ -163,9 +181,11 @@ class _UserViewState extends State<UserView> {
           ),
         ),
         (name == null)
-            ? OutlinedButton(
+            ? ElevatedButton(
               onPressed: () async {
-                await model.googleSignIn();
+               var response =  await model.googleSignIn();
+
+               await model.sync(response);
               },
               style: ButtonStyle(
                 minimumSize: WidgetStatePropertyAll(Size(120, 40)),
@@ -178,7 +198,12 @@ class _UserViewState extends State<UserView> {
                 ],
               ),
             ).pt(16)
-            : const SizedBox.shrink(),
+            : TextButton(
+              onPressed: () async {
+                await supabase.auth.signOut();
+              },
+              child: Text("Logout"),
+            ),
       ],
     );
   }

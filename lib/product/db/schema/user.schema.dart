@@ -21,6 +21,8 @@ class User {
 
   String? avatarUrl;
 
+  String? currency;
+
   @Index()
   String? deviceId;
 

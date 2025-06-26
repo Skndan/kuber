@@ -71,7 +71,7 @@ class _CategoryCollectionViewState extends State<CategoryCollectionView> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text("We have curated the categories for you", style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),),
+            Text("We have curated the categories for you!", style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant),),
             ElevatedButton(
               onPressed:
                   selectedCategories.length < 6
@@ -86,6 +86,11 @@ class _CategoryCollectionViewState extends State<CategoryCollectionView> {
       ),
       body: Column(
         children: [
+          LinearProgressIndicator(
+            value: 1.0,
+            backgroundColor: Colors.grey.shade300,
+            color: Theme.of(context).colorScheme.primaryContainer,
+          ).pb(16),
           Expanded(
             child: GridView.builder(
               itemCount: widget.categories.length,

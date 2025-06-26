@@ -30,7 +30,6 @@ class ProfileView extends StatefulWidget {
 class _ProfileViewState extends State<ProfileView> {
   @override
   Widget build(BuildContext context) {
-    var theme = context.watch<ThemeNotifier>().currentThemeEnum;
     return BaseView<ProfileViewModel>(
       onModelReady: (ProfileViewModel model) {
         model.setContext(context);
@@ -122,17 +121,17 @@ class _ProfileViewState extends State<ProfileView> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     leading: Text(
-                      theme == AppThemes.dark ? '🌙' : '🔆',
+                      !context.isDarkMode ? '🌙' : '🔆',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     title: Text(
-                      theme == AppThemes.dark ? 'Dark Mode' : 'Light Mode',
+                      !context.isDarkMode ? 'Dark Mode' : 'Light Mode',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                     trailing: Switch(
-                      value: theme == AppThemes.dark,
+                      value: context.isDarkMode,
                       onChanged: (bool value) {
                         model.changeTheme();
                       },
@@ -155,7 +154,7 @@ class _ProfileViewState extends State<ProfileView> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    trailing: Pill(status: PillStatus.inprogress),
+                    trailing: Pill(status: PillStatus.baking),
                     onTap: null,
                   ),
 
@@ -196,7 +195,7 @@ class _ProfileViewState extends State<ProfileView> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    trailing: Pill(status: PillStatus.inprogress),
+                    trailing: Pill(status: PillStatus.baking),
                     onTap: () {
                       // RouterService.instance.pushTo(Routes.budget);
                     },
@@ -215,7 +214,7 @@ class _ProfileViewState extends State<ProfileView> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    trailing: Pill(status: PillStatus.inprogress),
+                    trailing: Pill(status: PillStatus.baking),
                     onTap: null,
                   ),
 
@@ -445,7 +444,7 @@ class _ProfileViewState extends State<ProfileView> {
   }
 }
 
-enum PillStatus { inprogress, completed, failed, free, pro }
+enum PillStatus { inprogress, completed, failed, free, pro, baking }
 
 class Pill extends StatelessWidget {
   final PillStatus status;
@@ -460,6 +459,10 @@ class Pill extends StatelessWidget {
     switch (status) {
       case PillStatus.inprogress:
         label = "In Progress";
+        color = Colors.orange;
+        break;
+      case PillStatus.baking:
+        label = "Baking";
         color = Colors.orange;
         break;
       case PillStatus.completed:

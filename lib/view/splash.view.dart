@@ -2,12 +2,10 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:kuber/core/base/base_view.dart';
-import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/view/splash.viewmodel.dart';
-import 'package:provider/provider.dart';
+import 'package:lottie/lottie.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 20:58.
@@ -23,7 +21,6 @@ class _SplashViewState extends State<SplashView> {
 
   @override
   Widget build(BuildContext context) {
-    var theme = context.watch<ThemeNotifier>().currentThemeEnum;
     return BaseView<SplashViewModel>(
       onModelReady: (SplashViewModel model) {
         model.setContext(context);
@@ -36,9 +33,9 @@ class _SplashViewState extends State<SplashView> {
                 Positioned(
                   top: -120,
                   child: Image.asset(
-                    theme == AppThemes.light
-                        ? "assets/image/light.png"
-                        : "assets/image/dark.png",
+                    context.isDarkMode
+                        ? "assets/image/dark.png"
+                        : "assets/image/light.png",
                     height: context.height * 0.5,
                     width: context.width,
                   ),
@@ -52,15 +49,24 @@ class _SplashViewState extends State<SplashView> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         SvgPicture.asset(
-                          theme == AppThemes.light
-                              ? "assets/svg/kuber_light.svg"
-                              : "assets/svg/kuber_dark.svg",
+                          context.isDarkMode
+                              ? "assets/svg/kuber_dark.svg"
+                              : "assets/svg/kuber_light.svg",
                           height: 160,
                         ).pt(200),
                         Expanded(
-                          child: SvgPicture.asset(
-                            "assets/svg/union.svg",
-                            height: 200,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              // SvgPicture.asset(
+                              //   "assets/svg/union.svg",
+                              //   height: 200,
+                              // ),
+                              Lottie.network(
+                                'https://fonts.gstatic.com/s/e/notoemoji/latest/2728/lottie.json',
+                                height: 200,
+                              ).pr(8),
+                            ],
                           ),
                         ),
                         ElevatedButton(

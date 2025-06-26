@@ -98,19 +98,23 @@ class MarkApp extends StatelessWidget {
       child: ResponsiveBuilder(
         child: ToastificationWrapper(
           config: ToastificationConfig(alignment: Alignment.bottomCenter),
-          child: MaterialApp(
-            title: "Kuber",
-            // locale: context.locale,
-            // localizationsDelegates: context.localizationDelegates,
-            // supportedLocales: context.supportedLocales,
-            initialRoute:
-                LocalManager.instance.getBool(Pref.isLoggedIn)
-                    ? Routes.home
-                    : Routes.root,
-            onGenerateRoute: RouterGenerator.instance.generateRoute,
-            theme: Provider.of<ThemeNotifier>(context).currentTheme,
-            navigatorKey: RouterService.instance.navigatorKey,
-            debugShowCheckedModeBanner: kDebugMode,
+          child: Consumer<ThemeNotifier>(
+            builder: (context, themeNotifier, _) {
+              return MaterialApp(
+                title: "Kuber",
+                // locale: context.locale,
+                // localizationsDelegates: context.localizationDelegates,
+                // supportedLocales: context.supportedLocales,
+                initialRoute:
+                    LocalManager.instance.getBool(Pref.isLoggedIn)
+                        ? Routes.home
+                        : Routes.root,
+                onGenerateRoute: RouterGenerator.instance.generateRoute,
+                theme: themeNotifier.currentTheme,
+                navigatorKey: RouterService.instance.navigatorKey,
+                debugShowCheckedModeBanner: false,
+              );
+            },
           ),
         ),
       ),

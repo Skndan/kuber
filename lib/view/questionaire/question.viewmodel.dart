@@ -7,7 +7,7 @@ import 'package:kuber/view/questionaire/yay.view.dart';
 import 'package:toastification/toastification.dart';
 
 import '../../product/db/schema/category.schema.dart';
-import 'caegory.collection.view.dart';
+import 'category.collection.view.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 18:21.
 class QuestionViewModel extends BaseModel with BaseViewModel {

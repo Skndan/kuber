@@ -37,7 +37,6 @@ class BudgetCard extends StatelessWidget {
 
     var cb = budget.categoryBudget ?? [];
 
-    var theme = context.watch<ThemeNotifier>().currentThemeEnum;
 
     var percent = ((ub.spent / ub.planned) * 100).ceil();
     return GestureDetector(
@@ -156,7 +155,7 @@ class BudgetCard extends StatelessWidget {
                             height: 36,
                             decoration: BoxDecoration(
                               color:
-                                  theme == AppThemes.dark
+                                  context.isDarkMode
                                       ? context.colors.secondaryContainer
                                       : Colors.white,
                               shape: BoxShape.circle,

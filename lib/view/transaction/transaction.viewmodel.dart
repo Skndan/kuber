@@ -202,7 +202,6 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
     setState(ViewState.idle);
 
     if (transaction != null) {
-
       formKey.currentState?.patchValue({
         "amount": transaction.amount.toString().toAmount,
         "createdAt": transaction.createdAt,
@@ -245,21 +244,20 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
 
       debugPrint(item.toString());
 
-      await db.isar.writeTxn(() async {
-        final txn =
-            Transaction()
-              ..id = transaction.id
-              ..amount = double.parse(cleaned)
-              ..description = item["description"] as String?
-              ..paymentMode = item["paymentMode"] as String?
-              ..merchant = item["merchant"] as String?
-              ..createdAt = _parseDateTime(item["createdAt"])
-              ..tagIds = ["daily"]
-              ..account.value = accounts.firstWhere(
-                (a) => a?.id == item["account"],
-                orElse: () => null,
-              );
+      final txn =
+          Transaction()
+            ..id = transaction.id
+            ..amount = double.parse(cleaned)
+            ..description = item["description"] as String?
+            ..paymentMode = item["paymentMode"] as String?
+            ..merchant = item["merchant"] as String?
+            ..createdAt = _parseDateTime(item["createdAt"])
+            ..account.value = accounts.firstWhere(
+              (a) => a?.id == item["account"],
+              orElse: () => null,
+            );
 
+      await db.isar.writeTxn(() async {
         transactionId = await db.transaction.put(txn);
         await txn.user.save();
         await txn.account.save();
@@ -303,7 +301,6 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
               ..paymentMode = item["paymentMode"] as String?
               ..merchant = item["merchant"] as String?
               ..createdAt = _parseDateTime(item["createdAt"])
-              ..tagIds = ["daily"]
               ..user.value = user
               ..account.value = accounts.firstWhere(
                 (a) => a?.id == item["account"],
@@ -315,9 +312,68 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
               );
 
         transactionId = await db.transaction.put(txn);
+
         await txn.user.save();
         await txn.account.save();
         await txn.category.save();
+      }
+    });
+
+    await db.isar.writeTxn(() async {
+      for (final item in transactions) {
+        final account = accounts.firstWhere(
+          (a) => a?.id == item["account"],
+          orElse: () => null,
+        );
+
+        final category = categories.firstWhere(
+          (a) => a?.id == item["category"],
+          orElse: () => null,
+        );
+
+        String cleaned = item["amount"].toString().replaceAll(
+          RegExp(r'[^0-9.]'),
+          '',
+        );
+
+        if (account == null) continue;
+
+        final amount = double.parse(cleaned);
+        final type = category?.type; // item["transactionType"];
+
+        switch (type) {
+          case CategoryType.credit:
+            account.balance = (account.balance ?? 0.0) + amount;
+            break;
+          case CategoryType.debit:
+            account.balance = (account.balance ?? 0.0) - amount;
+            break;
+          case CategoryType.savings:
+            account.balance = (account.balance ?? 0.0) - amount;
+            break;
+          case CategoryType.investment:
+            account.balance = (account.balance ?? 0.0) - amount;
+            break;
+          case CategoryType.debt:
+            account.balance = (account.balance ?? 0.0) - amount;
+            break;
+          case null:
+            break;
+        }
+
+        await db.isar.accounts.put(account); // Save updated account
+
+        // If you are also inserting transaction:
+        final tx =
+            Transaction()
+              ..amount = amount
+              ..account.value = account
+              ..category.value = categories.firstWhere(
+                (c) => c?.id == item["category"],
+                orElse: () => null,
+              );
+
+        await db.isar.transactions.put(tx);
       }
     });
 

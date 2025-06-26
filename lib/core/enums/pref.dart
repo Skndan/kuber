@@ -8,13 +8,16 @@ enum Pref {
   isLoggedIn,
   retryCount,
   switcher,
+  currency,
 
   // Reminder
   reminderTime,
   reminderEnabled,
   reminderType,
 
-  budgetAlert, securityEnabled, sync,
+  budgetAlert,
+  securityEnabled,
+  sync,
 
   //
 }

@@ -53,7 +53,7 @@ class CalloutBox extends StatelessWidget {
           border: Border.all(color: Colors.grey.shade50.withOpacity(0.1))
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
               padding: EdgeInsets.all(12),
@@ -80,10 +80,7 @@ class CalloutBox extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
-              onPressed: onTap,
-              icon: Icon(Icons.chevron_right_rounded),
-            ),
+            Icon(Icons.chevron_right_rounded),
           ],
         ),
       ),
