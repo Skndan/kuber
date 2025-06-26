@@ -1,5 +1,30 @@
 # Changelog
 
+### Version 1.3.6
+**GitHub Username:** balajimalathi  
+**Date:** Thu Jun 26, 2025
+
+#### Added
+- Integrated `freerasp` package (version 7.1.0) to enhance security and app resilience.
+- Added Talsec security initialization in `main.dart` to configure anti-tampering measures and malware detection.
+
+#### Changed
+- Updated `.gitignore` to exclude Java KeyStore files (`*.jks`) for better security practices.
+- Modified the `android/app/build.gradle.kts` to include a release signing configuration using environment variables for keystore details.
+- Upgraded Kotlin plugin version in `android/settings.gradle.kts` from 1.8.22 to 2.2.0, ensuring compatibility with the latest features and improvements.
+- Updated `supabaseUrl` and `supabaseAnonKey` in `lib/env/prod_env.dart` for enhanced backend integration.
+- Adjusted `main.dart` to restore Firebase Crashlytics error handling for capturing both Flutter and asynchronous errors.
+- Altered `MarkApp` debug mode banner setting to be conditional on the `kDebugMode` flag for better development environment management.
+
+#### Removed
+- Comments related to Firebase Crashlytics setup in `main.dart`, which were previously commented out, are now activated for error tracking.
+
+#### Security
+- Introduced measures against app tampering and unauthorized modifications using Talsec configurations.
+- Utilized `freerasp` package to incorporate runtime application self-protection (RASP) capabilities.
+
+**Note:** This release focuses on enhancing application security and maintaining up-to-date dependencies for improved app stability and performance.
+
 ### Version 1.3.5
 **GitHub Username:** balajimalathi  
 **Date:** Thu Jun 26, 2025
