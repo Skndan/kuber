@@ -67,6 +67,7 @@ dependencies:
   local_auth: ^2.3.0
   blur: ^4.0.0
   shimmer: ^3.0.0
+  freerasp: ^7.1.0
 
 dev_dependencies:
   flutter_test:

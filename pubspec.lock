@@ -557,6 +557,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "11.1.2"
+  freerasp:
+    dependency: "direct main"
+    description:
+      name: freerasp
+      sha256: ceff6faeab2b18a5c7af6a43d45487dffd9826b0aa61f073212d8b3bbbc666c1
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.1.0"
   frontend_server_client:
     dependency: transitive
     description:

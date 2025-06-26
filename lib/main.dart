@@ -1,8 +1,8 @@
 import 'dart:async';
-
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:freerasp/freerasp.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/provider_list.dart';
@@ -50,15 +50,17 @@ Future<void> main({AppEnvironment? appEnv}) async {
     SupabaseService.instance.init(appEnv),
   ]);
 
+  // await _initializeTalsec();
+
   // Firebase Crashlytics
-  // FlutterError.onError = (errorDetails) {
-  //   FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-  // };
-  // // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
-  // PlatformDispatcher.instance.onError = (error, stack) {
-  //   FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-  //   return true;
-  // };
+  FlutterError.onError = (errorDetails) {
+    FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+  };
+  // Pass all uncaught asynchronous errors that aren't handled by the Flutter framework to Crashlytics
+  PlatformDispatcher.instance.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
 
   ///runZonedGuarded used to captures errors and handle them gracefully and prevents the app from crashing
   runApp(const MarkApp());
@@ -68,6 +70,28 @@ Future<void> main({AppEnvironment? appEnv}) async {
   //     catchUnhandledExceptions(details.exception, details.stack);
   //   };
   // }, catchUnhandledExceptions);
+}
+
+/// Initialize Talsec configuration for Android and iOS
+Future<void> _initializeTalsec() async {
+  final config = TalsecConfig(
+    androidConfig: AndroidConfig(
+      packageName: 'com.skndan.kuber',
+      signingCertHashes: ['DA/8yl2qKWGOPIjTpPQyS+EDj6gpbZ0B1cPLU1BIe8Q='],
+      supportedStores: ['com.sec.android.app.samsungapps'],
+      malwareConfig: MalwareConfig(
+        blacklistedPackageNames: [],
+        suspiciousPermissions: [
+          ['android.permission.CAMERA'],
+          ['android.permission.READ_SMS', 'android.permission.READ_CONTACTS'],
+        ],
+      ),
+    ),
+    watcherMail: 'balaji.m@skndan.com',
+    isProd: kReleaseMode,
+  );
+
+  await Talsec.instance.start(config);
 }
 
 void catchUnhandledExceptions(Object error, StackTrace? stack) {
@@ -112,7 +136,7 @@ class MarkApp extends StatelessWidget {
                 onGenerateRoute: RouterGenerator.instance.generateRoute,
                 theme: themeNotifier.currentTheme,
                 navigatorKey: RouterService.instance.navigatorKey,
-                debugShowCheckedModeBanner: false,
+                debugShowCheckedModeBanner: kDebugMode,
               );
             },
           ),
