@@ -2,6 +2,40 @@
 
 ### Version 1.3.4
 **GitHub Username:** balajimalathi  
+**Date:** Thu Jun 26, 2025
+
+#### Added
+- Added `AccountCallout`, `BudgetCallout`, and `RecentTransaction` widgets to improve home page functionality.
+- Introduced `ResponsiveBuilder` for better layout management across different devices.
+- Added `mockito` as a new development dependency for testing purposes.
+- Created new assets for light and dark theme charts (`dark-bar.png`, `dark-pie.png`, `light-bar.png`, `light-pie.png`).
+- Added `DeviceInfo` class for structured device information handling.
+- New extensions added for string manipulation including `toCapitalize`.
+
+#### Changed
+- Refactored home page layout to integrate new widgets and improve user experience.
+- Updated various UI elements for consistency and improved user interaction, such as `CalloutBox` alignment and `CardWidget` design.
+- Modified `toMap` and `toJson` methods across various schema classes for better data management.
+- Replaced `LayoutBuilder` with `ResponsiveBuilder` in the main app structure for responsive design.
+- Updated the theme indication from dark/light mode to use context-based checks.
+
+#### Fixed
+- Corrected `CategoryCollectionView` to display a progress indicator and update text for clarity.
+- Fixed string capitalization in transaction forms for improved readability.
+- Addressed layout inconsistencies in `UserView` and `ProfileView` with better alignment and spacing.
+
+#### Removed
+- Removed SMS permissions and related receiver components from the Android manifest for privacy enhancement.
+- Deprecated unused UAT environment file in favor of the production environment setup.
+
+#### Security
+- Removed sensitive SMS permissions from Android manifest to enhance user privacy.
+- Updated Supabase credentials and environment configurations for secure backend operations.
+
+**Note:** This release focuses on enhancing the user interface, improving the app's responsiveness, and ensuring secure and efficient data handling.
+
+### Version 1.3.4
+**GitHub Username:** balajimalathi  
 **Date:** Mon Jun 16, 2025  
 
 #### Changed
