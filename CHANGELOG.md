@@ -1,5 +1,23 @@
 # Changelog
 
+### Version 1.3.5
+**GitHub Username:** balajimalathi  
+**Date:** Thu Jun 26, 2025
+
+#### Changed
+- Modified the budget filter logic in `BudgetService` to include transactions on the start and end dates, improving budget date range handling.
+- Adjusted padding in `BudgetView` for better layout consistency.
+- Updated `AccountCallout` to use a generic `Widget` instead of `CalloutBox` for flexibility.
+- Included `splash.view.dart` import in `HomeView` for streamlined navigation.
+- Changed `CardViewModel` to filter transactions by category type, enhancing transaction categorization.
+- Refined `TransactionForm` titles for better user guidance during category selection.
+
+#### Removed
+- Eliminated redundant UPI payment and reminder questions from the `QuestionViewModel` onboarding sequence for a more concise user experience.
+- Removed unused import of `context_extension.dart` in `BudgetView`.
+
+**Note:** This update focuses on refining budget management and user interface elements to enhance usability and maintain a streamlined onboarding process.
+
 ### Version 1.3.4
 **GitHub Username:** balajimalathi  
 **Date:** Thu Jun 26, 2025
