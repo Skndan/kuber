@@ -12,6 +12,7 @@ import 'package:kuber/view/home/widget/card.widget.dart';
 import 'package:kuber/view/home/widget/recent.widget.dart';
 
 import '../../product/db/supabase.dart';
+import '../splash.view.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 22:23.
 class HomeView extends StatefulWidget {
@@ -101,7 +102,7 @@ class _HomeViewState extends State<HomeView> {
                         onTap: () {
                           RouterService.instance.pushTo(Routes.accountForm);
                         },
-                      ),
+                      ).pb(8),
                     ).pltrb(16, 0, 16, 0),
                   ],
                 ),

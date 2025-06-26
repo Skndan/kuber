@@ -43,15 +43,6 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
     ),
     OnboardingQuestion(
       index: 2,
-      question: "How often do you make UPI payments?",
-      options: [
-        OnboardingOption("Rarely", "💤"),
-        OnboardingOption("Frequently", "⚡"),
-        OnboardingOption("Sometimes", "🔁"),
-      ],
-    ),
-    OnboardingQuestion(
-      index: 3,
       question: "What categories do you usually care about?",
       options: [
         OnboardingOption("Food & Dining", "🍽️"),
@@ -75,11 +66,6 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
         OnboardingOption("Others", "🧩"),
       ],
       isMultiSelect: true,
-    ),
-    OnboardingQuestion(
-      index: 4,
-      question: "Do you want to receive daily reminders to log expenses?",
-      options: [OnboardingOption("No", "❌"), OnboardingOption("Yes", "✅")],
     ),
   ];
 
@@ -113,13 +99,11 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
   }
 
   DashboardConfig configureDashboard(Map<int, List<String>> answers) {
-    print(answers);
-
     final persona = answers[0]!.first;
     final widgets = <String>{};
     final bottomNavs = <String>{"home"};
     final ctaMenus = <String>{};
-    final category = answers[3];
+    final category = answers[2];
 
     // Widgets - Always
     widgets.addAll([
@@ -130,11 +114,6 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
       'quickAdd',
     ]);
 
-    // Conditional Widgets
-    if (answers[4]!.first == 'Yes') {
-      widgets.add('reminderCard');
-      bottomNavs.add('notifications');
-    }
     if (answers[1]!.contains('Save goals')) {
       widgets.add('goalProgress');
       bottomNavs.add('goals');

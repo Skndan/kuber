@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/enums/view_state.dart';
-import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
@@ -90,8 +89,8 @@ class _BudgetViewState extends State<BudgetView>
                     )
                     : Expanded(
                       child: ListView.separated(
-                        padding: context.paddingHighHorizontal,
                         itemCount: model.budgetList.length,
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 82),
                         itemBuilder: (context, index) {
                           BudgetDetails budget = model.budgetList[index];
                           return BudgetCard(

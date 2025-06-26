@@ -101,8 +101,10 @@ class BudgetService {
         await db.userBudget
             .filter()
             .user((q) => q.idEqualTo(userId))
-            .startDateGreaterThan(txnDate)
-            .endDateLessThan(txnDate)
+            // .startDateGreaterThan(txnDate)
+            // .endDateLessThan(txnDate)
+            .startDateLessThan(txnDate, include: true)
+            .endDateGreaterThan(txnDate, include: true)
             .findAll();
 
     if (existingUserBudgets.isEmpty) {

@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/enums/pref.dart';
-import 'package:kuber/product/components/ui/callout.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
 
 /// Created by Balaji Malathi on 6/17/2025 at 11:43.
 class AccountCallout extends StatefulWidget {
-  final CalloutBox child;
+  final Widget child;
 
   const AccountCallout({super.key, required this.child});
 

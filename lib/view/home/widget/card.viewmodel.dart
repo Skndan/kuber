@@ -6,6 +6,7 @@ import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/data/content.dart' show Content;
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
@@ -115,6 +116,7 @@ class CardViewModel extends BaseModel with BaseViewModel {
             .filter()
             .user((q) => q.idEqualTo(uid))
             .createdAtBetween(startOfDay, endOfDay)
+            .category((q) => q.typeEqualTo(CategoryType.debit))
             .transactionTypeEqualTo("debit")
             .findAll();
 

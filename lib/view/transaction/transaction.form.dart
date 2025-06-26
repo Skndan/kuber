@@ -60,7 +60,7 @@ class _TransactionFormState extends State<TransactionForm> {
               backgroundColor: Colors.transparent,
               title:
                   model.step == 0
-                      ? null
+                      ? Text("Select categories you spent")
                       : model.selectedCategories.isNotEmpty
                       ? Text(
                         "${model.selectedCategories[model.currentStep].icon} ${model.selectedCategories[model.currentStep].name}",
@@ -557,10 +557,10 @@ class _TransactionFormState extends State<TransactionForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          "Select categories you spent 🧐",
-          style: Theme.of(context).textTheme.titleLarge,
-        ).phv(16, 16),
+        // Text(
+        //   "Select categories you spent",
+        //   style: Theme.of(context).textTheme.titleLarge,
+        // ).phv(16, 16),
         Expanded(
           child: GridView.builder(
             itemCount: model.categoryList.length,
