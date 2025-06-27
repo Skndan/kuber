@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "556363759464",
+    "project_id": "skndan-dev",
+    "storage_bucket": "skndan-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:556363759464:android:0a3ca0df6924468135e0dd",
+        "android_client_info": {
+          "package_name": "com.skndan.kuber.dev"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "556363759464-2un2ccctng1ra7kguh86puku14h1ms7r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBhRub6PMzxE68ifSty_EIqHU0ZYfc_rE4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "556363759464-2un2ccctng1ra7kguh86puku14h1ms7r.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "556363759464-9ed1jlbkma05sa8ij0ppo6djv4s23m94.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.skndan.kuber"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

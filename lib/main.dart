@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -50,7 +51,7 @@ Future<void> main({AppEnvironment? appEnv}) async {
     SupabaseService.instance.init(appEnv),
   ]);
 
-  // await _initializeTalsec();
+  await _initializeTalsec();
 
   // Firebase Crashlytics
   FlutterError.onError = (errorDetails) {
@@ -62,14 +63,14 @@ Future<void> main({AppEnvironment? appEnv}) async {
     return true;
   };
 
+  runZonedGuarded(() {
+    FlutterError.onError = (FlutterErrorDetails details) {
+      catchUnhandledExceptions(details.exception, details.stack);
+    };
+  }, catchUnhandledExceptions);
+
   ///runZonedGuarded used to captures errors and handle them gracefully and prevents the app from crashing
   runApp(const MarkApp());
-
-  // runZonedGuarded(() {
-  //   FlutterError.onError = (FlutterErrorDetails details) {
-  //     catchUnhandledExceptions(details.exception, details.stack);
-  //   };
-  // }, catchUnhandledExceptions);
 }
 
 /// Initialize Talsec configuration for Android and iOS
