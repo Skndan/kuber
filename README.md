@@ -14,3 +14,13 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+### Prod Build
+```sh
+flutter build appbundle -t .\lib\main_prod.dart --flavor prod --obfuscate --split-debug-info=/symbols
+```
+
+### Dev Build
+```sh
+flutter build appbundle -t .\lib\main_dev.dart --flavor dev --obfuscate --split-debug-info=/symbols
+```
