@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/core/cache/local_manager.dart';
-import 'package:kuber/locator.dart';
 import 'package:kuber/view/splash.viewmodel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,11 +9,10 @@ void main() {
 
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
-    setupLocator();
     await LocalManager.preferencesInit();
   });
 
-  setUp(() => viewModel = locator<SplashViewModel>());
+  setUp(() => viewModel = SplashViewModel());
 
   tearDown(() async {
     await pumpEventQueue();

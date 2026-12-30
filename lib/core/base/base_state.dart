@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_model.dart';
-import 'package:kuber/locator.dart';
+import 'package:provider/provider.dart';
 
-/// Owns the ViewModel for a page [State].
+/// Rebuilds a page [State] whenever its route-scoped ViewModel changes.
 ///
-/// Subclasses call [super.initState] first, then initialize [model]
-/// (`setContext`, `init`, first load). Override [createModel] only in tests.
+/// The route owns [model] and disposes it.
 abstract class BaseState<W extends StatefulWidget, M extends BaseModel>
     extends State<W> {
   late final M model;
-
-  M createModel() => locator<M>();
 
   void _onModelChanged() {
     if (mounted) setState(() {});
@@ -19,14 +16,13 @@ abstract class BaseState<W extends StatefulWidget, M extends BaseModel>
   @override
   void initState() {
     super.initState();
-    model = createModel();
+    model = context.read<M>();
     model.addListener(_onModelChanged);
   }
 
   @override
   void dispose() {
     model.removeListener(_onModelChanged);
-    model.dispose();
     super.dispose();
   }
 }

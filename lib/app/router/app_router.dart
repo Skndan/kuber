@@ -34,6 +34,18 @@ import 'package:kuber/view/transaction/transaction.detail.dart';
 import 'package:kuber/view/transaction/transaction.form.dart';
 import 'package:kuber/view/transaction/transaction.view.dart';
 
+import 'package:kuber/app/router/view_model_route.dart';
+import 'package:kuber/view/account/account.viewmodel.dart';
+import 'package:kuber/view/budget/budget.viewmodel.dart';
+import 'package:kuber/view/category/category.viewmodel.dart';
+import 'package:kuber/view/home/home.viewmodel.dart';
+import 'package:kuber/view/home/widget/card.viewmodel.dart';
+import 'package:kuber/view/profile/profile.viewmodel.dart';
+import 'package:kuber/view/questionaire/question.viewmodel.dart';
+import 'package:kuber/view/splash.viewmodel.dart';
+import 'package:kuber/view/transaction/transaction.viewmodel.dart';
+import 'package:provider/provider.dart';
+
 typedef CategoryCollectionArgs = ({List<Category> categories, String persona});
 
 String? sessionRedirect({required bool isLoggedIn, required String location}) {
@@ -52,92 +64,144 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
   routes: [
     tabShellRoute(
       builder:
-          (_, state, child) =>
-              RootView(location: state.matchedLocation, child: child),
+          (_, state, child) => ChangeNotifierProvider<SplashViewModel>(
+            create: _splashViewModel,
+            child: RootView(location: state.matchedLocation, child: child),
+          ),
       routes: [
-        tabRoute(
-          Routes.home,
-          (context, _) =>
-              HomeView(onTap: () => context.go(Routes.transactions)),
+        viewModelRoute<HomeViewModel>(
+          path: Routes.home,
+          create: _homeViewModel,
+          isTab: true,
+          builder:
+              (_, _) => ChangeNotifierProvider<CardViewModel>(
+                create: _cardViewModel,
+                child: Builder(
+                  builder:
+                      (context) => HomeView(
+                        onTap: () => context.go(Routes.transactions),
+                      ),
+                ),
+              ),
         ),
-        tabRoute(Routes.transactions, (_, _) => const TransactionView()),
-        tabRoute(Routes.accounts, (_, _) => const AccountView()),
-        tabRoute(Routes.budget, (_, _) => const BudgetView()),
+        viewModelRoute<TransactionViewModel>(
+          path: Routes.transactions,
+          create: _transactionViewModel,
+          isTab: true,
+          builder: (_, _) => const TransactionView(),
+        ),
+        viewModelRoute<AccountViewModel>(
+          path: Routes.accounts,
+          create: _accountViewModel,
+          isTab: true,
+          builder: (_, _) => const AccountView(),
+        ),
+        viewModelRoute<BudgetViewModel>(
+          path: Routes.budget,
+          create: _budgetViewModel,
+          isTab: true,
+          builder: (_, _) => const BudgetView(),
+        ),
       ],
     ),
-    GoRoute(path: Routes.root, builder: (_, _) => const SplashView()),
-    GoRoute(
-      path: Routes.onboarding,
-      builder: (_, _) => const OnboardingScreen(),
+    viewModelRoute<SplashViewModel>(
+      path: Routes.root,
+      create: _splashViewModel,
+      builder: (_, _) => const SplashView(),
     ),
-    GoRoute(path: Routes.question, builder: (_, _) => const QuestionView()),
-    GoRoute(
-      path: Routes.questionCategories,
-      redirect: requireExtra<CategoryCollectionArgs>(Routes.question),
-      builder: (_, state) {
+    pageRoute(Routes.onboarding, (_, _) => const OnboardingScreen()),
+    viewModelRoute<QuestionViewModel>(
+      path: Routes.question,
+      create: _questionViewModel,
+      builder: (_, _) => const QuestionView(),
+    ),
+    pageRoute(
+      Routes.questionCategories,
+      (_, state) {
         final args = state.extra as CategoryCollectionArgs;
         return CategoryCollectionView(
           categories: args.categories,
           persona: args.persona,
         );
       },
+      redirect: requireExtra<CategoryCollectionArgs>(Routes.question),
     ),
-    GoRoute(
-      path: Routes.questionDone,
-      builder: (_, state) => YayView(persona: extraOf<String>(state) ?? ''),
+    pageRoute(
+      Routes.questionDone,
+      (_, state) => YayView(persona: extraOf<String>(state) ?? ''),
     ),
     if (NotificationProbeService.isAvailable)
-      GoRoute(
-        path: Routes.notificationProbe,
-        builder: (_, _) => const NotificationProbeView(),
+      pageRoute(
+        Routes.notificationProbe,
+        (_, _) => const NotificationProbeView(),
       ),
-    _page(
-      Routes.transactionForm,
-      (_, state) => TransactionForm(transaction: extraOf<Transaction>(state)),
+    viewModelRoute<TransactionViewModel>(
+      path: Routes.transactionForm,
+      create: _transactionViewModel,
       fullscreenDialog: true,
+      builder:
+          (_, state) =>
+              TransactionForm(transaction: extraOf<Transaction>(state)),
     ),
-    _page(
+    pageRoute(
       Routes.transactionDetail,
       (_, state) => TransactionDetail(transaction: state.extra as Transaction),
       redirect: requireExtra<Transaction>(Routes.home),
     ),
-    _page(
-      Routes.accountForm,
-      (_, state) => AccountForm(account: extraOf<Account>(state)),
+    viewModelRoute<AccountViewModel>(
+      path: Routes.accountForm,
+      create: _accountViewModel,
       fullscreenDialog: true,
+      builder: (_, state) => AccountForm(account: extraOf<Account>(state)),
     ),
-    _page(
-      Routes.budgetForm,
-      (_, state) => BudgetForm(budget: extraOf<Budget>(state)),
+    viewModelRoute<BudgetViewModel>(
+      path: Routes.budgetForm,
+      create: _budgetViewModel,
+      builder: (_, state) => BudgetForm(budget: extraOf<Budget>(state)),
     ),
-    _page(
+    pageRoute(
       Routes.budgetDetail,
       (_, state) => BudgetDetail(budget: state.extra as BudgetDetails),
       redirect: requireExtra<BudgetDetails>(Routes.home),
     ),
-    _page(Routes.category, (_, _) => const CategoryView()),
-    _page(
-      Routes.categoryForm,
-      (_, state) =>
-          CategoryFormWidget(initialValue: extraOf<Category>(state)?.toJson()),
-      fullscreenDialog: true,
+    viewModelRoute<CategoryViewModel>(
+      path: Routes.category,
+      create: _categoryViewModel,
+      builder: (_, _) => const CategoryView(),
     ),
-    _page(Routes.profile, (_, _) => const ProfileView()),
-    _page(Routes.profileUser, (_, _) => const UserView()),
-    _page(Routes.profileSecurity, (_, _) => const SecurityView()),
-    _page(Routes.profileSettings, (_, _) => const SettingsView()),
-    _page(
+    viewModelRoute<CategoryViewModel>(
+      path: Routes.categoryForm,
+      create: _categoryViewModel,
+      fullscreenDialog: true,
+      builder:
+          (_, state) => CategoryFormWidget(
+            initialValue: extraOf<Category>(state)?.toJson(),
+          ),
+    ),
+    viewModelRoute<ProfileViewModel>(
+      path: Routes.profile,
+      create: _profileViewModel,
+      builder: (_, _) => const ProfileView(),
+    ),
+    viewModelRoute<ProfileViewModel>(
+      path: Routes.profileUser,
+      create: _profileViewModel,
+      builder: (_, _) => const UserView(),
+    ),
+    pageRoute(Routes.profileSecurity, (_, _) => const SecurityView()),
+    pageRoute(Routes.profileSettings, (_, _) => const SettingsView()),
+    pageRoute(
       Routes.profileFeedback,
       (_, _) => const FeedbackView(),
       fullscreenDialog: true,
     ),
-    _page(Routes.profileFaq, (_, _) => const FaqsView()),
-    _page(
+    pageRoute(Routes.profileFaq, (_, _) => const FaqsView()),
+    pageRoute(
       Routes.profileAbout,
       (_, _) => const AboutView(),
       fullscreenDialog: true,
     ),
-    _page(
+    pageRoute(
       Routes.profileLogout,
       (_, _) => const LogoutView(),
       fullscreenDialog: true,
@@ -145,35 +209,24 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
   ],
 );
 
+// ViewModel factories
+SplashViewModel _splashViewModel(BuildContext context) => SplashViewModel();
+HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel();
+CardViewModel _cardViewModel(BuildContext context) => CardViewModel();
+TransactionViewModel _transactionViewModel(BuildContext context) =>
+    TransactionViewModel();
+AccountViewModel _accountViewModel(BuildContext context) => AccountViewModel();
+BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel();
+QuestionViewModel _questionViewModel(BuildContext context) =>
+    QuestionViewModel();
+CategoryViewModel _categoryViewModel(BuildContext context) =>
+    CategoryViewModel();
+ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel();
+
 ShellRoute tabShellRoute({
   required ShellRouteBuilder builder,
   required List<RouteBase> routes,
 }) => ShellRoute(builder: builder, routes: routes);
-
-GoRoute tabRoute(String path, GoRouterWidgetBuilder builder) => GoRoute(
-  path: path,
-  pageBuilder:
-      (context, state) => NoTransitionPage<Object?>(
-        key: state.pageKey,
-        child: builder(context, state),
-      ),
-);
-
-GoRoute _page(
-  String path,
-  GoRouterWidgetBuilder builder, {
-  bool fullscreenDialog = false,
-  GoRouterRedirect? redirect,
-}) => GoRoute(
-  path: path,
-  redirect: redirect,
-  pageBuilder:
-      (context, state) => MaterialPage<Object?>(
-        key: state.pageKey,
-        fullscreenDialog: fullscreenDialog,
-        child: builder(context, state),
-      ),
-);
 
 T? extraOf<T>(GoRouterState state) {
   final extra = state.extra;

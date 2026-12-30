@@ -1,3 +1,4 @@
+import 'package:kuber/app/router/view_model_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +16,7 @@ void main() {
                 TabShell(location: state.matchedLocation, child: child),
         routes: [
           for (final tab in Routes.tabs)
-            tabRoute(tab, (_, _) => Text('page $tab')),
+            pageRoute(tab, (_, _) => Text('page $tab'), isTab: true),
         ],
       ),
       GoRoute(
