@@ -70,15 +70,15 @@ About 7.5 hours of my work in total. Before v1.0, the calendar depends mostly on
 
 ## R0: Make it safe
 
-- [ ] **K-01 Reset the upload key** (A)
+- [x] **K-01 Reset the upload key** (A)
   - Balaji: make the repo private. Create a new upload keystore with a new password and request an upload key reset in Play Console now, so the wait overlaps with development.
   - Google keeps the app signing key, so existing users can still update.
   - Read the password only from the environment or an ignored `key.properties`, with no fallback in code.
   - *Done when:* no secret is in the current code and Play accepts a build signed with the new key.
-- [ ] **K-02 Check Play Console and open the accounts** (Balaji)
+- [x] **K-02 Check Play Console and open the accounts** (Balaji)
   - Note the highest version code ever uploaded, the number of active installs, and any open policy warnings. `pubspec.yaml` is still at version code 1.
   - Open RevenueCat, Mixpanel and Shorebird. Ask a handful of people with different banks to help test.
-- [ ] **K-03 Release build and CI**
+- [x] **K-03 Release build and CI**
   - Commit or drop the pending Android and iOS changes. Fix `ProdEnvironment`, which reports itself as `dev`.
   - Keep the package name `com.skndan.kuber` and set a version code above the last one uploaded.
   - Replace the unrelated llama.cpp workflow with analyze, test and a release build.
@@ -90,7 +90,7 @@ About 7.5 hours of my work in total. Before v1.0, the calendar depends mostly on
 
 ## R1: Solid base
 
-- [ ] **K-04 `BaseState` owns the ViewModel** (point 11, H)
+- [x] **K-04** `BaseState` **owns the ViewModel** (point 11, H)
   - `abstract class BaseState<W extends StatefulWidget, M extends BaseModel> extends State<W>` creates, initializes and disposes the model. Move all 15 usages and delete `BaseView`.
   - Move connectivity out of `BaseModel` and remove the offline bar.
   - *Done when:* a test proves each model is disposed exactly once.
