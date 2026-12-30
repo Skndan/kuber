@@ -20,7 +20,8 @@ import 'package:kuber/features/transaction/presentation/transaction_viewmodel.da
 import 'package:solar_icons/solar_icons.dart';
 
 import 'package:kuber/product/components/ui/callout.dart';
-import 'package:kuber/product/db/schema/transaction.schema.dart' show Transaction;
+import 'package:kuber/product/db/schema/transaction.schema.dart'
+    show Transaction;
 
 /// Created by Balaji Malathi on 4/24/2025 at 21:11.
 class TransactionForm extends StatefulWidget {
@@ -285,10 +286,11 @@ class _TransactionFormState
                             model.accountList.isEmpty
                                 ? CalloutBox(
                                   onTap: () {
-                                    context.push(Routes.accountForm)
-                                        .then((value) async {
-                                          await _init();
-                                        });
+                                    context.push(Routes.accountForm).then((
+                                      value,
+                                    ) async {
+                                      await _init();
+                                    });
                                   },
                                   title: 'No Accounts',
                                   subtitle: 'Please add an account to continue',
@@ -478,16 +480,14 @@ class _TransactionFormState
                               model.selectedCategories[model.currentStep],
                             ),
                             onPressed:
-                                (formKey.currentState
-                                            ?.saveAndValidate() ??
+                                (formKey.currentState?.saveAndValidate() ??
                                         false)
                                     ? () {
                                       model.accountError = '';
 
                                       FocusManager.instance.primaryFocus
                                           ?.unfocus();
-                                      var formVal =
-                                          formKey.currentState!.value;
+                                      var formVal = formKey.currentState!.value;
 
                                       debugPrint(
                                         "formVal.toString() => $formVal",

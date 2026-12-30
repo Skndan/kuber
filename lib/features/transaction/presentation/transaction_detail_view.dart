@@ -30,7 +30,10 @@ class TransactionDetail extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () {
-              context.pushReplacement(Routes.transactionForm, extra: transaction);
+              context.pushReplacement(
+                Routes.transactionForm,
+                extra: transaction,
+              );
             },
             icon: Icon(SolarIconsBold.pen),
           ),

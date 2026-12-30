@@ -20,7 +20,12 @@ class TransactionViewModel extends BaseModel {
     required SessionRepository session,
     required CreateTransactionsUseCase createTransactions,
     required UpdateTransactionUseCase updateTransaction,
-  }) : _transactions = transactions, _accounts = accounts, _categories = categories, _session = session, _createTransactions = createTransactions, _updateTransaction = updateTransaction {
+  }) : _transactions = transactions,
+       _accounts = accounts,
+       _categories = categories,
+       _session = session,
+       _createTransactions = createTransactions,
+       _updateTransaction = updateTransaction {
     initForm = bindCommand(Command1((tx) => guard(() => _initForm(tx))));
     save = bindCommand(Command1((tx) => guard(() => _save(tx))));
   }
@@ -127,10 +132,9 @@ class TransactionViewModel extends BaseModel {
     categoryList = await _categories.getAll(_session.userId);
     accountList = await _accounts.getAll(_session.userId);
 
-    // Setting default when only one account is there
-    if (accountList.length == 1) {
-      _accountId = 1;
-    }
+    _accountId =
+        transaction?.account.value?.id ??
+        (_accountId != 0 ? _accountId : accountList.firstOrNull?.id ?? 0);
   }
 
   void selectCategory(Category category) {
@@ -149,7 +153,11 @@ class TransactionViewModel extends BaseModel {
   }
 
   Future<Transaction?> _save(Transaction? existing) async {
-    final drafts = entries.map(TransactionDraft.fromForm).toList();
+    final drafts =
+        entries
+            .where((entry) => entry['account'] != null)
+            .map(TransactionDraft.fromForm)
+            .toList();
     if (existing != null) return _updateTransaction(existing.id, drafts.first);
     await _createTransactions(drafts);
     return null;

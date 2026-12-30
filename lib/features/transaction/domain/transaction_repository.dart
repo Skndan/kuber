@@ -21,5 +21,4 @@ abstract interface class TransactionRepository {
   });
   Future<Transaction> create(TransactionDraft draft, {required int userId});
   Future<Transaction> update(int id, TransactionDraft draft);
-  Future<void> createLegacyCopy(TransactionDraft draft);
 }

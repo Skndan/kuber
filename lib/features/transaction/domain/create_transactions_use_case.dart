@@ -25,32 +25,23 @@ class CreateTransactionsUseCase {
   final SessionRepository _session;
   final RunInTransaction _runInTransaction;
 
-  Future<void> call(List<TransactionDraft> drafts) async {
-    final userId = _session.userId;
-    final created = await _runInTransaction(
-      () async => [
-        for (final draft in drafts)
-          await _transactions.create(draft, userId: userId),
-      ],
-    );
-    await _runInTransaction(() async {
-      for (var i = 0; i < drafts.length; i++) {
-        final tx = created[i];
-        if (tx.account.value == null) continue;
-        await _accounts.adjustBalance(
-          drafts[i].accountId,
-          balanceDelta(tx.category.value?.type, tx.amount),
-        );
-        await _transactions.createLegacyCopy(drafts[i]);
-      }
-    });
-    if (drafts.isEmpty) return;
-    final last = drafts.last;
-    await _applyToBudgets(
-      userId: userId,
-      categoryId: last.categoryId,
-      amount: last.amount,
-      date: last.createdAt,
-    );
-  }
+  /// Saves every draft with its balance and budget effect, or none of them.
+  Future<void> call(List<TransactionDraft> drafts) =>
+      _runInTransaction(() async {
+        final userId = _session.userId;
+        for (final draft in drafts) {
+          final tx = await _transactions.create(draft, userId: userId);
+          final type = tx.category.value?.type;
+          await _accounts.adjustBalance(
+            draft.accountId,
+            balanceDelta(type, draft.amount),
+          );
+          await _applyToBudgets(
+            userId: userId,
+            categoryId: draft.categoryId,
+            amount: draft.amount,
+            date: draft.createdAt,
+          );
+        }
+      });
 }

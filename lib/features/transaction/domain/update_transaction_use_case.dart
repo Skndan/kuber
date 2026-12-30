@@ -1,3 +1,4 @@
+import 'package:kuber/features/transaction/domain/balance_delta.dart';
 import 'package:kuber/core/database/run_in_transaction.dart';
 import 'package:kuber/features/session/domain/session_repository.dart';
 import 'package:kuber/features/account/domain/account_repository.dart';
@@ -25,20 +26,33 @@ class UpdateTransactionUseCase {
   final SessionRepository _session;
   final RunInTransaction _runInTransaction;
 
+  /// Reverses the old balance and budget effect, then applies the new one.
   Future<Transaction> call(int id, TransactionDraft draft) =>
       _runInTransaction(() async {
         final old = await _transactions.get(id);
         if (old == null) throw TransactionNotFoundException(id);
-        final oldCategory = old.category.value;
+        await _applyEffect(old, -1);
         final updated = await _transactions.update(id, draft);
-        if (oldCategory != null) {
-          await _applyToBudgets(
-            userId: _session.userId,
-            categoryId: oldCategory.id,
-            amount: draft.amount - old.amount,
-            date: draft.createdAt,
-          );
-        }
+        await _applyEffect(updated, 1);
         return updated;
       });
+
+  Future<void> _applyEffect(Transaction tx, int sign) async {
+    final account = tx.account.value;
+    final category = tx.category.value;
+    if (account != null) {
+      await _accounts.adjustBalance(
+        account.id,
+        sign * balanceDelta(category?.type, tx.amount),
+      );
+    }
+    if (category != null) {
+      await _applyToBudgets(
+        userId: _session.userId,
+        categoryId: category.id,
+        amount: sign * tx.amount,
+        date: tx.createdAt,
+      );
+    }
+  }
 }

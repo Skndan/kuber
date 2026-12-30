@@ -126,7 +126,7 @@ class _TransactionViewState
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          if(model.categoryList.isEmpty) {
+          if (model.categoryList.isEmpty) {
             showToast('❌ Please add categories to continue');
             return;
           }
@@ -141,9 +141,7 @@ class _TransactionViewState
               stream: model.transactions,
               builder: (context, snapshot) {
                 if (!snapshot.hasData) {
-                  return Center(
-                    child: CircularProgressIndicator.adaptive(),
-                  );
+                  return Center(child: CircularProgressIndicator.adaptive());
                 }
 
                 final transactions = snapshot.data!;
@@ -161,11 +159,16 @@ class _TransactionViewState
                 int count = 0;
 
                 // Step 1: Filter the list
-                final filtered = transactions.where((tx) {
-                  final matchCategory = model.selectedCategory == null || tx.category.value?.id == model.selectedCategory;
-                  final matchType = model.selectedType == null || tx.transactionType == model.selectedType;
-                  return matchCategory && matchType;
-                }).toList();
+                final filtered =
+                    transactions.where((tx) {
+                      final matchCategory =
+                          model.selectedCategory == null ||
+                          tx.category.value?.id == model.selectedCategory;
+                      final matchType =
+                          model.selectedType == null ||
+                          tx.transactionType == model.selectedType;
+                      return matchCategory && matchType;
+                    }).toList();
 
                 // Step 2: Sort by createdAt (latest first)
                 filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -176,14 +179,11 @@ class _TransactionViewState
                     continue;
                   }
                   if (model.selectedType != null &&
-                      tx.transactionType !=
-                          model.selectedType) {
+                      tx.transactionType != model.selectedType) {
                     continue;
                   }
 
-                  final date = DateFormat.yMMMMd().format(
-                    tx.createdAt,
-                  );
+                  final date = DateFormat.yMMMMd().format(tx.createdAt);
                   grouped.putIfAbsent(date, () => []).add(tx);
                   count += 1;
                 }
@@ -213,8 +213,7 @@ class _TransactionViewState
                         minHeight: 75,
                         maxHeight: 75,
                         child: Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
                               model.initForm.running
@@ -231,15 +230,13 @@ class _TransactionViewState
                             Stack(
                               children: [
                                 IconButton(
-                                  onPressed:
-                                      () => _openFilterSheet(model),
+                                  onPressed: () => _openFilterSheet(model),
                                   icon: Icon(SolarIconsBold.filter),
                                 ),
 
                                 AnimatedPositioned(
                                   top: model.filterEnabled ? -20.0 : 8.0,
-                                  right:
-                                      model.filterEnabled ? -20.0 : 8.0,
+                                  right: model.filterEnabled ? -20.0 : 8.0,
                                   duration: 300.ms,
                                   child: IgnorePointer(
                                     child: Icon(
@@ -264,9 +261,7 @@ class _TransactionViewState
                           alignment: Alignment.center,
                           child: Text(
                             date,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                         ),
                         sliver: SliverList(

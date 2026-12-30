@@ -1,3 +1,4 @@
+import 'package:kuber/features/account/domain/account_repository.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
@@ -27,6 +28,7 @@ class IsarTransactionRepository implements TransactionRepository {
 
   Future<Transaction> _save(Transaction tx, TransactionDraft draft) async {
     final account = await _db.account.get(draft.accountId);
+    if (account == null) throw AccountNotFoundException(draft.accountId);
     tx
       ..amount = draft.amount
       ..createdAt = draft.createdAt
@@ -86,9 +88,4 @@ class IsarTransactionRepository implements TransactionRepository {
         tx.updatedAt = DateTime.now();
         return _save(tx, draft);
       });
-
-  @override
-  Future<void> createLegacyCopy(TransactionDraft draft) => _db.write(
-    () => _db.transaction.put(Transaction()..amount = draft.amount),
-  );
 }

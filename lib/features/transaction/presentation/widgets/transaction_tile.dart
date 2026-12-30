@@ -16,8 +16,7 @@ class TransactionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String title = "",
-        subtitle = "";
+    String title = "", subtitle = "";
 
     List<String> buffer = [];
 
@@ -32,10 +31,7 @@ class TransactionTile extends StatelessWidget {
     buffer.add(transaction.createdAt.timeAgo());
     buffer.add(tx.description == null ? '' : descriptionIcon);
 
-    Color textColor = Theme
-        .of(context)
-        .colorScheme
-        .onSurface;
+    Color textColor = Theme.of(context).colorScheme.onSurface;
 
     switch (cd?.type) {
       case CategoryType.debit:
@@ -92,17 +88,14 @@ class TransactionTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             color: Color(cd!.color).withOpacity(0.2),
           ),
-          child: Text(
-            cd.icon ?? '',
-            style: context.textTheme.titleLarge,
-          ),
+          child: Text(cd.icon ?? '', style: context.textTheme.titleLarge),
         ),
       ),
       title: Text(title, style: context.textTheme.titleMedium),
       subtitle: Text(subtitle, style: context.textTheme.titleSmall),
       trailing: AmountWidget(
-          amountString: tx.amount.toAmount,
-          textColor: textColor
+        amountString: tx.amount.toAmount,
+        textColor: textColor,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       onTap: () {
