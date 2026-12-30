@@ -1,0 +1,83 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kuber/core/command/result.dart';
+import 'package:kuber/features/home/domain/card_content.dart';
+import 'package:kuber/features/home/domain/get_budget_summary_use_case.dart';
+import 'package:kuber/features/home/presentation/home_viewmodel.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
+
+import '../../support/fixture.dart';
+
+void main() {
+  late Fixture f;
+  late GetBudgetSummaryUseCase getSummary;
+
+  setUp(() async {
+    f = await Fixture.create();
+    getSummary = GetBudgetSummaryUseCase(
+      budgets: f.budgets,
+      transactions: f.transactions,
+      session: f.session,
+    );
+  });
+
+  test('card labels follow the persona with a fallback', () {
+    expect(cardContentFor('Salaried').mileage, 'Salary Budget');
+    expect(cardContentFor('').mileage, 'Your Budget');
+  });
+
+  test('there is no summary without a budget for the period', () async {
+    expect(await getSummary('monthly'), isNull);
+    await f.addBudget();
+    expect(await getSummary('weekly'), isNull);
+  });
+
+  test('summarizes the active budget', () async {
+    final rent = await f.addCategory();
+    final salary = await f.addCategory(name: 'Pay', type: CategoryType.credit);
+    final budget = (await f.addBudget(planned: 1000)).userBudget;
+    await f.budgets.setSpent(budget.id, 400);
+    final now = budget.endDate.subtract(const Duration(days: 4));
+    await f.addRawTransaction(rent, 60, at: now);
+    await f.addRawTransaction(rent, 40, at: now.add(const Duration(hours: 9)));
+    await f.addRawTransaction(
+      rent,
+      500,
+      at: now.subtract(const Duration(days: 1)),
+    );
+    await f.addRawTransaction(salary, 900, at: now);
+
+    final summary = (await getSummary('monthly', now: now))!;
+    expect(summary.planned, 1000);
+    expect(summary.remaining, 600);
+    expect(summary.spentToday, 100);
+    expect(summary.dailyAverage, 120);
+  });
+
+  test('view model exposes dashboard data', () async {
+    final user = (await f.users.get(f.userId))!..personaType = 'Student';
+    await f.users.save(user);
+    await f.addAccount();
+    final model = HomeViewModel(
+      accounts: f.accounts,
+      budgets: f.budgets,
+      transactions: f.transactions,
+      users: f.users,
+      session: f.session,
+      getBudgetSummary: getSummary,
+    );
+    addTearDown(model.dispose);
+
+    expect(await model.accounts.first, hasLength(1));
+    expect(await model.budgetTemplates.first, isEmpty);
+    expect(await model.recentTransactions.first, isEmpty);
+
+    await model.loadSummary.execute('monthly');
+    expect(model.loadSummary.completed, isTrue);
+    expect(model.loadSummary.result.valueOrNull, isNull);
+    expect(model.cardContent!.mileage, 'Monthly Budget');
+
+    await f.addBudget();
+    await model.loadSummary.execute('monthly');
+    expect(model.summary!.planned, 1000);
+  });
+}

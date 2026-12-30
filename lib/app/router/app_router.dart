@@ -20,7 +20,7 @@ import 'package:kuber/features/category/presentation/category_view.dart';
 import 'package:kuber/features/category/presentation/category_form.dart';
 import 'package:kuber/view/debug/notification_probe_service.dart';
 import 'package:kuber/view/debug/notification_probe_view.dart';
-import 'package:kuber/view/home/home.view.dart';
+import 'package:kuber/features/home/presentation/home_view.dart';
 import 'package:kuber/features/onboarding/presentation/onboarding_view.dart';
 import 'package:kuber/view/profile/menu/about.view.dart';
 import 'package:kuber/view/profile/menu/faq.view.dart';
@@ -43,8 +43,7 @@ import 'package:kuber/app/router/view_model_route.dart';
 import 'package:kuber/features/account/presentation/account_viewmodel.dart';
 import 'package:kuber/features/budget/presentation/budget_viewmodel.dart';
 import 'package:kuber/features/category/presentation/category_viewmodel.dart';
-import 'package:kuber/view/home/home.viewmodel.dart';
-import 'package:kuber/view/home/widget/card.viewmodel.dart';
+import 'package:kuber/features/home/presentation/home_viewmodel.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/question_viewmodel.dart';
 import 'package:kuber/features/session/presentation/splash_viewmodel.dart';
@@ -79,15 +78,8 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
           create: _homeViewModel,
           isTab: true,
           builder:
-              (_, _) => ChangeNotifierProvider<CardViewModel>(
-                create: _cardViewModel,
-                child: Builder(
-                  builder:
-                      (context) => HomeView(
-                        onTap: () => context.go(Routes.transactions),
-                      ),
-                ),
-              ),
+              (context, _) =>
+                  HomeView(onTap: () => context.go(Routes.transactions)),
         ),
         viewModelRoute<TransactionViewModel>(
           path: Routes.transactions,
@@ -249,9 +241,14 @@ TransactionViewModel _transactionViewModel(BuildContext context) =>
       updateTransaction: context.read(),
     );
 
-CardViewModel _cardViewModel(BuildContext context) => CardViewModel();
-
-HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel();
+HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel(
+  accounts: context.read(),
+  budgets: context.read(),
+  transactions: context.read(),
+  users: context.read(),
+  session: context.read(),
+  getBudgetSummary: context.read(),
+);
 
 ConsentViewModel _consentViewModel(BuildContext context) =>
     ConsentViewModel(consent: context.read());

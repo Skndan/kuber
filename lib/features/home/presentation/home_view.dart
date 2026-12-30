@@ -6,13 +6,13 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/callout.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/view/home/home.viewmodel.dart';
-import 'package:kuber/view/home/widget/account.card.dart';
-import 'package:kuber/view/home/widget/budget.card.dart';
-import 'package:kuber/view/home/widget/card.widget.dart';
-import 'package:kuber/view/home/widget/recent.widget.dart';
+import 'package:kuber/features/home/presentation/home_viewmodel.dart';
+import 'package:kuber/features/home/presentation/widgets/account_callout.dart';
+import 'package:kuber/features/home/presentation/widgets/budget_callout.dart';
+import 'package:kuber/features/home/presentation/widgets/card_widget.dart';
+import 'package:kuber/features/home/presentation/widgets/recent_transaction.dart';
 
-import '../../product/db/supabase.dart';
+import 'package:kuber/product/db/supabase.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 22:23.
 class HomeView extends StatefulWidget {
@@ -25,15 +25,6 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
-  bool isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    model.setContext(context);
-    model.init();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -82,6 +73,7 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 BudgetCallout(
+                  budgets: model.budgetTemplates,
                   child: CalloutBox(
                     icon: "🎯",
                     title: "Set Your Limits",
@@ -94,6 +86,7 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
                   ),
                 ).pltrb(16, 0, 16, 8),
                 AccountCallout(
+                  accounts: model.accounts,
                   child: CalloutBox(
                     icon: "🏦",
                     title: "Add an Account",
@@ -138,9 +131,7 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
                           onPressed: widget.onTap,
                           style: ButtonStyle(
                             elevation: WidgetStateProperty.all(0),
-                            minimumSize: WidgetStateProperty.all(
-                              Size(64, 40),
-                            ),
+                            minimumSize: WidgetStateProperty.all(Size(64, 40)),
                           ),
                           child: Text(
                             "View All",
@@ -151,7 +142,7 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
                         ),
                       ],
                     ).phv(16, 0),
-                    RecentTransaction(),
+                    RecentTransaction(transactions: model.recentTransactions),
                   ],
                 ),
                 Center(

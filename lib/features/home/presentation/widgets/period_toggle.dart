@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 
@@ -47,7 +46,12 @@ class _PeriodToggleState extends State<PeriodToggle> {
             color: context.colors.shadow.withValues(alpha: 0.2),
           ),
         ),
-        child: Text(_options[_currentIndex], style: context.textTheme.bodyMedium?.copyWith(color: context.colors.shadow),),
+        child: Text(
+          _options[_currentIndex],
+          style: context.textTheme.bodyMedium?.copyWith(
+            color: context.colors.shadow,
+          ),
+        ),
       ),
     );
   }

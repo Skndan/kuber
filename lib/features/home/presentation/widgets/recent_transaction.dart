@@ -1,35 +1,21 @@
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
-import 'package:isar/isar.dart';
-import 'package:kuber/core/cache/local_manager.dart';
-import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
-import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
-import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:kuber/features/transaction/presentation/widgets/transaction_tile.dart';
 
 /// Created by Balaji Malathi on 6/26/2025 at 16:13.
-class RecentTransaction extends StatefulWidget {
-  const RecentTransaction({super.key});
+class RecentTransaction extends StatelessWidget {
+  const RecentTransaction({super.key, required this.transactions});
 
-  @override
-  State<RecentTransaction> createState() => _RecentTransactionState();
-}
+  final Stream<List<Transaction>> transactions;
 
-class _RecentTransactionState extends State<RecentTransaction> {
   @override
   Widget build(BuildContext context) {
-    int uid = LocalManager.instance.getInt(Pref.uid);
-    return StreamBuilder(
-      stream: db.transaction
-          .filter()
-          .user((q) => q.idEqualTo(uid))
-          .sortByCreatedAtDesc() // requires an @Index() on createdAt
-          .limit(5)
-          .watch(fireImmediately: true),
+    return StreamBuilder<List<Transaction>>(
+      stream: transactions,
       builder: (context, snapshot) {
         // check the snapshot (hasError, hasData, etc.)
         if (snapshot.hasError) {
