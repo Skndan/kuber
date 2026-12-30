@@ -1,21 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:kuber/core/extensions/context_extension.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 21:40.
-
 class ShadcnStyle {
   static button(BuildContext context) {
     return ButtonStyle(
       foregroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return Theme.of(context).colorScheme.primaryFixedDim.withOpacity(0.5); // default disabled text
+          return Theme.of(context).colorScheme.primaryFixedDim.withValues(alpha: 0.5); // default disabled text
         }
         return Theme.of(context).colorScheme.onPrimaryContainer;
       }),
 
       backgroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return Theme.of(context).colorScheme.primaryContainer.withOpacity(0.5); // default disabled bg
+          return Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.5); // default disabled bg
         }
         return Theme.of(context).colorScheme.primaryContainer;
       }),

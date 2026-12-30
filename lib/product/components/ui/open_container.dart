@@ -285,6 +285,7 @@ class _OpenContainerState<T> extends State<OpenContainer<T?>> {
   Future<void> openContainer() async {
     widget.onTap();
     Future.delayed(Duration(milliseconds: 250), () async {
+      if(!mounted) return;
       final Color middleColor =
           widget.middleColor ?? Theme.of(context).canvasColor;
       final T? data = await Navigator.of(
