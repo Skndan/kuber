@@ -41,8 +41,6 @@ const List<Color> _defaultColors = [
 
 // Provide a layout for [BlockPicker].
 Widget _defaultLayoutBuilder(BuildContext context, List<Color> colors, PickerItem child) {
-  Orientation orientation = MediaQuery.of(context).orientation;
-
   return SizedBox(
     height: 224,
     child: Column(

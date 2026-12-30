@@ -5,13 +5,11 @@ import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
-import 'package:kuber/product/components/style/button.dart';
 import 'package:kuber/view/consent/consent.service.dart';
 import 'package:kuber/view/onboarding/onboarding.view.dart';
 import 'package:provider/provider.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 13:07.
-
 class AnalyticsConsentView extends StatefulWidget {
   const AnalyticsConsentView({super.key});
 
@@ -21,9 +19,9 @@ class AnalyticsConsentView extends StatefulWidget {
 
 class _AnalyticsConsentViewState extends State<AnalyticsConsentView> {
   final String _markdownData = """
-We’re constantly working to make this app smarter, faster, and more helpful for you.
+We're constantly working to make this app smarter, faster, and more helpful for you.
 
-With your permission, we’d like to collect **anonymous usage data** to:
+With your permission, we'd like to collect **anonymous usage data** to:
 
 - Understand which features you use the most
 - Identify issues and improve performance

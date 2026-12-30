@@ -25,7 +25,7 @@ class TransactionDetail extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(''),
-        backgroundColor: Color(category!.color).withOpacity(0.2),
+        backgroundColor: Color(category!.color).withValues(alpha: 0.2),
         actions: [
           IconButton(
             onPressed: () {
@@ -47,7 +47,7 @@ class TransactionDetail extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(category!.color).withOpacity(0.2),
+              Color(category.color).withValues(alpha: 0.2),
               Colors.transparent,
             ],
           ),
@@ -64,7 +64,7 @@ class TransactionDetail extends StatelessWidget {
                       width: 100,
                       margin: EdgeInsets.only(top: 16),
                       decoration: BoxDecoration(
-                        color: Color(category.color).withOpacity(0.2),
+                        color: Color(category.color).withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       padding: context.paddingHighAll,

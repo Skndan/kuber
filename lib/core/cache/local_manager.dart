@@ -82,7 +82,7 @@ class LocalManager {
   DateTime getDateTime2(Pref key) {
     final value = _preferences!.getString(key.toString());
     final now = DateTime.now();
-    return value != null ? DateTime.parse(value) : DateTime(now.year, now.month, now.day, 19, 0);;
+    return value != null ? DateTime.parse(value) : DateTime(now.year, now.month, now.day, 19, 0);
   }
 
   int getRetryCount() => _preferences!.getInt(Pref.retryCount.toString()) ?? 1;

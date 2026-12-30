@@ -4,7 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart'
     show FormBuilderValidators;
-import 'package:kuber/core/base/base_view.dart';
+import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
@@ -29,7 +29,8 @@ class CategoryFormWidget extends StatefulWidget {
   State<CategoryFormWidget> createState() => _CategoryFormWidgetState();
 }
 
-class _CategoryFormWidgetState extends State<CategoryFormWidget> {
+class _CategoryFormWidgetState
+    extends BaseState<CategoryFormWidget, CategoryViewModel> {
   String iconPicked = '💡';
   Color iconPickedColor = Colors.amber;
   String category = '';
@@ -37,276 +38,269 @@ class _CategoryFormWidgetState extends State<CategoryFormWidget> {
 
   @override
   void initState() {
+    super.initState();
     iconPickedColor = Color(widget.initialValue?["color"] ?? 0xFFFFB300);
     iconPicked = widget.initialValue?["icon"] ?? '💡';
     category = widget.initialValue?["name"] ?? '';
     type = widget.initialValue?["type"] ?? CategoryType.debit;
-
-    super.initState();
+    model.setContext(context);
+    model.init();
   }
 
   @override
   Widget build(BuildContext context) {
-    return BaseView<CategoryViewModel>(
-      onModelReady: (CategoryViewModel model) {
-        model.setContext(context);
-        model.init();
-      },
-      builder: (context, model, child) {
-        var smiling = [
-          // Essentials
-          '🏠', '🍽️', '🍲', '💧', '🥦',
-          '🥕', '🍎', '🍌', '🍗', '🛒',
-          '🥩', '🐟', '🥚', '🥛', '🎛️',
-          '☕',
+    var smiling = [
+      // Essentials
+      '🏠', '🍽️', '🍲', '💧', '🥦',
+      '🥕', '🍎', '🍌', '🍗', '🛒',
+      '🥩', '🐟', '🥚', '🥛', '🎛️',
+      '☕',
 
-          // Health
-          '🏥', '🧘', '💨',
+      // Health
+      '🏥', '🧘', '💨',
 
-          // Work & Education
-          '✏️', '💼', '🎓', '🖥️',
+      // Work & Education
+      '✏️', '💼', '🎓', '🖥️',
 
-          // Transportation
-          '⛽', '🛵', '🚗', '🛺', '🚌',
-          '✈️',
+      // Transportation
+      '⛽', '🛵', '🚗', '🛺', '🚌',
+      '✈️',
 
-          // Family & Pets
-          '👨‍👩‍👧‍', '🐶', '🐱',
+      // Family & Pets
+      '👨‍👩‍👧‍', '🐶', '🐱',
 
-          // Lifestyle
-          '💡', '📱', '🎮', '🛍️', '💅',
-          '🍷', '🍺', '🍾', '🍕', '🎉',
-          '🎬',
+      // Lifestyle
+      '💡', '📱', '🎮', '🛍️', '💅',
+      '🍷', '🍺', '🍾', '🍕', '🎉',
+      '🎬',
 
-          // Nature
-          '💐', '🌿', '🌱', '🌳',
+      // Nature
+      '💐', '🌿', '🌱', '🌳',
 
-          // Miscellaneous
-          '👕', '👗',
-        ];
+      // Miscellaneous
+      '👕', '👗',
+    ];
 
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(
-              widget.initialValue == null ? 'Add Category' : 'Edit Category',
-            ),
-          ),
-          body: CustomScrollView(
-            slivers: [
-              FormBuilder(
-                key: widget.formKey,
-                initialValue: widget.initialValue ?? {},
-                child: Column(
-                  children: [
-                    FieldBuilder(
-                      label: "Category Name",
-                      child: FormBuilderTextField(
-                        name: "name",
-                        autofocus: true,
-                        decoration: InputDecoration(
-                          hintText: 'Enter category name',
-                        ),
-                        onChanged: (s) {
-                          setState(() {
-                            category = s ?? '';
-                          });
-                        },
-                        textCapitalization: TextCapitalization.words,
-                        keyboardType: TextInputType.name,
-                        inputFormatters: [LengthLimitingTextInputFormatter(20)],
-                        validator: FormBuilderValidators.compose([
-                          FormBuilderValidators.required(),
-                        ]),
-                      ),
-                    ).pb(16),
-                    FieldBuilder(
-                      label: "Category Type",
-                      child: FormBuilderDropdown(
-                        name: 'type',
-                        decoration: const InputDecoration(
-                          hintText: 'Category Type',
-                        ),
-                        hint: Row(
-                          children: [
-                            Text("👀"),
-                            Text("Select Category Type"),
-                          ].divide(Spacing.horizontal(8)),
-                        ),
-                        items:
-                            typeList
-                                .map(
-                                  (pm) => DropdownMenuItem(
-                                    value: pm.value,
-                                    child: Row(
-                                      children: [Text("${pm.icon}  ${pm.name}")],
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                      ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.initialValue == null ? 'Add Category' : 'Edit Category',
+        ),
+      ),
+      body: CustomScrollView(
+        slivers: [
+          FormBuilder(
+            key: widget.formKey,
+            initialValue: widget.initialValue ?? {},
+            child: Column(
+              children: [
+                FieldBuilder(
+                  label: "Category Name",
+                  child: FormBuilderTextField(
+                    name: "name",
+                    autofocus: true,
+                    decoration: InputDecoration(
+                      hintText: 'Enter category name',
                     ),
-                  ],
-                ),
-              ).phv(16, 0).toSliver,
-              Text("Choose category color").phv(16, 16).toSliver,
-              FlexibleColorPicker(
-                pickerColor: iconPickedColor,
-                availableColors: [
-                  // Reds (warm colors first)
-                  Colors.red,
-                  Colors.pink,
-                  Colors.deepOrange,
-                  Colors.orange,
-                  Colors.amber,
-
-                  // Yellows (transition to greens)
-                  Colors.yellow,
-                  Colors.lime,
-
-                  // Greens (cool colors)
-                  Colors.lightGreen,
-                  Colors.green,
-                  Colors.teal,
-
-                  // Blues (cool to neutral)
-                  Colors.cyan,
-                  Colors.lightBlue,
-                  Colors.blue,
-                  Colors.indigo,
-                  Colors.deepPurple,
-                  Colors.purple,
-                ],
-                onColorChanged: (Color color) {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  setState(() => iconPickedColor = color);
-                },
-                // Optional: Customize size
-                colorsPerRow: 8, // Optional: Change number of colors per row
-              ).toSliver,
-              Text("Choose category icon").phv(16, 16).toSliver,
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
-                sliver: SliverGrid.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 8, // Number of columns
-                    crossAxisSpacing: 8.0, // Horizontal spacing between items
-                    mainAxisSpacing: 8.0, // Vertical spacing between items
-                    childAspectRatio: 1.0, // Ratio of width to height
+                    onChanged: (s) {
+                      setState(() {
+                        category = s ?? '';
+                      });
+                    },
+                    textCapitalization: TextCapitalization.words,
+                    keyboardType: TextInputType.name,
+                    inputFormatters: [LengthLimitingTextInputFormatter(20)],
+                    validator: FormBuilderValidators.compose([
+                      FormBuilderValidators.required(),
+                    ]),
                   ),
-                  itemCount: smiling.length,
-                  itemBuilder: (BuildContext context, int index) {
-                    var icon = smiling[index];
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          iconPicked = icon;
-                        });
-                        FocusManager.instance.primaryFocus?.unfocus();
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          border:
-                              iconPicked == icon
-                                  ? Border.all(color: iconPickedColor, width: 2)
-                                  : null,
-                        ),
-                        child: Center(
-                          child: Text(
-                            smiling[index],
-                            style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              if (category.isNotEmpty)
-                SliverPersistentHeader(
-                  pinned: true, // Makes it stick when scrolling
-                  delegate: _StickyHeaderDelegate(
-                    minHeight: 100,
-                    maxHeight: 150,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                ).pb(16),
+                FieldBuilder(
+                  label: "Category Type",
+                  child: FormBuilderDropdown(
+                    name: 'type',
+                    decoration: const InputDecoration(
+                      hintText: 'Category Type',
+                    ),
+                    hint: Row(
                       children: [
-                        Column(
-                          children: [
-                            AnimatedContainer(
-                              duration: 200.ms,
-                              height: 100,
-                              width: 100,
-                              margin: EdgeInsets.only(top: 16),
-                              decoration: BoxDecoration(
-                                color: iconPickedColor.withOpacity(0.5),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              padding: context.paddingHighAll,
-                              child: Center(
-                                child: Text(
-                                  iconPicked,
-                                  style: const TextStyle(
-                                    fontSize: 48,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                        Text("👀"),
+                        Text("Select Category Type"),
+                      ].divide(Spacing.horizontal(8)),
+                    ),
+                    items:
+                        typeList
+                            .map(
+                              (pm) => DropdownMenuItem(
+                                value: pm.value,
+                                child: Row(
+                                  children: [Text("${pm.icon}  ${pm.name}")],
                                 ),
                               ),
-                            ),
-                            Text(
-                              category,
-                              style: TextStyle(
-                                color: context.colors.onSurface,
-                                fontSize: 24,
+                            )
+                            .toList(),
+                  ),
+                ),
+              ],
+            ),
+          ).phv(16, 0).toSliver,
+          Text("Choose category color").phv(16, 16).toSliver,
+          FlexibleColorPicker(
+            pickerColor: iconPickedColor,
+            availableColors: [
+              // Reds (warm colors first)
+              Colors.red,
+              Colors.pink,
+              Colors.deepOrange,
+              Colors.orange,
+              Colors.amber,
+
+              // Yellows (transition to greens)
+              Colors.yellow,
+              Colors.lime,
+
+              // Greens (cool colors)
+              Colors.lightGreen,
+              Colors.green,
+              Colors.teal,
+
+              // Blues (cool to neutral)
+              Colors.cyan,
+              Colors.lightBlue,
+              Colors.blue,
+              Colors.indigo,
+              Colors.deepPurple,
+              Colors.purple,
+            ],
+            onColorChanged: (Color color) {
+              FocusManager.instance.primaryFocus?.unfocus();
+              setState(() => iconPickedColor = color);
+            },
+            // Optional: Customize size
+            colorsPerRow: 8, // Optional: Change number of colors per row
+          ).toSliver,
+          Text("Choose category icon").phv(16, 16).toSliver,
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
+            sliver: SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 8, // Number of columns
+                crossAxisSpacing: 8.0, // Horizontal spacing between items
+                mainAxisSpacing: 8.0, // Vertical spacing between items
+                childAspectRatio: 1.0, // Ratio of width to height
+              ),
+              itemCount: smiling.length,
+              itemBuilder: (BuildContext context, int index) {
+                var icon = smiling[index];
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      iconPicked = icon;
+                    });
+                    FocusManager.instance.primaryFocus?.unfocus();
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      border:
+                          iconPicked == icon
+                              ? Border.all(color: iconPickedColor, width: 2)
+                              : null,
+                    ),
+                    child: Center(
+                      child: Text(
+                        smiling[index],
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          if (category.isNotEmpty)
+            SliverPersistentHeader(
+              pinned: true, // Makes it stick when scrolling
+              delegate: _StickyHeaderDelegate(
+                minHeight: 100,
+                maxHeight: 150,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Column(
+                      children: [
+                        AnimatedContainer(
+                          duration: 200.ms,
+                          height: 100,
+                          width: 100,
+                          margin: EdgeInsets.only(top: 16),
+                          decoration: BoxDecoration(
+                            color: iconPickedColor.withOpacity(0.5),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          padding: context.paddingHighAll,
+                          child: Center(
+                            child: Text(
+                              iconPicked,
+                              style: const TextStyle(
+                                fontSize: 48,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ],
+                          ),
+                        ),
+                        Text(
+                          category,
+                          style: TextStyle(
+                            color: context.colors.onSurface,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
+              ),
+            ),
 
-              ElevatedButton(
-                style: TextButton.styleFrom(
-                  elevation: 0,
-                  backgroundColor: context.colors.primaryContainer,
-                  foregroundColor: context.colors.onPrimaryContainer,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                  ),
-                  minimumSize: Size(context.width - 32, 48),
-                ),
-                onPressed: () async {
-                  if (widget.formKey.currentState?.saveAndValidate() ?? false) {
-                    FocusManager.instance.primaryFocus?.unfocus();
+          ElevatedButton(
+            style: TextButton.styleFrom(
+              elevation: 0,
+              backgroundColor: context.colors.primaryContainer,
+              foregroundColor: context.colors.onPrimaryContainer,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(8)),
+              ),
+              minimumSize: Size(context.width - 32, 48),
+            ),
+            onPressed: () async {
+              if (widget.formKey.currentState?.saveAndValidate() ?? false) {
+                FocusManager.instance.primaryFocus?.unfocus();
 
-                    var formVal = widget.formKey.currentState!.value;
-                    var form = {
-                      ...formVal,
-                      "icon": iconPicked,
-                      "color": iconPickedColor.value,
-                    };
+                var formVal = widget.formKey.currentState!.value;
+                var form = {
+                  ...formVal,
+                  "icon": iconPicked,
+                  "color": iconPickedColor.value,
+                };
 
-                    debugPrint(form.toString());
+                debugPrint(form.toString());
 
-                    await model.submit(widget.initialValue, form);
-                  } else {
-                    debugPrint(widget.formKey.currentState?.value.toString());
-                    debugPrint('validation failed');
-                  }
-                },
-                child: Text("Save"),
-              ).pa(16).toSliver,
-            ],
-          ),
-        );
-      },
+                await model.submit(widget.initialValue, form);
+              } else {
+                debugPrint(widget.formKey.currentState?.value.toString());
+                debugPrint('validation failed');
+              }
+            },
+            child: Text("Save"),
+          ).pa(16).toSliver,
+        ],
+      ),
     );
   }
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
+import 'package:kuber/core/command/command.dart';
+import 'package:kuber/core/command/result.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
@@ -16,6 +18,12 @@ import 'budget.service.dart';
 
 /// Created by Balaji Malathi on 4/26/2025 at 21:12.
 class BudgetViewModel extends BaseModel with BaseViewModel {
+  BudgetViewModel() {
+    loadBudgets = bindCommand(Command1(_loadBudgets));
+  }
+
+  late final Command1<void, DateTime?> loadBudgets;
+
   @override
   void setContext(BuildContext context) => this.context = context;
 
@@ -66,9 +74,9 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
     uid = localManager.getInt(Pref.uid);
   }
 
-  Future getBudget(DateTime? datetime) async {
-    setState(ViewState.busy);
+  Future<void> getBudget(DateTime? datetime) => loadBudgets.execute(datetime);
 
+  Future<Result<void>> _loadBudgets(DateTime? datetime) async {
     budgetList = await BudgetService.instance.getAllUserBudgets(datetime, uid);
 
     categoryList =
@@ -79,7 +87,7 @@ class BudgetViewModel extends BaseModel with BaseViewModel {
             )
             .findAll();
 
-    setState(ViewState.idle);
+    return const Result.ok(null);
   }
 
   Future submit(Budget? budget, Map<String, dynamic> formVal) async {

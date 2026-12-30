@@ -1,15 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:gradient_borders/box_borders/gradient_box_border.dart';
-import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/amount.widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:kuber/view/budget/widget/stack.widget.dart';
-import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../budget.model.dart';

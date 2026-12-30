@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/cache/local_manager.dart';
+import 'package:kuber/core/command/command.dart';
+import 'package:kuber/core/command/result.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
@@ -12,6 +14,12 @@ import 'view/account.form.dart' show AccountForm;
 
 /// Created by Balaji Malathi on 4/24/2025 at 14:39.
 class AccountViewModel extends BaseModel with BaseViewModel, SupabaseSync {
+  AccountViewModel() {
+    loadAccounts = bindCommand(Command0(_loadAccounts));
+  }
+
+  late final Command0<void> loadAccounts;
+
   @override
   void setContext(BuildContext context) => this.context = context;
 
@@ -86,10 +94,10 @@ class AccountViewModel extends BaseModel with BaseViewModel, SupabaseSync {
     }
   }
 
-  Future getAccountList() async {
-    setState(ViewState.busy);
+  Future<void> getAccountList() => loadAccounts.execute();
 
-    var accountList =
+  Future<Result<void>> _loadAccounts() async {
+    final accountList =
         await db.account
             .filter()
             .user(
@@ -98,7 +106,7 @@ class AccountViewModel extends BaseModel with BaseViewModel, SupabaseSync {
             .findAll();
 
     _isEmpty = accountList.isEmpty;
-    setState(ViewState.idle);
+    return const Result.ok(null);
   }
 
   Stream<List<Account>> watchAllAccount() {

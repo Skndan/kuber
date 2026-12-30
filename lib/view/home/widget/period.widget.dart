@@ -44,7 +44,7 @@ class _PeriodToggleState extends State<PeriodToggle> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: context.colors.shadow.withOpacity(0.2),
+            color: context.colors.shadow.withValues(alpha: 0.2),
           ),
         ),
         child: Text(_options[_currentIndex], style: context.textTheme.bodyMedium?.copyWith(color: context.colors.shadow),),

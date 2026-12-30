@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
+import 'package:kuber/core/command/command.dart';
+import 'package:kuber/core/command/result.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/product/db/db.dart';
@@ -13,6 +15,12 @@ import '../product/db/schema/user.schema.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 13:16.
 class SplashViewModel extends BaseModel with BaseViewModel {
+  SplashViewModel() {
+    loadLoginStatus = bindCommand(Command0(_loadLoginStatus));
+  }
+
+  late final Command0<void> loadLoginStatus;
+
   @override
   void setContext(BuildContext context) => this.context = context;
 
@@ -29,19 +37,16 @@ class SplashViewModel extends BaseModel with BaseViewModel {
   //endregion
   @override
   void init() {
-    _getLoggedInStatus();
+    loadLoginStatus.execute();
   }
 
   nav() {
     routerService.pushAndClear(Routes.onboarding);
   }
 
-  void _getLoggedInStatus() {
-    setState(ViewState.busy);
-
+  Future<Result<void>> _loadLoginStatus() async {
     localManager.getBool(Pref.isLoggedIn);
-
-    setState(ViewState.idle);
+    return const Result.ok(null);
   }
 
   Future<void> initializeUserSession({
@@ -128,7 +133,7 @@ class SplashViewModel extends BaseModel with BaseViewModel {
           content: Text(
             'Authentication is required to access the Kuber app',
             style: context.textTheme.bodyLarge?.copyWith(
-              color: context.colors.onSurface.withOpacity(0.5),
+              color: context.colors.onSurface.withValues(alpha: 0.5),
             ),
           ),
           actions: [

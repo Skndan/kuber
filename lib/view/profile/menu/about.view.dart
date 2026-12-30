@@ -43,7 +43,7 @@ class AboutView extends StatelessWidget {
                 Text(
                   'Smart Expense Tracker',
                   style: textTheme.bodyMedium?.copyWith(
-                    color: colors.onSecondaryContainer.withOpacity(0.7),
+                    color: colors.onSecondaryContainer.withValues(alpha: 0.7),
                   ),
                 ),
               ],
@@ -106,7 +106,7 @@ class AboutView extends StatelessWidget {
                                   Text(
                                     "Website",
                                     style: textTheme.bodyMedium?.copyWith(
-                                      color: colors.onSurface.withOpacity(0.5),
+                                      color: colors.onSurface.withValues(alpha: 0.5),
                                     ),
                                   ).pb(8),
                                   Text(
@@ -132,7 +132,7 @@ class AboutView extends StatelessWidget {
                   Text(
                     'Connect with us',
                     style: textTheme.bodySmall?.copyWith(
-                      color: colors.onSurface.withOpacity(0.5),
+                      color: colors.onSurface.withValues(alpha: 0.5),
                     ),
                   ).phv(16, 16),
                   Wrap(
@@ -159,7 +159,7 @@ class AboutView extends StatelessWidget {
                 child: Text(
                   '©2025 Skndan, Inc. All rights reserved.',
                   style: textTheme.bodySmall?.copyWith(
-                    color: colors.onSurface.withOpacity(0.5),
+                    color: colors.onSurface.withValues(alpha: 0.5),
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -184,7 +184,7 @@ class AboutView extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        color: colors.secondaryContainer.withOpacity(0.3),
+        color: colors.secondaryContainer.withValues(alpha: 0.3),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,7 +192,7 @@ class AboutView extends StatelessWidget {
           Text(
             title,
             style: textTheme.bodyMedium?.copyWith(
-              color: colors.onSurface.withOpacity(0.5),
+              color: colors.onSurface.withValues(alpha: 0.5),
             ),
           ).pb(8),
           Text(

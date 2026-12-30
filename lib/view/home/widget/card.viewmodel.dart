@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
+import 'package:kuber/core/command/command.dart';
+import 'package:kuber/core/command/result.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/data/content.dart' show Content;
 import 'package:kuber/product/db/db.dart';
@@ -16,6 +18,12 @@ import 'package:toastification/toastification.dart';
 
 /// Created by Balaji Malathi on 6/26/2025 at 11:24.
 class CardViewModel extends BaseModel with BaseViewModel {
+  CardViewModel() {
+    loadCard = bindCommand(Command1(_loadCard));
+  }
+
+  late final Command1<void, String> loadCard;
+
   @override
   void setContext(BuildContext context) => this.context = context;
 
@@ -35,11 +43,12 @@ class CardViewModel extends BaseModel with BaseViewModel {
     uid = localManager.getInt(Pref.uid);
   }
 
-  Future getCardDetails(String period) async {
-    setState(ViewState.busy);
+  Future<void> getCardDetails(String period) => loadCard.execute(period);
+
+  Future<Result<void>> _loadCard(String period) async {
     cardContent = await Content().getCardContent();
     await analyzeUserBudget(period);
-    setState(ViewState.idle);
+    return const Result.ok(null);
   }
 
   Future<void> analyzeUserBudget(String period) async {

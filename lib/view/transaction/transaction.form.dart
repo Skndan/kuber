@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
-import 'package:kuber/core/base/base_view.dart';
+import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
@@ -29,7 +29,8 @@ class TransactionForm extends StatefulWidget {
   State<TransactionForm> createState() => _TransactionFormState();
 }
 
-class _TransactionFormState extends State<TransactionForm> {
+class _TransactionFormState
+    extends BaseState<TransactionForm, TransactionViewModel> {
   Color dynamicColor(Color color, bool isDarkMode, [double amount = 0.2]) {
     if (isDarkMode) {
       return Color.lerp(color, Colors.black, amount)!;
@@ -39,60 +40,60 @@ class _TransactionFormState extends State<TransactionForm> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    model.setContext(context);
+    model.init();
+    model.formInit(widget.transaction);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BaseView<TransactionViewModel>(
-      onModelReady: (TransactionViewModel model) {
-        model.setContext(context);
-        model.init();
-        model.formInit(widget.transaction);
-      },
-      builder:
-          (context, model, child) => Scaffold(
-            backgroundColor:
-                (model.selectedCategories.isEmpty || (model.step == 0))
-                    ? null
-                    : dynamicColor(
-                      Color(model.selectedCategories[model.currentStep].color),
-                      context.isDarkMode,
-                      0.4,
-                    ),
-            appBar: AppBar(
-              backgroundColor: Colors.transparent,
-              title:
-                  model.step == 0
-                      ? Text("Select categories you spent")
-                      : model.selectedCategories.isNotEmpty
-                      ? Text(
-                        "${model.selectedCategories[model.currentStep].icon} ${model.selectedCategories[model.currentStep].name}",
-                      )
-                      : null,
-              actions: [
-                (model.step == 1)
-                    ? SizedBox(
-                      width: 56,
-                      child: TextButton(
-                        onPressed: () {
-                          if (widget.transaction != null) {
-                            Navigator.of(context).pop();
-                            return;
-                          }
-                          if (model.currentStep == 0) {
-                            model.step = 0;
-                          } else {
-                            model.currentStep -= 1;
-                          }
-                        },
-                        child: Text('Back'),
-                      ),
-                    )
-                    : SizedBox.shrink(),
-              ],
-            ),
-            body:
-                model.step == 0
-                    ? _buildCategorySelection(model, context.isDarkMode)
-                    : _buildTransactionForm(model),
-          ),
+    return Scaffold(
+      backgroundColor:
+          (model.selectedCategories.isEmpty || (model.step == 0))
+              ? null
+              : dynamicColor(
+                Color(model.selectedCategories[model.currentStep].color),
+                context.isDarkMode,
+                0.4,
+              ),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        title:
+            model.step == 0
+                ? Text("Select categories you spent")
+                : model.selectedCategories.isNotEmpty
+                ? Text(
+                  "${model.selectedCategories[model.currentStep].icon} ${model.selectedCategories[model.currentStep].name}",
+                )
+                : null,
+        actions: [
+          (model.step == 1)
+              ? SizedBox(
+                width: 56,
+                child: TextButton(
+                  onPressed: () {
+                    if (widget.transaction != null) {
+                      Navigator.of(context).pop();
+                      return;
+                    }
+                    if (model.currentStep == 0) {
+                      model.step = 0;
+                    } else {
+                      model.currentStep -= 1;
+                    }
+                  },
+                  child: Text('Back'),
+                ),
+              )
+              : SizedBox.shrink(),
+        ],
+      ),
+      body:
+          model.step == 0
+              ? _buildCategorySelection(model, context.isDarkMode)
+              : _buildTransactionForm(model),
     );
   }
 
@@ -352,7 +353,7 @@ class _TransactionFormState extends State<TransactionForm> {
                       collapsedBackgroundColor:
                           context.colors.secondaryContainer,
                       backgroundColor: context.colors.secondaryContainer,
-                      controller: model.controller,
+                      controller: ExpansionTileController(),
                       initiallyExpanded:
                           widget.transaction == null ? false : true,
                       collapsedShape: RoundedRectangleBorder(

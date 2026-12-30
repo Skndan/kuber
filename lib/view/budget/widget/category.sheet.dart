@@ -4,7 +4,6 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/scrollhandle.widget.dart';
-import 'package:kuber/product/db/db.dart';
 import 'package:kuber/view/budget/budget.service.dart';
 import 'package:kuber/view/budget/budget.viewmodel.dart';
 

@@ -1,83 +1,28 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:kuber/core/base/base_view.dart';
 import 'package:kuber/core/cache/local_manager.dart';
-import 'package:kuber/core/enums/connectivity.dart';
-import 'package:kuber/core/enums/view_state.dart';
+import 'package:kuber/core/command/command.dart';
 import 'package:kuber/core/navigation/router_service.dart';
 
-import '../network/connectivity.service.dart' show ConnectivityService;
-
-export 'package:kuber/core/enums/view_state.dart';
-
-/// [BaseModel] extends with ViewModel in the [BaseView]
-///
+/// [BaseModel] is the ChangeNotifier owned by `BaseState`.
 class BaseModel extends ChangeNotifier {
-  ViewState _state = ViewState.idle;
+  final List<Command<dynamic>> _commands = [];
 
-  ViewState get state => _state;
-
-  /// [ViewState] is handling the State of the Page
-  ///
-  /// [ViewState.idle] is the default state of the page
-  ///
-  /// Before calling the the API or async function in order to display content on the
-  /// page, use setState to define the state of the page, example,
-  /// ```dart
-  /// setState(ViewState.busy);
-  /// await Future();
-  /// setState(ViewState.idle);
-  /// ```
-  ///
-  void setState(ViewState viewState) {
-    _state = viewState;
-    notifyListeners();
-  }
-
-  NetworkStatus _connectivityStatus = NetworkStatus.offline;
-
-  NetworkStatus get network => _connectivityStatus;
-
-  late final StreamSubscription<NetworkStatus> _subscription;
-
-  BaseModel() {
-    // Subscribe to the connectivity Changed Steam
-    _initConnectivityListener();
-  }
-
-  void _initConnectivityListener() {
-    _subscription = ConnectivityService().statusStream.listen((status) {
-      setNetwork(status);
-    });
-    // Optional: initialize with current status
-    ConnectivityService().getCurrentStatus().then(setNetwork);
-  }
-
-  void setNetwork(NetworkStatus status) {
-    _connectivityStatus = status;
-
-    final context = RouterService.instance.navigatorKey.currentContext;
-    if (context != null) {
-      if (status == NetworkStatus.offline) {
-        const snackBar = SnackBar(
-          content: Text('You are offline'),
-          backgroundColor: Colors.red,
-          duration: Duration(days: 365),
-        );
-        ScaffoldMessenger.of(context).showSnackBar(snackBar);
-      } else {
-        ScaffoldMessenger.of(context).clearSnackBars();
-      }
-    }
-
-    notifyListeners();
+  /// Forwards [command] changes to this model's listeners and disposes
+  /// [command] with the model.
+  C bindCommand<C extends Command<dynamic>>(C command) {
+    command.addListener(notifyListeners);
+    _commands.add(command);
+    return command;
   }
 
   @override
   void dispose() {
-    _subscription.cancel();
+    for (final command in _commands) {
+      command.removeListener(notifyListeners);
+      command.dispose();
+    }
+    _commands.clear();
     super.dispose();
   }
 }

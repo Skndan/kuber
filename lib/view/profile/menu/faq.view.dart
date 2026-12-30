@@ -40,7 +40,7 @@ class _FaqsViewState extends State<FaqsView> {
           Text(
             'Find answers to common questions about using Kuber',
             style: context.textTheme.titleSmall?.copyWith(
-              color: context.colors.onSurface.withOpacity(0.5),
+              color: context.colors.onSurface.withValues(alpha: 0.5),
             ),
           ).phv(16, 16),
           Expanded(
@@ -81,9 +81,7 @@ class _FaqsViewState extends State<FaqsView> {
                                 backgroundColor: colorScheme.surfaceVariant,
                                 child: Icon(
                                   SolarIconsOutline.infoCircle,
-                                  color: colorScheme.onSurface.withOpacity(
-                                    0.5,
-                                  ),
+                                  color: colorScheme.onSurface.withValues(alpha: 0.5),
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -98,9 +96,7 @@ class _FaqsViewState extends State<FaqsView> {
                               Text(
                                 'Try different keywords or browse all FAQs',
                                 style: TextStyle(
-                                  color: colorScheme.onSurface.withOpacity(
-                                    0.7,
-                                  ),
+                                  color: colorScheme.onSurface.withValues(alpha: 0.7),
                                 ),
                               ),
                             ],

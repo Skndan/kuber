@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
+import 'package:kuber/core/command/command.dart';
+import 'package:kuber/core/command/result.dart';
 import 'package:kuber/core/enums/enums.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/product/db/db.dart';
@@ -14,12 +16,17 @@ import '../../product/navigation/route_constant.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 21:12.
 class TransactionViewModel extends BaseModel with BaseViewModel {
+  TransactionViewModel() {
+    initForm = bindCommand(Command1(_initForm));
+  }
+
+  late final Command1<void, Transaction?> initForm;
+
   @override
   void setContext(BuildContext context) => this.context = context;
 
   //region Variable Initialization
   int uid = 0;
-  final ExpansionTileController controller = ExpansionTileController();
 
   int? _selectedCategory;
 
@@ -155,9 +162,22 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
     return usersWithA.watch(fireImmediately: true);
   }
 
-  Future formInit(Transaction? transaction) async {
-    setState(ViewState.busy);
+  Future<void> formInit(Transaction? transaction) async {
+    await initForm.execute(transaction);
+    if (transaction != null && initForm.completed) {
+      formKey.currentState?.patchValue({
+        "amount": transaction.amount.toString().toAmount,
+        "createdAt": transaction.createdAt,
+        "account": transaction.account.value?.id,
+        "category": transaction.category.value?.id,
+        "merchant": transaction.merchant,
+        "paymentMode": transaction.paymentMode,
+        "description": transaction.description,
+      });
+    }
+  }
 
+  Future<Result<void>> _initForm(Transaction? transaction) async {
     if (transaction != null) {
       // fill the form
       selectedCategories.clear();
@@ -199,19 +219,7 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
       accountId = 1;
     }
 
-    setState(ViewState.idle);
-
-    if (transaction != null) {
-      formKey.currentState?.patchValue({
-        "amount": transaction.amount.toString().toAmount,
-        "createdAt": transaction.createdAt,
-        "account": transaction.account.value?.id,
-        "category": transaction.category.value?.id,
-        "merchant": transaction.merchant,
-        "paymentMode": transaction.paymentMode,
-        "description": transaction.description,
-      });
-    }
+    return const Result.ok(null);
   }
 
   Future selectCategory(category) async {

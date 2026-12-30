@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:kuber/core/base/base_view.dart';
+import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/avatar.dart';
@@ -20,109 +20,109 @@ class UserView extends StatefulWidget {
   State<UserView> createState() => _UserViewState();
 }
 
-class _UserViewState extends State<UserView> {
+class _UserViewState extends BaseState<UserView, ProfileViewModel> {
+  @override
+  void initState() {
+    super.initState();
+    model.setContext(context);
+    model.init();
+    model.getUser();
+    model.setupAuthListener();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BaseView<ProfileViewModel>(
-      onModelReady: (ProfileViewModel model) {
-        model.setContext(context);
-        model.init();
-        model.getUser();
-        model.setupAuthListener();
-      },
-      builder:
-          (context, model, child) => Scaffold(
-            appBar: AppBar(
-              title: Text("Profile"),
-              actions: [
-                IconButton(
-                  onPressed: () {
-                    handleLogout();
-                  },
-                  icon: Icon(SolarIconsBold.logout_3),
-                ),
-              ],
-            ),
-            body: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: StreamBuilder(
-                      stream: supabase.auth.onAuthStateChange,
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return CircularProgressIndicator();
-                        }
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Profile"),
+        actions: [
+          IconButton(
+            onPressed: () {
+              handleLogout();
+            },
+            icon: Icon(SolarIconsBold.logout_3),
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: StreamBuilder(
+                stream: supabase.auth.onAuthStateChange,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return CircularProgressIndicator();
+                  }
 
-                        final session = snapshot.data?.session;
+                  final session = snapshot.data?.session;
 
-                        final user = session?.user;
+                  final user = session?.user;
 
-                        final name = user?.userMetadata?['name'];
-                        final imageUrl = user?.userMetadata?['picture'];
+                  final name = user?.userMetadata?['name'];
+                  final imageUrl = user?.userMetadata?['picture'];
 
-                        return userDetails(
-                          model,
-                          imageUrl: imageUrl,
-                          name: name,
-                        );
-                      },
-                    ),
-                  ),
-                  // statRow(model),
-                  subTitle(text: "Account"),
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    leading: Text(
-                      '☁️',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    title: Text(
-                      model.isSynced ? "Synced with Cloud" : "Not Synced",
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    subtitle: Text(
-                      model.isSynced
-                          ? "Changes update automatically"
-                          : "Toggle on to enable cloud sync",
-                    ),
-                    trailing: Switch(
-                      value: model.isSynced,
-                      onChanged: (bool value) {
-                        model.isSynced = !model.isSynced;
-                      },
-                    ),
-                    onTap: () {
-                      model.isSynced = !model.isSynced;
-                    },
-                  ),
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    leading: Text(
-                      '🪙',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    title: Text(
-                      'Currency',
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    trailing: Pill(status: PillStatus.baking),
-                    onTap: null,
-                  ),
-                ],
+                  return userDetails(
+                    model,
+                    imageUrl: imageUrl,
+                    name: name,
+                  );
+                },
               ),
             ),
-          ),
+            // statRow(model),
+            subTitle(text: "Account"),
+            ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              leading: Text(
+                '☁️',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              title: Text(
+                model.isSynced ? "Synced with Cloud" : "Not Synced",
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              subtitle: Text(
+                model.isSynced
+                    ? "Changes update automatically"
+                    : "Toggle on to enable cloud sync",
+              ),
+              trailing: Switch(
+                value: model.isSynced,
+                onChanged: (bool value) {
+                  model.isSynced = !model.isSynced;
+                },
+              ),
+              onTap: () {
+                model.isSynced = !model.isSynced;
+              },
+            ),
+            ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              leading: Text(
+                '🪙',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              title: Text(
+                'Currency',
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              trailing: Pill(status: PillStatus.baking),
+              onTap: null,
+            ),
+          ],
+        ),
+      ),
     );
   }
 

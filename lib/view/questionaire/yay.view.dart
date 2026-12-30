@@ -100,7 +100,7 @@ class RadialStripPainter extends CustomPainter {
     final radius = size.shortestSide * 1.2;
     final paint =
         Paint()
-          ..color = Colors.amber.withOpacity(0.1)
+          ..color = Colors.amber.withValues(alpha: 0.1)
           ..style = PaintingStyle.fill;
 
     const int segmentCount = 12;
@@ -227,7 +227,7 @@ class _PersonaWelcomeMessageState extends State<PersonaWelcomeMessage>
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.2),
+                color: Colors.black.withValues(alpha: 0.2),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -246,7 +246,7 @@ class _PersonaWelcomeMessageState extends State<PersonaWelcomeMessage>
                 getWelcomeText(),
                 textAlign: TextAlign.center,
                 style: context.textTheme.bodyMedium?.copyWith(
-                  color: context.colors.onSurface.withOpacity(0.5),
+                  color: context.colors.onSurface.withValues(alpha: 0.5),
                 ),
               ).pb(16).phv(16, 0),
               SizedBox(

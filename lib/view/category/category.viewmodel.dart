@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
+import 'package:kuber/core/command/command.dart';
+import 'package:kuber/core/command/result.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:toastification/toastification.dart';
@@ -11,6 +13,12 @@ import 'category.widget.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 15:05.
 class CategoryViewModel extends BaseModel with BaseViewModel {
+  CategoryViewModel() {
+    loadCategories = bindCommand(Command0(_loadCategories));
+  }
+
+  late final Command0<void> loadCategories;
+
   @override
   void setContext(BuildContext context) => this.context = context;
 
@@ -111,11 +119,12 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
     }
   }
 
-  Future getCategoryList() async {
-    setState(ViewState.busy);
-    var dd = await db.category.where().findAll();
-    _isEmpty = dd.isEmpty;
-    setState(ViewState.idle);
+  Future<void> getCategoryList() => loadCategories.execute();
+
+  Future<Result<void>> _loadCategories() async {
+    final categories = await db.category.where().findAll();
+    _isEmpty = categories.isEmpty;
+    return const Result.ok(null);
   }
 
   Stream<List<Category>> getCategory() {

@@ -2,21 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:intl/intl.dart';
-import 'package:kuber/core/base/base_view.dart';
+import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/product/db/db.dart';
 import 'package:kuber/view/transaction/transaction.form.dart';
 import 'package:kuber/view/transaction/transaction.tile.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 import 'package:solar_icons/solar_icons.dart';
 import 'package:toastification/toastification.dart';
 
-import '../../core/enums/view_state.dart';
 import '../../product/db/schema/transaction.schema.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 20:13.
@@ -27,7 +25,8 @@ class TransactionView extends StatefulWidget {
   State<TransactionView> createState() => _TransactionViewState();
 }
 
-class _TransactionViewState extends State<TransactionView> {
+class _TransactionViewState
+    extends BaseState<TransactionView, TransactionViewModel> {
   void _openFilterSheet(TransactionViewModel model) {
     showModalBottomSheet(
       context: context,
@@ -115,194 +114,194 @@ class _TransactionViewState extends State<TransactionView> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    model.setContext(context);
+    model.init();
+    model.formInit(null);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BaseView<TransactionViewModel>(
-      onModelReady: (TransactionViewModel model) {
-        model.setContext(context);
-        model.init();
-        model.formInit(null);
-      },
-      builder:
-          (context, model, child) => Scaffold(
-            floatingActionButton: FloatingActionButton(
-              onPressed: () {
-                if(model.categoryList.isEmpty) {
-                  toastification.show(
-                    style: ToastificationStyle.simple,
-                    title: const Text("❌ Please add categories to continue"),
-                    autoCloseDuration: const Duration(seconds: 3),
-                  );
-                  return;
-                }
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (BuildContext context) {
-                      return TransactionForm();
-                    },
-                    fullscreenDialog: true,
-                  ),
-                );
+    return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          if(model.categoryList.isEmpty) {
+            toastification.show(
+              style: ToastificationStyle.simple,
+              title: const Text("❌ Please add categories to continue"),
+              autoCloseDuration: const Duration(seconds: 3),
+            );
+            return;
+          }
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (BuildContext context) {
+                return TransactionForm();
               },
-              child: Icon(Icons.add),
+              fullscreenDialog: true,
             ),
-            body: Column(
-              children: [
-                Expanded(
-                  child: StreamBuilder<List<Transaction>>(
-                    stream: model.watchAllTransaction(),
-                    builder: (context, snapshot) {
-                      if (!snapshot.hasData) {
-                        return Center(
-                          child: CircularProgressIndicator.adaptive(),
-                        );
-                      }
+          );
+        },
+        child: Icon(Icons.add),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: StreamBuilder<List<Transaction>>(
+              stream: model.watchAllTransaction(),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return Center(
+                    child: CircularProgressIndicator.adaptive(),
+                  );
+                }
 
-                      final transactions = snapshot.data!;
+                final transactions = snapshot.data!;
 
-                      if (transactions.isEmpty) {
-                        return EmptyStateWidget(
-                          asset: "assets/image/empty-document.png",
-                          title: "No Transactions",
-                          message: "Add new category to manage your budget",
-                        );
-                      }
+                if (transactions.isEmpty) {
+                  return EmptyStateWidget(
+                    asset: "assets/image/empty-document.png",
+                    title: "No Transactions",
+                    message: "Add new category to manage your budget",
+                  );
+                }
 
-                      final grouped = <String, List<Transaction>>{};
+                final grouped = <String, List<Transaction>>{};
 
-                      int count = 0;
+                int count = 0;
 
-                      // Step 1: Filter the list
-                      final filtered = transactions.where((tx) {
-                        final matchCategory = model.selectedCategory == null || tx.category.value?.id == model.selectedCategory;
-                        final matchType = model.selectedType == null || tx.transactionType == model.selectedType;
-                        return matchCategory && matchType;
-                      }).toList();
+                // Step 1: Filter the list
+                final filtered = transactions.where((tx) {
+                  final matchCategory = model.selectedCategory == null || tx.category.value?.id == model.selectedCategory;
+                  final matchType = model.selectedType == null || tx.transactionType == model.selectedType;
+                  return matchCategory && matchType;
+                }).toList();
 
-                      // Step 2: Sort by createdAt (latest first)
-                      filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+                // Step 2: Sort by createdAt (latest first)
+                filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-                      for (var tx in filtered) {
-                        if (model.selectedCategory != null &&
-                            tx.category.value?.id != model.selectedCategory) {
-                          continue;
-                        }
-                        if (model.selectedType != null &&
-                            tx.transactionType !=
-                                model.selectedType) {
-                          continue;
-                        }
+                for (var tx in filtered) {
+                  if (model.selectedCategory != null &&
+                      tx.category.value?.id != model.selectedCategory) {
+                    continue;
+                  }
+                  if (model.selectedType != null &&
+                      tx.transactionType !=
+                          model.selectedType) {
+                    continue;
+                  }
 
-                        final date = DateFormat.yMMMMd().format(
-                          tx.createdAt,
-                        );
-                        grouped.putIfAbsent(date, () => []).add(tx);
-                        count += 1;
-                      }
+                  final date = DateFormat.yMMMMd().format(
+                    tx.createdAt,
+                  );
+                  grouped.putIfAbsent(date, () => []).add(tx);
+                  count += 1;
+                }
 
-                      final dateKeys = grouped.keys.toList();
+                final dateKeys = grouped.keys.toList();
 
-                      if (dateKeys.isEmpty) {
-                        return EmptyStateWidget(
-                          asset: "assets/image/empty-document.png",
-                          title: "No Transactions",
-                          message: "Add new category to manage your budget",
-                          action: TextButton(
-                            onPressed: () {
-                              model.selectedCategory = null;
-                              model.selectedType = null;
-                            },
-                            child: const Text('Clear Filters'),
-                          ),
-                        );
-                      }
+                if (dateKeys.isEmpty) {
+                  return EmptyStateWidget(
+                    asset: "assets/image/empty-document.png",
+                    title: "No Transactions",
+                    message: "Add new category to manage your budget",
+                    action: TextButton(
+                      onPressed: () {
+                        model.selectedCategory = null;
+                        model.selectedType = null;
+                      },
+                      child: const Text('Clear Filters'),
+                    ),
+                  );
+                }
 
-                      return CustomScrollView(
-                        slivers: [
-                          SliverPersistentHeader(
-                            pinned: true, // Makes it stick when scrolling
-                            delegate: _StickyHeaderDelegate(
-                              minHeight: 75,
-                              maxHeight: 75,
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    model.state == ViewState.busy
-                                        ? 'Transactions'
-                                        : 'Transactions($count)',
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.headlineMedium?.copyWith(
-                                      letterSpacing: -0.8,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ).pa(16),
-
-                                  Stack(
-                                    children: [
-                                      IconButton(
-                                        onPressed:
-                                            () => _openFilterSheet(model),
-                                        icon: Icon(SolarIconsBold.filter),
-                                      ),
-
-                                      AnimatedPositioned(
-                                        top: model.filterEnabled ? -20.0 : 8.0,
-                                        right:
-                                            model.filterEnabled ? -20.0 : 8.0,
-                                        duration: 300.ms,
-                                        child: IgnorePointer(
-                                          child: Icon(
-                                            Icons.brightness_1,
-                                            size: 16.0,
-                                            color: Colors.redAccent,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                return CustomScrollView(
+                  slivers: [
+                    SliverPersistentHeader(
+                      pinned: true, // Makes it stick when scrolling
+                      delegate: _StickyHeaderDelegate(
+                        minHeight: 75,
+                        maxHeight: 75,
+                        child: Row(
+                          mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              model.initForm.running
+                                  ? 'Transactions'
+                                  : 'Transactions($count)',
+                              style: Theme.of(
+                                context,
+                              ).textTheme.headlineMedium?.copyWith(
+                                letterSpacing: -0.8,
+                                fontWeight: FontWeight.w600,
                               ),
-                            ),
-                          ),
+                            ).pa(16),
 
-                          for (final date in dateKeys)
-                            SliverStickyHeader(
-                              header: Container(
-                                height: 36,
-                                color: context.colors.surfaceDim,
-                                alignment: Alignment.center,
-                                child: Text(
-                                  date,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
+                            Stack(
+                              children: [
+                                IconButton(
+                                  onPressed:
+                                      () => _openFilterSheet(model),
+                                  icon: Icon(SolarIconsBold.filter),
+                                ),
+
+                                AnimatedPositioned(
+                                  top: model.filterEnabled ? -20.0 : 8.0,
+                                  right:
+                                      model.filterEnabled ? -20.0 : 8.0,
+                                  duration: 300.ms,
+                                  child: IgnorePointer(
+                                    child: Icon(
+                                      Icons.brightness_1,
+                                      size: 16.0,
+                                      color: Colors.redAccent,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              sliver: SliverList(
-                                delegate: SliverChildBuilderDelegate((
-                                  context,
-                                  index,
-                                ) {
-                                  final tx = grouped[date]![index];
-                                  return TransactionTile(transaction: tx);
-                                }, childCount: grouped[date]!.length),
-                              ),
+                              ],
                             ),
-                          SliverPadding(
-                            padding: EdgeInsets.only(
-                              bottom: 80.0,
-                            ), // Match FAB height + margin
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    for (final date in dateKeys)
+                      SliverStickyHeader(
+                        header: Container(
+                          height: 36,
+                          color: context.colors.surfaceDim,
+                          alignment: Alignment.center,
+                          child: Text(
+                            date,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ],
+                        ),
+                        sliver: SliverList(
+                          delegate: SliverChildBuilderDelegate((
+                            context,
+                            index,
+                          ) {
+                            final tx = grouped[date]![index];
+                            return TransactionTile(transaction: tx);
+                          }, childCount: grouped[date]!.length),
+                        ),
+                      ),
+                    SliverPadding(
+                      padding: EdgeInsets.only(
+                        bottom: 80.0,
+                      ), // Match FAB height + margin
+                    ),
+                  ],
+                );
+              },
             ),
           ),
+        ],
+      ),
     );
   }
 }
