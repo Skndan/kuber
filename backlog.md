@@ -95,12 +95,12 @@ About 8.25 hours of my work in total. Before v1.0, the calendar depends mostly o
   - `abstract class BaseState<W extends StatefulWidget, M extends BaseModel> extends State<W>` creates, initializes and disposes the model. Move all 15 usages and delete `BaseView`.
   - Move connectivity out of `BaseModel` and remove the offline bar.
   - *Done when:* a test proves each model is disposed exactly once.
-- [ ] **K-05 Replace Isar with Drift (SQLite)** (B)
+- [x] **K-05 Replace Isar with Drift (SQLite)** (B)
   - Do it now, before new features depend on Isar.
   - People who installed the earlier release still get updates. If K-02 shows active installs, copy their Isar data into Drift once on first launch, drop the orphan rows from D, and recalculate balances and budgets.
   - Prepare for sync: UUID ids, money as integer paise, `updated_at`, `deleted_at`.
   - *Done when:* Isar is gone and every native library in the bundle is 16 KB aligned.
-- [ ] **K-06 Rewrite the money logic** (C, D, E)
+- [x] **K-06 Rewrite the money logic** (C, D, E)
   - One service saves an expense, its balance change and its budget effect in one transaction. Calculate "spent" from expenses instead of storing a running total.
   - *Done when:* create, edit, delete and category change all leave correct balances and budgets.
 - [ ] **K-07 Test suite** (point 5, J)
