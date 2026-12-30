@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
@@ -9,7 +11,6 @@ import 'package:toastification/toastification.dart';
 
 import '../../product/db/db.dart';
 import '../../product/db/schema/category.schema.dart';
-import 'category.widget.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 15:05.
 class CategoryViewModel extends BaseModel with BaseViewModel {
@@ -42,18 +43,7 @@ class CategoryViewModel extends BaseModel with BaseViewModel {
   }
 
   void addCategory(Category? data) async {
-    Navigator.of(context)
-        .push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) {
-              return CategoryFormWidget(
-                formKey: formKey,
-                initialValue: data?.toJson(),
-              );
-            },
-            fullscreenDialog: true,
-          ),
-        )
+    context.push(Routes.categoryForm, extra: data)
         .then((s) {
           getCategoryList();
         });

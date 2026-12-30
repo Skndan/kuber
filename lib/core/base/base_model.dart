@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/command/command.dart';
-import 'package:kuber/core/navigation/router_service.dart';
 
 /// [BaseModel] is the ChangeNotifier owned by `BaseState`.
 class BaseModel extends ChangeNotifier {
@@ -37,8 +36,6 @@ abstract mixin class BaseViewModel {
   late BuildContext context;
 
   LocalManager localManager = LocalManager.instance;
-
-  RouterService routerService = RouterService.instance;
 
   /// Function used to initialize the [BuildContext] for the ViewModel
   ///

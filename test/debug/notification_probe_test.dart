@@ -1,10 +1,10 @@
+import 'package:kuber/app/router/app_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuber/product/navigation/route_constant.dart';
-import 'package:kuber/product/navigation/router_generator.dart';
 import 'package:kuber/product/theme/material_theme.dart';
 import 'package:kuber/view/debug/notification_probe_service.dart';
 import 'package:kuber/view/debug/notification_probe_view.dart';
@@ -58,10 +58,12 @@ void main() {
   });
 
   test('route is not registered without the dev flavor', () {
-    final route = RouterGenerator.instance.generateRoute(
-      const RouteSettings(name: Routes.notificationProbe),
+    final router = createRouter(isLoggedIn: () => false);
+    addTearDown(router.dispose);
+    final match = router.configuration.findMatch(
+      Uri.parse(Routes.notificationProbe),
     );
-    expect(route.settings.name, isNull);
+    expect(match.isError, isTrue);
   });
 
   testWidgets('lists and clears samples', (tester) async {

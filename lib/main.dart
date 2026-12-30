@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/app_router.dart';
 import 'dart:async';
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -5,19 +7,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:freerasp/freerasp.dart';
 import 'package:kuber/core/cache/local_manager.dart';
-import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/provider_list.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/core/responsive/responsive.builder.dart';
 import 'package:kuber/env/app_env.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/supabase.dart';
-import 'package:kuber/product/navigation/router_generator.dart';
 import 'package:kuber/product/service/notification.service.dart';
 import 'package:kuber/view/consent/consent.service.dart';
 import 'package:kuber/view/consent/sms.service.dart';
-import 'package:kuber/view/debug/notification_probe_service.dart';
-import 'package:kuber/view/debug/notification_probe_view.dart';
 import 'package:provider/provider.dart';
 import 'package:toastification/toastification.dart';
 
@@ -116,8 +114,29 @@ SizeConfig
 
 */
 
-class MarkApp extends StatelessWidget {
+class MarkApp extends StatefulWidget {
   const MarkApp({super.key});
+
+  @override
+  State<MarkApp> createState() => _MarkAppState();
+}
+
+class _MarkAppState extends State<MarkApp> {
+  late final GoRouter _router;
+
+  @override
+  void initState() {
+    super.initState();
+    _router = createRouter(
+      isLoggedIn: () => LocalManager.instance.getBool(Pref.isLoggedIn),
+    );
+  }
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,30 +147,14 @@ class MarkApp extends StatelessWidget {
           config: ToastificationConfig(alignment: Alignment.bottomCenter),
           child: Consumer<ThemeNotifier>(
             builder: (context, themeNotifier, _) {
-              return MaterialApp(
+              return MaterialApp.router(
                 title: "Kuber",
                 // locale: context.locale,
                 // localizationsDelegates: context.localizationDelegates,
                 // supportedLocales: context.supportedLocales,
-                initialRoute:
-                    LocalManager.instance.getBool(Pref.isLoggedIn)
-                        ? Routes.home
-                        : Routes.root,
-                onGenerateRoute: RouterGenerator.instance.generateRoute,
+                routerConfig: _router,
                 theme: themeNotifier.currentTheme,
-                navigatorKey: RouterService.instance.navigatorKey,
                 debugShowCheckedModeBanner: kDebugMode,
-                // builder: !NotificationProbeService.isAvailable
-                //     ? null
-                //     : (context, child) => Stack(
-                //           children: [
-                //             child!,
-                //             NotificationProbeLauncher(
-                //               onOpen: () => RouterService.instance
-                //                   .pushTo(Routes.notificationProbe),
-                //             ),
-                //           ],
-                //         ),
               );
             },
           ),

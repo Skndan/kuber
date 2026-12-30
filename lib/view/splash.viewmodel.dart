@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
@@ -6,7 +8,6 @@ import 'package:kuber/core/command/result.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/product/db/db.dart';
-import 'package:kuber/product/navigation/route_constant.dart';
 import 'package:kuber/product/service/device.service.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:uuid/uuid.dart';
@@ -41,7 +42,7 @@ class SplashViewModel extends BaseModel with BaseViewModel {
   }
 
   nav() {
-    routerService.pushAndClear(Routes.onboarding);
+    if (context.mounted) context.go(Routes.onboarding);
   }
 
   Future<Result<void>> _loadLoginStatus() async {

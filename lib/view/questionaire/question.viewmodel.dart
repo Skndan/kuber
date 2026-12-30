@@ -1,13 +1,14 @@
+import 'package:kuber/app/router/app_router.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/view/questionaire/question.model.dart';
-import 'package:kuber/view/questionaire/yay.view.dart';
 import 'package:toastification/toastification.dart';
 
 import '../../product/db/schema/category.schema.dart';
-import 'category.collection.view.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 18:21.
 class QuestionViewModel extends BaseModel with BaseViewModel {
@@ -203,10 +204,9 @@ class QuestionViewModel extends BaseModel with BaseViewModel {
 
     categories.addAll(categories2);
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => CategoryCollectionView(categories: categories, persona: config.persona)),
-    );
+    if (!context.mounted) return;
+    final CategoryCollectionArgs args = (categories: categories, persona: config.persona);
+    context.push(Routes.questionCategories, extra: args);
 
   }
 

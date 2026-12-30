@@ -1,10 +1,11 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/core/navigation/router_service.dart';
 import 'package:lottie/lottie.dart';
 
 /// Created by Balaji Malathi on 5/2/2025 at 17:06.
@@ -37,7 +38,7 @@ class _YayViewState extends State<YayView> with SingleTickerProviderStateMixin {
       });
 
       Future.delayed(Duration(seconds: 5), () {
-        RouterService.instance.pushAndClear(Routes.home);
+        if (mounted) context.go(Routes.home);
       });
     });
   }

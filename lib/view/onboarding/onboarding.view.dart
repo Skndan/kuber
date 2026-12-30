@@ -1,6 +1,7 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
-import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/view/onboarding/onboarding.content.dart';
 import 'package:kuber/view/onboarding/size_config.dart';
 
@@ -136,9 +137,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           padding: const EdgeInsets.all(24),
                           child: ElevatedButton(
                             onPressed: () {
-                              RouterService.instance.pushAndReplace(
-                                Routes.question,
-                              );
+                              context.pushReplacement(Routes.question);
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor:

@@ -1,7 +1,10 @@
+import 'package:kuber/core/cache/local_manager.dart';
+import 'package:kuber/core/enums/pref.dart';
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:gradient_borders/box_borders/gradient_box_border.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
-import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:toastification/toastification.dart';
@@ -73,6 +76,7 @@ class DangerZoneCard extends StatelessWidget {
   Future<void> _deleteLocalData(BuildContext context) async {
     try {
       await db.isar.writeTxn(() => db.isar.clear());
+      await LocalManager.instance.setBool(Pref.isLoggedIn, false);
 
       toastification.show(
         style: ToastificationStyle.simple,
@@ -80,7 +84,7 @@ class DangerZoneCard extends StatelessWidget {
         autoCloseDuration: const Duration(seconds: 3),
       );
 
-      RouterService.instance.pushAndClear(Routes.root);
+      if (context.mounted) context.go(Routes.root);
     } catch (e) {
       debugPrint("Error clearing Isar: $e");
     }

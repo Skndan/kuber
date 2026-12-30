@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:kuber/core/cache/local_manager.dart';
@@ -7,7 +9,6 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
-import 'package:kuber/view/questionaire/yay.view.dart';
 
 class CategoryCollectionView extends StatefulWidget {
   final List<Category> categories;
@@ -42,10 +43,7 @@ class _CategoryCollectionViewState extends State<CategoryCollectionView> {
       return;
     }
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => YayView(persona: widget.persona)),
-    );
+    context.push(Routes.questionDone, extra: widget.persona);
   }
 
   Future selectCategory(category) async {

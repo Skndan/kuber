@@ -1,6 +1,5 @@
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
-import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/view/consent/consent.service.dart';
 
 /// Created by Balaji Malathi on 4/22/2025 at 16:30.
@@ -264,23 +263,11 @@ class NotificationService {
     }
   }
 
-  Future<bool> isNotificationLaunchedApp() async {
+  /// Returns the route carried by the notification that launched the app.
+  Future<String?> launchRoute() async {
     final receivedAction = await AwesomeNotifications()
         .getInitialNotificationAction(removeFromActionEvents: true);
-    if (receivedAction != null) {
-      final payload = receivedAction.payload;
-      if (payload != null) {
-        // Handle initial navigation
-        final targetRoute = payload['route'];
-        if (targetRoute != null) {
-          RouterService.instance.pushTo(targetRoute);
-        }
-
-        // Trigger callback
-        return true;
-      }
-    }
-    return false;
+    return receivedAction?.payload?['route'];
   }
 
   void _handleDailyExpenseReminder(

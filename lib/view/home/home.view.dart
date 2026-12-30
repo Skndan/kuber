@@ -1,8 +1,9 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/product/components/ui/callout.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/view/home/home.viewmodel.dart';
@@ -12,7 +13,6 @@ import 'package:kuber/view/home/widget/card.widget.dart';
 import 'package:kuber/view/home/widget/recent.widget.dart';
 
 import '../../product/db/supabase.dart';
-import '../splash.view.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 22:23.
 class HomeView extends StatefulWidget {
@@ -39,7 +39,7 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
     return Scaffold(
       // floatingActionButton: FloatingActionButton(
       //   onPressed: () async {
-      //     Navigator.push(context, MaterialPageRoute(builder: (context) => SplashView()));
+      //     Navigator.push(context, Route(builder: (context) => SplashView()));
       //     // final deviceInfo =
       //     //     await DeviceInfoService.instance.getDeviceInfo();
       //     // print(deviceInfo);
@@ -89,7 +89,7 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
                         "Plan your monthly spend by setting category-wise budgets.",
                     type: CalloutType.warning,
                     onTap: () {
-                      RouterService.instance.pushTo(Routes.budgetForm);
+                      context.push(Routes.budgetForm);
                     },
                   ),
                 ).pltrb(16, 0, 16, 8),
@@ -101,7 +101,7 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
                         "Start fresh by adding your wallets, banks, or cash.",
                     type: CalloutType.warning,
                     onTap: () {
-                      RouterService.instance.pushTo(Routes.accountForm);
+                      context.push(Routes.accountForm);
                     },
                   ).pb(8),
                 ).pltrb(16, 0, 16, 0),

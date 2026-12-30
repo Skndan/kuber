@@ -1,9 +1,10 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/view/transaction/transaction.form.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import '../../product/db/schema/account.schema.dart';
@@ -29,13 +30,7 @@ class TransactionDetail extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder:
-                      (context) => TransactionForm(transaction: transaction),
-                ),
-              );
+              context.pushReplacement(Routes.transactionForm, extra: transaction);
             },
             icon: Icon(SolarIconsBold.pen),
           ),

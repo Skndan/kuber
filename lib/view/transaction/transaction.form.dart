@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:easy_date_timeline/easy_date_timeline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +14,6 @@ import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/service/currency.service.dart';
-import 'package:kuber/view/account/view/account.form.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 import 'package:solar_icons/solar_icons.dart';
 
@@ -249,15 +250,7 @@ class _TransactionFormState
                             model.accountList.isEmpty
                                 ? CalloutBox(
                                   onTap: () {
-                                    Navigator.of(context)
-                                        .push(
-                                          MaterialPageRoute<void>(
-                                            builder: (BuildContext context) {
-                                              return AccountForm(account: null);
-                                            },
-                                            fullscreenDialog: true,
-                                          ),
-                                        )
+                                    context.push(Routes.accountForm)
                                         .then((value) async {
                                           await model.formInit(
                                             widget.transaction,

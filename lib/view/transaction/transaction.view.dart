@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
@@ -9,7 +11,6 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/view/transaction/transaction.form.dart';
 import 'package:kuber/view/transaction/transaction.tile.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -30,6 +31,7 @@ class _TransactionViewState
   void _openFilterSheet(TransactionViewModel model) {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       builder: (context) {
         return Container(
           padding: const EdgeInsets.all(16.0),
@@ -134,14 +136,7 @@ class _TransactionViewState
             );
             return;
           }
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (BuildContext context) {
-                return TransactionForm();
-              },
-              fullscreenDialog: true,
-            ),
-          );
+          context.push(Routes.transactionForm);
         },
         child: Icon(Icons.add),
       ),

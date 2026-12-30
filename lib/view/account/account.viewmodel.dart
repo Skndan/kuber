@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
@@ -10,7 +12,6 @@ import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:toastification/toastification.dart';
 
 import '../../product/db/schema/account.schema.dart';
-import 'view/account.form.dart' show AccountForm;
 
 /// Created by Balaji Malathi on 4/24/2025 at 14:39.
 class AccountViewModel extends BaseModel with BaseViewModel, SupabaseSync {
@@ -117,15 +118,7 @@ class AccountViewModel extends BaseModel with BaseViewModel, SupabaseSync {
   }
 
   void addAccount(account) {
-    Navigator.of(context)
-        .push(
-          MaterialPageRoute<void>(
-            builder: (BuildContext context) {
-              return AccountForm(account: account);
-            },
-            fullscreenDialog: true,
-          ),
-        )
+    context.push(Routes.accountForm, extra: account)
         .then((value) async {
           await getAccountList();
         });

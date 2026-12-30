@@ -1,7 +1,8 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/view/budget/budget.service.dart';
@@ -39,8 +40,7 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
               ? null
               : FloatingActionButton(
                 onPressed: () {
-                  RouterService.instance
-                      .pushTo(Routes.budgetForm)
+                  context.push(Routes.budgetForm)
                       .then((value) => model.getBudget(null));
                 },
                 child: Icon(Icons.add),
@@ -75,8 +75,7 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
                 ratio: 1.5,
                 action: ElevatedButton(
                   onPressed: () {
-                    RouterService.instance
-                        .pushTo(Routes.budgetForm)
+                    context.push(Routes.budgetForm)
                         .then((value) => model.getBudget(null));
                   },
                   child: Text('Start Mindful Budgeting'),
@@ -107,11 +106,7 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
                       },
                       onTap: () {
                         // Budget Details
-                        RouterService.instance
-                            .pushTo(
-                              Routes.budgetDetail,
-                              data: {'budget': budget},
-                            )
+                        context.push(Routes.budgetDetail, extra: budget)
                             .then((value) {
                               model.getBudget(null);
                             });

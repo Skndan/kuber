@@ -16,12 +16,10 @@ import 'category.model.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 15:59.
 class CategoryFormWidget extends StatefulWidget {
-  final GlobalKey<FormBuilderState> formKey;
   final Map<String, dynamic>? initialValue;
 
   const CategoryFormWidget({
     super.key,
-    required this.formKey,
     this.initialValue,
   });
 
@@ -90,7 +88,7 @@ class _CategoryFormWidgetState
       body: CustomScrollView(
         slivers: [
           FormBuilder(
-            key: widget.formKey,
+            key: model.formKey,
             initialValue: widget.initialValue ?? {},
             child: Column(
               children: [
@@ -279,10 +277,10 @@ class _CategoryFormWidgetState
               minimumSize: Size(context.width - 32, 48),
             ),
             onPressed: () async {
-              if (widget.formKey.currentState?.saveAndValidate() ?? false) {
+              if (model.formKey.currentState?.saveAndValidate() ?? false) {
                 FocusManager.instance.primaryFocus?.unfocus();
 
-                var formVal = widget.formKey.currentState!.value;
+                var formVal = model.formKey.currentState!.value;
                 var form = {
                   ...formVal,
                   "icon": iconPicked,
@@ -293,7 +291,7 @@ class _CategoryFormWidgetState
 
                 await model.submit(widget.initialValue, form);
               } else {
-                debugPrint(widget.formKey.currentState?.value.toString());
+                debugPrint(model.formKey.currentState?.value.toString());
                 debugPrint('validation failed');
               }
             },

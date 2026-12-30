@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/base/base_model.dart';
@@ -12,7 +14,6 @@ import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:kuber/view/budget/budget.service.dart';
 
 import '../../product/db/schema/category.schema.dart';
-import '../../product/navigation/route_constant.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 21:12.
 class TransactionViewModel extends BaseModel with BaseViewModel {
@@ -278,10 +279,9 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
       // update the category budget
       tx = await db.transaction.get(transaction.id);
       // Navigate
-      routerService.pushAndReplace(
-        Routes.transactionDetail,
-        data: {"transaction": tx},
-      );
+      if (context.mounted && tx != null) {
+        context.pushReplacement(Routes.transactionDetail, extra: tx);
+      }
 
       return;
     }

@@ -1,24 +1,17 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
-import 'package:kuber/core/navigation/router_service.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/page.scaffold.dart';
 import 'package:kuber/product/data/content.dart';
-import 'package:kuber/view/category/category.view.dart';
-import 'package:kuber/view/profile/menu/about.view.dart';
-import 'package:kuber/view/profile/menu/faq.view.dart';
-import 'package:kuber/view/profile/menu/feedback.view.dart';
-import 'package:kuber/view/profile/menu/settings.view.dart';
-import 'package:kuber/view/profile/menu/subscription.view.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:kuber/view/profile/sheets/notification.sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/enums/app_theme.dart';
-import 'menu/security.view.dart';
-import 'menu/user.view.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -61,10 +54,7 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
               trailing: Icon(Icons.chevron_right_rounded),
               onTap: () {
                 // RouterService.instance.pushTo(Routes.budget);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => UserView()),
-                );
+                context.push(Routes.profileUser);
               },
             ),
             ListTile(
@@ -84,10 +74,7 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
               trailing: Icon(Icons.chevron_right_rounded),
               onTap: () {
                 // RouterService.instance.pushTo(Routes.budget);
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => SecurityView()),
-                );
+                context.push(Routes.profileSecurity);
               },
             ),
             // ListTile(
@@ -109,7 +96,7 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
             //     // RouterService.instance.pushTo(Routes.budget);
             //     Navigator.push(
             //       context,
-            //       MaterialPageRoute(
+            //       Route(
             //         builder: (context) => SubscriptionView(),
             //       ),
             //     );
@@ -179,7 +166,7 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
               ),
               trailing: Icon(Icons.chevron_right_rounded),
               onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => CategoryView()));
+                context.push(Routes.category);
               },
             ),
             ListTile(
@@ -305,10 +292,7 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
               ),
               trailing: Icon(Icons.chevron_right_rounded),
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => SettingsView()),
-                );
+                context.push(Routes.profileSettings);
               },
             ),
             ListTile(
@@ -367,14 +351,7 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
               ),
               trailing: Icon(Icons.chevron_right_rounded),
               onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (BuildContext context) {
-                      return FeedbackView();
-                    },
-                    fullscreenDialog: true,
-                  ),
-                );
+                context.push(Routes.profileFeedback);
               },
             ),
             ListTile(
@@ -393,10 +370,7 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
               ),
               trailing: Icon(Icons.chevron_right_rounded),
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => FaqsView()),
-                );
+                context.push(Routes.profileFaq);
               },
             ),
             ListTile(
@@ -415,14 +389,7 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
               ),
               trailing: Icon(Icons.chevron_right_rounded),
               onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (BuildContext context) {
-                      return AboutView();
-                    },
-                    fullscreenDialog: true,
-                  ),
-                );
+                context.push(Routes.profileAbout);
               },
             ),
           ],

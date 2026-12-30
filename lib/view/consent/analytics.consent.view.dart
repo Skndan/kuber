@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter_svg/svg.dart';
@@ -6,7 +8,6 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/view/consent/consent.service.dart';
-import 'package:kuber/view/onboarding/onboarding.view.dart';
 import 'package:provider/provider.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 13:07.
@@ -83,7 +84,7 @@ With your permission, we'd like to collect **anonymous usage data** to:
             ElevatedButton(
               onPressed: () async {
                 await ConsentService.instance.setConsent("analytics", checked);
-                Navigator.push(context, MaterialPageRoute(builder: (context) => OnboardingScreen()));
+                if (context.mounted) context.push(Routes.onboarding);
               },
               child: Text("Continue"),
             ).pa(16),

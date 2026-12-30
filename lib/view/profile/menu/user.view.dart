@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
@@ -6,7 +8,6 @@ import 'package:kuber/product/components/ui/avatar.dart';
 import 'package:kuber/product/components/ui/logo.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/supabase.dart';
-import 'package:kuber/view/profile/menu/logout.view.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:solar_icons/solar_icons.dart';
 
@@ -260,13 +261,6 @@ class _UserViewState extends BaseState<UserView, ProfileViewModel> {
   }
 
   void handleLogout() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (BuildContext context) {
-          return LogoutView();
-        },
-        fullscreenDialog: true,
-      ),
-    );
+    context.push(Routes.profileLogout);
   }
 }

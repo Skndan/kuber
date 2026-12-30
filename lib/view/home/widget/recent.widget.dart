@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:isar/isar.dart';
 import 'package:kuber/core/cache/local_manager.dart';
@@ -7,7 +9,6 @@ import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
-import 'package:kuber/view/transaction/transaction.form.dart';
 import 'package:kuber/view/transaction/transaction.tile.dart';
 
 /// Created by Balaji Malathi on 6/26/2025 at 16:13.
@@ -49,14 +50,7 @@ class _RecentTransactionState extends State<RecentTransaction> {
               message: "Add new transactions",
               action: ElevatedButton(
                 onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (BuildContext context) {
-                        return TransactionForm();
-                      },
-                      fullscreenDialog: true,
-                    ),
-                  );
+                  context.push(Routes.transactionForm);
                 },
                 child: Text("Add new"),
               ).pt(24),
@@ -71,14 +65,7 @@ class _RecentTransactionState extends State<RecentTransaction> {
                 message: "Add new transactions",
                 action: ElevatedButton(
                   onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (BuildContext context) {
-                          return TransactionForm();
-                        },
-                        fullscreenDialog: true,
-                      ),
-                    );
+                    context.push(Routes.transactionForm);
                   },
                   child: Text("Add new"),
                 ).pt(24),
