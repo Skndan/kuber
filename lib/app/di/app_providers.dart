@@ -1,3 +1,4 @@
+import 'package:kuber/features/category/domain/save_category_use_case.dart';
 import 'package:kuber/features/transaction/domain/delete_transaction_use_case.dart';
 import 'package:kuber/features/budget/domain/get_active_budgets_use_case.dart';
 import 'package:kuber/features/budget/domain/ensure_budget_periods_use_case.dart';
@@ -180,6 +181,16 @@ List<SingleChildWidget> appProviders({
         (c) => DeleteTransactionUseCase(
           transactions: c.read(),
           accounts: c.read(),
+          runInTransaction: database.transaction,
+        ),
+  ),
+  Provider<SaveCategoryUseCase>(
+    create:
+        (c) => SaveCategoryUseCase(
+          categories: c.read(),
+          transactions: c.read(),
+          accounts: c.read(),
+          session: c.read(),
           runInTransaction: database.transaction,
         ),
   ),

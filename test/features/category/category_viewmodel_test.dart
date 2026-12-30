@@ -9,7 +9,11 @@ void main() {
   late CategoryViewModel model;
   setUp(() async {
     f = await Fixture.create();
-    model = CategoryViewModel(categories: f.categories, session: f.session);
+    model = CategoryViewModel(
+      categories: f.categories,
+      session: f.session,
+      saveCategory: f.saveCategory,
+    );
     addTearDown(model.dispose);
   });
 

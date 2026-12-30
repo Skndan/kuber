@@ -124,4 +124,30 @@ class DriftTransactionRepository implements TransactionRepository {
     )).write(TransactionsCompanion(deletedAt: now, updatedAt: now));
     if (changed == 0) throw TransactionNotFoundException(id);
   }
+
+  @override
+  Future<List<Transaction>> getForCategory(
+    String categoryId, {
+    required String userId,
+  }) =>
+      _query(
+        _ofUser(userId) & _db.transactions.categoryId.equals(categoryId),
+      ).get();
+
+  @override
+  Future<void> setTransactionType(
+    String categoryId,
+    String type, {
+    required String userId,
+  }) => (_db.update(_db.transactions)..where(
+    (t) =>
+        t.userId.equals(userId) &
+        t.categoryId.equals(categoryId) &
+        t.deletedAt.isNull(),
+  )).write(
+    TransactionsCompanion(
+      transactionType: Value(type),
+      updatedAt: Value(DateTime.now()),
+    ),
+  );
 }

@@ -1,3 +1,4 @@
+import 'package:kuber/features/category/domain/save_category_use_case.dart';
 import 'package:kuber/features/transaction/domain/delete_transaction_use_case.dart';
 import 'package:kuber/features/budget/domain/get_active_budgets_use_case.dart';
 import 'package:kuber/features/budget/domain/ensure_budget_periods_use_case.dart';
@@ -97,6 +98,14 @@ class Fixture {
   late final deleteTransaction = DeleteTransactionUseCase(
     transactions: transactions,
     accounts: accounts,
+    runInTransaction: db.transaction,
+  );
+
+  late final saveCategory = SaveCategoryUseCase(
+    categories: categories,
+    transactions: transactions,
+    accounts: accounts,
+    session: session,
     runInTransaction: db.transaction,
   );
 

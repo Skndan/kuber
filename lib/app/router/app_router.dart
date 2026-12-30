@@ -251,8 +251,11 @@ ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel(
   signInWithGoogle: context.read(),
 );
 
-CategoryViewModel _categoryViewModel(BuildContext context) =>
-    CategoryViewModel(categories: context.read(), session: context.read());
+CategoryViewModel _categoryViewModel(BuildContext context) => CategoryViewModel(
+  categories: context.read(),
+  session: context.read(),
+  saveCategory: context.read(),
+);
 
 BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel(
   activeBudgets: context.read(),

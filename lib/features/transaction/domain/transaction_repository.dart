@@ -26,4 +26,14 @@ abstract interface class TransactionRepository {
 
   /// Hides the transaction and keeps a deleted row for sync.
   Future<void> delete(String id);
+
+  Future<List<Transaction>> getForCategory(
+    String categoryId, {
+    required String userId,
+  });
+  Future<void> setTransactionType(
+    String categoryId,
+    String type, {
+    required String userId,
+  });
 }
