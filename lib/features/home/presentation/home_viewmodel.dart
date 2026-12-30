@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:kuber/features/profile/domain/auth_repository.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/command/command.dart';
@@ -56,10 +58,55 @@ class HomeViewModel extends BaseModel {
   CardContent? cardContent;
   BudgetSummary? summary;
 
+  String? _period;
+  int _latest = 0;
+  bool _disposed = false;
+  final _watching = <StreamSubscription<Object?>>[];
+
   Future<BudgetSummary?> _loadSummary(String period) async {
+    _period = period;
+    if (_watching.isEmpty) {
+      _watching.addAll([
+        _transactions
+            .watchRecent(_session.userId)
+            .skip(1)
+            .listen((_) => _refresh()),
+        _budgets
+            .watchTemplates(_session.userId)
+            .skip(1)
+            .listen((_) => _refresh()),
+      ]);
+    }
     cardContent ??= cardContentFor(
       (await _users.get(_session.userId))?.personaType ?? '',
     );
-    return summary = await _getBudgetSummary(period);
+    return _fetch(period);
+  }
+
+  Future<BudgetSummary?> _fetch(String period) async {
+    final request = ++_latest;
+    final result = await _getBudgetSummary(period);
+    if (request == _latest) summary = result;
+    return result;
+  }
+
+  /// Reloads the summary after transactions or budgets change elsewhere.
+  /// Runs beside [loadSummary], which would ignore a tap while busy.
+  Future<void> _refresh() async {
+    try {
+      await _fetch(_period!);
+    } on Exception {
+      return;
+    }
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    for (final subscription in _watching) {
+      subscription.cancel();
+    }
+    super.dispose();
   }
 }

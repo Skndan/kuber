@@ -1,3 +1,4 @@
+import 'package:kuber/features/transaction/presentation/transaction_detail_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/analytics_consent_view.dart';
@@ -147,10 +148,13 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
           (_, state) =>
               TransactionForm(transaction: extraOf<Transaction>(state)),
     ),
-    pageRoute(
-      Routes.transactionDetail,
-      (_, state) => TransactionDetail(transaction: state.extra as Transaction),
+    viewModelRoute<TransactionDetailViewModel>(
+      path: Routes.transactionDetail,
+      create: _transactionDetailViewModel,
       redirect: requireExtra<Transaction>(Routes.home),
+      builder:
+          (_, state) =>
+              TransactionDetail(transaction: state.extra as Transaction),
     ),
     viewModelRoute<AccountViewModel>(
       path: Routes.accountForm,
@@ -277,6 +281,9 @@ TransactionViewModel _transactionViewModel(BuildContext context) =>
       createTransactions: context.read(),
       updateTransaction: context.read(),
     );
+
+TransactionDetailViewModel _transactionDetailViewModel(BuildContext context) =>
+    TransactionDetailViewModel(deleteTransaction: context.read());
 
 HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel(
   auth: context.read(),

@@ -217,4 +217,17 @@ void main() {
     );
     expect(await balance(), rs(990));
   });
+
+  test('changing the category in the edit form keeps the entry', () async {
+    final id = await seedTransaction(amount: 200);
+    final model = viewModel();
+    await model.initForm.execute(await f.transactions.get(id));
+    model.step = 0;
+    model.changeCategory(await f.category(food), {'amount': '₹250'});
+    expect(model.step, 1);
+    expect(model.selectedCategories.single.id, food);
+    expect(model.currentEntry['category'], food);
+    expect(model.currentEntry['amount'], '₹250');
+    expect(model.currentEntry['account'], accountId);
+  });
 }

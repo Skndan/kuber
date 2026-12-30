@@ -85,4 +85,40 @@ void main() {
     await model.loadSummary.execute('monthly');
     expect(model.summary!.planned, rs(1000));
   });
+
+  test('the summary follows changes made elsewhere', () async {
+    final rent = await f.addCategory();
+    await f.addBudget();
+    final model = HomeViewModel(
+      auth: FakeAuthRepository(),
+      accounts: f.accounts,
+      budgets: f.budgets,
+      transactions: f.transactions,
+      users: f.users,
+      session: f.session,
+      getBudgetSummary: getSummary,
+    );
+    addTearDown(model.dispose);
+
+    Future<void> waitFor(int remaining) async {
+      for (
+        var i = 0;
+        i < 100 && model.summary?.remaining != rs(remaining);
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(model.summary!.remaining, rs(remaining));
+    }
+
+    await model.loadSummary.execute('monthly');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await f.addRawTransaction(rent, 100);
+    await waitFor(900);
+
+    final reload = model.loadSummary.execute('monthly');
+    await f.addRawTransaction(rent, 100);
+    await reload;
+    await waitFor(800);
+  });
 }

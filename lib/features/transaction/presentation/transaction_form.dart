@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/core/command/result.dart';
 import 'package:kuber/product/components/ui/toast.dart';
 import 'package:go_router/go_router.dart';
@@ -44,6 +45,16 @@ class _TransactionFormState
   }
 
   final formKey = GlobalKey<FormBuilderState>();
+
+  /// What was typed before opening the category picker during an edit.
+  Map<String, dynamic> _pendingEdit = {};
+
+  bool get _editing => widget.transaction != null;
+
+  void _pickCategory() {
+    _pendingEdit = {...?formKey.currentState?.instantValue};
+    model.step = 0;
+  }
 
   @override
   void initState() {
@@ -99,13 +110,21 @@ class _TransactionFormState
         backgroundColor: Colors.transparent,
         title:
             model.step == 0
-                ? Text("Select categories you spent")
+                ? Text(
+                  _editing ? "Change category" : "Select categories you spent",
+                )
                 : model.selectedCategories.isNotEmpty
                 ? Text(
                   "${model.selectedCategories[model.currentStep].icon} ${model.selectedCategories[model.currentStep].name}",
                 )
                 : null,
         actions: [
+          if (_editing && model.step == 1)
+            IconButton(
+              tooltip: 'Change category',
+              onPressed: _pickCategory,
+              icon: const Icon(Icons.swap_horiz),
+            ),
           (model.step == 1)
               ? SizedBox(
                 width: 56,
@@ -190,6 +209,12 @@ class _TransactionFormState
                                     2,
                                     errorText: "",
                                   ),
+                                  (value) =>
+                                      (Money.tryParse(value ?? '') ??
+                                                  Money.zero) >
+                                              Money.zero
+                                          ? null
+                                          : '',
                                 ]),
                                 inputFormatters: [
                                   CurrencyPrefixInputFormatter(
@@ -557,10 +582,18 @@ class _TransactionFormState
             ),
             itemBuilder: (BuildContext context, int index) {
               Category c = model.categoryList[index];
-              final selected = model.selectedCategories.contains(c);
+              final selected =
+                  _editing
+                      ? model.selectedCategories.any((s) => s.id == c.id)
+                      : model.selectedCategories.contains(c);
               return InkWell(
                 onTap: () {
-                  model.selectCategory(c);
+                  if (_editing) {
+                    model.changeCategory(c, _pendingEdit);
+                    _patchForm();
+                  } else {
+                    model.selectCategory(c);
+                  }
                 },
                 borderRadius: BorderRadius.circular(12),
                 child: AnimatedContainer(
@@ -601,16 +634,17 @@ class _TransactionFormState
           ),
         ),
         const SizedBox(height: 24),
-        ElevatedButton(
-          onPressed:
-              model.selectedCategories.isNotEmpty
-                  ? () {
-                    model.setDefaultTransactions();
-                    model.step = 1;
-                  }
-                  : null,
-          child: const Text("Next"),
-        ).pa(16),
+        if (!_editing)
+          ElevatedButton(
+            onPressed:
+                model.selectedCategories.isNotEmpty
+                    ? () {
+                      model.setDefaultTransactions();
+                      model.step = 1;
+                    }
+                    : null,
+            child: const Text("Next"),
+          ).pa(16),
       ],
     );
   }

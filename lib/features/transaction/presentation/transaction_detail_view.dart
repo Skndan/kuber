@@ -1,3 +1,5 @@
+import 'package:kuber/features/transaction/presentation/transaction_detail_viewmodel.dart';
+import 'package:kuber/product/components/ui/toast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
@@ -5,6 +7,7 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
+import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 import 'package:kuber/product/db/schema/account.schema.dart';
@@ -16,6 +19,42 @@ class TransactionDetail extends StatelessWidget {
   final Transaction transaction;
 
   const TransactionDetail({super.key, required this.transaction});
+
+  Future<void> _delete(BuildContext context) async {
+    final command = context.read<TransactionDetailViewModel>().delete;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Delete transaction?'),
+            content: const Text(
+              'Your account balance and budgets will be updated.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text(
+                  'Delete',
+                  style: TextStyle(color: Colors.red),
+                ),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true) return;
+    await command.execute(transaction.id);
+    if (!context.mounted) return;
+    if (command.completed) {
+      showToast('Transaction deleted');
+      context.pop();
+    } else if (command.error) {
+      showToast('Failed to delete transaction');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +75,11 @@ class TransactionDetail extends StatelessWidget {
               );
             },
             icon: Icon(SolarIconsBold.pen),
+          ),
+          IconButton(
+            tooltip: 'Delete',
+            onPressed: () => _delete(context),
+            icon: Icon(SolarIconsBold.trashBin2),
           ),
         ],
       ),
