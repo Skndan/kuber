@@ -381,7 +381,7 @@ class _TransactionFormState
                       collapsedBackgroundColor:
                           context.colors.secondaryContainer,
                       backgroundColor: context.colors.secondaryContainer,
-                      controller: ExpansionTileController(),
+                      maintainState: true,
                       initiallyExpanded:
                           widget.transaction == null ? false : true,
                       collapsedShape: RoundedRectangleBorder(
