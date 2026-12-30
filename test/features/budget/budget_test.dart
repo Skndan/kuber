@@ -157,4 +157,12 @@ void main() {
     await model.updateSpent.execute((userBudgetId: id, spent: 'abc'));
     expect(model.updateSpent.error, isTrue);
   });
+
+  test('editing an active budget updates its planned amount', () async {
+    final template = (await f.addBudget()).budget!..planned = 1500;
+    await f.saveBudget(template);
+    final details = await f.activeBudget();
+    expect(details.budget!.planned, 1500);
+    expect(details.userBudget.planned, 1500);
+  });
 }

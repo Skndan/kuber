@@ -113,9 +113,6 @@ class IsarBudgetRepository implements BudgetRepository {
     required int templateId,
     required int userId,
   }) => _db.write(() async {
-    if (budget.id != Isar.autoIncrement) {
-      return _db.isar.writeTxn(() => _db.userBudget.put(budget));
-    }
     budget.user.value = await _db.user.get(userId);
     budget.budget.value = await _db.budget.get(templateId);
     final id = await _db.userBudget.put(budget);
