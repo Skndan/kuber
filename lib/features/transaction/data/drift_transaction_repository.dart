@@ -115,4 +115,13 @@ class DriftTransactionRepository implements TransactionRepository {
         if (tx == null) throw TransactionNotFoundException(id);
         return _save(tx, draft);
       });
+
+  @override
+  Future<void> delete(String id) async {
+    final now = Value(DateTime.now());
+    final changed = await (_db.update(_db.transactions)..where(
+      (t) => t.id.equals(id) & t.deletedAt.isNull(),
+    )).write(TransactionsCompanion(deletedAt: now, updatedAt: now));
+    if (changed == 0) throw TransactionNotFoundException(id);
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:kuber/features/transaction/domain/delete_transaction_use_case.dart';
 import 'package:kuber/features/budget/domain/get_active_budgets_use_case.dart';
 import 'package:kuber/features/budget/domain/ensure_budget_periods_use_case.dart';
 import 'package:kuber/features/debug/data/notification_probe_service.dart';
@@ -171,6 +172,14 @@ List<SingleChildWidget> appProviders({
           transactions: c.read(),
           accounts: c.read(),
           ensurePeriods: c.read(),
+          runInTransaction: database.transaction,
+        ),
+  ),
+  Provider<DeleteTransactionUseCase>(
+    create:
+        (c) => DeleteTransactionUseCase(
+          transactions: c.read(),
+          accounts: c.read(),
           runInTransaction: database.transaction,
         ),
   ),

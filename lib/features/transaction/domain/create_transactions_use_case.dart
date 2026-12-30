@@ -30,6 +30,7 @@ class CreateTransactionsUseCase {
       _runInTransaction(() async {
         final userId = _session.userId;
         for (final draft in drafts) {
+          draft.validate();
           final tx = await _transactions.create(draft, userId: userId);
           await applyBalanceEffect(_accounts, tx);
           await _ensurePeriods(tx.createdAt, userId: userId);

@@ -25,6 +25,7 @@ class UpdateTransactionUseCase {
   /// Reverses the old balance effect, then saves and applies the new one.
   Future<Transaction> call(String id, TransactionDraft draft) =>
       _runInTransaction(() async {
+        draft.validate();
         final old = await _transactions.get(id);
         if (old == null) throw TransactionNotFoundException(id);
         await applyBalanceEffect(_accounts, old, reverse: true);

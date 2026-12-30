@@ -1,3 +1,4 @@
+import 'package:kuber/features/transaction/domain/delete_transaction_use_case.dart';
 import 'package:kuber/features/budget/domain/get_active_budgets_use_case.dart';
 import 'package:kuber/features/budget/domain/ensure_budget_periods_use_case.dart';
 import 'package:kuber/features/transaction/domain/balance_delta.dart';
@@ -90,6 +91,12 @@ class Fixture {
     transactions: transactions,
     accounts: accounts,
     ensurePeriods: ensurePeriods,
+    runInTransaction: db.transaction,
+  );
+
+  late final deleteTransaction = DeleteTransactionUseCase(
+    transactions: transactions,
+    accounts: accounts,
     runInTransaction: db.transaction,
   );
 

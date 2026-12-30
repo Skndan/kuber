@@ -23,4 +23,7 @@ abstract interface class TransactionRepository {
   });
   Future<Transaction> create(TransactionDraft draft, {required String userId});
   Future<Transaction> update(String id, TransactionDraft draft);
+
+  /// Hides the transaction and keeps a deleted row for sync.
+  Future<void> delete(String id);
 }

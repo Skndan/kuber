@@ -1,3 +1,4 @@
+import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/features/transaction/domain/balance_delta.dart';
@@ -182,5 +183,38 @@ void main() {
     );
     expect(await balance(), rs(800));
     expect(await spent(), rs(200));
+  });
+
+  test('deleting restores balance and budget once', () async {
+    final id = await seedTransaction(amount: 200);
+    await f.deleteTransaction(id);
+    expect(await balance(), rs(1000));
+    expect(await spent(), rs(0));
+    expect(await f.transactions.get(id), isNull);
+    final row = await f.db.select(f.db.transactions).getSingle();
+    expect(row.deletedAt, isNotNull);
+    await expectLater(
+      f.deleteTransaction(id),
+      throwsA(isA<TransactionNotFoundException>()),
+    );
+    await expectLater(
+      f.transactions.delete(id),
+      throwsA(isA<TransactionNotFoundException>()),
+    );
+    await expectLater(
+      f.updateTransaction(id, draft(amount: 5)),
+      throwsA(isA<TransactionNotFoundException>()),
+    );
+    expect(await balance(), rs(1000));
+  });
+
+  test('amounts must be positive', () async {
+    await expectLater(create([draft(amount: 0)]), throwsFormatException);
+    final id = await seedTransaction(amount: 10);
+    await expectLater(
+      f.updateTransaction(id, draft(amount: -5)),
+      throwsFormatException,
+    );
+    expect(await balance(), rs(990));
   });
 }
