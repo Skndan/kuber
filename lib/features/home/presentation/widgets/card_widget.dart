@@ -20,7 +20,10 @@ class _CardWidgetState extends BaseState<CardWidget, HomeViewModel> {
   @override
   void initState() {
     super.initState();
-    _load('monthly');
+    // The parent HomeView listens to the same model and is still building.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _load('monthly');
+    });
   }
 
   Future<void> _load(String period) async {
