@@ -1,0 +1,51 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:kuber/core/money/money.dart';
+import 'package:kuber/product/db/converters.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/tables.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+part 'app_database.g.dart';
+
+@DriftDatabase(
+  tables: [
+    Users,
+    Accounts,
+    Categories,
+    Budgets,
+    UserBudgets,
+    CategoryBudgets,
+    Transactions,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.e);
+
+  /// Runs queries on a background isolate.
+  AppDatabase.file(File file) : super(NativeDatabase.createInBackground(file));
+
+  static Future<AppDatabase> open() async {
+    final dir = await getApplicationSupportDirectory();
+    return AppDatabase.file(File(p.join(dir.path, 'kuber.sqlite')));
+  }
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+  );
+
+  /// Permanently deletes every stored record.
+  Future<void> clear() => transaction(() async {
+    await customStatement('PRAGMA defer_foreign_keys = ON');
+    for (final table in allTables) {
+      await delete(table).go();
+    }
+  });
+}
