@@ -56,7 +56,8 @@ dependencies:
   supabase_flutter: ^2.9.0
 
   # Security
-  freerasp: ^7.1.0
+  # 7.2.0 added 16 KB page support. K-08 removes freeRASP.
+  freerasp: 7.2.2
   local_auth: ^2.3.0
   google_sign_in: ^6.3.0
   go_router: ^17.5.0
