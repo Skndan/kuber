@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -45,6 +46,16 @@ extension IndianCurrencyFormat2 on double {
   }
 }
 
+
+extension MoneyFormat on Money {
+  /// Two decimals, such as "₹1,250.50".
+  String get toAmount =>
+      '${paise < 0 ? '-' : ''}${(paise.abs() ~/ 100).toAmount}'
+      '.${(paise.abs() % 100).toString().padLeft(2, '0')}';
+
+  /// Rounded to the rupee, such as "₹1,251".
+  String get toWholeAmount => (paise / 100).round().toAmount;
+}
 
 extension IndianCurrencyFormat3 on int {
   String get toAmount {
