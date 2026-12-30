@@ -1,3 +1,4 @@
+import 'package:kuber/core/base/base_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -23,6 +24,11 @@ void main() {
           },
           builder: (_, _) => const ProbePage(),
         ),
+        viewModelRoute<ProbeModel>(
+          path: '/load',
+          create: (_) => ProbeModel(),
+          builder: (_, _) => const _LoadingPage(),
+        ),
       ],
     );
   });
@@ -46,6 +52,15 @@ void main() {
     expect(find.text('count:1'), findsOneWidget);
   });
 
+  testWidgets('a page can start a command in initState', (tester) async {
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    router.push('/load');
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('loaded'), findsOneWidget);
+  });
+
   testWidgets('disposes the model once when popped', (tester) async {
     await tester.pumpWidget(MaterialApp.router(routerConfig: router));
     await open(tester);
@@ -66,4 +81,23 @@ void main() {
     expect(created, hasLength(2));
     expect(identical(created[0], created[1]), isFalse);
   });
+}
+
+class _LoadingPage extends StatefulWidget {
+  const _LoadingPage();
+
+  @override
+  State<_LoadingPage> createState() => _LoadingPageState();
+}
+
+class _LoadingPageState extends BaseState<_LoadingPage, ProbeModel> {
+  @override
+  void initState() {
+    super.initState();
+    model.load.execute();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(model.load.completed ? 'loaded' : 'loading');
 }

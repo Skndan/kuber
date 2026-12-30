@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:kuber/core/command/result.dart';
 
@@ -27,7 +29,9 @@ abstract class Command<T> extends ChangeNotifier {
 
     _running = true;
     _result = null;
-    _notify();
+    // Deferred so pages can start a command from initState without marking
+    // an ancestor provider dirty while it is still mounting.
+    scheduleMicrotask(_notify);
 
     try {
       _result = await action();
