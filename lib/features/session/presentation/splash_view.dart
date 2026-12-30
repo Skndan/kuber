@@ -40,83 +40,81 @@ class _SplashViewState extends BaseState<SplashView, SplashViewModel> {
               width: context.width,
             ),
           ),
-          SizedBox(
-            width: context.width,
-            height: context.height,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SvgPicture.asset(
-                    context.isDarkMode
-                        ? "assets/svg/kuber_dark.svg"
-                        : "assets/svg/kuber_light.svg",
-                    height: 160,
-                  ).pt(200),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // SvgPicture.asset(
-                        //   "assets/svg/union.svg",
-                        //   height: 200,
-                        // ),
-                        Lottie.network(
-                          'https://fonts.gstatic.com/s/e/notoemoji/latest/2728/lottie.json',
-                          height: 200,
-                        ).pr(8),
-                      ],
+          SafeArea(
+            child: SizedBox(
+              width: context.width,
+              height: context.height,
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SvgPicture.asset(
+                      context.isDarkMode
+                          ? "assets/svg/kuber_dark.svg"
+                          : "assets/svg/kuber_light.svg",
+                      height: 160,
+                    ).pt(200),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // SvgPicture.asset(
+                          //   "assets/svg/union.svg",
+                          //   height: 200,
+                          // ),
+                          Lottie.network(
+                            'https://fonts.gstatic.com/s/e/notoemoji/latest/2728/lottie.json',
+                            height: 200,
+                          ).pr(8),
+                        ],
+                      ),
                     ),
-                  ),
-                  ElevatedButton(
-                    onPressed: model.startSession.running ? null : _start,
-                    child: Text("Start Now"),
-                  ),
-                  RichText(
-                    textAlign: TextAlign.center,
-                    text: TextSpan(
-                      style: Theme.of(context).textTheme.labelLarge,
-                      children: [
-                        const TextSpan(
-                          text: "By continuing you accept the ",
-                        ),
-                        TextSpan(
-                          text: "Privacy Policy",
-                          style: const TextStyle(
-                            decoration: TextDecoration.underline,
-                          ),
-                          recognizer:
-                              TapGestureRecognizer()
-                                ..onTap = () {
-                                  launchUrl(
-                                    Uri.parse(
-                                      "https://yourdomain.com/privacy",
-                                    ),
-                                  );
-                                },
-                        ),
-                        const TextSpan(text: " and the "),
-                        TextSpan(
-                          text: "Terms & Conditions",
-                          style: const TextStyle(
-                            decoration: TextDecoration.underline,
-                          ),
-                          recognizer:
-                              TapGestureRecognizer()
-                                ..onTap = () {
-                                  launchUrl(
-                                    Uri.parse(
-                                      "https://yourdomain.com/terms",
-                                    ),
-                                  );
-                                },
-                        ),
-                        const TextSpan(text: "."),
-                      ],
+                    ElevatedButton(
+                      onPressed: model.startSession.running ? null : _start,
+                      child: Text("Start Now"),
                     ),
-                  ).pb(8),
-                ],
+                    RichText(
+                      textAlign: TextAlign.center,
+                      text: TextSpan(
+                        style: Theme.of(context).textTheme.labelLarge,
+                        children: [
+                          const TextSpan(text: "By continuing you accept the "),
+                          TextSpan(
+                            text: "Privacy Policy",
+                            style: const TextStyle(
+                              decoration: TextDecoration.underline,
+                            ),
+                            recognizer:
+                                TapGestureRecognizer()
+                                  ..onTap = () {
+                                    launchUrl(
+                                      Uri.parse(
+                                        "https://yourdomain.com/privacy",
+                                      ),
+                                    );
+                                  },
+                          ),
+                          const TextSpan(text: " and the "),
+                          TextSpan(
+                            text: "Terms & Conditions",
+                            style: const TextStyle(
+                              decoration: TextDecoration.underline,
+                            ),
+                            recognizer:
+                                TapGestureRecognizer()
+                                  ..onTap = () {
+                                    launchUrl(
+                                      Uri.parse("https://yourdomain.com/terms"),
+                                    );
+                                  },
+                          ),
+                          const TextSpan(text: "."),
+                        ],
+                      ),
+                    ).pb(8),
+                  ],
+                ),
               ),
             ),
           ),
