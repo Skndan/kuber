@@ -33,7 +33,6 @@ class SaveBudgetCategoriesUseCase {
 
         for (final id in existing.difference(wanted)) {
           await _budgets.removeCategory(budget.id, id);
-          return;
         }
 
         final rows =

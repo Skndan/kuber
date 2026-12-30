@@ -165,4 +165,13 @@ void main() {
     expect(details.budget!.planned, 1500);
     expect(details.userBudget.planned, 1500);
   });
+
+  test('removing one category and adding another applies both', () async {
+    final rent = await f.addCategory();
+    final food = await f.addCategory(name: 'Food');
+    final details = await f.addBudget(tracked: [rent]);
+    await f.saveCategories(details, [limit(food)]);
+    final saved = await f.activeBudget();
+    expect(saved.categoryBudget!.map((c) => c.category.id), [food.id]);
+  });
 }
