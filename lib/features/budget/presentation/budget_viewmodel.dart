@@ -1,3 +1,4 @@
+import 'package:kuber/features/budget/domain/get_active_budgets_use_case.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/command/command.dart';
@@ -6,7 +7,6 @@ import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/features/session/domain/session_repository.dart';
 import 'package:kuber/features/category/domain/category_repository.dart';
-import 'package:kuber/features/budget/domain/budget_repository.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
 import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
@@ -16,7 +16,7 @@ typedef BudgetInput = ({Budget? existing, Map<String, dynamic> form});
 
 class BudgetViewModel extends BaseModel {
   BudgetViewModel({
-    required BudgetRepository budgets,
+    required GetActiveBudgetsUseCase activeBudgets,
     required CategoryRepository categories,
     required SessionRepository session,
     required SaveBudgetUseCase saveBudget,
@@ -25,11 +25,16 @@ class BudgetViewModel extends BaseModel {
     loadBudgets = bindCommand(
       Command1(
         (date) => guard(() async {
-          budgetList = await budgets.getActive(
-            date ?? DateTime.now(),
-            userId: session.userId,
-          );
-          categoryList = await categories.getAll(session.userId);
+          final selected = date ?? _selectedDateTime;
+          final now = DateTime.now();
+          final thisMonth =
+              selected.year == now.year && selected.month == now.month;
+          // The month picker gives the 1st, which would hide this week's budgets.
+          budgetList = await activeBudgets(thisMonth ? now : selected);
+          categoryList = [
+            for (final c in await categories.getAll(session.userId))
+              if (c.type != CategoryType.credit) c,
+          ];
         }),
       ),
     );
@@ -68,9 +73,8 @@ class BudgetViewModel extends BaseModel {
       ..period = input.form["period"] ?? 'monthly';
   }
 
-  PeriodItem getPeriod(Budget? budget) => periodList.firstWhere(
-    (p) => p.value == (budget?.period ?? 'monthly'),
-  );
+  PeriodItem getPeriod(Budget? budget) =>
+      periodList.firstWhere((p) => p.value == (budget?.period ?? 'monthly'));
 
   void selectCategories(List<CategoryWiseBudget> list) {
     selectedCategories.value = [

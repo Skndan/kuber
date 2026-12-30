@@ -38,6 +38,13 @@ class TransactionDraft {
   final String? merchant;
   final String? paymentMode;
 
+  /// Throws [FormatException] unless the amount is positive.
+  void validate() {
+    if (!(amount > Money.zero)) {
+      throw const FormatException('Amount must be greater than zero');
+    }
+  }
+
   static DateTime _parseDate(Object? date) =>
       (date == null ? null : DateTime.tryParse(date.toString())) ??
       DateTime.now();

@@ -34,10 +34,20 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.dropColumn(userBudgets, 'spent');
+        await m.dropColumn(categoryBudgets, 'spent');
+        await customStatement(
+          "UPDATE transactions SET transaction_type = 'credit' "
+          "WHERE category_id IN (SELECT id FROM categories WHERE type = 'credit')",
+        );
+      }
+    },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 

@@ -15,7 +15,7 @@ void main() {
   setUp(() async {
     f = await Fixture.create();
     getSummary = GetBudgetSummaryUseCase(
-      budgets: f.budgets,
+      activeBudgets: f.activeBudgets,
       transactions: f.transactions,
       session: f.session,
     );
@@ -36,13 +36,12 @@ void main() {
     final rent = await f.addCategory();
     final salary = await f.addCategory(name: 'Pay', type: CategoryType.credit);
     final budget = (await f.addBudget(planned: 1000)).userBudget;
-    await f.budgets.setSpent(budget.id, rs(400));
     final now = budget.endDate.subtract(const Duration(days: 4));
     await f.addRawTransaction(rent, 60, at: now);
     await f.addRawTransaction(rent, 40, at: now.add(const Duration(hours: 9)));
     await f.addRawTransaction(
       rent,
-      500,
+      300,
       at: now.subtract(const Duration(days: 1)),
     );
     await f.addRawTransaction(salary, 900, at: now);
@@ -52,6 +51,10 @@ void main() {
     expect(summary.remaining, rs(600));
     expect(summary.spentToday, rs(100));
     expect(summary.dailyAverage, rs(120));
+
+    final later =
+        (await getSummary('monthly', now: now.add(const Duration(hours: 10))))!;
+    expect(later.dailyAverage, rs(120));
   });
 
   test('view model exposes dashboard data', () async {
@@ -81,5 +84,41 @@ void main() {
     await f.addBudget();
     await model.loadSummary.execute('monthly');
     expect(model.summary!.planned, rs(1000));
+  });
+
+  test('the summary follows changes made elsewhere', () async {
+    final rent = await f.addCategory();
+    await f.addBudget();
+    final model = HomeViewModel(
+      auth: FakeAuthRepository(),
+      accounts: f.accounts,
+      budgets: f.budgets,
+      transactions: f.transactions,
+      users: f.users,
+      session: f.session,
+      getBudgetSummary: getSummary,
+    );
+    addTearDown(model.dispose);
+
+    Future<void> waitFor(int remaining) async {
+      for (
+        var i = 0;
+        i < 100 && model.summary?.remaining != rs(remaining);
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(model.summary!.remaining, rs(remaining));
+    }
+
+    await model.loadSummary.execute('monthly');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await f.addRawTransaction(rent, 100);
+    await waitFor(900);
+
+    final reload = model.loadSummary.execute('monthly');
+    await f.addRawTransaction(rent, 100);
+    await reload;
+    await waitFor(800);
   });
 }

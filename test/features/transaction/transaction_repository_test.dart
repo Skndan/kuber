@@ -1,3 +1,5 @@
+import 'package:kuber/features/category/domain/category_repository.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
 
@@ -43,5 +45,43 @@ void main() {
     }
     final recent = await f.transactions.watchRecent(f.userId).first;
     expect(recent.map((t) => t.amount), [6, 5, 4, 3, 2].map(rs));
+  });
+
+  test('getInDays includes both whole days', () async {
+    final rent = await f.addCategory();
+    for (final at in [
+      DateTime(2026, 1, 31, 23, 59),
+      DateTime(2026, 2, 1),
+      DateTime(2026, 2, 28, 23, 59),
+      DateTime(2026, 3, 1),
+    ]) {
+      await f.addRawTransaction(rent, 10, at: at);
+    }
+    final rows = await f.transactions.getInDays(
+      DateTime(2026, 2, 1),
+      DateTime(2026, 2, 28),
+      userId: f.userId,
+    );
+    expect(rows.map((t) => t.createdAt.day), [28, 1]);
+  });
+
+  test('records the direction and rejects unknown categories', () async {
+    final cash = await f.addAccount();
+    final pay = await f.addCategory(name: 'Pay', type: CategoryType.credit);
+    final rent = await f.addCategory();
+    TransactionDraft draft(String c) => TransactionDraft(
+      accountId: cash.id,
+      categoryId: c,
+      amount: rs(10),
+      createdAt: f.midMonth,
+    );
+    final tx = await f.transactions.create(draft(pay.id), userId: f.userId);
+    expect(tx.transactionType, 'credit');
+    final edited = await f.transactions.update(tx.id, draft(rent.id));
+    expect(edited.transactionType, 'debit');
+    await expectLater(
+      f.transactions.create(draft('missing'), userId: f.userId),
+      throwsA(isA<CategoryNotFoundException>()),
+    );
   });
 }

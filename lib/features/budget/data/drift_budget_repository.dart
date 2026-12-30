@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart';
-import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
 import 'package:kuber/features/budget/domain/budget_repository.dart';
 import 'package:kuber/product/db/app_database.dart';
@@ -39,23 +38,6 @@ class DriftBudgetRepository implements BudgetRepository {
       (_db.update(_db.categoryBudgets)..where(
         (t) => t.id.equals(id),
       )).write(values.copyWith(updatedAt: Value(DateTime.now())));
-
-  Future<void> _changeSpent(
-    String userBudgetId,
-    Money Function(Money) change,
-  ) async {
-    final row =
-        await (_db.select(_db.userBudgets)
-          ..where((t) => t.id.equals(userBudgetId))).getSingleOrNull();
-    if (row == null) return;
-    await (_db.update(_db.userBudgets)
-      ..where((t) => t.id.equals(userBudgetId))).write(
-      UserBudgetsCompanion(
-        spent: Value(change(row.spent)),
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
-  }
 
   Future<List<CategoryWiseBudget>> _categories(String userBudgetId) async {
     final limits = _db.categoryBudgets;
@@ -151,6 +133,25 @@ class DriftBudgetRepository implements BudgetRepository {
           ?.toModel();
 
   @override
+  Future<List<CategoryWiseBudget>> previousCategories(
+    String templateId, {
+    required DateTime before,
+  }) async {
+    final row =
+        await (_db.select(_db.userBudgets)
+              ..where(
+                (t) =>
+                    t.budgetId.equals(templateId) &
+                    t.endDate.isSmallerThanValue(_day.toSql(before)) &
+                    t.deletedAt.isNull(),
+              )
+              ..orderBy([(t) => OrderingTerm.desc(t.endDate)])
+              ..limit(1))
+            .getSingleOrNull();
+    return row == null ? [] : _categories(row.id);
+  }
+
+  @override
   Future<String> savePeriodBudget(
     UserBudget budget, {
     required String templateId,
@@ -165,29 +166,9 @@ class DriftBudgetRepository implements BudgetRepository {
   }
 
   @override
-  Future<void> addSpend({
-    required String userBudgetId,
-    required String categoryId,
-    required Money amount,
-  }) => _db.transaction(() async {
-    final limit = await _limit(userBudgetId, categoryId);
-    if (limit == null) return;
-    await _updateLimit(
-      limit.id,
-      CategoryBudgetsCompanion(spent: Value(limit.spent + amount)),
-    );
-    await _changeSpent(userBudgetId, (spent) => spent + amount);
-  });
-
-  @override
-  Future<void> setSpent(String userBudgetId, Money spent) =>
-      _db.transaction(() => _changeSpent(userBudgetId, (_) => spent));
-
-  @override
   Future<void> saveCategory(
     String userBudgetId,
     CategoryBudgetData data, {
-    required Money spent,
     required String userId,
   }) => _db.transaction(() async {
     final categoryId = data.categoryData.id;
@@ -199,12 +180,10 @@ class DriftBudgetRepository implements BudgetRepository {
       );
       return;
     }
-    await _changeSpent(userBudgetId, (total) => total + spent);
     final limit =
         CategoryBudget()
           ..categoryId = categoryId
-          ..planned = data.budget
-          ..spent = spent;
+          ..planned = data.budget;
     await _db
         .into(_db.categoryBudgets)
         .insert(limit.toRow(userId: userId, userBudgetId: userBudgetId));
@@ -219,6 +198,5 @@ class DriftBudgetRepository implements BudgetRepository {
           limit.id,
           CategoryBudgetsCompanion(deletedAt: Value(DateTime.now())),
         );
-        await _changeSpent(userBudgetId, (total) => total - limit.spent);
       });
 }

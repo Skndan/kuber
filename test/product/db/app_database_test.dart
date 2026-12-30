@@ -1,3 +1,4 @@
+import 'package:kuber/product/db/schema/category.schema.dart';
 import 'dart:io';
 
 import 'package:drift/drift.dart' hide isNull, isNotNull;
@@ -85,6 +86,63 @@ void main() {
     await first.close();
     final second = AppDatabase.file(file);
     expect((await second.select(second.users).getSingle()).id, 'u1');
+    await second.close();
+  });
+
+  test('upgrading from version 1 drops stored spending', () async {
+    final dir = await Directory.systemTemp.createTemp('kuber_db');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/kuber.sqlite');
+    final first = AppDatabase.file(file);
+    await addUser(first);
+    await first
+        .into(first.categories)
+        .insert(
+          CategoriesCompanion.insert(
+            id: 'c1',
+            userId: 'u1',
+            name: 'Pay',
+            icon: '',
+            color: 0,
+            type: const Value(CategoryType.credit),
+            createdAt: created,
+            updatedAt: created,
+          ),
+        );
+    await first
+        .into(first.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            id: 't1',
+            userId: 'u1',
+            categoryId: const Value('c1'),
+            amount: const Money(100),
+            tagIds: const [],
+            source: 'manual',
+            transactionType: 'debit',
+            createdAt: created,
+            updatedAt: created,
+          ),
+        );
+    for (final table in ['user_budgets', 'category_budgets']) {
+      await first.customStatement(
+        'ALTER TABLE $table ADD COLUMN spent INTEGER NOT NULL DEFAULT 0',
+      );
+    }
+    await first.customStatement('PRAGMA user_version = 1');
+    await first.close();
+
+    final second = AppDatabase.file(file);
+    final tx = await second.select(second.transactions).getSingle();
+    expect(tx.transactionType, 'credit');
+    for (final table in ['user_budgets', 'category_budgets']) {
+      final columns =
+          await second.customSelect('PRAGMA table_info($table)').get();
+      expect(
+        columns.map((c) => c.read<String>('name')),
+        isNot(contains('spent')),
+      );
+    }
     await second.close();
   });
 }

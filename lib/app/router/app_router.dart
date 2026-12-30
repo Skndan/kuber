@@ -1,6 +1,6 @@
+import 'package:kuber/features/transaction/presentation/transaction_detail_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
-import 'package:kuber/features/budget/presentation/budget_detail_viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/analytics_consent_view.dart';
 import 'package:kuber/features/onboarding/presentation/consent_viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/category_collection_viewmodel.dart';
@@ -148,10 +148,13 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
           (_, state) =>
               TransactionForm(transaction: extraOf<Transaction>(state)),
     ),
-    pageRoute(
-      Routes.transactionDetail,
-      (_, state) => TransactionDetail(transaction: state.extra as Transaction),
+    viewModelRoute<TransactionDetailViewModel>(
+      path: Routes.transactionDetail,
+      create: _transactionDetailViewModel,
       redirect: requireExtra<Transaction>(Routes.home),
+      builder:
+          (_, state) =>
+              TransactionDetail(transaction: state.extra as Transaction),
     ),
     viewModelRoute<AccountViewModel>(
       path: Routes.accountForm,
@@ -164,11 +167,10 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       create: _budgetViewModel,
       builder: (_, state) => BudgetForm(budget: extraOf<Budget>(state)),
     ),
-    viewModelRoute<BudgetDetailViewModel>(
-      path: Routes.budgetDetail,
-      create: _budgetDetailViewModel,
+    pageRoute(
+      Routes.budgetDetail,
+      (_, state) => BudgetDetail(budget: state.extra as BudgetDetails),
       redirect: requireExtra<BudgetDetails>(Routes.home),
-      builder: (_, state) => BudgetDetail(budget: state.extra as BudgetDetails),
     ),
     viewModelRoute<CategoryViewModel>(
       path: Routes.category,
@@ -245,9 +247,6 @@ SettingsViewModel _settingsViewModel(BuildContext context) => SettingsViewModel(
   deleteLocalData: context.read(),
 );
 
-BudgetDetailViewModel _budgetDetailViewModel(BuildContext context) =>
-    BudgetDetailViewModel(budgets: context.read());
-
 ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel(
   auth: context.read(),
   users: context.read(),
@@ -256,11 +255,14 @@ ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel(
   signInWithGoogle: context.read(),
 );
 
-CategoryViewModel _categoryViewModel(BuildContext context) =>
-    CategoryViewModel(categories: context.read(), session: context.read());
+CategoryViewModel _categoryViewModel(BuildContext context) => CategoryViewModel(
+  categories: context.read(),
+  session: context.read(),
+  saveCategory: context.read(),
+);
 
 BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel(
-  budgets: context.read(),
+  activeBudgets: context.read(),
   categories: context.read(),
   session: context.read(),
   saveBudget: context.read(),
@@ -279,6 +281,9 @@ TransactionViewModel _transactionViewModel(BuildContext context) =>
       createTransactions: context.read(),
       updateTransaction: context.read(),
     );
+
+TransactionDetailViewModel _transactionDetailViewModel(BuildContext context) =>
+    TransactionDetailViewModel(deleteTransaction: context.read());
 
 HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel(
   auth: context.read(),

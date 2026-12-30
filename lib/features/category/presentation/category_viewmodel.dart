@@ -1,3 +1,4 @@
+import 'package:kuber/features/category/domain/save_category_use_case.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/command/command.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
@@ -10,7 +11,9 @@ class CategoryViewModel extends BaseModel {
   CategoryViewModel({
     required CategoryRepository categories,
     required SessionRepository session,
+    required SaveCategoryUseCase saveCategory,
   }) : _categories = categories,
+       _saveCategory = saveCategory,
        _userId = session.userId {
     loadCategories = bindCommand(
       Command0(
@@ -23,6 +26,7 @@ class CategoryViewModel extends BaseModel {
   }
 
   final CategoryRepository _categories;
+  final SaveCategoryUseCase _saveCategory;
   final String _userId;
   late final Command0<void> loadCategories;
   late final Command1<void, CategoryInput> save;
@@ -37,6 +41,6 @@ class CategoryViewModel extends BaseModel {
       ..color = form["color"] as int? ?? 0xFF000000
       ..icon = form["icon"] as String? ?? '🏠'
       ..name = form["name"] as String? ?? 'Unnamed';
-    return _categories.save(category, userId: _userId);
+    return _saveCategory(category);
   }
 }

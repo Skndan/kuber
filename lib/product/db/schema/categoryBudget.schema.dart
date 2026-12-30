@@ -5,6 +5,8 @@ class CategoryBudget {
   String id = newId();
   String categoryId = '';
   Money planned = Money.zero;
+
+  /// Calculated from transactions when budgets are loaded. Never stored.
   Money spent = Money.zero;
   DateTime createdAt = DateTime.now();
   DateTime? updatedAt;

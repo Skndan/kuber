@@ -142,6 +142,19 @@ class TransactionViewModel extends BaseModel {
     notifyListeners();
   }
 
+  /// Moves the transaction being edited to [category], keeping [form].
+  void changeCategory(Category category, Map<String, dynamic> form) {
+    final entry = {...entries.single, ...form, 'category': category.id};
+    entries
+      ..clear()
+      ..add(entry);
+    selectedCategories
+      ..clear()
+      ..add(category);
+    _step = 1;
+    notifyListeners();
+  }
+
   void setDefaultTransactions() {
     entries
       ..clear()

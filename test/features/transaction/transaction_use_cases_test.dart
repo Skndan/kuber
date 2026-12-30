@@ -1,3 +1,4 @@
+import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/features/transaction/domain/balance_delta.dart';
@@ -27,11 +28,12 @@ void main() {
     required int amount,
     String? categoryId,
     String? account,
+    DateTime? at,
   }) => TransactionDraft(
     accountId: account ?? accountId,
     categoryId: categoryId ?? rent,
     amount: rs(amount),
-    createdAt: f.midMonth,
+    createdAt: at ?? f.midMonth,
   );
 
   Future<void> create(List<TransactionDraft> drafts) =>
@@ -149,5 +151,83 @@ void main() {
     expect(model.save.completed, isTrue);
     expect(await f.count(f.db.transactions), 1);
     expect(await balance(), rs(960));
+  });
+
+  test('changing the category moves the spending', () async {
+    final pay = await f.addCategory(name: 'Pay', type: CategoryType.credit);
+    final id = await seedTransaction(amount: 200);
+    await f.updateTransaction(id, draft(amount: 200, categoryId: food));
+    final limits = {
+      for (final c in (await f.activeBudget()).categoryBudget!)
+        c.category.id: c.categoryBudget.spent,
+    };
+    expect(limits, {rent: rs(0), food: rs(200)});
+    await f.updateTransaction(id, draft(amount: 200, categoryId: pay.id));
+    expect(await balance(), rs(1200));
+    expect(await spent(), rs(0));
+  });
+
+  test('moving the date out of the period removes the spending', () async {
+    final id = await seedTransaction(amount: 200);
+    final before = DateTime(f.midMonth.year, f.midMonth.month - 1, 15);
+    await f.updateTransaction(id, draft(amount: 200, at: before));
+    expect(await spent(), rs(0));
+    expect(await balance(), rs(800));
+  });
+
+  test('a failed edit keeps the old values', () async {
+    final id = await seedTransaction(amount: 200);
+    await expectLater(
+      f.updateTransaction(id, draft(amount: 500, account: 'missing')),
+      throwsException,
+    );
+    expect(await balance(), rs(800));
+    expect(await spent(), rs(200));
+  });
+
+  test('deleting restores balance and budget once', () async {
+    final id = await seedTransaction(amount: 200);
+    await f.deleteTransaction(id);
+    expect(await balance(), rs(1000));
+    expect(await spent(), rs(0));
+    expect(await f.transactions.get(id), isNull);
+    final row = await f.db.select(f.db.transactions).getSingle();
+    expect(row.deletedAt, isNotNull);
+    await expectLater(
+      f.deleteTransaction(id),
+      throwsA(isA<TransactionNotFoundException>()),
+    );
+    await expectLater(
+      f.transactions.delete(id),
+      throwsA(isA<TransactionNotFoundException>()),
+    );
+    await expectLater(
+      f.updateTransaction(id, draft(amount: 5)),
+      throwsA(isA<TransactionNotFoundException>()),
+    );
+    expect(await balance(), rs(1000));
+  });
+
+  test('amounts must be positive', () async {
+    await expectLater(create([draft(amount: 0)]), throwsFormatException);
+    final id = await seedTransaction(amount: 10);
+    await expectLater(
+      f.updateTransaction(id, draft(amount: -5)),
+      throwsFormatException,
+    );
+    expect(await balance(), rs(990));
+  });
+
+  test('changing the category in the edit form keeps the entry', () async {
+    final id = await seedTransaction(amount: 200);
+    final model = viewModel();
+    await model.initForm.execute(await f.transactions.get(id));
+    model.step = 0;
+    model.changeCategory(await f.category(food), {'amount': '₹250'});
+    expect(model.step, 1);
+    expect(model.selectedCategories.single.id, food);
+    expect(model.currentEntry['category'], food);
+    expect(model.currentEntry['amount'], '₹250');
+    expect(model.currentEntry['account'], accountId);
   });
 }
