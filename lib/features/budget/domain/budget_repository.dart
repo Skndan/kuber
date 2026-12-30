@@ -1,39 +1,43 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
 
 abstract interface class BudgetRepository {
-  Stream<List<Budget>> watchTemplates(int userId);
-  Future<List<Budget>> getTemplates(int userId);
-  Future<int> saveTemplate(Budget budget, {required int userId});
+  Stream<List<Budget>> watchTemplates(String userId);
+  Future<List<Budget>> getTemplates(String userId);
+  Future<String> saveTemplate(Budget budget, {required String userId});
 
   /// Budgets active on [date], with their template and categories loaded.
-  Future<List<BudgetDetails>> getActive(DateTime date, {required int userId});
+  Future<List<BudgetDetails>> getActive(
+    DateTime date, {
+    required String userId,
+  });
   Future<UserBudget?> findPeriodBudget(
-    int budgetId, {
+    String budgetId, {
     required DateTime start,
     required DateTime end,
   });
-  Future<int> savePeriodBudget(
+  Future<String> savePeriodBudget(
     UserBudget budget, {
-    required int templateId,
-    required int userId,
+    required String templateId,
+    required String userId,
   });
 
   /// Adds [amount] to the budget and its category limit, if the category is tracked.
   Future<void> addSpend({
-    required int userBudgetId,
-    required int categoryId,
-    required double amount,
+    required String userBudgetId,
+    required String categoryId,
+    required Money amount,
   });
-  Future<void> setSpent(int userBudgetId, double spent);
+  Future<void> setSpent(String userBudgetId, Money spent);
 
   /// Updates an existing limit, or adds a new one and counts [spent] toward the budget.
   Future<void> saveCategory(
-    int userBudgetId,
+    String userBudgetId,
     CategoryBudgetData data, {
-    required double spent,
-    required int userId,
+    required Money spent,
+    required String userId,
   });
-  Future<void> removeCategory(int userBudgetId, int categoryId);
+  Future<void> removeCategory(String userBudgetId, String categoryId);
 }

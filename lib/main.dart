@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:freerasp/freerasp.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/env/app_env.dart';
-import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/app_database.dart';
 import 'package:kuber/product/db/supabase.dart';
 import 'package:kuber/product/service/notification.service.dart';
 import 'package:kuber/product/service/consent.service.dart';
@@ -26,7 +26,7 @@ Future<void> main({AppEnvironment? appEnv}) async {
   await LocalManager.preferencesInit();
 
   // Database service
-  await DatabaseService.instance.init();
+  final database = await AppDatabase.open();
 
   await Future.wait<dynamic>([
     // Firebase Initialization
@@ -60,7 +60,7 @@ Future<void> main({AppEnvironment? appEnv}) async {
   }, catchUnhandledExceptions);
 
   ///runZonedGuarded used to captures errors and handle them gracefully and prevents the app from crashing
-  runApp(const MarkApp());
+  runApp(MarkApp(database: database));
 }
 
 /// Initialize Talsec configuration for Android and iOS

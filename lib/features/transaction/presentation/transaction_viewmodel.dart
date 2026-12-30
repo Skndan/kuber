@@ -3,7 +3,6 @@ import 'package:kuber/core/command/command.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
-import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/features/session/domain/session_repository.dart';
 import 'package:kuber/features/account/domain/account_repository.dart';
 import 'package:kuber/features/category/domain/category_repository.dart';
@@ -46,9 +45,9 @@ class TransactionViewModel extends BaseModel {
     _session.userId,
   );
 
-  int? _selectedCategory;
-  int? get selectedCategory => _selectedCategory;
-  set selectedCategory(int? value) {
+  String? _selectedCategory;
+  String? get selectedCategory => _selectedCategory;
+  set selectedCategory(String? value) {
     _selectedCategory = value;
     notifyListeners();
   }
@@ -71,9 +70,9 @@ class TransactionViewModel extends BaseModel {
     notifyListeners();
   }
 
-  int _accountId = 0;
-  int get accountId => _accountId;
-  set accountId(int value) {
+  String? _accountId;
+  String? get accountId => _accountId;
+  set accountId(String? value) {
     _accountId = value;
     notifyListeners();
   }
@@ -114,17 +113,17 @@ class TransactionViewModel extends BaseModel {
       entries
         ..clear()
         ..add({
-          "amount": transaction.amount.toString().toAmount,
+          "amount": '₹${transaction.amount.toInput}',
           "createdAt": transaction.createdAt,
-          "account": transaction.account.value?.id,
-          "category": transaction.category.value?.id,
+          "account": transaction.account?.id,
+          "category": transaction.category?.id,
           "merchant": transaction.merchant,
           "paymentMode": transaction.paymentMode,
           "description": transaction.description,
         });
       selectedCategories
         ..clear()
-        ..add(transaction.category.value!);
+        ..add(transaction.category!);
       _step = 1;
       _currentStep = 0;
     }
@@ -133,8 +132,7 @@ class TransactionViewModel extends BaseModel {
     accountList = await _accounts.getAll(_session.userId);
 
     _accountId =
-        transaction?.account.value?.id ??
-        (_accountId != 0 ? _accountId : accountList.firstOrNull?.id ?? 0);
+        transaction?.account?.id ?? _accountId ?? accountList.firstOrNull?.id;
   }
 
   void selectCategory(Category category) {

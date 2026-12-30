@@ -32,7 +32,15 @@ class CategoryFormWidget extends StatefulWidget {
 class _CategoryFormWidgetState
     extends BaseState<CategoryFormWidget, CategoryViewModel> {
   final formKey = GlobalKey<FormBuilderState>();
-  late final Map<String, dynamic>? initialValue = widget.existing?.toJson();
+  late final Map<String, dynamic>? initialValue = switch (widget.existing) {
+    null => null,
+    final c => {
+      'name': c.name,
+      'icon': c.icon,
+      'color': c.color,
+      'type': c.type,
+    },
+  };
 
   Future<void> _save(Map<String, dynamic> form) async {
     final isUpdate = widget.existing != null;

@@ -14,7 +14,7 @@ class BudgetCategoryTile extends StatelessWidget {
     var category = cb.category;
     var catBudget = cb.categoryBudget;
 
-    var percentile = ((catBudget.spent / catBudget.planned) * 100);
+    var percentile = catBudget.spent.ratioOf(catBudget.planned) * 100;
 
     return ListTile(
       leading: Container(
@@ -36,7 +36,7 @@ class BudgetCategoryTile extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        "${catBudget.spent.ceil().toAmount} of ${catBudget.planned.ceil().toAmount}",
+        "${catBudget.spent.toWholeAmount} of ${catBudget.planned.toWholeAmount}",
         style: context.textTheme.bodyMedium?.copyWith(
           color: context.colors.onSurface.withOpacity(0.5),
         ),

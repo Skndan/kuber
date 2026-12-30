@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/command/command.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier;
@@ -60,12 +61,10 @@ class BudgetViewModel extends BaseModel {
   }
 
   Budget _toBudget(BudgetInput input) {
-    final now = DateTime.now();
-    final budget = input.existing ?? (Budget()..createdAt = now);
-    if (input.existing != null) budget.updatedAt = now;
+    final budget = input.existing ?? Budget();
     return budget
       ..title = input.form["title"]
-      ..planned = double.parse(input.form["planned"].toString())
+      ..planned = Money.parse(input.form["planned"].toString())
       ..period = input.form["period"] ?? 'monthly';
   }
 

@@ -24,7 +24,7 @@ class TransactionTile extends StatelessWidget {
     String paymentIcon = "💰";
 
     Transaction tx = transaction;
-    Category? cd = transaction.category.value;
+    Category? cd = transaction.category;
 
     title = tx.merchant ?? cd?.name ?? '';
 

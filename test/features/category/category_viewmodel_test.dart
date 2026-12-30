@@ -33,7 +33,7 @@ void main() {
     await f.categories.save(category, userId: f.userId);
 
     await model.save.execute((
-      existing: await f.db.category.get(category.id),
+      existing: await f.category(category.id),
       form: {'name': 'Meals', 'type': CategoryType.debit},
     ));
 

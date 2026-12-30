@@ -35,7 +35,7 @@ class BudgetCard extends StatelessWidget {
     var cb = budget.categoryBudget ?? [];
 
 
-    var percent = ((ub.spent / ub.planned) * 100).ceil();
+    var percent = (ub.spent.ratioOf(ub.planned) * 100).ceil();
     return GestureDetector(
       onTap: onTap,
       child: Container(

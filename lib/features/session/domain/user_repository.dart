@@ -1,7 +1,7 @@
 import 'package:kuber/product/db/schema/user.schema.dart';
 
 abstract interface class UserRepository {
-  Future<User?> get(int id);
+  Future<User?> get(String id);
   Future<User?> findByDeviceId(String deviceId);
-  Future<int> save(User user);
+  Future<String> save(User user);
 }

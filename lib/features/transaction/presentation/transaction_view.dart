@@ -56,7 +56,7 @@ class _TransactionViewState
               ),
               FieldBuilder(
                 label: "Category",
-                child: DropdownButtonFormField<int>(
+                child: DropdownButtonFormField<String>(
                   value: model.selectedCategory,
                   decoration: const InputDecoration(hintText: 'Category'),
                   items:
@@ -163,7 +163,7 @@ class _TransactionViewState
                     transactions.where((tx) {
                       final matchCategory =
                           model.selectedCategory == null ||
-                          tx.category.value?.id == model.selectedCategory;
+                          tx.category?.id == model.selectedCategory;
                       final matchType =
                           model.selectedType == null ||
                           tx.transactionType == model.selectedType;
@@ -175,7 +175,7 @@ class _TransactionViewState
 
                 for (var tx in filtered) {
                   if (model.selectedCategory != null &&
-                      tx.category.value?.id != model.selectedCategory) {
+                      tx.category?.id != model.selectedCategory) {
                     continue;
                   }
                   if (model.selectedType != null &&

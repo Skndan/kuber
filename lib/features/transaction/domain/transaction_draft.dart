@@ -1,3 +1,5 @@
+import 'package:kuber/core/money/money.dart';
+
 /// The values needed to create or update a transaction.
 class TransactionDraft {
   const TransactionDraft({
@@ -14,17 +16,13 @@ class TransactionDraft {
   factory TransactionDraft.fromForm(Map<String, dynamic> form) {
     final accountId = form['account'];
     final categoryId = form['category'];
-    if (accountId is! int || categoryId is! int) {
+    if (accountId is! String || categoryId is! String) {
       throw const FormatException('Account and category are required');
     }
-    final cleaned = form['amount'].toString().replaceAll(
-      RegExp(r'[^0-9.]'),
-      '',
-    );
     return TransactionDraft(
       accountId: accountId,
       categoryId: categoryId,
-      amount: double.parse(cleaned),
+      amount: Money.parse(form['amount'].toString()),
       createdAt: _parseDate(form['createdAt']),
       description: form['description'] as String?,
       merchant: form['merchant'] as String?,
@@ -32,9 +30,9 @@ class TransactionDraft {
     );
   }
 
-  final int accountId;
-  final int categoryId;
-  final double amount;
+  final String accountId;
+  final String categoryId;
+  final Money amount;
   final DateTime createdAt;
   final String? description;
   final String? merchant;

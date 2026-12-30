@@ -1,11 +1,12 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
 
 void main() {
   TransactionDraft parse(Map<String, dynamic> extra) =>
       TransactionDraft.fromForm({
-        'account': 3,
-        'category': 7,
+        'account': 'acc',
+        'category': 'cat',
         'amount': '₹10',
         ...extra,
       });
@@ -15,9 +16,9 @@ void main() {
 
   test('strips currency symbols and separators from the amount', () {
     final draft = parse({'amount': '₹1,250.50', 'merchant': 'Shop'});
-    expect(draft.amount, 1250.50);
-    expect(draft.accountId, 3);
-    expect(draft.categoryId, 7);
+    expect(draft.amount, const Money(125050));
+    expect(draft.accountId, 'acc');
+    expect(draft.categoryId, 'cat');
     expect(draft.merchant, 'Shop');
   });
 

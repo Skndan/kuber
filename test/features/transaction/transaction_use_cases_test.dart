@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/features/transaction/domain/balance_delta.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
@@ -8,50 +9,42 @@ import '../../support/fixture.dart';
 
 void main() {
   late Fixture f;
-  late int accountId;
-  late int rent;
-  late int food;
-  late int userBudgetId;
+  late String accountId;
+  late String rent;
+  late String food;
 
   setUp(() async {
     f = await Fixture.create();
-    // Burn id 1 so tests catch a hardcoded account id.
-    final unused = await f.addAccount();
-    await f.db.write(() => f.db.account.delete(unused.id));
     accountId = (await f.addAccount(balance: 1000)).id;
     final rentCategory = await f.addCategory();
     final foodCategory = await f.addCategory(name: 'Food');
     rent = rentCategory.id;
     food = foodCategory.id;
-    userBudgetId =
-        (await f.addBudget(
-          tracked: [rentCategory, foodCategory],
-        )).userBudget.id;
+    await f.addBudget(tracked: [rentCategory, foodCategory]);
   });
 
   TransactionDraft draft({
-    required double amount,
-    int? categoryId,
-    int? account,
+    required int amount,
+    String? categoryId,
+    String? account,
   }) => TransactionDraft(
     accountId: account ?? accountId,
     categoryId: categoryId ?? rent,
-    amount: amount,
+    amount: rs(amount),
     createdAt: f.midMonth,
   );
 
   Future<void> create(List<TransactionDraft> drafts) =>
       f.createTransactions(drafts);
 
-  Future<int> seedTransaction({required double amount}) async {
+  Future<String> seedTransaction({required int amount}) async {
     await create([draft(amount: amount)]);
     return (await f.transactions.watchAll(f.userId).first).single.id;
   }
 
-  Future<double?> balance([int? id]) async =>
-      (await f.db.account.get(id ?? accountId))!.balance;
-  Future<double> spent() async =>
-      (await f.db.userBudget.get(userBudgetId))!.spent;
+  Future<Money> balance([String? id]) async =>
+      (await f.account(id ?? accountId)).balance;
+  Future<Money> spent() async => (await f.activeBudget()).userBudget.spent;
 
   TransactionViewModel viewModel() {
     final model = TransactionViewModel(
@@ -67,21 +60,21 @@ void main() {
   }
 
   test('credit adds to the balance and other types subtract', () {
-    expect(balanceDelta(CategoryType.credit, 10), 10);
-    expect(balanceDelta(CategoryType.savings, 10), -10);
-    expect(balanceDelta(null, 10), 0);
+    expect(balanceDelta(CategoryType.credit, rs(10)), rs(10));
+    expect(balanceDelta(CategoryType.savings, rs(10)), rs(-10));
+    expect(balanceDelta(null, rs(10)), Money.zero);
   });
 
   test('creates one transaction and updates balance and budget', () async {
     await create([draft(amount: 200)]);
-    expect(await f.db.transaction.count(), 1);
-    expect(await balance(), 800);
-    expect(await spent(), 200);
+    expect(await f.count(f.db.transactions), 1);
+    expect(await balance(), rs(800));
+    expect(await spent(), rs(200));
   });
 
   test('applies every transaction in a batch to budgets', () async {
     await create([draft(amount: 200), draft(amount: 50, categoryId: food)]);
-    expect(await spent(), 250);
+    expect(await spent(), rs(250));
   });
 
   test(
@@ -89,17 +82,17 @@ void main() {
     () async {
       final id = await seedTransaction(amount: 200);
       final updated = await f.updateTransaction(id, draft(amount: 300));
-      expect(updated.amount, 300);
-      expect(await balance(), 700);
-      expect(await spent(), 300);
+      expect(updated.amount, rs(300));
+      expect(await balance(), rs(700));
+      expect(await spent(), rs(300));
     },
   );
 
   test('lowering the amount gives the difference back', () async {
     final id = await seedTransaction(amount: 200);
     await f.updateTransaction(id, draft(amount: 50));
-    expect(await balance(), 950);
-    expect(await spent(), 50);
+    expect(await balance(), rs(950));
+    expect(await spent(), rs(50));
   });
 
   test(
@@ -108,20 +101,20 @@ void main() {
       final other = (await f.addAccount(balance: 500)).id;
       final id = await seedTransaction(amount: 200);
       await f.updateTransaction(id, draft(amount: 200, account: other));
-      expect(await balance(), 1000);
-      expect(await balance(other), 300);
-      expect(await spent(), 200);
+      expect(await balance(), rs(1000));
+      expect(await balance(other), rs(300));
+      expect(await spent(), rs(200));
     },
   );
 
   test('rolls back everything when one draft fails', () async {
     await expectLater(
-      create([draft(amount: 200), draft(amount: 50, account: 999)]),
+      create([draft(amount: 200), draft(amount: 50, account: 'missing')]),
       throwsException,
     );
-    expect(await f.db.transaction.count(), 0);
-    expect(await balance(), 1000);
-    expect(await spent(), 0);
+    expect(await f.count(f.db.transactions), 0);
+    expect(await balance(), rs(1000));
+    expect(await spent(), rs(0));
   });
 
   test('the form preselects a real account', () async {
@@ -154,7 +147,7 @@ void main() {
     });
     await model.save.execute(null);
     expect(model.save.completed, isTrue);
-    expect(await f.db.transaction.count(), 1);
-    expect(await balance(), 960);
+    expect(await f.count(f.db.transactions), 1);
+    expect(await balance(), rs(960));
   });
 }

@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/features/session/domain/session_repository.dart';
 import 'package:kuber/features/budget/domain/budget_repository.dart';
@@ -12,10 +13,10 @@ class BudgetSummary {
     required this.dailyAverage,
   });
 
-  final double planned;
-  final double remaining;
-  final double spentToday;
-  final double dailyAverage;
+  final Money planned;
+  final Money remaining;
+  final Money spentToday;
+  final Money dailyAverage;
 }
 
 class GetBudgetSummaryUseCase {
@@ -47,9 +48,9 @@ class GetBudgetSummaryUseCase {
       DateTime(today.year, today.month, today.day + 1),
       userId: userId,
     );
-    var spentToday = 0.0;
+    var spentToday = Money.zero;
     for (final tx in rows) {
-      if (tx.category.value?.type == CategoryType.debit &&
+      if (tx.category?.type == CategoryType.debit &&
           tx.transactionType == 'debit') {
         spentToday += tx.amount;
       }
@@ -61,7 +62,7 @@ class GetBudgetSummaryUseCase {
       planned: budget.planned,
       remaining: remaining,
       spentToday: spentToday,
-      dailyAverage: remaining / daysRemaining,
+      dailyAverage: remaining ~/ daysRemaining,
     );
   }
 }

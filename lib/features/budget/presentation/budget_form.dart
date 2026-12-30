@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money_input_formatter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/product/components/ui/toast.dart';
 import 'package:flutter/material.dart';
@@ -54,9 +55,10 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
             widget.budget == null
                 ? {}
                 : {
-                  ...widget.budget!.toJson(),
-                  'planned': widget.budget?.planned.toString() ?? 0,
-                  'alert': widget.budget?.alert.toDouble() ?? 0.5,
+                  'title': widget.budget!.title,
+                  'period': widget.budget!.period,
+                  'planned': widget.budget!.planned.toInput,
+                  'alert': widget.budget!.alert / 100,
                 },
         child: SingleChildScrollView(
           child: Column(
@@ -96,16 +98,13 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
                           maxWidth: 36,
                         ),
                       ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(10),
-                      ],
+                      inputFormatters: [MoneyInputFormatter()],
                       onChanged: (s) {
                         setState(() {
                           amountInWords = s ?? '';
                         });
                       },
-                      keyboardType: TextInputType.number,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       validator: FormBuilderValidators.compose([
                         FormBuilderValidators.required(),
                       ]),

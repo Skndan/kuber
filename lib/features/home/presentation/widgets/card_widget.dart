@@ -66,7 +66,7 @@ class _CardWidgetState extends BaseState<CardWidget, HomeViewModel> {
                     model.summary != null
                         ? AnimatedFlipCounter(
                           prefix: "₹",
-                          value: model.summary!.remaining,
+                          value: model.summary!.remaining.rupees,
                           duration: const Duration(milliseconds: 1000),
                           negativeSignDuration: const Duration(
                             milliseconds: 1000,
@@ -131,7 +131,7 @@ class _CardWidgetState extends BaseState<CardWidget, HomeViewModel> {
                         model.summary != null
                             ? AnimatedFlipCounter(
                               prefix: "₹",
-                              value: model.summary!.spentToday,
+                              value: model.summary!.spentToday.rupees,
                               duration: const Duration(milliseconds: 1000),
                               negativeSignDuration: const Duration(
                                 milliseconds: 1000,
@@ -187,7 +187,7 @@ class _CardWidgetState extends BaseState<CardWidget, HomeViewModel> {
                         model.summary != null
                             ? AnimatedFlipCounter(
                               prefix: "₹",
-                              value: model.summary!.dailyAverage,
+                              value: model.summary!.dailyAverage.rupees,
                               duration: const Duration(milliseconds: 1000),
                               negativeSignDuration: const Duration(
                                 milliseconds: 1000,

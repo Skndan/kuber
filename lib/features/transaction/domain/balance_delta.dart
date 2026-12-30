@@ -1,8 +1,9 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 
 /// How a transaction of [type] changes its account balance.
-double balanceDelta(CategoryType? type, double amount) => switch (type) {
-  null => 0,
+Money balanceDelta(CategoryType? type, Money amount) => switch (type) {
+  null => Money.zero,
   CategoryType.credit => amount,
   _ => -amount,
 };

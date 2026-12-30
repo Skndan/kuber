@@ -1,8 +1,9 @@
+import 'package:kuber/core/money/money.dart';
+import 'package:kuber/core/money/money_input_formatter.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/command/result.dart';
 import 'package:kuber/features/budget/presentation/budget_detail_viewmodel.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:gradient_borders/box_borders/gradient_box_border.dart';
@@ -113,13 +114,13 @@ class _BudgetDetailState extends BaseState<BudgetDetail, BudgetDetailViewModel>
     var daysLeft = getDaysLeft(ub.startDate, ub.endDate);
 
     // Get percentile
-    var percent = ((spent / total) * 100).ceilToDouble();
+    var percent = (spent.ratioOf(total) * 100).ceilToDouble();
 
     // Get Progress
     var progress = (percent / 100);
 
     // Get Allocated Budget
-    var allocatedBudget = 0.0;
+    var allocatedBudget = Money.zero;
 
     for (var c in cb) {
       allocatedBudget += c.categoryBudget.planned;
@@ -219,14 +220,8 @@ class _BudgetDetailState extends BaseState<BudgetDetail, BudgetDetailViewModel>
                                                   maxWidth: 36,
                                                 ),
                                           ),
-                                          inputFormatters: [
-                                            FilteringTextInputFormatter
-                                                .digitsOnly,
-                                            LengthLimitingTextInputFormatter(
-                                              10,
-                                            ),
-                                          ],
-                                          keyboardType: TextInputType.number,
+                                          inputFormatters: [MoneyInputFormatter()],
+                                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                           validator:
                                               FormBuilderValidators.compose([
                                                 FormBuilderValidators.required(),
@@ -366,12 +361,12 @@ class _BudgetDetailState extends BaseState<BudgetDetail, BudgetDetailViewModel>
                   children: [
                     statCard(
                       title: 'Total Budget',
-                      amount: total.round().toAmount,
+                      amount: total.toWholeAmount,
                     ),
-                    statCard(title: 'Spent', amount: spent.round().toAmount),
+                    statCard(title: 'Spent', amount: spent.toWholeAmount),
                     statCard(
                       title: 'Balance',
-                      amount: balance.round().toAmount,
+                      amount: balance.toWholeAmount,
                     ),
                   ],
                 ).phv(0, 24),
@@ -393,8 +388,8 @@ class _BudgetDetailState extends BaseState<BudgetDetail, BudgetDetailViewModel>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    bottomText('${spent.round().toAmount} spent'),
-                    bottomText('${total.round().toAmount} budget'),
+                    bottomText('${spent.toWholeAmount} spent'),
+                    bottomText('${total.toWholeAmount} budget'),
                   ],
                 ),
               ],
@@ -461,9 +456,9 @@ class _BudgetDetailState extends BaseState<BudgetDetail, BudgetDetailViewModel>
                             _row(
                               context,
                               "Allocated Budget",
-                              allocatedBudget.ceil().toAmount,
+                              allocatedBudget.toWholeAmount,
                             ),
-                            _row(context, "Total Spent", spent.ceil().toAmount),
+                            _row(context, "Total Spent", spent.toWholeAmount),
                             _row(
                               context,
                               "Budget Utilization",

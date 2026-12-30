@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:kuber/product/db/schema/categoryBudget.schema.dart';
@@ -20,7 +21,7 @@ class CategoryWiseBudget {
 
 class CategoryBudgetData {
   final Category categoryData;
-  final double budget;
+  final Money budget;
 
   const CategoryBudgetData({required this.categoryData, required this.budget});
 }
@@ -28,7 +29,7 @@ class CategoryBudgetData {
 extension CategoryBudgetListX on List<CategoryBudgetData> {
   void updateBudgetForCategory({
     required Category category,
-    required double newBudget,
+    required Money newBudget,
   }) {
     final index = indexWhere((cbd) => cbd.categoryData.id == category.id);
     if (index != -1) {

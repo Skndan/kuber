@@ -9,7 +9,7 @@ import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/core/responsive/responsive.builder.dart';
 import 'package:kuber/features/session/domain/session_repository.dart';
-import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/app_database.dart';
 
 /*
 
@@ -25,14 +25,16 @@ SizeConfig
 */
 
 class MarkApp extends StatelessWidget {
-  const MarkApp({super.key});
+  const MarkApp({super.key, required this.database});
+
+  final AppDatabase database;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: appProviders(
         localManager: LocalManager.instance,
-        database: DatabaseService.instance,
+        database: database,
       ),
       child: const _AppShell(),
     );

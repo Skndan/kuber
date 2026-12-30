@@ -23,7 +23,7 @@ class CategoryViewModel extends BaseModel {
   }
 
   final CategoryRepository _categories;
-  final int _userId;
+  final String _userId;
   late final Command0<void> loadCategories;
   late final Command1<void, CategoryInput> save;
   late final Stream<List<Category>> categories = _categories.watchAll(_userId);
@@ -32,7 +32,6 @@ class CategoryViewModel extends BaseModel {
   Future<void> _save(CategoryInput input) {
     final form = input.form;
     final category = input.existing ?? Category();
-    if (input.existing != null) category.updatedAt = DateTime.now();
     category
       ..type = form['type'] as CategoryType
       ..color = form["color"] as int? ?? 0xFF000000

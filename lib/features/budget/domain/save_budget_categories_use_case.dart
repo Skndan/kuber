@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/core/database/run_in_transaction.dart';
 import 'package:kuber/features/session/domain/session_repository.dart';
@@ -44,9 +45,9 @@ class SaveBudgetCategoriesUseCase {
                   userId: userId,
                 );
         for (final data in selected) {
-          var spent = 0.0;
+          var spent = Money.zero;
           for (final tx in rows) {
-            if (tx.category.value?.id == data.categoryData.id) {
+            if (tx.category?.id == data.categoryData.id) {
               spent += tx.amount;
             }
           }

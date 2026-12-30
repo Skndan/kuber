@@ -1,5 +1,6 @@
+import 'package:kuber/core/money/money.dart';
+import 'package:kuber/core/money/money_input_formatter.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
@@ -124,8 +125,8 @@ Future showEnhancedBottomSheet(
                                         category.id,
                                   )
                                       .first;
-                              if (dd.budget >= 0) {
-                                planned = dd.budget.toString();
+                              if (dd.budget > Money.zero) {
+                                planned = dd.budget.toInput;
                               }
                             }
 
@@ -158,7 +159,7 @@ Future showEnhancedBottomSheet(
                                       ),
                                       onChanged: (s) {
                                         final budgetAmount =
-                                            double.tryParse(s) ?? 0.0;
+                                            Money.tryParse(s) ?? Money.zero;
                                         final newList = List<
                                             CategoryBudgetData
                                         >.from(
@@ -177,15 +178,8 @@ Future showEnhancedBottomSheet(
                                             .selectedCategories
                                             .value = newList;
                                       },
-                                      keyboardType:
-                                      TextInputType.number,
-                                      inputFormatters: [
-                                        FilteringTextInputFormatter
-                                            .digitsOnly,
-                                        LengthLimitingTextInputFormatter(
-                                          6,
-                                        ),
-                                      ],
+                                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                      inputFormatters: [MoneyInputFormatter()],
                                     ),
                                   )
                                       : SizedBox.shrink(),
@@ -271,7 +265,7 @@ void _toggleCategorySelection(Category category, BudgetViewModel model) {
     newList.add(
       CategoryBudgetData(
         categoryData: category,
-        budget: 0.0, // Default budget value
+        budget: Money.zero, // Default budget value
       ),
     );
   }

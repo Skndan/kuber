@@ -58,7 +58,7 @@ class _AccountCardState extends State<AccountCard> {
                         ),
                       ),
                       Text(
-                        account.balance?.toAmount ?? '0',
+                        account.balance.toAmount,
                         style: TextStyle(
                           fontSize: 28,
                           color: context.colors.onSurface,

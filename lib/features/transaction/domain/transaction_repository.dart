@@ -3,7 +3,7 @@ import 'package:kuber/features/transaction/domain/transaction_draft.dart';
 
 class TransactionNotFoundException implements Exception {
   const TransactionNotFoundException(this.transactionId);
-  final int transactionId;
+  final String transactionId;
 
   @override
   String toString() => 'Transaction $transactionId not found';
@@ -11,14 +11,14 @@ class TransactionNotFoundException implements Exception {
 
 /// Every returned transaction has its links loaded.
 abstract interface class TransactionRepository {
-  Stream<List<Transaction>> watchAll(int userId);
-  Stream<List<Transaction>> watchRecent(int userId, {int limit = 5});
-  Future<Transaction?> get(int id);
+  Stream<List<Transaction>> watchAll(String userId);
+  Stream<List<Transaction>> watchRecent(String userId, {int limit = 5});
+  Future<Transaction?> get(String id);
   Future<List<Transaction>> getBetween(
     DateTime start,
     DateTime end, {
-    required int userId,
+    required String userId,
   });
-  Future<Transaction> create(TransactionDraft draft, {required int userId});
-  Future<Transaction> update(int id, TransactionDraft draft);
+  Future<Transaction> create(TransactionDraft draft, {required String userId});
+  Future<Transaction> update(String id, TransactionDraft draft);
 }

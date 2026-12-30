@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money_input_formatter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/product/components/ui/toast.dart';
 import 'package:flutter/material.dart';
@@ -51,8 +52,9 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
             widget.account == null
                 ? {}
                 : {
-                  ...widget.account?.toJson() ?? {},
-                  "balance": widget.account?.balance.toString(),
+                  "name": widget.account!.name,
+                  "accountNumber": widget.account!.accountNumber,
+                  "balance": widget.account!.balance.toInput,
                   "type": accountList.firstWhere(
                     (e) => e.id == widget.account?.accountType?.id,
                   ),
@@ -115,7 +117,10 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
               label: "Current Balance",
               child: FormBuilderTextField(
                 name: "balance",
-                keyboardType: TextInputType.number,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                ),
                 decoration: InputDecoration(
                   hintText: "Current Balance",
                   prefixIcon: Icon(Icons.currency_rupee),
@@ -131,10 +136,7 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
                     amountInWords = s ?? '';
                   });
                 },
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(8),
-                ],
+                inputFormatters: [MoneyInputFormatter(allowNegative: true)],
               ),
             ),
             amountInWords.isNotEmpty

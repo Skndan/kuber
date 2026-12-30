@@ -177,7 +177,7 @@ void main() {
     final model = settingsModel();
     await model.deleteLocalData.execute();
     expect(model.deleteLocalData.completed, isTrue);
-    expect(await f.db.account.count(), 0);
+    expect(await f.count(f.db.accounts), 0);
     expect(f.session.isLoggedIn, isFalse);
   });
 

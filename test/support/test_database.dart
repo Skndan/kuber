@@ -1,38 +1,16 @@
-import 'dart:convert';
-import 'dart:ffi';
-import 'dart:io';
-
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:isar/isar.dart';
-import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/app_database.dart';
 
-/// Opens a throwaway Isar database that is deleted after the current test.
-Future<DatabaseService> openTestDatabase() async {
-  final config =
-      jsonDecode(File('.dart_tool/package_config.json').readAsStringSync())
-          as Map<String, dynamic>;
-  final package = (config['packages'] as List)
-      .cast<Map<String, dynamic>>()
-      .firstWhere((p) => p['name'] == 'isar_flutter_libs');
-  final root = Uri.parse(package['rootUri'] as String).toFilePath();
-  await Isar.initializeIsarCore(
-    libraries: {
-      Abi.current():
-          Platform.isMacOS
-              ? '$root/macos/libisar.dylib'
-              : '$root/linux/libisar.so',
-    },
+/// Opens an in-memory database that closes after the current test.
+AppDatabase openTestDatabase() {
+  final db = AppDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
   );
-  final dir = await Directory.systemTemp.createTemp('kuber_isar');
-  final isar = await Isar.open(
-    DatabaseService.schemas,
-    directory: dir.path,
-    name: 'test_${dir.path.hashCode}',
-    inspector: false,
-  );
-  addTearDown(() async {
-    await isar.close(deleteFromDisk: true);
-    await dir.delete(recursive: true);
-  });
-  return DatabaseService.withIsar(isar);
+  addTearDown(db.close);
+  return db;
 }
