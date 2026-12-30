@@ -13,6 +13,8 @@ class SupabaseService {
 
   static SupabaseService get instance => _instance;
 
+  SupabaseClient get client => Supabase.instance.client;
+
   Future<void> init(AppEnvironment? env) async {
     await Supabase.initialize(
       url: env?.supabaseUrl ?? '',

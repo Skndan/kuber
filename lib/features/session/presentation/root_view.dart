@@ -1,3 +1,4 @@
+import 'package:kuber/features/profile/domain/auth_repository.dart';
 import 'package:kuber/features/session/presentation/shell_viewmodel.dart';
 import 'package:kuber/features/session/domain/unlock_app_use_case.dart';
 import 'package:kuber/core/command/result.dart';
@@ -10,7 +11,6 @@ import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/avatar.dart';
 import 'package:kuber/product/components/ui/logo.dart';
-import 'package:kuber/product/db/supabase.dart';
 import 'package:solar_icons/solar_icons.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 12:05.
@@ -82,26 +82,20 @@ class _RootViewState extends BaseState<RootView, ShellViewModel> {
       child: widget.child,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: StreamBuilder(
-          stream: supabase.auth.onAuthStateChange,
+        leading: StreamBuilder<AuthUser?>(
+          stream: model.authUser,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return CircularProgressIndicator();
             }
 
-            final session = snapshot.data?.session;
+            final user = snapshot.data;
 
-            if (session == null) {
+            if (user == null || user.isAnonymous) {
               return Center(child: Container());
             }
 
-            final user = session.user;
-
-            if (user.isAnonymous) {
-              return Center(child: Container());
-            }
-
-            final imageUrl = user.userMetadata?['picture'] ?? '';
+            final imageUrl = user.avatarUrl ?? '';
 
             return Center(
               child: Avatar(

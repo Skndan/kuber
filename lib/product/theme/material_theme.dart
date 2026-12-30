@@ -1,15 +1,18 @@
 import "package:flutter/material.dart";
 import "package:flutter/scheduler.dart";
-import "package:kuber/core/cache/local_manager.dart";
 import "package:kuber/core/enums/app_theme.dart";
 import "package:kuber/product/theme/typography.dart";
 
-import "../../core/enums/pref.dart";
 
 /// Created by Balaji Malathi on 3/3/2024 at 12:55 PM.
 class MaterialTheme {
+  /// [savedTheme] is the stored preference: light, dark, system or empty.
+  MaterialTheme([this.savedTheme = '']);
+
+  final String savedTheme;
+
   ThemeData getTheme() {
-    var theme = LocalManager.instance.getString(Pref.theme);
+    final theme = savedTheme;
     var brightness =
         SchedulerBinding.instance.platformDispatcher.platformBrightness;
     bool isDarkMode = brightness == Brightness.dark;
@@ -27,7 +30,7 @@ class MaterialTheme {
   }
 
   AppThemes getAppTheme() {
-    var theme = LocalManager.instance.getString(Pref.theme);
+    final theme = savedTheme;
 
     var brightness =
         SchedulerBinding.instance.platformDispatcher.platformBrightness;

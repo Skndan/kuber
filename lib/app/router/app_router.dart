@@ -1,3 +1,5 @@
+import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
+import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
 import 'package:kuber/features/budget/presentation/budget_detail_viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/analytics_consent_view.dart';
 import 'package:kuber/features/onboarding/presentation/consent_viewmodel.dart';
@@ -18,18 +20,18 @@ import 'package:kuber/features/budget/presentation/budget_form.dart';
 import 'package:kuber/features/budget/presentation/budget_view.dart';
 import 'package:kuber/features/category/presentation/category_view.dart';
 import 'package:kuber/features/category/presentation/category_form.dart';
-import 'package:kuber/view/debug/notification_probe_service.dart';
-import 'package:kuber/view/debug/notification_probe_view.dart';
+import 'package:kuber/features/debug/data/notification_probe_service.dart';
+import 'package:kuber/features/debug/presentation/notification_probe_view.dart';
 import 'package:kuber/features/home/presentation/home_view.dart';
 import 'package:kuber/features/onboarding/presentation/onboarding_view.dart';
-import 'package:kuber/view/profile/menu/about.view.dart';
-import 'package:kuber/view/profile/menu/faq.view.dart';
-import 'package:kuber/view/profile/menu/feedback.view.dart';
-import 'package:kuber/view/profile/menu/logout.view.dart';
-import 'package:kuber/view/profile/menu/security.view.dart';
-import 'package:kuber/view/profile/menu/settings.view.dart';
-import 'package:kuber/view/profile/menu/user.view.dart';
-import 'package:kuber/view/profile/profile.view.dart';
+import 'package:kuber/features/profile/presentation/menu/about_view.dart';
+import 'package:kuber/features/profile/presentation/menu/faq_view.dart';
+import 'package:kuber/features/profile/presentation/menu/feedback_view.dart';
+import 'package:kuber/features/profile/presentation/menu/logout_view.dart';
+import 'package:kuber/features/profile/presentation/menu/security_view.dart';
+import 'package:kuber/features/profile/presentation/menu/settings_view.dart';
+import 'package:kuber/features/profile/presentation/menu/user_view.dart';
+import 'package:kuber/features/profile/presentation/profile_view.dart';
 import 'package:kuber/features/onboarding/presentation/category_collection_view.dart';
 import 'package:kuber/features/onboarding/presentation/question_view.dart';
 import 'package:kuber/features/onboarding/presentation/yay_view.dart';
@@ -44,7 +46,7 @@ import 'package:kuber/features/account/presentation/account_viewmodel.dart';
 import 'package:kuber/features/budget/presentation/budget_viewmodel.dart';
 import 'package:kuber/features/category/presentation/category_viewmodel.dart';
 import 'package:kuber/features/home/presentation/home_viewmodel.dart';
-import 'package:kuber/view/profile/profile.viewmodel.dart';
+import 'package:kuber/features/profile/presentation/profile_viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/question_viewmodel.dart';
 import 'package:kuber/features/session/presentation/splash_viewmodel.dart';
 import 'package:kuber/features/transaction/presentation/transaction_viewmodel.dart';
@@ -183,19 +185,39 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
     viewModelRoute<ProfileViewModel>(
       path: Routes.profile,
       create: _profileViewModel,
-      builder: (_, _) => const ProfileView(),
+      builder:
+          (_, _) => MultiProvider(
+            providers: [
+              ChangeNotifierProvider<SettingsViewModel>(
+                create: _settingsViewModel,
+              ),
+              ChangeNotifierProvider<FeedbackViewModel>(
+                create: _feedbackViewModel,
+              ),
+            ],
+            child: const ProfileView(),
+          ),
     ),
     viewModelRoute<ProfileViewModel>(
       path: Routes.profileUser,
       create: _profileViewModel,
       builder: (_, _) => const UserView(),
     ),
-    pageRoute(Routes.profileSecurity, (_, _) => const SecurityView()),
-    pageRoute(Routes.profileSettings, (_, _) => const SettingsView()),
-    pageRoute(
-      Routes.profileFeedback,
-      (_, _) => const FeedbackView(),
+    viewModelRoute<SettingsViewModel>(
+      path: Routes.profileSecurity,
+      create: _settingsViewModel,
+      builder: (_, _) => const SecurityView(),
+    ),
+    viewModelRoute<SettingsViewModel>(
+      path: Routes.profileSettings,
+      create: _settingsViewModel,
+      builder: (_, _) => const SettingsView(),
+    ),
+    viewModelRoute<FeedbackViewModel>(
+      path: Routes.profileFeedback,
+      create: _feedbackViewModel,
       fullscreenDialog: true,
+      builder: (_, _) => const FeedbackView(),
     ),
     pageRoute(Routes.profileFaq, (_, _) => const FaqsView()),
     pageRoute(
@@ -203,19 +225,36 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       (_, _) => const AboutView(),
       fullscreenDialog: true,
     ),
-    pageRoute(
-      Routes.profileLogout,
-      (_, _) => const LogoutView(),
+    viewModelRoute<ProfileViewModel>(
+      path: Routes.profileLogout,
+      create: _profileViewModel,
       fullscreenDialog: true,
+      builder: (_, _) => const LogoutView(),
     ),
   ],
 );
 
 // ViewModel factories
+FeedbackViewModel _feedbackViewModel(BuildContext context) =>
+    FeedbackViewModel(feedback: context.read());
+
+SettingsViewModel _settingsViewModel(BuildContext context) => SettingsViewModel(
+  settings: context.read(),
+  auth: context.read(),
+  scheduleReminder: context.read(),
+  deleteLocalData: context.read(),
+);
+
 BudgetDetailViewModel _budgetDetailViewModel(BuildContext context) =>
     BudgetDetailViewModel(budgets: context.read());
 
-ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel();
+ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel(
+  auth: context.read(),
+  users: context.read(),
+  session: context.read(),
+  settings: context.read(),
+  signInWithGoogle: context.read(),
+);
 
 CategoryViewModel _categoryViewModel(BuildContext context) =>
     CategoryViewModel(categories: context.read(), session: context.read());
@@ -242,6 +281,7 @@ TransactionViewModel _transactionViewModel(BuildContext context) =>
     );
 
 HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel(
+  auth: context.read(),
   accounts: context.read(),
   budgets: context.read(),
   transactions: context.read(),
@@ -264,7 +304,7 @@ QuestionViewModel _questionViewModel(BuildContext context) =>
     QuestionViewModel(completeOnboarding: context.read());
 
 ShellViewModel _shellViewModel(BuildContext context) =>
-    ShellViewModel(unlockApp: context.read());
+    ShellViewModel(unlockApp: context.read(), auth: context.read());
 
 SplashViewModel _splashViewModel(BuildContext context) =>
     SplashViewModel(startSession: context.read());

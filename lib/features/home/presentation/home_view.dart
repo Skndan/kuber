@@ -1,3 +1,4 @@
+import 'package:kuber/features/profile/domain/auth_repository.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,6 @@ import 'package:kuber/features/home/presentation/widgets/budget_callout.dart';
 import 'package:kuber/features/home/presentation/widgets/card_widget.dart';
 import 'package:kuber/features/home/presentation/widgets/recent_transaction.dart';
 
-import 'package:kuber/product/db/supabase.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 22:23.
 class HomeView extends StatefulWidget {
@@ -40,26 +40,20 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            StreamBuilder(
-              stream: supabase.auth.onAuthStateChange,
+            StreamBuilder<AuthUser?>(
+              stream: model.authUser,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const SizedBox.shrink();
                 }
 
-                final session = snapshot.data?.session;
+                final user = snapshot.data;
 
-                if (session == null) {
+                if (user == null || user.isAnonymous) {
                   return const SizedBox.shrink();
                 }
 
-                final user = session.user;
-
-                if (user.isAnonymous) {
-                  return Center(child: Container());
-                }
-
-                final name = user.userMetadata?['name'] ?? '';
+                final name = user.name ?? '';
 
                 return Text(
                   'Hi, $name👋',

@@ -1,3 +1,4 @@
+import 'package:kuber/features/profile/domain/auth_repository.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/command/command.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
@@ -13,13 +14,15 @@ import 'package:kuber/features/home/domain/get_budget_summary_use_case.dart';
 
 class HomeViewModel extends BaseModel {
   HomeViewModel({
+    required AuthRepository auth,
     required AccountRepository accounts,
     required BudgetRepository budgets,
     required TransactionRepository transactions,
     required UserRepository users,
     required SessionRepository session,
     required GetBudgetSummaryUseCase getBudgetSummary,
-  }) : _accounts = accounts,
+  }) : _auth = auth,
+       _accounts = accounts,
        _budgets = budgets,
        _transactions = transactions,
        _users = users,
@@ -30,6 +33,7 @@ class HomeViewModel extends BaseModel {
     );
   }
 
+  final AuthRepository _auth;
   final AccountRepository _accounts;
   final BudgetRepository _budgets;
   final TransactionRepository _transactions;
@@ -39,6 +43,7 @@ class HomeViewModel extends BaseModel {
 
   late final Command1<BudgetSummary?, String> loadSummary;
 
+  late final Stream<AuthUser?> authUser = _auth.watchUser();
   late final Stream<List<Account>> accounts = _accounts.watchAll(
     _session.userId,
   );

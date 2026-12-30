@@ -69,6 +69,9 @@ class DatabaseService {
     }
   }
 
+  /// Deletes every stored record.
+  Future<void> clear() => write(() => _isar.clear());
+
   // Accessor for the raw isar instance
   Isar get isar => _isar;
 

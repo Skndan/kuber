@@ -1,3 +1,17 @@
+import 'package:kuber/features/profile/domain/delete_local_data_use_case.dart';
+import 'package:kuber/features/profile/domain/sign_in_with_google_use_case.dart';
+import 'package:kuber/product/data/about.dart';
+import 'package:kuber/env/app_env.dart';
+import 'package:kuber/features/profile/data/prefs_settings_repository.dart';
+import 'package:kuber/features/profile/data/supabase_auth_repository.dart';
+import 'package:kuber/features/profile/data/supabase_feedback_repository.dart';
+import 'package:kuber/features/profile/data/supabase_profile_sync_repository.dart';
+import 'package:kuber/features/profile/domain/auth_repository.dart';
+import 'package:kuber/features/profile/domain/feedback_repository.dart';
+import 'package:kuber/features/profile/domain/profile_sync_repository.dart';
+import 'package:kuber/features/profile/domain/settings_repository.dart';
+import 'package:kuber/features/profile/data/notification_reminder_scheduler.dart';
+import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/home/domain/get_budget_summary_use_case.dart';
 import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
 import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
@@ -47,6 +61,11 @@ List<SingleChildWidget> appProviders({
   Provider<SupabaseService>.value(value: SupabaseService.instance),
   Provider<DeviceInfoService>.value(value: DeviceInfoService.instance),
   Provider<AppLock>(create: (c) => AppLockService(c.read())),
+  Provider<ReminderScheduler>(
+    create:
+        (c) =>
+            NotificationReminderScheduler(c.read(), c.read<ConsentService>()),
+  ),
 
   // Repositories
   Provider<SessionRepository>(create: (c) => PrefsSessionRepository(c.read())),
@@ -59,6 +78,27 @@ List<SingleChildWidget> appProviders({
   Provider<BudgetRepository>(create: (c) => IsarBudgetRepository(c.read())),
   Provider<TransactionRepository>(
     create: (c) => IsarTransactionRepository(c.read()),
+  ),
+  Provider<AuthRepository>(
+    create:
+        (c) => SupabaseAuthRepository(
+          c.read<SupabaseService>().client,
+          googleClientId: AppEnvironment().supaWebClientId,
+        ),
+  ),
+  Provider<FeedbackRepository>(
+    create: (c) => SupabaseFeedbackRepository(c.read<SupabaseService>().client),
+  ),
+  Provider<ProfileSyncRepository>(
+    create:
+        (c) => SupabaseProfileSyncRepository(
+          c.read<SupabaseService>().client,
+          device: c.read<DeviceInfoService>().getDeviceInfo,
+          appVersion: appInfo.version,
+        ),
+  ),
+  Provider<SettingsRepository>(
+    create: (c) => PrefsSettingsRepository(c.read()),
   ),
 
   // Use cases
@@ -130,7 +170,35 @@ List<SingleChildWidget> appProviders({
           session: c.read(),
         ),
   ),
+  Provider<SignInWithGoogleUseCase>(
+    create:
+        (c) => SignInWithGoogleUseCase(
+          auth: c.read(),
+          users: c.read(),
+          session: c.read(),
+          profileSync: c.read(),
+          settings: c.read(),
+        ),
+  ),
+  Provider<ScheduleReminderUseCase>(
+    create:
+        (c) => ScheduleReminderUseCase(
+          settings: c.read(),
+          users: c.read(),
+          session: c.read(),
+          scheduler: c.read(),
+        ),
+  ),
+  Provider<DeleteLocalDataUseCase>(
+    create:
+        (c) => DeleteLocalDataUseCase(
+          clearDatabase: database.clear,
+          session: c.read(),
+        ),
+  ),
 
   // Notifiers
-  ChangeNotifierProvider<ThemeNotifier>(create: (_) => ThemeNotifier()),
+  ChangeNotifierProvider<ThemeNotifier>(
+    create: (_) => ThemeNotifier(localManager),
+  ),
 ];
