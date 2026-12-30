@@ -42,12 +42,7 @@ class GetBudgetSummaryUseCase {
     if (budget == null) return null;
 
     final today = startOfDay(at);
-    final rows = await _transactions.getBetween(
-      // getBetween excludes its bounds, and picked dates fall on midnight.
-      today.subtract(const Duration(microseconds: 1)),
-      DateTime(today.year, today.month, today.day + 1),
-      userId: userId,
-    );
+    final rows = await _transactions.getInDays(today, today, userId: userId);
     var spentToday = Money.zero;
     for (final tx in rows) {
       if (tx.category?.type == CategoryType.debit &&
@@ -57,7 +52,7 @@ class GetBudgetSummaryUseCase {
     }
 
     final remaining = budget.planned - budget.spent;
-    final daysRemaining = budget.endDate.difference(at).inDays + 1;
+    final daysRemaining = daysLeft(at, budget.endDate);
     return BudgetSummary(
       planned: budget.planned,
       remaining: remaining,

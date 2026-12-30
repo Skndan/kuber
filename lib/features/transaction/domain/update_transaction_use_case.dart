@@ -38,14 +38,8 @@ class UpdateTransactionUseCase {
       });
 
   Future<void> _applyEffect(Transaction tx, int sign) async {
-    final account = tx.account;
     final category = tx.category;
-    if (account != null) {
-      await _accounts.adjustBalance(
-        account.id,
-        balanceDelta(category?.type, tx.amount) * sign,
-      );
-    }
+    await applyBalanceEffect(_accounts, tx, reverse: sign < 0);
     if (category != null) {
       await _applyToBudgets(
         userId: _session.userId,

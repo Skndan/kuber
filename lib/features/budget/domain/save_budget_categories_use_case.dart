@@ -39,7 +39,7 @@ class SaveBudgetCategoriesUseCase {
         final rows =
             wanted.difference(existing).isEmpty
                 ? const <Transaction>[]
-                : await _transactions.getBetween(
+                : await _transactions.getInDays(
                   budget.startDate,
                   budget.endDate,
                   userId: userId,

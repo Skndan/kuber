@@ -52,6 +52,10 @@ void main() {
     expect(summary.remaining, rs(600));
     expect(summary.spentToday, rs(100));
     expect(summary.dailyAverage, rs(120));
+
+    final later =
+        (await getSummary('monthly', now: now.add(const Duration(hours: 10))))!;
+    expect(later.dailyAverage, rs(120));
   });
 
   test('view model exposes dashboard data', () async {

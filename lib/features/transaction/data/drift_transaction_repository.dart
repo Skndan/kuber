@@ -1,3 +1,6 @@
+import 'package:kuber/features/budget/domain/budget_period.dart';
+import 'package:kuber/features/category/domain/category_repository.dart';
+import 'package:kuber/features/transaction/domain/balance_delta.dart';
 import 'package:drift/drift.dart';
 import 'package:kuber/features/account/domain/account_repository.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
@@ -57,6 +60,7 @@ class DriftTransactionRepository implements TransactionRepository {
         await (_db.select(_db.categories)..where(
           (t) => t.id.equals(draft.categoryId) & t.deletedAt.isNull(),
         )).getSingleOrNull();
+    if (category == null) throw CategoryNotFoundException(draft.categoryId);
     tx
       ..amount = draft.amount
       ..createdAt = draft.createdAt
@@ -64,7 +68,8 @@ class DriftTransactionRepository implements TransactionRepository {
       ..merchant = draft.merchant
       ..paymentMode = draft.paymentMode
       ..account = account.toModel()
-      ..category = category?.toModel();
+      ..category = category.toModel()
+      ..transactionType = transactionTypeFor(category.type);
     await _db.into(_db.transactions).insertOnConflictUpdate(tx.toRow());
     return tx;
   }
@@ -82,17 +87,19 @@ class DriftTransactionRepository implements TransactionRepository {
       _query(_db.transactions.id.equals(id)).getSingleOrNull();
 
   @override
-  Future<List<Transaction>> getBetween(
-    DateTime start,
-    DateTime end, {
+  Future<List<Transaction>> getInDays(
+    DateTime firstDay,
+    DateTime lastDay, {
     required String userId,
   }) =>
       _query(
         _ofUser(userId) &
-            _db.transactions.createdAt.isBiggerThanValue(
-              _instant.toSql(start),
+            _db.transactions.createdAt.isBiggerOrEqualValue(
+              _instant.toSql(startOfDay(firstDay)),
             ) &
-            _db.transactions.createdAt.isSmallerThanValue(_instant.toSql(end)),
+            _db.transactions.createdAt.isSmallerThanValue(
+              _instant.toSql(nextDay(lastDay)),
+            ),
       ).get();
 
   @override

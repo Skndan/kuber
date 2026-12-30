@@ -35,4 +35,11 @@ void main() {
   test('unknown periods have no range', () {
     expect(budgetPeriodRange('hourly', date), isNull);
   });
+
+  test('daysLeft counts whole calendar days including today', () {
+    expect(daysLeft(DateTime(2026, 12, 27, 22), DateTime(2026, 12, 31)), 5);
+    expect(daysLeft(DateTime(2026, 12, 31, 8), DateTime(2026, 12, 31)), 1);
+    expect(daysLeft(DateTime(2027), DateTime(2026, 12, 31)), 1);
+    expect(nextDay(DateTime(2026, 12, 31, 8)), DateTime(2027));
+  });
 }

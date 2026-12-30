@@ -1,3 +1,4 @@
+import 'package:kuber/features/transaction/domain/balance_delta.dart';
 import 'package:drift/drift.dart' show Table, TableInfo;
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/mappers.dart';
@@ -122,7 +123,8 @@ class Fixture {
           ..amount = rs(amount)
           ..createdAt = at ?? midMonth
           ..userId = userId
-          ..category = category;
+          ..category = category
+          ..transactionType = transactionTypeFor(category.type);
     await db.into(db.transactions).insert(tx.toRow());
     return tx;
   }

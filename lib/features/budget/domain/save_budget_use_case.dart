@@ -32,7 +32,7 @@ class SaveBudgetUseCase {
         final range = budgetPeriodRange(budget.period, now ?? DateTime.now());
         if (range == null) return;
 
-        final rows = await _transactions.getBetween(
+        final rows = await _transactions.getInDays(
           range.start,
           range.end,
           userId: userId,
