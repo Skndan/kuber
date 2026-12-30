@@ -1,10 +1,12 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/view/splash.viewmodel.dart';
+import 'package:kuber/features/session/presentation/splash_viewmodel.dart';
 import 'package:lottie/lottie.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -17,13 +19,10 @@ class SplashView extends StatefulWidget {
 }
 
 class _SplashViewState extends BaseState<SplashView, SplashViewModel> {
-  bool isLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-    model.setContext(context);
-    model.init();
+  Future<void> _start() async {
+    await model.startSession.execute();
+    if (!mounted) return;
+    if (model.startSession.completed) context.go(Routes.onboarding);
   }
 
   @override
@@ -71,9 +70,7 @@ class _SplashViewState extends BaseState<SplashView, SplashViewModel> {
                     ),
                   ),
                   ElevatedButton(
-                    onPressed: () {
-                      model.initializeUserSession();
-                    },
+                    onPressed: model.startSession.running ? null : _start,
                     child: Text("Start Now"),
                   ),
                   RichText(

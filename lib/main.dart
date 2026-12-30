@@ -1,3 +1,4 @@
+import 'package:kuber/features/session/domain/session_repository.dart';
 import 'package:kuber/app/di/app_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/app_router.dart';
@@ -14,13 +15,12 @@ import 'package:kuber/env/app_env.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/supabase.dart';
 import 'package:kuber/product/service/notification.service.dart';
-import 'package:kuber/view/consent/consent.service.dart';
-import 'package:kuber/view/consent/sms.service.dart';
+import 'package:kuber/product/service/consent.service.dart';
+import 'package:kuber/product/service/sms.service.dart';
 import 'package:provider/provider.dart';
 import 'package:toastification/toastification.dart';
 
 import 'config/firebase_config.dart';
-import 'core/enums/pref.dart';
 
 Future<void> main({AppEnvironment? appEnv}) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -110,22 +110,36 @@ SizeConfig
 
 */
 
-class MarkApp extends StatefulWidget {
+class MarkApp extends StatelessWidget {
   const MarkApp({super.key});
 
   @override
-  State<MarkApp> createState() => _MarkAppState();
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: appProviders(
+        localManager: LocalManager.instance,
+        database: DatabaseService.instance,
+      ),
+      child: const _AppShell(),
+    );
+  }
 }
 
-class _MarkAppState extends State<MarkApp> {
+class _AppShell extends StatefulWidget {
+  const _AppShell();
+
+  @override
+  State<_AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<_AppShell> {
   late final GoRouter _router;
 
   @override
   void initState() {
     super.initState();
-    _router = createRouter(
-      isLoggedIn: () => LocalManager.instance.getBool(Pref.isLoggedIn),
-    );
+    final session = context.read<SessionRepository>();
+    _router = createRouter(isLoggedIn: () => session.isLoggedIn);
   }
 
   @override
@@ -136,27 +150,21 @@ class _MarkAppState extends State<MarkApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: appProviders(
-        localManager: LocalManager.instance,
-        database: DatabaseService.instance,
-      ),
-      child: ResponsiveBuilder(
-        child: ToastificationWrapper(
-          config: ToastificationConfig(alignment: Alignment.bottomCenter),
-          child: Consumer<ThemeNotifier>(
-            builder: (context, themeNotifier, _) {
-              return MaterialApp.router(
-                title: "Kuber",
-                // locale: context.locale,
-                // localizationsDelegates: context.localizationDelegates,
-                // supportedLocales: context.supportedLocales,
-                routerConfig: _router,
-                theme: themeNotifier.currentTheme,
-                debugShowCheckedModeBanner: kDebugMode,
-              );
-            },
-          ),
+    return ResponsiveBuilder(
+      child: ToastificationWrapper(
+        config: ToastificationConfig(alignment: Alignment.bottomCenter),
+        child: Consumer<ThemeNotifier>(
+          builder: (context, themeNotifier, _) {
+            return MaterialApp.router(
+              title: "Kuber",
+              // locale: context.locale,
+              // localizationsDelegates: context.localizationDelegates,
+              // supportedLocales: context.supportedLocales,
+              routerConfig: _router,
+              theme: themeNotifier.currentTheme,
+              debugShowCheckedModeBanner: kDebugMode,
+            );
+          },
         ),
       ),
     );

@@ -1,5 +1,5 @@
-import 'package:kuber/core/cache/local_manager.dart';
-import 'package:kuber/core/enums/pref.dart';
+import 'package:kuber/features/session/domain/session_repository.dart';
+import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
@@ -74,9 +74,10 @@ class DangerZoneCard extends StatelessWidget {
   }
 
   Future<void> _deleteLocalData(BuildContext context) async {
+    final session = context.read<SessionRepository>();
     try {
       await db.isar.writeTxn(() => db.isar.clear());
-      await LocalManager.instance.setBool(Pref.isLoggedIn, false);
+      await session.clear();
 
       toastification.show(
         style: ToastificationStyle.simple,

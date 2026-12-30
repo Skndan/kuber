@@ -16,3 +16,11 @@ final class Error<T> extends Result<T> {
   const Error._(this.error);
   final Exception error;
 }
+
+extension ResultValue<T> on Result<T>? {
+  /// The value of an [Ok], or null otherwise.
+  T? get valueOrNull => switch (this) {
+    Ok<T>(:final value) => value,
+    _ => null,
+  };
+}

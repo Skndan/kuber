@@ -1,8 +1,12 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
+import 'package:kuber/core/command/result.dart';
+import 'package:kuber/product/components/ui/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/style/button.dart';
-import 'package:kuber/view/questionaire/question.viewmodel.dart';
+import 'package:kuber/features/onboarding/presentation/question_viewmodel.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 17:15.
 class QuestionView extends StatefulWidget {
@@ -13,11 +17,15 @@ class QuestionView extends StatefulWidget {
 }
 
 class _QuestionViewState extends BaseState<QuestionView, QuestionViewModel> {
-  @override
-  void initState() {
-    super.initState();
-    model.setContext(context);
-    model.init();
+  Future<void> _submit() async {
+    await model.submit.execute();
+    if (!mounted) return;
+    final result = model.submit.result.valueOrNull;
+    if (result != null) {
+      context.push(Routes.questionCategories, extra: result);
+    } else if (model.submit.error) {
+      showToast("❌ Something wrong with your account");
+    }
   }
 
   @override
@@ -137,12 +145,7 @@ class _QuestionViewState extends BaseState<QuestionView, QuestionViewModel> {
                         : () {
                           if (model.currentStep ==
                               model.questions.length - 1) {
-                            // Navigate to dashboard or next screen
-                            final config = model.configureDashboard(
-                              model.selectedAnswers,
-                            );
-                            // Todo: Save and navigate
-                            model.submit(config);
+                            _submit();
                           } else {
                             setState(() => model.currentStep++);
                           }

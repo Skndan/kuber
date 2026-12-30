@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/app_router.dart';
 import 'package:kuber/app/router/routes.dart';
-import 'package:kuber/view/tab_shell.dart';
+import 'package:kuber/features/session/presentation/tab_shell.dart';
 
 void main() {
   GoRouter buildRouter() => GoRouter(

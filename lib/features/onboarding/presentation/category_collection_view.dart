@@ -1,13 +1,13 @@
+import 'package:kuber/core/base/base_state.dart';
+import 'package:kuber/product/components/ui/toast.dart';
+import 'package:kuber/features/onboarding/presentation/category_collection_viewmodel.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:kuber/core/cache/local_manager.dart';
-import 'package:kuber/core/enums/pref.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 
 class CategoryCollectionView extends StatefulWidget {
@@ -24,26 +24,17 @@ class CategoryCollectionView extends StatefulWidget {
   State<CategoryCollectionView> createState() => _CategoryCollectionViewState();
 }
 
-class _CategoryCollectionViewState extends State<CategoryCollectionView> {
+class _CategoryCollectionViewState extends BaseState<CategoryCollectionView, CategoryCollectionViewModel> {
   List<Category> selectedCategories = [];
 
-  Future submit() async {
-    int uid = LocalManager.instance.getInt(Pref.uid);
-    var user = await db.user.get(uid);
-
-    await db.isar.writeTxn(() async {
-      for (var category in selectedCategories) {
-        category.user.value = user;
-        await db.category.put(category);
-        await category.user.save();
-      }
-    });
-
-    if (!mounted) {
-      return;
+  Future<void> submit() async {
+    await model.save.execute(selectedCategories);
+    if (!mounted) return;
+    if (model.save.completed) {
+      context.push(Routes.questionDone, extra: widget.persona);
+    } else if (model.save.error) {
+      showToast("❌ Failed to save category");
     }
-
-    context.push(Routes.questionDone, extra: widget.persona);
   }
 
   Future selectCategory(category) async {

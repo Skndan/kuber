@@ -1,6 +1,6 @@
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
-import 'package:kuber/view/consent/consent.service.dart';
+import 'package:kuber/product/service/consent.service.dart';
 
 /// Created by Balaji Malathi on 4/22/2025 at 16:30.
 ///

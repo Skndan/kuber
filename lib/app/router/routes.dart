@@ -1,6 +1,7 @@
 abstract final class Routes {
   // Public
   static const root = '/';
+  static const consent = '/consent';
   static const onboarding = '/onboarding';
   static const question = '/question';
   static const questionCategories = '/question/categories';
@@ -36,6 +37,7 @@ abstract final class Routes {
 
   static const public = {
     root,
+    consent,
     onboarding,
     question,
     questionCategories,

@@ -65,3 +65,7 @@ class Command1<T, A> extends Command<T> {
 
   Future<void> execute(A argument) => _execute(() => _action(argument));
 }
+
+/// Runs [action] and wraps its value in [Ok]. Thrown exceptions become [Error].
+Future<Result<T>> guard<T>(Future<T> Function() action) async =>
+    Result.ok(await action());

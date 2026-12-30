@@ -2,8 +2,8 @@ import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
-import 'package:kuber/view/onboarding/onboarding.content.dart';
-import 'package:kuber/view/onboarding/size_config.dart';
+import 'package:kuber/features/onboarding/presentation/onboarding_content.dart';
+import 'package:kuber/features/onboarding/presentation/size_config.dart';
 
 /// Created by Balaji Malathi on 4/19/2025 at 15:54.
 class OnboardingScreen extends StatefulWidget {

@@ -1,3 +1,7 @@
+import 'package:kuber/features/onboarding/presentation/analytics_consent_view.dart';
+import 'package:kuber/features/onboarding/presentation/consent_viewmodel.dart';
+import 'package:kuber/features/onboarding/presentation/category_collection_viewmodel.dart';
+import 'package:kuber/features/session/presentation/shell_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
@@ -16,7 +20,7 @@ import 'package:kuber/view/category/category.widget.dart';
 import 'package:kuber/view/debug/notification_probe_service.dart';
 import 'package:kuber/view/debug/notification_probe_view.dart';
 import 'package:kuber/view/home/home.view.dart';
-import 'package:kuber/view/onboarding/onboarding.view.dart';
+import 'package:kuber/features/onboarding/presentation/onboarding_view.dart';
 import 'package:kuber/view/profile/menu/about.view.dart';
 import 'package:kuber/view/profile/menu/faq.view.dart';
 import 'package:kuber/view/profile/menu/feedback.view.dart';
@@ -25,11 +29,11 @@ import 'package:kuber/view/profile/menu/security.view.dart';
 import 'package:kuber/view/profile/menu/settings.view.dart';
 import 'package:kuber/view/profile/menu/user.view.dart';
 import 'package:kuber/view/profile/profile.view.dart';
-import 'package:kuber/view/questionaire/category.collection.view.dart';
-import 'package:kuber/view/questionaire/question.view.dart';
-import 'package:kuber/view/questionaire/yay.view.dart';
-import 'package:kuber/view/root.view.dart';
-import 'package:kuber/view/splash.view.dart';
+import 'package:kuber/features/onboarding/presentation/category_collection_view.dart';
+import 'package:kuber/features/onboarding/presentation/question_view.dart';
+import 'package:kuber/features/onboarding/presentation/yay_view.dart';
+import 'package:kuber/features/session/presentation/root_view.dart';
+import 'package:kuber/features/session/presentation/splash_view.dart';
 import 'package:kuber/view/transaction/transaction.detail.dart';
 import 'package:kuber/view/transaction/transaction.form.dart';
 import 'package:kuber/view/transaction/transaction.view.dart';
@@ -41,8 +45,8 @@ import 'package:kuber/view/category/category.viewmodel.dart';
 import 'package:kuber/view/home/home.viewmodel.dart';
 import 'package:kuber/view/home/widget/card.viewmodel.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
-import 'package:kuber/view/questionaire/question.viewmodel.dart';
-import 'package:kuber/view/splash.viewmodel.dart';
+import 'package:kuber/features/onboarding/presentation/question_viewmodel.dart';
+import 'package:kuber/features/session/presentation/splash_viewmodel.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
 import 'package:provider/provider.dart';
 
@@ -64,8 +68,8 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
   routes: [
     tabShellRoute(
       builder:
-          (_, state, child) => ChangeNotifierProvider<SplashViewModel>(
-            create: _splashViewModel,
+          (_, state, child) => ChangeNotifierProvider<ShellViewModel>(
+            create: _shellViewModel,
             child: RootView(location: state.matchedLocation, child: child),
           ),
       routes: [
@@ -109,22 +113,28 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       create: _splashViewModel,
       builder: (_, _) => const SplashView(),
     ),
+    viewModelRoute<ConsentViewModel>(
+      path: Routes.consent,
+      create: _consentViewModel,
+      builder: (_, _) => const AnalyticsConsentView(),
+    ),
     pageRoute(Routes.onboarding, (_, _) => const OnboardingScreen()),
     viewModelRoute<QuestionViewModel>(
       path: Routes.question,
       create: _questionViewModel,
       builder: (_, _) => const QuestionView(),
     ),
-    pageRoute(
-      Routes.questionCategories,
-      (_, state) {
+    viewModelRoute<CategoryCollectionViewModel>(
+      path: Routes.questionCategories,
+      create: _categoryCollectionViewModel,
+      redirect: requireExtra<CategoryCollectionArgs>(Routes.question),
+      builder: (_, state) {
         final args = state.extra as CategoryCollectionArgs;
         return CategoryCollectionView(
           categories: args.categories,
           persona: args.persona,
         );
       },
-      redirect: requireExtra<CategoryCollectionArgs>(Routes.question),
     ),
     pageRoute(
       Routes.questionDone,
@@ -210,18 +220,38 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
 );
 
 // ViewModel factories
-SplashViewModel _splashViewModel(BuildContext context) => SplashViewModel();
-HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel();
-CardViewModel _cardViewModel(BuildContext context) => CardViewModel();
-TransactionViewModel _transactionViewModel(BuildContext context) =>
-    TransactionViewModel();
-AccountViewModel _accountViewModel(BuildContext context) => AccountViewModel();
-BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel();
-QuestionViewModel _questionViewModel(BuildContext context) =>
-    QuestionViewModel();
-CategoryViewModel _categoryViewModel(BuildContext context) =>
-    CategoryViewModel();
 ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel();
+
+CategoryViewModel _categoryViewModel(BuildContext context) => CategoryViewModel();
+
+BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel();
+
+AccountViewModel _accountViewModel(BuildContext context) => AccountViewModel();
+
+TransactionViewModel _transactionViewModel(BuildContext context) => TransactionViewModel();
+
+CardViewModel _cardViewModel(BuildContext context) => CardViewModel();
+
+HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel();
+
+ConsentViewModel _consentViewModel(BuildContext context) =>
+    ConsentViewModel(consent: context.read());
+
+CategoryCollectionViewModel _categoryCollectionViewModel(
+  BuildContext context,
+) => CategoryCollectionViewModel(
+  categories: context.read(),
+  session: context.read(),
+);
+
+QuestionViewModel _questionViewModel(BuildContext context) =>
+    QuestionViewModel(completeOnboarding: context.read());
+
+ShellViewModel _shellViewModel(BuildContext context) =>
+    ShellViewModel(unlockApp: context.read());
+
+SplashViewModel _splashViewModel(BuildContext context) =>
+    SplashViewModel(startSession: context.read());
 
 ShellRoute tabShellRoute({
   required ShellRouteBuilder builder,

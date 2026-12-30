@@ -8,7 +8,7 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/scrollhandle.widget.dart';
 import 'package:kuber/product/data/notification.dart';
 import 'package:kuber/product/service/notification.service.dart';
-import 'package:kuber/view/consent/consent.service.dart';
+import 'package:kuber/product/service/consent.service.dart';
 import 'package:time_picker_spinner_pop_up/time_picker_spinner_pop_up.dart';
 
 /// Created by Balaji Malathi on 5/4/2025 at 18:25.
