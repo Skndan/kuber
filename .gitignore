@@ -44,4 +44,14 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Secrets and raw K-30 exports
+key.properties
 *.jks
+*.keystore
+upload_certificate.pem
+client_secret_*.json
+notification_probe*.jsonl
+
+# dart-define values
+/env/*.json
+!/env/example.json

@@ -16,6 +16,8 @@ import 'package:kuber/product/navigation/router_generator.dart';
 import 'package:kuber/product/service/notification.service.dart';
 import 'package:kuber/view/consent/consent.service.dart';
 import 'package:kuber/view/consent/sms.service.dart';
+import 'package:kuber/view/debug/notification_probe_service.dart';
+import 'package:kuber/view/debug/notification_probe_view.dart';
 import 'package:provider/provider.dart';
 import 'package:toastification/toastification.dart';
 
@@ -25,6 +27,7 @@ import 'locator.dart';
 
 Future<void> main({AppEnvironment? appEnv}) async {
   WidgetsFlutterBinding.ensureInitialized();
+  appEnv?.validate();
 
   //Dependency Injection
   setupLocator();
@@ -138,6 +141,17 @@ class MarkApp extends StatelessWidget {
                 theme: themeNotifier.currentTheme,
                 navigatorKey: RouterService.instance.navigatorKey,
                 debugShowCheckedModeBanner: kDebugMode,
+                // builder: !NotificationProbeService.isAvailable
+                //     ? null
+                //     : (context, child) => Stack(
+                //           children: [
+                //             child!,
+                //             NotificationProbeLauncher(
+                //               onOpen: () => RouterService.instance
+                //                   .pushTo(Routes.notificationProbe),
+                //             ),
+                //           ],
+                //         ),
               );
             },
           ),

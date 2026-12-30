@@ -1,13 +1,8 @@
 import 'package:firebase_core_platform_interface/firebase_core_platform_interface.dart';
 
-enum AppEnvType {
-  dev,
-  uat,
-  cug,
-  prod,
-}
+enum AppEnvType { dev, uat, cug, prod }
 
-abstract class AppEnvironment{
+abstract class AppEnvironment {
   factory AppEnvironment() {
     if (_instance == null) {
       throw 'Environment not initialized';
@@ -28,34 +23,31 @@ abstract class AppEnvironment{
 
   AppEnvType get appEnvType;
 
-  String get baseUrl => _baseUrl ?? '';
+  // Values come from --dart-define or --dart-define-from-file=env/<flavor>.json
+  String get baseUrl => const String.fromEnvironment('BASE_URL');
 
-  String? _baseUrl;
+  String get supabaseUrl => const String.fromEnvironment('SUPABASE_URL');
 
-  set baseUrl(value) => _baseUrl = value;
+  String get supabaseAnonKey =>
+      const String.fromEnvironment('SUPABASE_ANON_KEY');
 
+  String get supaWebClientId =>
+      const String.fromEnvironment('SUPABASE_WEB_CLIENT_ID');
 
-  String get supabaseUrl => _supabaseUrl ?? '';
-
-  String? _supabaseUrl;
-
-  set supabaseUrl(value) => _supabaseUrl = value;
-
-  //-----------------------------------------------------------------
-
-  String get supabaseAnonKey => _supabaseAnonKey ?? '';
-
-  String? _supabaseAnonKey;
-
-  set supabaseAnonKey(value) => _supabaseAnonKey = value;
-
-  //-----------------------------------------------------------------
-
-  String get supaWebClientId => _supaWebClientId ?? '';
-
-  String? _supaWebClientId;
-
-  set supaWebClientId(value) => _supaWebClientId = value;
+  /// Throws when a required value was not passed at build time.
+  void validate() {
+    final missing = {
+      'SUPABASE_URL': supabaseUrl,
+      'SUPABASE_ANON_KEY': supabaseAnonKey,
+      'SUPABASE_WEB_CLIENT_ID': supaWebClientId,
+    }.entries.where((e) => e.value.isEmpty).map((e) => e.key);
+    if (missing.isNotEmpty) {
+      throw StateError(
+        'Missing ${missing.join(', ')}. '
+        'Pass --dart-define-from-file=env/${appEnvType.name}.json',
+      );
+    }
+  }
 
   FirebaseOptions get firebaseOptions;
 }

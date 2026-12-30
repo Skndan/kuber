@@ -20,6 +20,7 @@ class MainActivity : FlutterFragmentActivity () {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        NotificationProbePlugin.register(this, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, methodChannel)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

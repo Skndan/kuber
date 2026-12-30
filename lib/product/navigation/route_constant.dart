@@ -14,4 +14,5 @@ class Routes {
   static const budgetDetail = '/budget/detail';
   static const onboarding = '/onboarding';
   static const question = '/question';
+  static const notificationProbe = '/debug/notification-probe';
 }

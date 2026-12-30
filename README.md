@@ -15,15 +15,47 @@ For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 
+## Environment values
+
+Copy `env/example.json` to `env/dev.json` and `env/prod.json` and fill in the values. Those two files are git-ignored.
+Pass one with `--dart-define-from-file=env/prod.json`, or set single values with `--dart-define=SUPABASE_URL=...`.
+The VS Code launch configs already pass the matching file. The app stops at startup if a required value is missing.
+
 ### Prod Build
 ```sh
-flutter build appbundle -t .\lib\main_prod.dart --flavor prod --obfuscate --split-debug-info=/symbols
+flutter build appbundle -t lib/main_prod.dart --flavor prod --dart-define-from-file=env/prod.json --obfuscate --split-debug-info=build/symbols
 ```
 
 ### Dev Build
 ```sh
-flutter build appbundle -t .\lib\main_dev.dart --flavor dev --obfuscate --split-debug-info=/symbols
+flutter build apk -t lib/main_dev.dart --flavor dev --dart-define-from-file=env/dev.json --debug
 ```
+
+## Release signing
+
+Copy `android/key.properties.example` to `android/key.properties` and fill in your keystore details.
+Keep the keystore outside the repo. `android/key.properties` is git-ignored and must never be committed.
+
+You can use environment variables instead. They take precedence over the file:
+
+| Environment variable | `key.properties` key |
+| --- | --- |
+| `KEYSTORE_FILE` | `storeFile` |
+| `KEYSTORE_PASSWORD` | `storePassword` |
+| `KEY_ALIAS` | `keyAlias` |
+| `KEY_PASSWORD` | `keyPassword` |
+
+A release build fails when any of these is missing. For a test build without a keystore, add
+`-P allowDebugSigning=true` to sign with the Android debug key. Google Play rejects builds signed that way.
+The flag has no effect when signing details are present.
+
+## CI
+
+`.github/workflows/ci.yml` runs on pushes to `dev` and `main` and on pull requests:
+
+- `analyze-test` runs `flutter analyze`, `flutter test` and the release script tests. Only analyzer errors fail the job.
+- `prod-bundle` builds the prod app bundle with the placeholder values in `env/example.json`, signed with the debug key, checks that it has no notification listener,
+  and runs the Kotlin tests for the dev notification filter. The bundle is for checking the build only.
 
 ## Versioning
 
