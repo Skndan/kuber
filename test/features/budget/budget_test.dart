@@ -1,0 +1,160 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kuber/core/command/result.dart';
+import 'package:kuber/features/budget/domain/budget_details.dart';
+import 'package:kuber/features/budget/presentation/budget_detail_viewmodel.dart';
+import 'package:kuber/features/budget/presentation/budget_viewmodel.dart';
+import 'package:kuber/product/db/schema/budget.schema.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
+
+import '../../support/fixture.dart';
+
+CategoryBudgetData limit(Category c, [double amount = 500]) =>
+    CategoryBudgetData(categoryData: c, budget: amount);
+
+void main() {
+  late Fixture f;
+  setUp(() async => f = await Fixture.create());
+
+  group('repository', () {
+    test('stores templates and finds the active period', () async {
+      final details = await f.addBudget();
+      final template = details.budget!;
+      expect(await f.budgets.getTemplates(f.userId), hasLength(1));
+      expect(await f.budgets.watchTemplates(f.userId).first, hasLength(1));
+      final found = await f.budgets.findPeriodBudget(
+        template.id,
+        start: details.userBudget.startDate,
+        end: details.userBudget.endDate,
+      );
+      expect(found!.id, details.userBudget.id);
+      expect(
+        await f.budgets.getActive(DateTime(2000), userId: f.userId),
+        isEmpty,
+      );
+    });
+
+    test('tracks spend only for budgeted categories', () async {
+      final rent = await f.addCategory();
+      final food = await f.addCategory(name: 'Food');
+      final id = (await f.addBudget(tracked: [rent])).userBudget.id;
+
+      await f.budgets.addSpend(
+        userBudgetId: id,
+        categoryId: rent.id,
+        amount: 100,
+      );
+      await f.budgets.addSpend(
+        userBudgetId: id,
+        categoryId: food.id,
+        amount: 50,
+      );
+      var details = await f.activeBudget();
+      expect(details.userBudget.spent, 100);
+      expect(details.categoryBudget!.single.categoryBudget.spent, 100);
+
+      await f.budgets.removeCategory(id, rent.id);
+      details = await f.activeBudget();
+      expect(details.userBudget.spent, 0);
+      expect(details.categoryBudget, isEmpty);
+
+      await f.budgets.setSpent(id, 42);
+      expect((await f.activeBudget()).userBudget.spent, 42);
+    });
+  });
+
+  test('saving a budget counts spending already made this period', () async {
+    await f.addRawTransaction(await f.addCategory(), 300);
+    await f.addRawTransaction(
+      await f.addCategory(name: 'Salary', type: CategoryType.credit),
+      900,
+    );
+    await f.saveBudget(
+      Budget()
+        ..title = 'Home'
+        ..planned = 1000,
+    );
+    final details = await f.activeBudget();
+    expect(details.budget!.title, 'Home');
+    expect(details.userBudget.planned, 1000);
+    expect(details.userBudget.spent, 300);
+  });
+
+  test('applying a transaction creates the missing period budget', () async {
+    final rent = await f.addCategory();
+    await f.budgets.saveTemplate(Budget()..planned = 800, userId: f.userId);
+    await f.applyToBudgets(
+      userId: f.userId,
+      categoryId: rent.id,
+      amount: 100,
+      date: f.midMonth,
+    );
+    expect((await f.activeBudget()).userBudget.planned, 800);
+  });
+
+  test('applying a transaction adds to tracked categories', () async {
+    final rent = await f.addCategory();
+    await f.addBudget(tracked: [rent]);
+    await f.applyToBudgets(
+      userId: f.userId,
+      categoryId: rent.id,
+      amount: 100,
+      date: f.midMonth,
+    );
+    expect((await f.activeBudget()).userBudget.spent, 100);
+  });
+
+  test('adding categories counts their earlier spending', () async {
+    final rent = await f.addCategory();
+    final details = await f.addBudget();
+    await f.addRawTransaction(rent, 120);
+    await f.saveCategories(details, [limit(rent)]);
+    final saved = await f.activeBudget();
+    expect(saved.userBudget.spent, 120);
+    expect(saved.categoryBudget!.single.categoryBudget.planned, 500);
+
+    await f.saveCategories(saved, [limit(rent, 700)]);
+    expect(
+      (await f.activeBudget()).categoryBudget!.single.categoryBudget.planned,
+      700,
+    );
+  });
+
+  test('view model saves, loads and selects categories', () async {
+    final rent = await f.addCategory();
+    final model = BudgetViewModel(
+      budgets: f.budgets,
+      categories: f.categories,
+      session: f.session,
+      saveBudget: f.saveBudget,
+      saveCategories: f.saveCategories,
+    );
+    addTearDown(model.dispose);
+
+    await model.save.execute((
+      existing: null,
+      form: {'title': 'Home', 'planned': '1000'},
+    ));
+    await model.loadBudgets.execute(null);
+    expect(model.budgetList.single.budget!.period, 'monthly');
+    expect(model.categoryList, hasLength(1));
+
+    model.selectedCategories.value = [limit(rent)];
+    await model.saveCategories.execute(model.budgetList.single);
+    await model.loadBudgets.execute(null);
+    model.selectCategories(model.budgetList.single.categoryBudget!);
+    expect(model.selectedCategories.value.single.budget, 500);
+  });
+
+  test('detail view model updates spend and rejects bad input', () async {
+    final id = (await f.addBudget()).userBudget.id;
+    final model = BudgetDetailViewModel(budgets: f.budgets);
+    addTearDown(model.dispose);
+
+    await model.updateSpent.execute((userBudgetId: id, spent: '75'));
+    expect(model.updateSpent.result.valueOrNull, 75);
+    expect((await f.activeBudget()).userBudget.spent, 75);
+
+    await model.updateSpent.execute((userBudgetId: id, spent: 'abc'));
+    expect(model.updateSpent.error, isTrue);
+  });
+}

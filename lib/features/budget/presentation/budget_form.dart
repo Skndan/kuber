@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/product/components/ui/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -7,11 +9,11 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/service/currency.service.dart';
-import 'package:kuber/view/budget/budget.viewmodel.dart';
+import 'package:kuber/features/budget/presentation/budget_viewmodel.dart';
 
-import '../../../product/components/ui/spacing.dart';
-import '../../../product/db/schema/budget.schema.dart';
-import '../budget.model.dart';
+import 'package:kuber/product/components/ui/spacing.dart';
+import 'package:kuber/product/db/schema/budget.schema.dart';
+import 'package:kuber/features/budget/presentation/period_items.dart';
 
 /// Created by Balaji Malathi on 4/26/2025 at 19:45.
 class BudgetForm extends StatefulWidget {
@@ -23,13 +25,19 @@ class BudgetForm extends StatefulWidget {
 }
 
 class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
+  final formKey = GlobalKey<FormBuilderState>();
   String amountInWords = '';
 
-  @override
-  void initState() {
-    super.initState();
-    model.setContext(context);
-    model.init();
+  Future<void> _save(Map<String, dynamic> form) async {
+    final isUpdate = widget.budget != null;
+    await model.save.execute((existing: widget.budget, form: form));
+    if (!mounted) return;
+    if (model.save.completed) {
+      showToast(isUpdate ? "✅ Budget Updated" : "✅ New Budget Added");
+      context.pop();
+    } else if (model.save.error) {
+      showToast("❌ Failed to save budget");
+    }
   }
 
   @override
@@ -41,7 +49,7 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
         ),
       ),
       body: FormBuilder(
-        key: model.formKey,
+        key: formKey,
         initialValue:
             widget.budget == null
                 ? {}
@@ -190,14 +198,6 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
                       );
                     },
                   ),
-                  model.accountError.isEmpty
-                      ? SizedBox.shrink()
-                      : Text(
-                        model.accountError,
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: context.colors.error,
-                        ),
-                      ).phv(16, 4),
                 ],
               ),
 
@@ -240,16 +240,16 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
 
               ElevatedButton(
                 onPressed: () async {
-                  if (model.formKey.currentState?.saveAndValidate() ??
+                  if (formKey.currentState?.saveAndValidate() ??
                       false) {
                     FocusManager.instance.primaryFocus?.unfocus();
-                    var formVal = model.formKey.currentState!.value;
+                    var formVal = formKey.currentState!.value;
                     debugPrint(formVal.toString());
 
-                    await model.submit(widget.budget, formVal);
+                    await _save(formVal);
                   } else {
                     debugPrint(
-                      model.formKey.currentState?.value.toString(),
+                      formKey.currentState?.value.toString(),
                     );
                     debugPrint('validation failed');
                   }

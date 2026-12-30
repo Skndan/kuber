@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
-import 'package:kuber/view/budget/budget.service.dart';
+import 'package:kuber/features/budget/domain/budget_details.dart';
 
 /// Created by Balaji Malathi on 4/28/2025 at 20:41.
 class BudgetCategoryTile extends StatelessWidget {

@@ -5,11 +5,11 @@ import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/view/budget/budget.service.dart';
-import 'package:kuber/view/budget/budget.viewmodel.dart';
-import 'package:kuber/view/budget/widget/budget.card.dart';
-import 'package:kuber/view/budget/widget/category.sheet.dart';
-import 'package:kuber/view/budget/widget/month.widget.dart';
+import 'package:kuber/features/budget/domain/budget_details.dart';
+import 'package:kuber/features/budget/presentation/budget_viewmodel.dart';
+import 'package:kuber/features/budget/presentation/widgets/budget_card.dart';
+import 'package:kuber/features/budget/presentation/widgets/category_sheet.dart';
+import 'package:kuber/features/budget/presentation/widgets/month_widget.dart';
 
 /// Created by Balaji Malathi on 4/26/2025 at 19:45.
 class BudgetView extends StatefulWidget {
@@ -27,9 +27,7 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
   void initState() {
     super.initState();
     _controller = TabController(vsync: this, length: 2);
-    model.setContext(context);
-    model.init();
-    model.getBudget(null);
+    model.loadBudgets.execute(null);
   }
 
   @override
@@ -41,7 +39,7 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
               : FloatingActionButton(
                 onPressed: () {
                   context.push(Routes.budgetForm)
-                      .then((value) => model.getBudget(null));
+                      .then((value) => model.loadBudgets.execute(null));
                 },
                 child: Icon(Icons.add),
               ),
@@ -60,7 +58,7 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
           BudgetMonthNavigator(
             onMonthChanged: (newMonth) async {
               model.selectedDateTime = newMonth;
-              await model.getBudget(newMonth);
+              await model.loadBudgets.execute(newMonth);
             },
           ),
 
@@ -76,7 +74,7 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
                 action: ElevatedButton(
                   onPressed: () {
                     context.push(Routes.budgetForm)
-                        .then((value) => model.getBudget(null));
+                        .then((value) => model.loadBudgets.execute(null));
                   },
                   child: Text('Start Mindful Budgeting'),
                 ),
@@ -92,7 +90,7 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
                       period: model.getPeriod(budget.budget),
                       onAddCategory: () async {
                         // Get the category wise budget and load the valuelistener
-                        await model.getCategoryWiseBudget(
+                        model.selectCategories(
                           budget.categoryBudget ?? [],
                         );
 
@@ -101,14 +99,14 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
                           context,
                           model,
                         ).then((v) {
-                          model.getBudget(null);
+                          model.loadBudgets.execute(null);
                         });
                       },
                       onTap: () {
                         // Budget Details
                         context.push(Routes.budgetDetail, extra: budget)
                             .then((value) {
-                              model.getBudget(null);
+                              model.loadBudgets.execute(null);
                             });
                       },
                     );

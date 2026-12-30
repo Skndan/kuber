@@ -1,3 +1,4 @@
+import 'package:kuber/features/budget/presentation/budget_detail_viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/analytics_consent_view.dart';
 import 'package:kuber/features/onboarding/presentation/consent_viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/category_collection_viewmodel.dart';
@@ -11,10 +12,10 @@ import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/features/account/presentation/account_form.dart';
 import 'package:kuber/features/account/presentation/account_view.dart';
-import 'package:kuber/view/budget/budget.service.dart';
-import 'package:kuber/view/budget/view/budget.detail.view.dart';
-import 'package:kuber/view/budget/view/budget.form.dart';
-import 'package:kuber/view/budget/view/budget.view.dart';
+import 'package:kuber/features/budget/domain/budget_details.dart';
+import 'package:kuber/features/budget/presentation/budget_detail_view.dart';
+import 'package:kuber/features/budget/presentation/budget_form.dart';
+import 'package:kuber/features/budget/presentation/budget_view.dart';
 import 'package:kuber/features/category/presentation/category_view.dart';
 import 'package:kuber/features/category/presentation/category_form.dart';
 import 'package:kuber/view/debug/notification_probe_service.dart';
@@ -40,7 +41,7 @@ import 'package:kuber/view/transaction/transaction.view.dart';
 
 import 'package:kuber/app/router/view_model_route.dart';
 import 'package:kuber/features/account/presentation/account_viewmodel.dart';
-import 'package:kuber/view/budget/budget.viewmodel.dart';
+import 'package:kuber/features/budget/presentation/budget_viewmodel.dart';
 import 'package:kuber/features/category/presentation/category_viewmodel.dart';
 import 'package:kuber/view/home/home.viewmodel.dart';
 import 'package:kuber/view/home/widget/card.viewmodel.dart';
@@ -169,10 +170,11 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       create: _budgetViewModel,
       builder: (_, state) => BudgetForm(budget: extraOf<Budget>(state)),
     ),
-    pageRoute(
-      Routes.budgetDetail,
-      (_, state) => BudgetDetail(budget: state.extra as BudgetDetails),
+    viewModelRoute<BudgetDetailViewModel>(
+      path: Routes.budgetDetail,
+      create: _budgetDetailViewModel,
       redirect: requireExtra<BudgetDetails>(Routes.home),
+      builder: (_, state) => BudgetDetail(budget: state.extra as BudgetDetails),
     ),
     viewModelRoute<CategoryViewModel>(
       path: Routes.category,
@@ -218,18 +220,27 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
 );
 
 // ViewModel factories
+BudgetDetailViewModel _budgetDetailViewModel(BuildContext context) =>
+    BudgetDetailViewModel(budgets: context.read());
+
 ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel();
 
 CategoryViewModel _categoryViewModel(BuildContext context) =>
     CategoryViewModel(categories: context.read(), session: context.read());
 
-BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel();
+BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel(
+  budgets: context.read(),
+  categories: context.read(),
+  session: context.read(),
+  saveBudget: context.read(),
+  saveCategories: context.read(),
+);
 
 AccountViewModel _accountViewModel(BuildContext context) =>
     AccountViewModel(accounts: context.read(), session: context.read());
 
 TransactionViewModel _transactionViewModel(BuildContext context) =>
-    TransactionViewModel();
+    TransactionViewModel(applyToBudgets: context.read());
 
 CardViewModel _cardViewModel(BuildContext context) => CardViewModel();
 

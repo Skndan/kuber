@@ -1,3 +1,6 @@
+import 'package:kuber/core/base/base_state.dart';
+import 'package:kuber/core/command/result.dart';
+import 'package:kuber/features/budget/presentation/budget_detail_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -11,16 +14,15 @@ import 'package:kuber/product/components/ui/button_tab.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
-import 'package:kuber/view/budget/budget.service.dart';
-import 'package:kuber/view/budget/widget/budget.category.tile.dart';
-import 'package:kuber/view/budget/widget/card.scaffold.dart';
+import 'package:kuber/features/budget/domain/budget_details.dart';
+import 'package:kuber/features/budget/presentation/widgets/budget_category_tile.dart';
+import 'package:kuber/features/budget/presentation/widgets/card_scaffold.dart';
 import 'package:solar_icons/solar_icons.dart';
 
-import '../../../product/components/ui/scrollhandle.widget.dart';
-import '../budget.model.dart';
+import 'package:kuber/product/components/ui/scrollhandle.widget.dart';
+import 'package:kuber/features/budget/presentation/period_items.dart';
 
 /// Created by Balaji Malathi on 4/28/2025 at 18:28.
 class BudgetDetail extends StatefulWidget {
@@ -32,7 +34,7 @@ class BudgetDetail extends StatefulWidget {
   State<BudgetDetail> createState() => _BudgetDetailState();
 }
 
-class _BudgetDetailState extends State<BudgetDetail>
+class _BudgetDetailState extends BaseState<BudgetDetail, BudgetDetailViewModel>
     with SingleTickerProviderStateMixin {
   late TabController _controller;
 
@@ -269,27 +271,14 @@ class _BudgetDetailState extends State<BudgetDetail>
                   return;
                 }
 
-                // update budget and setState
-
-                var ub2 = await db.userBudget.get(ub.id);
-
-                await db.isar.writeTxn(() async {
-                  if (ub2 == null) {
-                    return;
-                  }
-
-                  ub2.spent = double.parse(value);
-                  await db.userBudget.put(ub2);
-                });
-
-                ub2 = await db.userBudget.get(ub.id);
-
-                if (ub2 == null) {
-                  return;
+                await model.updateSpent.execute((
+                  userBudgetId: ub.id,
+                  spent: value.toString(),
+                ));
+                final updated = model.updateSpent.result.valueOrNull;
+                if (updated != null && mounted) {
+                  setState(() => ub.spent = updated);
                 }
-                setState(() {
-                  ub = ub2!;
-                });
               });
             },
             icon: Icon(SolarIconsBold.pen2),

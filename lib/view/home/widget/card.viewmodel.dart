@@ -12,7 +12,6 @@ import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
-import 'package:kuber/view/budget/budget.service.dart';
 import 'package:kuber/view/home/model/card.model.dart';
 import 'package:toastification/toastification.dart';
 
@@ -28,7 +27,6 @@ class CardViewModel extends BaseModel with BaseViewModel {
   void setContext(BuildContext context) => this.context = context;
 
   //region Variable Initialization
-  BudgetService budgetService = BudgetService.instance;
   final formKey = GlobalKey<FormBuilderState>();
 
   bool budgetAvailable = false;

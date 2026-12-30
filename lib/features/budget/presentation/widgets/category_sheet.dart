@@ -4,10 +4,10 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/scrollhandle.widget.dart';
-import 'package:kuber/view/budget/budget.service.dart';
-import 'package:kuber/view/budget/budget.viewmodel.dart';
+import 'package:kuber/features/budget/domain/budget_details.dart';
+import 'package:kuber/features/budget/presentation/budget_viewmodel.dart';
 
-import '../../../product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
 
 /// Created by Balaji Malathi on 4/28/2025 at 18:11.
 
@@ -238,7 +238,7 @@ Future showEnhancedBottomSheet(
                   ),
                   ElevatedButton(
                     onPressed: () async {
-                      await model.saveSelectedCategories(budget);
+                      await model.saveCategories.execute(budget);
                       Navigator.of(context).pop();
                     },
                     child: Text("Save"),
@@ -250,10 +250,10 @@ Future showEnhancedBottomSheet(
         ),
       );
     },
-  ).then((value) => model.getBudget(null));
+  ).then((value) => model.loadBudgets.execute(null));
 }
 
-void _toggleCategorySelection(Category category, model) {
+void _toggleCategorySelection(Category category, BudgetViewModel model) {
   final newList = List<CategoryBudgetData>.from(
     model.selectedCategories.value,
   );

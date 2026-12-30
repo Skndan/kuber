@@ -6,11 +6,11 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/amount.widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
-import 'package:kuber/view/budget/widget/stack.widget.dart';
+import 'package:kuber/features/budget/presentation/widgets/stack_widget.dart';
 import 'package:solar_icons/solar_icons.dart';
 
-import '../budget.model.dart';
-import '../budget.service.dart';
+import 'package:kuber/features/budget/presentation/period_items.dart';
+import 'package:kuber/features/budget/domain/budget_details.dart';
 
 /// Created by Balaji Malathi on 4/27/2025 at 16:19.
 class BudgetCard extends StatelessWidget {

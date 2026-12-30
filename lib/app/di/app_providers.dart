@@ -1,3 +1,10 @@
+import 'package:kuber/features/budget/domain/apply_transaction_to_budgets_use_case.dart';
+import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
+import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
+import 'package:kuber/features/budget/data/isar_budget_repository.dart';
+import 'package:kuber/features/budget/domain/budget_repository.dart';
+import 'package:kuber/features/transaction/data/isar_transaction_repository.dart';
+import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/features/account/data/isar_account_repository.dart';
 import 'package:kuber/features/account/domain/account_repository.dart';
 import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
@@ -46,6 +53,10 @@ List<SingleChildWidget> appProviders({
     create: (c) => ConsentRepositoryImpl(c.read<ConsentService>()),
   ),
   Provider<AccountRepository>(create: (c) => IsarAccountRepository(c.read())),
+  Provider<BudgetRepository>(create: (c) => IsarBudgetRepository(c.read())),
+  Provider<TransactionRepository>(
+    create: (c) => IsarTransactionRepository(c.read()),
+  ),
 
   // Use cases
   Provider<StartSessionUseCase>(
@@ -62,6 +73,31 @@ List<SingleChildWidget> appProviders({
   Provider<CompleteOnboardingUseCase>(
     create:
         (c) => CompleteOnboardingUseCase(users: c.read(), session: c.read()),
+  ),
+  Provider<SaveBudgetUseCase>(
+    create:
+        (c) => SaveBudgetUseCase(
+          budgets: c.read(),
+          transactions: c.read(),
+          session: c.read(),
+          runInTransaction: database.write,
+        ),
+  ),
+  Provider<ApplyTransactionToBudgetsUseCase>(
+    create:
+        (c) => ApplyTransactionToBudgetsUseCase(
+          budgets: c.read(),
+          runInTransaction: database.write,
+        ),
+  ),
+  Provider<SaveBudgetCategoriesUseCase>(
+    create:
+        (c) => SaveBudgetCategoriesUseCase(
+          budgets: c.read(),
+          transactions: c.read(),
+          session: c.read(),
+          runInTransaction: database.write,
+        ),
   ),
 
   // Notifiers

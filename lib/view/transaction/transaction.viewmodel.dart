@@ -1,3 +1,4 @@
+import 'package:kuber/features/budget/domain/apply_transaction_to_budgets_use_case.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
@@ -11,17 +12,17 @@ import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
-import 'package:kuber/view/budget/budget.service.dart';
 
 import '../../product/db/schema/category.schema.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 21:12.
 class TransactionViewModel extends BaseModel with BaseViewModel {
-  TransactionViewModel() {
+  TransactionViewModel({required this.applyToBudgets}) {
     initForm = bindCommand(Command1(_initForm));
   }
 
   late final Command1<void, Transaction?> initForm;
+  final ApplyTransactionToBudgetsUseCase applyToBudgets;
 
   @override
   void setContext(BuildContext context) => this.context = context;
@@ -274,7 +275,15 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
       });
 
       // Update the userbudget
-      BudgetService.instance.updateUserBudget(tx!, transactionId);
+      final oldCategory = tx!.category.value;
+      if (oldCategory != null) {
+        await applyToBudgets(
+          userId: uid,
+          categoryId: oldCategory.id,
+          amount: txn.amount - tx.amount,
+          date: txn.createdAt,
+        );
+      }
 
       // update the category budget
       tx = await db.transaction.get(transaction.id);
@@ -385,7 +394,16 @@ class TransactionViewModel extends BaseModel with BaseViewModel {
       }
     });
 
-    await BudgetService.instance.updateBudgetsOnTransaction(transactionId);
+    final last = await db.transaction.get(transactionId);
+    final lastCategory = last?.category.value;
+    if (last != null && lastCategory != null) {
+      await applyToBudgets(
+        userId: uid,
+        categoryId: lastCategory.id,
+        amount: last.amount,
+        date: last.createdAt,
+      );
+    }
 
     Navigator.pop(context);
     // } catch (e) {

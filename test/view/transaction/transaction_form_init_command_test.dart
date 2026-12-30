@@ -1,16 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/view/transaction/transaction.viewmodel.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../support/fixture.dart';
 
 void main() {
-  setUpAll(() async {
-    SharedPreferences.setMockInitialValues({});
-    await LocalManager.preferencesInit();
-  });
-
-  test('TransactionViewModel exposes initForm', () {
-    final model = TransactionViewModel();
+  test('TransactionViewModel exposes initForm', () async {
+    final f = await Fixture.create();
+    final model = TransactionViewModel(applyToBudgets: f.applyToBudgets);
     expect(model.initForm.running, isFalse);
     model.dispose();
   });
