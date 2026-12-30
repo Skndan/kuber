@@ -1,9 +1,6 @@
-import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuber/core/command/result.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
-import 'package:kuber/features/budget/presentation/budget_detail_viewmodel.dart';
 import 'package:kuber/features/budget/presentation/budget_viewmodel.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
@@ -35,34 +32,6 @@ void main() {
       );
     });
 
-    test('tracks spend only for budgeted categories', () async {
-      final rent = await f.addCategory();
-      final food = await f.addCategory(name: 'Food');
-      final id = (await f.addBudget(tracked: [rent])).userBudget.id;
-
-      await f.budgets.addSpend(
-        userBudgetId: id,
-        categoryId: rent.id,
-        amount: rs(100),
-      );
-      await f.budgets.addSpend(
-        userBudgetId: id,
-        categoryId: food.id,
-        amount: rs(50),
-      );
-      var details = await f.activeBudget();
-      expect(details.userBudget.spent, rs(100));
-      expect(details.categoryBudget!.single.categoryBudget.spent, rs(100));
-
-      await f.budgets.removeCategory(id, rent.id);
-      details = await f.activeBudget();
-      expect(details.userBudget.spent, rs(0));
-      expect(details.categoryBudget, isEmpty);
-
-      await f.budgets.setSpent(id, rs(42));
-      expect((await f.activeBudget()).userBudget.spent, rs(42));
-    });
-
     test('removing a category keeps a deleted row for sync', () async {
       final rent = await f.addCategory();
       final id = (await f.addBudget(tracked: [rent])).userBudget.id;
@@ -89,28 +58,15 @@ void main() {
     expect(details.userBudget.spent, rs(300));
   });
 
-  test('applying a transaction creates the missing period budget', () async {
-    final rent = await f.addCategory();
+  test('reading budgets creates the missing period budget', () async {
     await f.budgets.saveTemplate(Budget()..planned = rs(800), userId: f.userId);
-    await f.applyToBudgets(
-      userId: f.userId,
-      categoryId: rent.id,
-      amount: rs(100),
-      date: f.midMonth,
-    );
     expect((await f.activeBudget()).userBudget.planned, rs(800));
   });
 
-  test('applying a transaction adds to tracked categories', () async {
-    final rent = await f.addCategory();
-    await f.addBudget(tracked: [rent]);
-    await f.applyToBudgets(
-      userId: f.userId,
-      categoryId: rent.id,
-      amount: rs(100),
-      date: f.midMonth,
-    );
-    expect((await f.activeBudget()).userBudget.spent, rs(100));
+  test('a budget with an unknown period gets no period budget', () async {
+    await f.saveBudget(Budget()..period = 'hourly');
+    expect(await f.count(f.db.budgets), 1);
+    expect(await f.count(f.db.userBudgets), 0);
   });
 
   test('adding categories counts their earlier spending', () async {
@@ -131,8 +87,9 @@ void main() {
 
   test('view model saves, loads and selects categories', () async {
     final rent = await f.addCategory();
+    await f.addCategory(name: 'Pay', type: CategoryType.credit);
     final model = BudgetViewModel(
-      budgets: f.budgets,
+      activeBudgets: f.activeBudgets,
       categories: f.categories,
       session: f.session,
       saveBudget: f.saveBudget,
@@ -153,19 +110,13 @@ void main() {
     await model.loadBudgets.execute(null);
     model.selectCategories(model.budgetList.single.categoryBudget!);
     expect(model.selectedCategories.value.single.budget, rs(500));
-  });
 
-  test('detail view model updates spend and rejects bad input', () async {
-    final id = (await f.addBudget()).userBudget.id;
-    final model = BudgetDetailViewModel(budgets: f.budgets);
-    addTearDown(model.dispose);
-
-    await model.updateSpent.execute((userBudgetId: id, spent: '75'));
-    expect(model.updateSpent.result.valueOrNull, rs(75));
-    expect((await f.activeBudget()).userBudget.spent, rs(75));
-
-    await model.updateSpent.execute((userBudgetId: id, spent: 'abc'));
-    expect(model.updateSpent.error, isTrue);
+    final now = DateTime.now();
+    await model.loadBudgets.execute(DateTime(now.year, now.month));
+    expect(model.budgetList, hasLength(1));
+    model.selectedDateTime = DateTime(2000);
+    await model.loadBudgets.execute(null);
+    expect(model.budgetList, isEmpty);
   });
 
   test('editing an active budget updates its planned amount', () async {
@@ -199,12 +150,7 @@ void main() {
       templateId: id,
       userId: f.userId,
     );
-    await f.budgets.saveCategory(
-      old,
-      limit(rent, 300),
-      spent: Money.zero,
-      userId: f.userId,
-    );
+    await f.budgets.saveCategory(old, limit(rent, 300), userId: f.userId);
     final now = DateTime(2026, 12, 10);
     await f.ensurePeriods(now, userId: f.userId, now: now);
     await f.ensurePeriods(now, userId: f.userId, now: now);

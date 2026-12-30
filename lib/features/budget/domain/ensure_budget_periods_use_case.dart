@@ -1,5 +1,4 @@
 import 'package:kuber/core/database/run_in_transaction.dart';
-import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
 import 'package:kuber/features/budget/domain/budget_repository.dart';
 import 'package:kuber/features/budget/domain/budget_period.dart';
@@ -51,7 +50,6 @@ class EnsureBudgetPeriodsUseCase {
                 categoryData: c.category,
                 budget: c.categoryBudget.planned,
               ),
-              spent: Money.zero,
               userId: userId,
             );
           }

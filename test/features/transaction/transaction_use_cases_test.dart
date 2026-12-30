@@ -27,11 +27,12 @@ void main() {
     required int amount,
     String? categoryId,
     String? account,
+    DateTime? at,
   }) => TransactionDraft(
     accountId: account ?? accountId,
     categoryId: categoryId ?? rent,
     amount: rs(amount),
-    createdAt: f.midMonth,
+    createdAt: at ?? f.midMonth,
   );
 
   Future<void> create(List<TransactionDraft> drafts) =>
@@ -149,5 +150,37 @@ void main() {
     expect(model.save.completed, isTrue);
     expect(await f.count(f.db.transactions), 1);
     expect(await balance(), rs(960));
+  });
+
+  test('changing the category moves the spending', () async {
+    final pay = await f.addCategory(name: 'Pay', type: CategoryType.credit);
+    final id = await seedTransaction(amount: 200);
+    await f.updateTransaction(id, draft(amount: 200, categoryId: food));
+    final limits = {
+      for (final c in (await f.activeBudget()).categoryBudget!)
+        c.category.id: c.categoryBudget.spent,
+    };
+    expect(limits, {rent: rs(0), food: rs(200)});
+    await f.updateTransaction(id, draft(amount: 200, categoryId: pay.id));
+    expect(await balance(), rs(1200));
+    expect(await spent(), rs(0));
+  });
+
+  test('moving the date out of the period removes the spending', () async {
+    final id = await seedTransaction(amount: 200);
+    final before = DateTime(f.midMonth.year, f.midMonth.month - 1, 15);
+    await f.updateTransaction(id, draft(amount: 200, at: before));
+    expect(await spent(), rs(0));
+    expect(await balance(), rs(800));
+  });
+
+  test('a failed edit keeps the old values', () async {
+    final id = await seedTransaction(amount: 200);
+    await expectLater(
+      f.updateTransaction(id, draft(amount: 500, account: 'missing')),
+      throwsException,
+    );
+    expect(await balance(), rs(800));
+    expect(await spent(), rs(200));
   });
 }

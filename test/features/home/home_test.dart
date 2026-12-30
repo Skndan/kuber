@@ -15,7 +15,7 @@ void main() {
   setUp(() async {
     f = await Fixture.create();
     getSummary = GetBudgetSummaryUseCase(
-      budgets: f.budgets,
+      activeBudgets: f.activeBudgets,
       transactions: f.transactions,
       session: f.session,
     );
@@ -36,13 +36,12 @@ void main() {
     final rent = await f.addCategory();
     final salary = await f.addCategory(name: 'Pay', type: CategoryType.credit);
     final budget = (await f.addBudget(planned: 1000)).userBudget;
-    await f.budgets.setSpent(budget.id, rs(400));
     final now = budget.endDate.subtract(const Duration(days: 4));
     await f.addRawTransaction(rent, 60, at: now);
     await f.addRawTransaction(rent, 40, at: now.add(const Duration(hours: 9)));
     await f.addRawTransaction(
       rent,
-      500,
+      300,
       at: now.subtract(const Duration(days: 1)),
     );
     await f.addRawTransaction(salary, 900, at: now);

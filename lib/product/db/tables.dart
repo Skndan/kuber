@@ -77,8 +77,6 @@ class UserBudgets extends Table with SyncColumns {
   TextColumn get budgetId => text().references(Budgets, #id)();
   IntColumn get planned =>
       integer().map(TypeConverter.extensionType<Money, int>())();
-  IntColumn get spent =>
-      integer().map(TypeConverter.extensionType<Money, int>())();
   TextColumn get startDate => text().map(const DayConverter())();
   TextColumn get endDate => text().map(const DayConverter())();
 }
@@ -90,8 +88,6 @@ class CategoryBudgets extends Table with SyncColumns {
   TextColumn get userBudgetId => text().references(UserBudgets, #id)();
   TextColumn get categoryId => text().references(Categories, #id)();
   IntColumn get planned =>
-      integer().map(TypeConverter.extensionType<Money, int>())();
-  IntColumn get spent =>
       integer().map(TypeConverter.extensionType<Money, int>())();
 }
 

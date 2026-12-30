@@ -138,7 +138,6 @@ extension UserBudgetRowMapper on UserBudgetRow {
       UserBudget()
         ..id = id
         ..planned = planned
-        ..spent = spent
         ..startDate = startDate
         ..endDate = endDate
         ..createdAt = createdAt
@@ -154,7 +153,6 @@ extension UserBudgetMapper on UserBudget {
     userId: Value(userId),
     budgetId: Value(budgetId),
     planned: Value(planned),
-    spent: Value(spent),
     startDate: Value(startDate),
     endDate: Value(endDate),
     createdAt: Value(createdAt),
@@ -168,7 +166,6 @@ extension CategoryBudgetRowMapper on CategoryBudgetRow {
         ..id = id
         ..categoryId = categoryId
         ..planned = planned
-        ..spent = spent
         ..createdAt = createdAt
         ..updatedAt = updatedAt;
 }
@@ -183,7 +180,6 @@ extension CategoryBudgetMapper on CategoryBudget {
     userBudgetId: Value(userBudgetId),
     categoryId: Value(categoryId),
     planned: Value(planned),
-    spent: Value(spent),
     createdAt: Value(createdAt),
     updatedAt: Value(DateTime.now()),
   );

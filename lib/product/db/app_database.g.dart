@@ -2893,15 +2893,6 @@ class $UserBudgetsTable extends UserBudgets
         requiredDuringInsert: true,
       ).withConverter<Money>($UserBudgetsTable.$converterplanned);
   @override
-  late final GeneratedColumnWithTypeConverter<Money, int> spent =
-      GeneratedColumn<int>(
-        'spent',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: true,
-      ).withConverter<Money>($UserBudgetsTable.$converterspent);
-  @override
   late final GeneratedColumnWithTypeConverter<DateTime, String> startDate =
       GeneratedColumn<String>(
         'start_date',
@@ -2928,7 +2919,6 @@ class $UserBudgetsTable extends UserBudgets
     userId,
     budgetId,
     planned,
-    spent,
     startDate,
     endDate,
   ];
@@ -3013,12 +3003,6 @@ class $UserBudgetsTable extends UserBudgets
           data['${effectivePrefix}planned'],
         )!,
       ),
-      spent: $UserBudgetsTable.$converterspent.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}spent'],
-        )!,
-      ),
       startDate: $UserBudgetsTable.$converterstartDate.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -3049,8 +3033,6 @@ class $UserBudgetsTable extends UserBudgets
       NullAwareTypeConverter.wrap($converterdeletedAt);
   static JsonTypeConverter2<Money, int, int> $converterplanned =
       TypeConverter.extensionType<Money, int>();
-  static JsonTypeConverter2<Money, int, int> $converterspent =
-      TypeConverter.extensionType<Money, int>();
   static TypeConverter<DateTime, String> $converterstartDate =
       const DayConverter();
   static TypeConverter<DateTime, String> $converterendDate =
@@ -3065,7 +3047,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
   final String userId;
   final String budgetId;
   final Money planned;
-  final Money spent;
   final DateTime startDate;
   final DateTime endDate;
   const UserBudgetRow({
@@ -3076,7 +3057,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
     required this.userId,
     required this.budgetId,
     required this.planned,
-    required this.spent,
     required this.startDate,
     required this.endDate,
   });
@@ -3107,11 +3087,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
       );
     }
     {
-      map['spent'] = Variable<int>(
-        $UserBudgetsTable.$converterspent.toSql(spent),
-      );
-    }
-    {
       map['start_date'] = Variable<String>(
         $UserBudgetsTable.$converterstartDate.toSql(startDate),
       );
@@ -3136,7 +3111,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
       userId: Value(userId),
       budgetId: Value(budgetId),
       planned: Value(planned),
-      spent: Value(spent),
       startDate: Value(startDate),
       endDate: Value(endDate),
     );
@@ -3157,9 +3131,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
       planned: $UserBudgetsTable.$converterplanned.fromJson(
         serializer.fromJson<int>(json['planned']),
       ),
-      spent: $UserBudgetsTable.$converterspent.fromJson(
-        serializer.fromJson<int>(json['spent']),
-      ),
       startDate: serializer.fromJson<DateTime>(json['startDate']),
       endDate: serializer.fromJson<DateTime>(json['endDate']),
     );
@@ -3177,9 +3148,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
       'planned': serializer.toJson<int>(
         $UserBudgetsTable.$converterplanned.toJson(planned),
       ),
-      'spent': serializer.toJson<int>(
-        $UserBudgetsTable.$converterspent.toJson(spent),
-      ),
       'startDate': serializer.toJson<DateTime>(startDate),
       'endDate': serializer.toJson<DateTime>(endDate),
     };
@@ -3193,7 +3161,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
     String? userId,
     String? budgetId,
     Money? planned,
-    Money? spent,
     DateTime? startDate,
     DateTime? endDate,
   }) => UserBudgetRow(
@@ -3204,7 +3171,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
     userId: userId ?? this.userId,
     budgetId: budgetId ?? this.budgetId,
     planned: planned ?? this.planned,
-    spent: spent ?? this.spent,
     startDate: startDate ?? this.startDate,
     endDate: endDate ?? this.endDate,
   );
@@ -3217,7 +3183,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
       userId: data.userId.present ? data.userId.value : this.userId,
       budgetId: data.budgetId.present ? data.budgetId.value : this.budgetId,
       planned: data.planned.present ? data.planned.value : this.planned,
-      spent: data.spent.present ? data.spent.value : this.spent,
       startDate: data.startDate.present ? data.startDate.value : this.startDate,
       endDate: data.endDate.present ? data.endDate.value : this.endDate,
     );
@@ -3233,7 +3198,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
           ..write('userId: $userId, ')
           ..write('budgetId: $budgetId, ')
           ..write('planned: $planned, ')
-          ..write('spent: $spent, ')
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate')
           ..write(')'))
@@ -3249,7 +3213,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
     userId,
     budgetId,
     planned,
-    spent,
     startDate,
     endDate,
   );
@@ -3264,7 +3227,6 @@ class UserBudgetRow extends DataClass implements Insertable<UserBudgetRow> {
           other.userId == this.userId &&
           other.budgetId == this.budgetId &&
           other.planned == this.planned &&
-          other.spent == this.spent &&
           other.startDate == this.startDate &&
           other.endDate == this.endDate);
 }
@@ -3277,7 +3239,6 @@ class UserBudgetsCompanion extends UpdateCompanion<UserBudgetRow> {
   final Value<String> userId;
   final Value<String> budgetId;
   final Value<Money> planned;
-  final Value<Money> spent;
   final Value<DateTime> startDate;
   final Value<DateTime> endDate;
   final Value<int> rowid;
@@ -3289,7 +3250,6 @@ class UserBudgetsCompanion extends UpdateCompanion<UserBudgetRow> {
     this.userId = const Value.absent(),
     this.budgetId = const Value.absent(),
     this.planned = const Value.absent(),
-    this.spent = const Value.absent(),
     this.startDate = const Value.absent(),
     this.endDate = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -3302,7 +3262,6 @@ class UserBudgetsCompanion extends UpdateCompanion<UserBudgetRow> {
     required String userId,
     required String budgetId,
     required Money planned,
-    required Money spent,
     required DateTime startDate,
     required DateTime endDate,
     this.rowid = const Value.absent(),
@@ -3312,7 +3271,6 @@ class UserBudgetsCompanion extends UpdateCompanion<UserBudgetRow> {
        userId = Value(userId),
        budgetId = Value(budgetId),
        planned = Value(planned),
-       spent = Value(spent),
        startDate = Value(startDate),
        endDate = Value(endDate);
   static Insertable<UserBudgetRow> custom({
@@ -3323,7 +3281,6 @@ class UserBudgetsCompanion extends UpdateCompanion<UserBudgetRow> {
     Expression<String>? userId,
     Expression<String>? budgetId,
     Expression<int>? planned,
-    Expression<int>? spent,
     Expression<String>? startDate,
     Expression<String>? endDate,
     Expression<int>? rowid,
@@ -3336,7 +3293,6 @@ class UserBudgetsCompanion extends UpdateCompanion<UserBudgetRow> {
       if (userId != null) 'user_id': userId,
       if (budgetId != null) 'budget_id': budgetId,
       if (planned != null) 'planned': planned,
-      if (spent != null) 'spent': spent,
       if (startDate != null) 'start_date': startDate,
       if (endDate != null) 'end_date': endDate,
       if (rowid != null) 'rowid': rowid,
@@ -3351,7 +3307,6 @@ class UserBudgetsCompanion extends UpdateCompanion<UserBudgetRow> {
     Value<String>? userId,
     Value<String>? budgetId,
     Value<Money>? planned,
-    Value<Money>? spent,
     Value<DateTime>? startDate,
     Value<DateTime>? endDate,
     Value<int>? rowid,
@@ -3364,7 +3319,6 @@ class UserBudgetsCompanion extends UpdateCompanion<UserBudgetRow> {
       userId: userId ?? this.userId,
       budgetId: budgetId ?? this.budgetId,
       planned: planned ?? this.planned,
-      spent: spent ?? this.spent,
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       rowid: rowid ?? this.rowid,
@@ -3403,11 +3357,6 @@ class UserBudgetsCompanion extends UpdateCompanion<UserBudgetRow> {
         $UserBudgetsTable.$converterplanned.toSql(planned.value),
       );
     }
-    if (spent.present) {
-      map['spent'] = Variable<int>(
-        $UserBudgetsTable.$converterspent.toSql(spent.value),
-      );
-    }
     if (startDate.present) {
       map['start_date'] = Variable<String>(
         $UserBudgetsTable.$converterstartDate.toSql(startDate.value),
@@ -3434,7 +3383,6 @@ class UserBudgetsCompanion extends UpdateCompanion<UserBudgetRow> {
           ..write('userId: $userId, ')
           ..write('budgetId: $budgetId, ')
           ..write('planned: $planned, ')
-          ..write('spent: $spent, ')
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('rowid: $rowid')
@@ -3535,15 +3483,6 @@ class $CategoryBudgetsTable extends CategoryBudgets
         requiredDuringInsert: true,
       ).withConverter<Money>($CategoryBudgetsTable.$converterplanned);
   @override
-  late final GeneratedColumnWithTypeConverter<Money, int> spent =
-      GeneratedColumn<int>(
-        'spent',
-        aliasedName,
-        false,
-        type: DriftSqlType.int,
-        requiredDuringInsert: true,
-      ).withConverter<Money>($CategoryBudgetsTable.$converterspent);
-  @override
   List<GeneratedColumn> get $columns => [
     id,
     createdAt,
@@ -3553,7 +3492,6 @@ class $CategoryBudgetsTable extends CategoryBudgets
     userBudgetId,
     categoryId,
     planned,
-    spent,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3652,12 +3590,6 @@ class $CategoryBudgetsTable extends CategoryBudgets
           data['${effectivePrefix}planned'],
         )!,
       ),
-      spent: $CategoryBudgetsTable.$converterspent.fromSql(
-        attachedDatabase.typeMapping.read(
-          DriftSqlType.int,
-          data['${effectivePrefix}spent'],
-        )!,
-      ),
     );
   }
 
@@ -3676,8 +3608,6 @@ class $CategoryBudgetsTable extends CategoryBudgets
       NullAwareTypeConverter.wrap($converterdeletedAt);
   static JsonTypeConverter2<Money, int, int> $converterplanned =
       TypeConverter.extensionType<Money, int>();
-  static JsonTypeConverter2<Money, int, int> $converterspent =
-      TypeConverter.extensionType<Money, int>();
 }
 
 class CategoryBudgetRow extends DataClass
@@ -3690,7 +3620,6 @@ class CategoryBudgetRow extends DataClass
   final String userBudgetId;
   final String categoryId;
   final Money planned;
-  final Money spent;
   const CategoryBudgetRow({
     required this.id,
     required this.createdAt,
@@ -3700,7 +3629,6 @@ class CategoryBudgetRow extends DataClass
     required this.userBudgetId,
     required this.categoryId,
     required this.planned,
-    required this.spent,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3729,11 +3657,6 @@ class CategoryBudgetRow extends DataClass
         $CategoryBudgetsTable.$converterplanned.toSql(planned),
       );
     }
-    {
-      map['spent'] = Variable<int>(
-        $CategoryBudgetsTable.$converterspent.toSql(spent),
-      );
-    }
     return map;
   }
 
@@ -3750,7 +3673,6 @@ class CategoryBudgetRow extends DataClass
       userBudgetId: Value(userBudgetId),
       categoryId: Value(categoryId),
       planned: Value(planned),
-      spent: Value(spent),
     );
   }
 
@@ -3770,9 +3692,6 @@ class CategoryBudgetRow extends DataClass
       planned: $CategoryBudgetsTable.$converterplanned.fromJson(
         serializer.fromJson<int>(json['planned']),
       ),
-      spent: $CategoryBudgetsTable.$converterspent.fromJson(
-        serializer.fromJson<int>(json['spent']),
-      ),
     );
   }
   @override
@@ -3789,9 +3708,6 @@ class CategoryBudgetRow extends DataClass
       'planned': serializer.toJson<int>(
         $CategoryBudgetsTable.$converterplanned.toJson(planned),
       ),
-      'spent': serializer.toJson<int>(
-        $CategoryBudgetsTable.$converterspent.toJson(spent),
-      ),
     };
   }
 
@@ -3804,7 +3720,6 @@ class CategoryBudgetRow extends DataClass
     String? userBudgetId,
     String? categoryId,
     Money? planned,
-    Money? spent,
   }) => CategoryBudgetRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -3814,7 +3729,6 @@ class CategoryBudgetRow extends DataClass
     userBudgetId: userBudgetId ?? this.userBudgetId,
     categoryId: categoryId ?? this.categoryId,
     planned: planned ?? this.planned,
-    spent: spent ?? this.spent,
   );
   CategoryBudgetRow copyWithCompanion(CategoryBudgetsCompanion data) {
     return CategoryBudgetRow(
@@ -3830,7 +3744,6 @@ class CategoryBudgetRow extends DataClass
       categoryId:
           data.categoryId.present ? data.categoryId.value : this.categoryId,
       planned: data.planned.present ? data.planned.value : this.planned,
-      spent: data.spent.present ? data.spent.value : this.spent,
     );
   }
 
@@ -3844,8 +3757,7 @@ class CategoryBudgetRow extends DataClass
           ..write('userId: $userId, ')
           ..write('userBudgetId: $userBudgetId, ')
           ..write('categoryId: $categoryId, ')
-          ..write('planned: $planned, ')
-          ..write('spent: $spent')
+          ..write('planned: $planned')
           ..write(')'))
         .toString();
   }
@@ -3860,7 +3772,6 @@ class CategoryBudgetRow extends DataClass
     userBudgetId,
     categoryId,
     planned,
-    spent,
   );
   @override
   bool operator ==(Object other) =>
@@ -3873,8 +3784,7 @@ class CategoryBudgetRow extends DataClass
           other.userId == this.userId &&
           other.userBudgetId == this.userBudgetId &&
           other.categoryId == this.categoryId &&
-          other.planned == this.planned &&
-          other.spent == this.spent);
+          other.planned == this.planned);
 }
 
 class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetRow> {
@@ -3886,7 +3796,6 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetRow> {
   final Value<String> userBudgetId;
   final Value<String> categoryId;
   final Value<Money> planned;
-  final Value<Money> spent;
   final Value<int> rowid;
   const CategoryBudgetsCompanion({
     this.id = const Value.absent(),
@@ -3897,7 +3806,6 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetRow> {
     this.userBudgetId = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.planned = const Value.absent(),
-    this.spent = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CategoryBudgetsCompanion.insert({
@@ -3909,7 +3817,6 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetRow> {
     required String userBudgetId,
     required String categoryId,
     required Money planned,
-    required Money spent,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -3917,8 +3824,7 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetRow> {
        userId = Value(userId),
        userBudgetId = Value(userBudgetId),
        categoryId = Value(categoryId),
-       planned = Value(planned),
-       spent = Value(spent);
+       planned = Value(planned);
   static Insertable<CategoryBudgetRow> custom({
     Expression<String>? id,
     Expression<int>? createdAt,
@@ -3928,7 +3834,6 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetRow> {
     Expression<String>? userBudgetId,
     Expression<String>? categoryId,
     Expression<int>? planned,
-    Expression<int>? spent,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3940,7 +3845,6 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetRow> {
       if (userBudgetId != null) 'user_budget_id': userBudgetId,
       if (categoryId != null) 'category_id': categoryId,
       if (planned != null) 'planned': planned,
-      if (spent != null) 'spent': spent,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3954,7 +3858,6 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetRow> {
     Value<String>? userBudgetId,
     Value<String>? categoryId,
     Value<Money>? planned,
-    Value<Money>? spent,
     Value<int>? rowid,
   }) {
     return CategoryBudgetsCompanion(
@@ -3966,7 +3869,6 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetRow> {
       userBudgetId: userBudgetId ?? this.userBudgetId,
       categoryId: categoryId ?? this.categoryId,
       planned: planned ?? this.planned,
-      spent: spent ?? this.spent,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4006,11 +3908,6 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetRow> {
         $CategoryBudgetsTable.$converterplanned.toSql(planned.value),
       );
     }
-    if (spent.present) {
-      map['spent'] = Variable<int>(
-        $CategoryBudgetsTable.$converterspent.toSql(spent.value),
-      );
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4028,7 +3925,6 @@ class CategoryBudgetsCompanion extends UpdateCompanion<CategoryBudgetRow> {
           ..write('userBudgetId: $userBudgetId, ')
           ..write('categoryId: $categoryId, ')
           ..write('planned: $planned, ')
-          ..write('spent: $spent, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7733,7 +7629,6 @@ typedef $$UserBudgetsTableCreateCompanionBuilder =
       required String userId,
       required String budgetId,
       required Money planned,
-      required Money spent,
       required DateTime startDate,
       required DateTime endDate,
       Value<int> rowid,
@@ -7747,7 +7642,6 @@ typedef $$UserBudgetsTableUpdateCompanionBuilder =
       Value<String> userId,
       Value<String> budgetId,
       Value<Money> planned,
-      Value<Money> spent,
       Value<DateTime> startDate,
       Value<DateTime> endDate,
       Value<int> rowid,
@@ -7847,12 +7741,6 @@ class $$UserBudgetsTableFilterComposer
   ColumnWithTypeConverterFilters<Money, Money, int> get planned =>
       $composableBuilder(
         column: $table.planned,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
-
-  ColumnWithTypeConverterFilters<Money, Money, int> get spent =>
-      $composableBuilder(
-        column: $table.spent,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
@@ -7974,11 +7862,6 @@ class $$UserBudgetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get spent => $composableBuilder(
-    column: $table.spent,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get startDate => $composableBuilder(
     column: $table.startDate,
     builder: (column) => ColumnOrderings(column),
@@ -8059,9 +7942,6 @@ class $$UserBudgetsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<Money, int> get planned =>
       $composableBuilder(column: $table.planned, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<Money, int> get spent =>
-      $composableBuilder(column: $table.spent, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<DateTime, String> get startDate =>
       $composableBuilder(column: $table.startDate, builder: (column) => column);
@@ -8181,7 +8061,6 @@ class $$UserBudgetsTableTableManager
                 Value<String> userId = const Value.absent(),
                 Value<String> budgetId = const Value.absent(),
                 Value<Money> planned = const Value.absent(),
-                Value<Money> spent = const Value.absent(),
                 Value<DateTime> startDate = const Value.absent(),
                 Value<DateTime> endDate = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -8193,7 +8072,6 @@ class $$UserBudgetsTableTableManager
                 userId: userId,
                 budgetId: budgetId,
                 planned: planned,
-                spent: spent,
                 startDate: startDate,
                 endDate: endDate,
                 rowid: rowid,
@@ -8207,7 +8085,6 @@ class $$UserBudgetsTableTableManager
                 required String userId,
                 required String budgetId,
                 required Money planned,
-                required Money spent,
                 required DateTime startDate,
                 required DateTime endDate,
                 Value<int> rowid = const Value.absent(),
@@ -8219,7 +8096,6 @@ class $$UserBudgetsTableTableManager
                 userId: userId,
                 budgetId: budgetId,
                 planned: planned,
-                spent: spent,
                 startDate: startDate,
                 endDate: endDate,
                 rowid: rowid,
@@ -8349,7 +8225,6 @@ typedef $$CategoryBudgetsTableCreateCompanionBuilder =
       required String userBudgetId,
       required String categoryId,
       required Money planned,
-      required Money spent,
       Value<int> rowid,
     });
 typedef $$CategoryBudgetsTableUpdateCompanionBuilder =
@@ -8362,7 +8237,6 @@ typedef $$CategoryBudgetsTableUpdateCompanionBuilder =
       Value<String> userBudgetId,
       Value<String> categoryId,
       Value<Money> planned,
-      Value<Money> spent,
       Value<int> rowid,
     });
 
@@ -8470,12 +8344,6 @@ class $$CategoryBudgetsTableFilterComposer
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
-  ColumnWithTypeConverterFilters<Money, Money, int> get spent =>
-      $composableBuilder(
-        column: $table.spent,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
-
   $$UsersTableFilterComposer get userId {
     final $$UsersTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -8580,11 +8448,6 @@ class $$CategoryBudgetsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get spent => $composableBuilder(
-    column: $table.spent,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   $$UsersTableOrderingComposer get userId {
     final $$UsersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -8678,9 +8541,6 @@ class $$CategoryBudgetsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<Money, int> get planned =>
       $composableBuilder(column: $table.planned, builder: (column) => column);
-
-  GeneratedColumnWithTypeConverter<Money, int> get spent =>
-      $composableBuilder(column: $table.spent, builder: (column) => column);
 
   $$UsersTableAnnotationComposer get userId {
     final $$UsersTableAnnotationComposer composer = $composerBuilder(
@@ -8801,7 +8661,6 @@ class $$CategoryBudgetsTableTableManager
                 Value<String> userBudgetId = const Value.absent(),
                 Value<String> categoryId = const Value.absent(),
                 Value<Money> planned = const Value.absent(),
-                Value<Money> spent = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoryBudgetsCompanion(
                 id: id,
@@ -8812,7 +8671,6 @@ class $$CategoryBudgetsTableTableManager
                 userBudgetId: userBudgetId,
                 categoryId: categoryId,
                 planned: planned,
-                spent: spent,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8825,7 +8683,6 @@ class $$CategoryBudgetsTableTableManager
                 required String userBudgetId,
                 required String categoryId,
                 required Money planned,
-                required Money spent,
                 Value<int> rowid = const Value.absent(),
               }) => CategoryBudgetsCompanion.insert(
                 id: id,
@@ -8836,7 +8693,6 @@ class $$CategoryBudgetsTableTableManager
                 userBudgetId: userBudgetId,
                 categoryId: categoryId,
                 planned: planned,
-                spent: spent,
                 rowid: rowid,
               ),
           withReferenceMapper:

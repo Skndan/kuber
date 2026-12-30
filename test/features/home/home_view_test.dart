@@ -25,7 +25,7 @@ void main() {
       users: f.users,
       session: f.session,
       getBudgetSummary: GetBudgetSummaryUseCase(
-        budgets: f.budgets,
+        activeBudgets: f.activeBudgets,
         transactions: f.transactions,
         session: f.session,
       ),

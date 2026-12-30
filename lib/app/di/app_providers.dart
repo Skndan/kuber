@@ -1,3 +1,4 @@
+import 'package:kuber/features/budget/domain/get_active_budgets_use_case.dart';
 import 'package:kuber/features/budget/domain/ensure_budget_periods_use_case.dart';
 import 'package:kuber/features/debug/data/notification_probe_service.dart';
 import 'package:kuber/features/debug/domain/notification_probe.dart';
@@ -18,7 +19,6 @@ import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/home/domain/get_budget_summary_use_case.dart';
 import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
 import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
-import 'package:kuber/features/budget/domain/apply_transaction_to_budgets_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
 import 'package:kuber/features/budget/data/drift_budget_repository.dart';
@@ -127,7 +127,6 @@ List<SingleChildWidget> appProviders({
     create:
         (c) => SaveBudgetUseCase(
           budgets: c.read(),
-          transactions: c.read(),
           session: c.read(),
           runInTransaction: database.transaction,
         ),
@@ -139,19 +138,19 @@ List<SingleChildWidget> appProviders({
           runInTransaction: database.transaction,
         ),
   ),
-  Provider<ApplyTransactionToBudgetsUseCase>(
+  Provider<GetActiveBudgetsUseCase>(
     create:
-        (c) => ApplyTransactionToBudgetsUseCase(
+        (c) => GetActiveBudgetsUseCase(
           budgets: c.read(),
+          transactions: c.read(),
           ensurePeriods: c.read(),
-          runInTransaction: database.transaction,
+          session: c.read(),
         ),
   ),
   Provider<SaveBudgetCategoriesUseCase>(
     create:
         (c) => SaveBudgetCategoriesUseCase(
           budgets: c.read(),
-          transactions: c.read(),
           session: c.read(),
           runInTransaction: database.transaction,
         ),
@@ -161,7 +160,7 @@ List<SingleChildWidget> appProviders({
         (c) => CreateTransactionsUseCase(
           transactions: c.read(),
           accounts: c.read(),
-          applyToBudgets: c.read(),
+          ensurePeriods: c.read(),
           session: c.read(),
           runInTransaction: database.transaction,
         ),
@@ -171,15 +170,14 @@ List<SingleChildWidget> appProviders({
         (c) => UpdateTransactionUseCase(
           transactions: c.read(),
           accounts: c.read(),
-          applyToBudgets: c.read(),
-          session: c.read(),
+          ensurePeriods: c.read(),
           runInTransaction: database.transaction,
         ),
   ),
   Provider<GetBudgetSummaryUseCase>(
     create:
         (c) => GetBudgetSummaryUseCase(
-          budgets: c.read(),
+          activeBudgets: c.read(),
           transactions: c.read(),
           session: c.read(),
         ),

@@ -1,3 +1,4 @@
+import 'package:kuber/features/budget/domain/get_active_budgets_use_case.dart';
 import 'package:kuber/features/budget/domain/ensure_budget_periods_use_case.dart';
 import 'package:kuber/features/transaction/domain/balance_delta.dart';
 import 'package:drift/drift.dart' show Table, TableInfo;
@@ -6,7 +7,6 @@ import 'package:kuber/product/db/mappers.dart';
 import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
 import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
-import 'package:kuber/features/budget/domain/apply_transaction_to_budgets_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
 import 'package:kuber/features/budget/domain/budget_period.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
@@ -60,7 +60,6 @@ class Fixture {
   late final transactions = DriftTransactionRepository(db);
   late final saveBudget = SaveBudgetUseCase(
     budgets: budgets,
-    transactions: transactions,
     session: session,
     runInTransaction: db.transaction,
   );
@@ -68,14 +67,14 @@ class Fixture {
     budgets: budgets,
     runInTransaction: db.transaction,
   );
-  late final applyToBudgets = ApplyTransactionToBudgetsUseCase(
+  late final activeBudgets = GetActiveBudgetsUseCase(
     budgets: budgets,
+    transactions: transactions,
     ensurePeriods: ensurePeriods,
-    runInTransaction: db.transaction,
+    session: session,
   );
   late final saveCategories = SaveBudgetCategoriesUseCase(
     budgets: budgets,
-    transactions: transactions,
     session: session,
     runInTransaction: db.transaction,
   );
@@ -83,15 +82,14 @@ class Fixture {
   late final createTransactions = CreateTransactionsUseCase(
     transactions: transactions,
     accounts: accounts,
-    applyToBudgets: applyToBudgets,
+    ensurePeriods: ensurePeriods,
     session: session,
     runInTransaction: db.transaction,
   );
   late final updateTransaction = UpdateTransactionUseCase(
     transactions: transactions,
     accounts: accounts,
-    applyToBudgets: applyToBudgets,
-    session: session,
+    ensurePeriods: ensurePeriods,
     runInTransaction: db.transaction,
   );
 
@@ -168,7 +166,6 @@ class Fixture {
       await budgets.saveCategory(
         id,
         CategoryBudgetData(categoryData: c, budget: rs(planned)),
-        spent: Money.zero,
         userId: userId,
       );
     }
@@ -176,5 +173,5 @@ class Fixture {
   }
 
   Future<BudgetDetails> activeBudget() async =>
-      (await budgets.getActive(midMonth, userId: userId)).single;
+      (await activeBudgets(midMonth)).single;
 }

@@ -1,4 +1,3 @@
-import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
@@ -9,6 +8,7 @@ abstract interface class BudgetRepository {
   Future<String> saveTemplate(Budget budget, {required String userId});
 
   /// Budgets active on [date], with their template and categories loaded.
+  /// Spending is not filled in.
   Future<List<BudgetDetails>> getActive(
     DateTime date, {
     required String userId,
@@ -30,19 +30,10 @@ abstract interface class BudgetRepository {
     required String userId,
   });
 
-  /// Adds [amount] to the budget and its category limit, if the category is tracked.
-  Future<void> addSpend({
-    required String userBudgetId,
-    required String categoryId,
-    required Money amount,
-  });
-  Future<void> setSpent(String userBudgetId, Money spent);
-
-  /// Updates an existing limit, or adds a new one and counts [spent] toward the budget.
+  /// Updates an existing limit, or adds a new one.
   Future<void> saveCategory(
     String userBudgetId,
     CategoryBudgetData data, {
-    required Money spent,
     required String userId,
   });
   Future<void> removeCategory(String userBudgetId, String categoryId);

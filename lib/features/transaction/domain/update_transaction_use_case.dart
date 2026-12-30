@@ -1,8 +1,7 @@
 import 'package:kuber/features/transaction/domain/balance_delta.dart';
 import 'package:kuber/core/database/run_in_transaction.dart';
-import 'package:kuber/features/session/domain/session_repository.dart';
 import 'package:kuber/features/account/domain/account_repository.dart';
-import 'package:kuber/features/budget/domain/apply_transaction_to_budgets_use_case.dart';
+import 'package:kuber/features/budget/domain/ensure_budget_periods_use_case.dart';
 import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
@@ -11,42 +10,27 @@ class UpdateTransactionUseCase {
   UpdateTransactionUseCase({
     required TransactionRepository transactions,
     required AccountRepository accounts,
-    required ApplyTransactionToBudgetsUseCase applyToBudgets,
-    required SessionRepository session,
+    required EnsureBudgetPeriodsUseCase ensurePeriods,
     required RunInTransaction runInTransaction,
   }) : _transactions = transactions,
        _accounts = accounts,
-       _applyToBudgets = applyToBudgets,
-       _session = session,
+       _ensurePeriods = ensurePeriods,
        _runInTransaction = runInTransaction;
 
   final TransactionRepository _transactions;
   final AccountRepository _accounts;
-  final ApplyTransactionToBudgetsUseCase _applyToBudgets;
-  final SessionRepository _session;
+  final EnsureBudgetPeriodsUseCase _ensurePeriods;
   final RunInTransaction _runInTransaction;
 
-  /// Reverses the old balance and budget effect, then applies the new one.
+  /// Reverses the old balance effect, then saves and applies the new one.
   Future<Transaction> call(String id, TransactionDraft draft) =>
       _runInTransaction(() async {
         final old = await _transactions.get(id);
         if (old == null) throw TransactionNotFoundException(id);
-        await _applyEffect(old, -1);
+        await applyBalanceEffect(_accounts, old, reverse: true);
         final updated = await _transactions.update(id, draft);
-        await _applyEffect(updated, 1);
+        await applyBalanceEffect(_accounts, updated);
+        await _ensurePeriods(updated.createdAt, userId: updated.userId);
         return updated;
       });
-
-  Future<void> _applyEffect(Transaction tx, int sign) async {
-    final category = tx.category;
-    await applyBalanceEffect(_accounts, tx, reverse: sign < 0);
-    if (category != null) {
-      await _applyToBudgets(
-        userId: _session.userId,
-        categoryId: category.id,
-        amount: tx.amount * sign,
-        date: tx.createdAt,
-      );
-    }
-  }
 }
