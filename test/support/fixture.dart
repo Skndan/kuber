@@ -1,3 +1,5 @@
+import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
+import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
 import 'package:kuber/features/budget/domain/apply_transaction_to_budgets_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
@@ -64,6 +66,9 @@ class Fixture {
     session: session,
     runInTransaction: db.write,
   );
+
+  late final createTransactions = CreateTransactionsUseCase(transactions: transactions, accounts: accounts, applyToBudgets: applyToBudgets, session: session, runInTransaction: db.write,);
+  late final updateTransaction = UpdateTransactionUseCase(transactions: transactions, accounts: accounts, applyToBudgets: applyToBudgets, session: session, runInTransaction: db.write,);
 
   /// A date safely inside the current monthly budget.
   final midMonth = DateTime(DateTime.now().year, DateTime.now().month, 15);

@@ -3,11 +3,10 @@ import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
-import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 
-import '../../product/components/ui/amount.widget.dart';
+import 'package:kuber/product/components/ui/amount.widget.dart';
 
 /// Created by Balaji Malathi on 4/25/2025 at 22:34.
 class TransactionTile extends StatelessWidget {

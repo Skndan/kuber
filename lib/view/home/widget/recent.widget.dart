@@ -9,7 +9,7 @@ import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/db/db.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
-import 'package:kuber/view/transaction/transaction.tile.dart';
+import 'package:kuber/features/transaction/presentation/widgets/transaction_tile.dart';
 
 /// Created by Balaji Malathi on 6/26/2025 at 16:13.
 class RecentTransaction extends StatefulWidget {

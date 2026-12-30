@@ -35,9 +35,9 @@ import 'package:kuber/features/onboarding/presentation/question_view.dart';
 import 'package:kuber/features/onboarding/presentation/yay_view.dart';
 import 'package:kuber/features/session/presentation/root_view.dart';
 import 'package:kuber/features/session/presentation/splash_view.dart';
-import 'package:kuber/view/transaction/transaction.detail.dart';
-import 'package:kuber/view/transaction/transaction.form.dart';
-import 'package:kuber/view/transaction/transaction.view.dart';
+import 'package:kuber/features/transaction/presentation/transaction_detail_view.dart';
+import 'package:kuber/features/transaction/presentation/transaction_form.dart';
+import 'package:kuber/features/transaction/presentation/transaction_view.dart';
 
 import 'package:kuber/app/router/view_model_route.dart';
 import 'package:kuber/features/account/presentation/account_viewmodel.dart';
@@ -48,7 +48,7 @@ import 'package:kuber/view/home/widget/card.viewmodel.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/question_viewmodel.dart';
 import 'package:kuber/features/session/presentation/splash_viewmodel.dart';
-import 'package:kuber/view/transaction/transaction.viewmodel.dart';
+import 'package:kuber/features/transaction/presentation/transaction_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 typedef CategoryCollectionArgs = ({List<Category> categories, String persona});
@@ -240,7 +240,14 @@ AccountViewModel _accountViewModel(BuildContext context) =>
     AccountViewModel(accounts: context.read(), session: context.read());
 
 TransactionViewModel _transactionViewModel(BuildContext context) =>
-    TransactionViewModel(applyToBudgets: context.read());
+    TransactionViewModel(
+      transactions: context.read(),
+      accounts: context.read(),
+      categories: context.read(),
+      session: context.read(),
+      createTransactions: context.read(),
+      updateTransaction: context.read(),
+    );
 
 CardViewModel _cardViewModel(BuildContext context) => CardViewModel();
 

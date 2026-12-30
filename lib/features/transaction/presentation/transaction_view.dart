@@ -1,3 +1,4 @@
+import 'package:kuber/product/components/ui/toast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
@@ -11,12 +12,11 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/view/transaction/transaction.tile.dart';
-import 'package:kuber/view/transaction/transaction.viewmodel.dart';
+import 'package:kuber/features/transaction/presentation/widgets/transaction_tile.dart';
+import 'package:kuber/features/transaction/presentation/transaction_viewmodel.dart';
 import 'package:solar_icons/solar_icons.dart';
-import 'package:toastification/toastification.dart';
 
-import '../../product/db/schema/transaction.schema.dart';
+import 'package:kuber/product/db/schema/transaction.schema.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 20:13.
 class TransactionView extends StatefulWidget {
@@ -118,9 +118,7 @@ class _TransactionViewState
   @override
   void initState() {
     super.initState();
-    model.setContext(context);
-    model.init();
-    model.formInit(null);
+    model.initForm.execute(null);
   }
 
   @override
@@ -129,11 +127,7 @@ class _TransactionViewState
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           if(model.categoryList.isEmpty) {
-            toastification.show(
-              style: ToastificationStyle.simple,
-              title: const Text("❌ Please add categories to continue"),
-              autoCloseDuration: const Duration(seconds: 3),
-            );
+            showToast('❌ Please add categories to continue');
             return;
           }
           context.push(Routes.transactionForm);
@@ -144,7 +138,7 @@ class _TransactionViewState
         children: [
           Expanded(
             child: StreamBuilder<List<Transaction>>(
-              stream: model.watchAllTransaction(),
+              stream: model.transactions,
               builder: (context, snapshot) {
                 if (!snapshot.hasData) {
                   return Center(

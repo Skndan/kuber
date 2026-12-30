@@ -1,3 +1,5 @@
+import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
+import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
 import 'package:kuber/features/budget/domain/apply_transaction_to_budgets_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
@@ -95,6 +97,26 @@ List<SingleChildWidget> appProviders({
         (c) => SaveBudgetCategoriesUseCase(
           budgets: c.read(),
           transactions: c.read(),
+          session: c.read(),
+          runInTransaction: database.write,
+        ),
+  ),
+  Provider<CreateTransactionsUseCase>(
+    create:
+        (c) => CreateTransactionsUseCase(
+          transactions: c.read(),
+          accounts: c.read(),
+          applyToBudgets: c.read(),
+          session: c.read(),
+          runInTransaction: database.write,
+        ),
+  ),
+  Provider<UpdateTransactionUseCase>(
+    create:
+        (c) => UpdateTransactionUseCase(
+          transactions: c.read(),
+          accounts: c.read(),
+          applyToBudgets: c.read(),
           session: c.read(),
           runInTransaction: database.write,
         ),

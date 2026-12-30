@@ -1,0 +1,157 @@
+import 'package:kuber/core/base/base_model.dart';
+import 'package:kuber/core/command/command.dart';
+import 'package:kuber/product/db/schema/account.schema.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/schema/transaction.schema.dart';
+import 'package:kuber/core/extensions/string_extension.dart';
+import 'package:kuber/features/session/domain/session_repository.dart';
+import 'package:kuber/features/account/domain/account_repository.dart';
+import 'package:kuber/features/category/domain/category_repository.dart';
+import 'package:kuber/features/transaction/domain/transaction_repository.dart';
+import 'package:kuber/features/transaction/domain/transaction_draft.dart';
+import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
+import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
+
+class TransactionViewModel extends BaseModel {
+  TransactionViewModel({
+    required TransactionRepository transactions,
+    required AccountRepository accounts,
+    required CategoryRepository categories,
+    required SessionRepository session,
+    required CreateTransactionsUseCase createTransactions,
+    required UpdateTransactionUseCase updateTransaction,
+  }) : _transactions = transactions, _accounts = accounts, _categories = categories, _session = session, _createTransactions = createTransactions, _updateTransaction = updateTransaction {
+    initForm = bindCommand(Command1((tx) => guard(() => _initForm(tx))));
+    save = bindCommand(Command1((tx) => guard(() => _save(tx))));
+  }
+
+  final TransactionRepository _transactions;
+  final AccountRepository _accounts;
+  final CategoryRepository _categories;
+  final SessionRepository _session;
+  final CreateTransactionsUseCase _createTransactions;
+  final UpdateTransactionUseCase _updateTransaction;
+
+  late final Command1<void, Transaction?> initForm;
+
+  /// Saves the form entries. Completes with the updated transaction on edit.
+  late final Command1<Transaction?, Transaction?> save;
+
+  late final Stream<List<Transaction>> transactions = _transactions.watchAll(
+    _session.userId,
+  );
+
+  int? _selectedCategory;
+  int? get selectedCategory => _selectedCategory;
+  set selectedCategory(int? value) {
+    _selectedCategory = value;
+    notifyListeners();
+  }
+
+  String? _selectedType;
+  String? get selectedType => _selectedType;
+  set selectedType(String? value) {
+    _selectedType = value;
+    notifyListeners();
+  }
+
+  bool get filterEnabled => (_selectedCategory ?? _selectedType) == null;
+
+  final List<Map<String, dynamic>> entries = [];
+
+  String _accountError = '';
+  String get accountError => _accountError;
+  set accountError(String value) {
+    _accountError = value;
+    notifyListeners();
+  }
+
+  int _accountId = 0;
+  int get accountId => _accountId;
+  set accountId(int value) {
+    _accountId = value;
+    notifyListeners();
+  }
+
+  List<Account> accountList = [];
+  List<Category> categoryList = [];
+  final List<Category> selectedCategories = [];
+
+  int _step = 0;
+  int get step => _step;
+  set step(int value) {
+    _step = value;
+    notifyListeners();
+  }
+
+  int _currentStep = 0;
+  int get currentStep => _currentStep;
+  set currentStep(int value) {
+    _currentStep = value;
+    notifyListeners();
+  }
+
+  /// The form values stored for the category being filled in.
+  Map<String, dynamic> get currentEntry {
+    final id = selectedCategories[_currentStep].id;
+    return entries.firstWhere((t) => t["category"] == id);
+  }
+
+  void storeCurrentEntry(Map<String, dynamic> form) {
+    final id = selectedCategories[_currentStep].id;
+    entries
+      ..removeWhere((t) => t["category"] == id)
+      ..add({...form, "category": id});
+  }
+
+  Future<void> _initForm(Transaction? transaction) async {
+    if (transaction != null) {
+      entries
+        ..clear()
+        ..add({
+          "amount": transaction.amount.toString().toAmount,
+          "createdAt": transaction.createdAt,
+          "account": transaction.account.value?.id,
+          "category": transaction.category.value?.id,
+          "merchant": transaction.merchant,
+          "paymentMode": transaction.paymentMode,
+          "description": transaction.description,
+        });
+      selectedCategories
+        ..clear()
+        ..add(transaction.category.value!);
+      _step = 1;
+      _currentStep = 0;
+    }
+
+    categoryList = await _categories.getAll(_session.userId);
+    accountList = await _accounts.getAll(_session.userId);
+
+    // Setting default when only one account is there
+    if (accountList.length == 1) {
+      _accountId = 1;
+    }
+  }
+
+  void selectCategory(Category category) {
+    if (!selectedCategories.remove(category)) {
+      selectedCategories.add(category);
+    }
+    notifyListeners();
+  }
+
+  void setDefaultTransactions() {
+    entries
+      ..clear()
+      ..addAll([
+        for (final category in selectedCategories) {"category": category.id},
+      ]);
+  }
+
+  Future<Transaction?> _save(Transaction? existing) async {
+    final drafts = entries.map(TransactionDraft.fromForm).toList();
+    if (existing != null) return _updateTransaction(existing.id, drafts.first);
+    await _createTransactions(drafts);
+    return null;
+  }
+}

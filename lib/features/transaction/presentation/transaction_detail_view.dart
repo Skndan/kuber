@@ -7,9 +7,9 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:solar_icons/solar_icons.dart';
 
-import '../../product/db/schema/account.schema.dart';
-import '../../product/db/schema/category.schema.dart';
-import '../../product/db/schema/transaction.schema.dart';
+import 'package:kuber/product/db/schema/account.schema.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/schema/transaction.schema.dart';
 
 /// Created by Balaji Malathi on 4/26/2025 at 13:02.
 class TransactionDetail extends StatelessWidget {

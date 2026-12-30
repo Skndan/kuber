@@ -1,3 +1,5 @@
+import 'package:kuber/core/command/result.dart';
+import 'package:kuber/product/components/ui/toast.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:easy_date_timeline/easy_date_timeline.dart';
@@ -14,11 +16,11 @@ import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/service/currency.service.dart';
-import 'package:kuber/view/transaction/transaction.viewmodel.dart';
+import 'package:kuber/features/transaction/presentation/transaction_viewmodel.dart';
 import 'package:solar_icons/solar_icons.dart';
 
-import '../../product/components/ui/callout.dart';
-import '../../product/db/schema/transaction.schema.dart' show Transaction;
+import 'package:kuber/product/components/ui/callout.dart';
+import 'package:kuber/product/db/schema/transaction.schema.dart' show Transaction;
 
 /// Created by Balaji Malathi on 4/24/2025 at 21:11.
 class TransactionForm extends StatefulWidget {
@@ -40,12 +42,45 @@ class _TransactionFormState
     return Color.lerp(color, Colors.white, amount)!;
   }
 
+  final formKey = GlobalKey<FormBuilderState>();
+
   @override
   void initState() {
     super.initState();
-    model.setContext(context);
-    model.init();
-    model.formInit(widget.transaction);
+    _init();
+  }
+
+  Future<void> _init() async {
+    await model.initForm.execute(widget.transaction);
+    if (widget.transaction != null && model.initForm.completed) _patchForm();
+  }
+
+  /// The form is only built once [TransactionViewModel.step] is 1.
+  void _patchForm() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) formKey.currentState?.patchValue(model.currentEntry);
+    });
+  }
+
+  void _goToStep(int step) {
+    model.currentStep = step;
+    _patchForm();
+  }
+
+  Future<void> _save() async {
+    if (model.save.running) return;
+    await model.save.execute(widget.transaction);
+    if (!mounted) return;
+    if (model.save.completed) {
+      final updated = model.save.result.valueOrNull;
+      if (updated != null) {
+        context.pushReplacement(Routes.transactionDetail, extra: updated);
+      } else {
+        context.pop();
+      }
+    } else if (model.save.error) {
+      showToast('❌ Failed to save transaction');
+    }
   }
 
   @override
@@ -82,7 +117,7 @@ class _TransactionFormState
                     if (model.currentStep == 0) {
                       model.step = 0;
                     } else {
-                      model.currentStep -= 1;
+                      _goToStep(model.currentStep - 1);
                     }
                   },
                   child: Text('Back'),
@@ -112,7 +147,7 @@ class _TransactionFormState
             ),
             child: SingleChildScrollView(
               child: FormBuilder(
-                key: model.formKey,
+                key: formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -252,9 +287,7 @@ class _TransactionFormState
                                   onTap: () {
                                     context.push(Routes.accountForm)
                                         .then((value) async {
-                                          await model.formInit(
-                                            widget.transaction,
-                                          );
+                                          await _init();
                                         });
                                   },
                                   title: 'No Accounts',
@@ -430,8 +463,8 @@ class _TransactionFormState
                                 onPressed: () {
                                   if (model.currentStep <
                                       model.selectedCategories.length - 1) {
-                                    model.currentStep++;
-                                    model.formKey.currentState?.reset();
+                                    formKey.currentState?.reset();
+                                    _goToStep(model.currentStep + 1);
                                   } else {
                                     // showConfetti();
                                   }
@@ -445,7 +478,7 @@ class _TransactionFormState
                               model.selectedCategories[model.currentStep],
                             ),
                             onPressed:
-                                (model.formKey.currentState
+                                (formKey.currentState
                                             ?.saveAndValidate() ??
                                         false)
                                     ? () {
@@ -454,7 +487,7 @@ class _TransactionFormState
                                       FocusManager.instance.primaryFocus
                                           ?.unfocus();
                                       var formVal =
-                                          model.formKey.currentState!.value;
+                                          formKey.currentState!.value;
 
                                       debugPrint(
                                         "formVal.toString() => $formVal",
@@ -476,54 +509,14 @@ class _TransactionFormState
                                         return;
                                       }
 
-                                      model.transactions.removeWhere(
-                                        (transaction) =>
-                                            transaction['category'] ==
-                                            model
-                                                .selectedCategories[model
-                                                    .currentStep]
-                                                .id,
-                                      );
-
-                                      model.transactions.add({
-                                        ...form,
-                                        'category':
-                                            model
-                                                .selectedCategories[model
-                                                    .currentStep]
-                                                .id,
-                                      });
+                                      model.storeCurrentEntry(form);
 
                                       if (model.currentStep <
                                           model.selectedCategories.length - 1) {
-                                        model.currentStep++;
-                                        model.formKey.currentState?.reset();
-
-                                        Category category =
-                                            model.selectedCategories[model
-                                                .currentStep];
-
-                                        var transaction = model.transactions
-                                            .firstWhere(
-                                              (t) =>
-                                                  t["category"] == category.id,
-                                            );
-
-                                        model.formKey.currentState?.patchValue({
-                                          "amount": transaction["amount"],
-                                          "account": transaction["account"],
-                                          "createdAt": transaction["createdAt"],
-
-                                          "category": transaction["category"],
-                                          "merchant": transaction["merchant"],
-                                          "paymentMode":
-                                              transaction["paymentMode"],
-                                        });
+                                        formKey.currentState?.reset();
+                                        _goToStep(model.currentStep + 1);
                                       } else {
-                                        // _showConfetti();
-                                        model.saveTransaction(
-                                          widget.transaction,
-                                        );
+                                        _save();
                                       }
                                     }
                                     : null,
