@@ -1,3 +1,5 @@
+import 'package:kuber/features/debug/data/notification_probe_service.dart';
+import 'package:kuber/features/debug/domain/notification_probe.dart';
 import 'package:kuber/features/profile/domain/delete_local_data_use_case.dart';
 import 'package:kuber/features/profile/domain/sign_in_with_google_use_case.dart';
 import 'package:kuber/product/data/about.dart';
@@ -66,6 +68,7 @@ List<SingleChildWidget> appProviders({
         (c) =>
             NotificationReminderScheduler(c.read(), c.read<ConsentService>()),
   ),
+  Provider<NotificationProbe>(create: (_) => NotificationProbeService()),
 
   // Repositories
   Provider<SessionRepository>(create: (c) => PrefsSessionRepository(c.read())),

@@ -1,3 +1,5 @@
+import 'package:kuber/features/debug/domain/notification_probe.dart';
+import 'package:provider/provider.dart';
 import 'package:kuber/app/router/app_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'dart:convert';
@@ -70,7 +72,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: MaterialTheme().light(),
-        home: const NotificationProbeView(),
+        home: Provider<NotificationProbe>(
+          create: (_) => NotificationProbeService(),
+          child: const NotificationProbeView(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

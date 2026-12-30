@@ -1,6 +1,7 @@
+import 'package:kuber/features/debug/domain/notification_probe.dart';
+import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 
-import 'package:kuber/features/debug/data/notification_probe_service.dart';
 
 /// Floating button that opens [NotificationProbeView] and hides while it is open.
 class NotificationProbeLauncher extends StatefulWidget {
@@ -66,7 +67,7 @@ class _ProbePage extends StatefulWidget {
 }
 
 class _ProbePageState extends State<_ProbePage> with WidgetsBindingObserver {
-  final _service = NotificationProbeService();
+  late final _service = context.read<NotificationProbe>();
   bool _enabled = false;
   bool _failed = false;
   List<ProbeApp> _apps = [];

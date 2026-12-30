@@ -89,11 +89,4 @@ class DatabaseService {
   IsarCollection<CategoryBudget> get categoryBudget => _isar.categoryBudgets;
 
   IsarCollection<Transaction> get transaction => _isar.transactions;
-
-  // Supabase Sync Helpers
-  Future<void> syncWithSupabase() async {
-    // example: await _syncUsers();
-  }
 }
-
-final db = DatabaseService.instance;
