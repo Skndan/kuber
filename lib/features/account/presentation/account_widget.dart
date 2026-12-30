@@ -4,7 +4,7 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 
-import '../../../product/db/schema/account.schema.dart';
+import 'package:kuber/product/db/schema/account.schema.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 11:06.
 class AccountCard extends StatefulWidget {

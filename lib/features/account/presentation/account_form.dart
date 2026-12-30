@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/product/components/ui/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
@@ -8,10 +10,9 @@ import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/service/currency.service.dart';
-import 'package:kuber/view/account/account.viewmodel.dart';
+import 'package:kuber/features/account/presentation/account_viewmodel.dart';
 
-import '../../../product/db/db.dart';
-import '../account.model.dart';
+import 'package:kuber/features/account/presentation/account_types.dart';
 
 /// Created by Balaji Malathi on 4/24/2025 at 14:58.
 class AccountForm extends StatefulWidget {
@@ -24,13 +25,19 @@ class AccountForm extends StatefulWidget {
 }
 
 class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
+  final formKey = GlobalKey<FormBuilderState>();
   String amountInWords = "";
 
-  @override
-  void initState() {
-    super.initState();
-    model.setContext(context);
-    model.init();
+  Future<void> _save(Map<String, dynamic> form) async {
+    final isUpdate = widget.account != null;
+    await model.save.execute((existing: widget.account, form: form));
+    if (!mounted) return;
+    if (model.save.completed) {
+      showToast(isUpdate ? "✅ Account Updated" : "✅ New Account Added");
+      context.pop();
+    } else if (model.save.error) {
+      showToast("❌ Failed to save account");
+    }
   }
 
   @override
@@ -38,7 +45,7 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
     return Scaffold(
       appBar: AppBar(title: Text('Add Account')),
       body: FormBuilder(
-        key: model.formKey,
+        key: formKey,
 
         initialValue:
             widget.account == null
@@ -135,10 +142,10 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
                 : SizedBox.shrink(),
             ElevatedButton(
               onPressed: () async {
-                if (model.formKey.currentState?.saveAndValidate() ??
+                if (formKey.currentState?.saveAndValidate() ??
                     false) {
                   FocusManager.instance.primaryFocus?.unfocus();
-                  var formVal = model.formKey.currentState!.value;
+                  var formVal = formKey.currentState!.value;
 
                   debugPrint(formVal.toString());
 
@@ -152,10 +159,10 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
                     "accountType": accountType.name,
                   };
 
-                  await model.submit(widget.account?.toJson(), form);
+                  await _save(form);
                 } else {
                   debugPrint(
-                    model.formKey.currentState?.value.toString(),
+                    formKey.currentState?.value.toString(),
                   );
                   debugPrint('validation failed');
                 }

@@ -9,14 +9,14 @@ import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
-import 'package:kuber/view/account/view/account.form.dart';
-import 'package:kuber/view/account/view/account.view.dart';
+import 'package:kuber/features/account/presentation/account_form.dart';
+import 'package:kuber/features/account/presentation/account_view.dart';
 import 'package:kuber/view/budget/budget.service.dart';
 import 'package:kuber/view/budget/view/budget.detail.view.dart';
 import 'package:kuber/view/budget/view/budget.form.dart';
 import 'package:kuber/view/budget/view/budget.view.dart';
-import 'package:kuber/view/category/category.view.dart';
-import 'package:kuber/view/category/category.widget.dart';
+import 'package:kuber/features/category/presentation/category_view.dart';
+import 'package:kuber/features/category/presentation/category_form.dart';
 import 'package:kuber/view/debug/notification_probe_service.dart';
 import 'package:kuber/view/debug/notification_probe_view.dart';
 import 'package:kuber/view/home/home.view.dart';
@@ -39,9 +39,9 @@ import 'package:kuber/view/transaction/transaction.form.dart';
 import 'package:kuber/view/transaction/transaction.view.dart';
 
 import 'package:kuber/app/router/view_model_route.dart';
-import 'package:kuber/view/account/account.viewmodel.dart';
+import 'package:kuber/features/account/presentation/account_viewmodel.dart';
 import 'package:kuber/view/budget/budget.viewmodel.dart';
-import 'package:kuber/view/category/category.viewmodel.dart';
+import 'package:kuber/features/category/presentation/category_viewmodel.dart';
 import 'package:kuber/view/home/home.viewmodel.dart';
 import 'package:kuber/view/home/widget/card.viewmodel.dart';
 import 'package:kuber/view/profile/profile.viewmodel.dart';
@@ -184,9 +184,7 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       create: _categoryViewModel,
       fullscreenDialog: true,
       builder:
-          (_, state) => CategoryFormWidget(
-            initialValue: extraOf<Category>(state)?.toJson(),
-          ),
+          (_, state) => CategoryFormWidget(existing: extraOf<Category>(state)),
     ),
     viewModelRoute<ProfileViewModel>(
       path: Routes.profile,
@@ -222,13 +220,16 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
 // ViewModel factories
 ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel();
 
-CategoryViewModel _categoryViewModel(BuildContext context) => CategoryViewModel();
+CategoryViewModel _categoryViewModel(BuildContext context) =>
+    CategoryViewModel(categories: context.read(), session: context.read());
 
 BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel();
 
-AccountViewModel _accountViewModel(BuildContext context) => AccountViewModel();
+AccountViewModel _accountViewModel(BuildContext context) =>
+    AccountViewModel(accounts: context.read(), session: context.read());
 
-TransactionViewModel _transactionViewModel(BuildContext context) => TransactionViewModel();
+TransactionViewModel _transactionViewModel(BuildContext context) =>
+    TransactionViewModel();
 
 CardViewModel _cardViewModel(BuildContext context) => CardViewModel();
 

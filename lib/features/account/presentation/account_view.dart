@@ -1,12 +1,14 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/view/account/account.viewmodel.dart';
-import 'package:kuber/view/account/view/account.widget.dart';
+import 'package:kuber/features/account/presentation/account_viewmodel.dart';
+import 'package:kuber/features/account/presentation/account_widget.dart';
 
-import '../../../product/db/schema/account.schema.dart';
+import 'package:kuber/product/db/schema/account.schema.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 21:18.
 class AccountView extends StatefulWidget {
@@ -18,25 +20,17 @@ class AccountView extends StatefulWidget {
 
 class _AccountViewState extends BaseState<AccountView, AccountViewModel> {
   @override
-  void initState() {
-    super.initState();
-    model.setContext(context);
-    model.init();
-    model.getAccountList();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton:
       FloatingActionButton(
         onPressed: () {
-          model.addAccount(null);
+          context.push(Routes.accountForm, extra: null);
         },
         child: Icon(Icons.add),
       ),
       body: StreamBuilder<List<Account>>(
-        stream: model.watchAllAccount(),
+        stream: model.accounts,
         builder: (context, snapshot) {
           // check the snapshot (hasError, hasData, etc.)
           if (snapshot.hasError) {
@@ -58,7 +52,7 @@ class _AccountViewState extends BaseState<AccountView, AccountViewModel> {
                 message: "Add new accounts to manage your budget",
                 action: ElevatedButton(
                   onPressed: () {
-                    model.addAccount(null);
+                    context.push(Routes.accountForm, extra: null);
                   },
                   child: Text("Add new"),
                 ).pt(56),
@@ -95,7 +89,7 @@ class _AccountViewState extends BaseState<AccountView, AccountViewModel> {
                         return AccountCard(
                           account: data[index],
                           onTap: () {
-                            model.addAccount(data[index]);
+                            context.push(Routes.accountForm, extra: data[index]);
                           },
                         );
                       },

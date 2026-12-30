@@ -1,11 +1,13 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/page.scaffold.dart';
-import 'package:kuber/view/category/category.viewmodel.dart';
-import '../../product/db/schema/category.schema.dart';
+import 'package:kuber/features/category/presentation/category_viewmodel.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 12:29.
 class CategoryView extends StatefulWidget {
@@ -19,9 +21,12 @@ class _CategoryViewState extends BaseState<CategoryView, CategoryViewModel> {
   @override
   void initState() {
     super.initState();
-    model.setContext(context);
-    model.init();
-    model.getCategoryList();
+    model.loadCategories.execute();
+  }
+
+  Future<void> _openForm(Category? category) async {
+    await context.push(Routes.categoryForm, extra: category);
+    if (mounted) await model.loadCategories.execute();
   }
 
   @override
@@ -31,13 +36,13 @@ class _CategoryViewState extends BaseState<CategoryView, CategoryViewModel> {
           !model.isEmpty
               ? FloatingActionButton(
                 onPressed: () {
-                  model.addCategory(null);
+                  _openForm(null);
                 },
                 child: Icon(Icons.add),
               )
               : null,
       body: StreamBuilder<List<Category>>(
-        stream: model.getCategory(),
+        stream: model.categories,
         builder: (context, snapshot) {
           // check the snapshot (hasError, hasData, etc.)
           if (snapshot.hasError) {
@@ -59,7 +64,7 @@ class _CategoryViewState extends BaseState<CategoryView, CategoryViewModel> {
                 message: "Add new category to manage your budget",
                 action: ElevatedButton(
                   onPressed: () {
-                    model.addCategory(null);
+                    _openForm(null);
                   },
                   child: Text("Add new"),
                 ).pt(56),
@@ -75,7 +80,7 @@ class _CategoryViewState extends BaseState<CategoryView, CategoryViewModel> {
               message: "Add new category to manage your budget",
               action: ElevatedButton(
                 onPressed: () {
-                  model.addCategory(null);
+                  _openForm(null);
                 },
                 child: Text("Add new"),
               ).pt(56),
@@ -107,7 +112,7 @@ class _CategoryViewState extends BaseState<CategoryView, CategoryViewModel> {
                   itemBuilder: (BuildContext context, int index) {
                     return InkWell(
                       onTap: () {
-                        model.addCategory(data[index]);
+                        _openForm(data[index]);
                       },
                       borderRadius: BorderRadius.circular(12),
                       child: Container(

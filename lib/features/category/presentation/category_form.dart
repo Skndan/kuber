@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/product/components/ui/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -10,17 +12,17 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
-import 'package:kuber/view/category/category.viewmodel.dart';
+import 'package:kuber/features/category/presentation/category_viewmodel.dart';
 
-import 'category.model.dart';
+import 'package:kuber/features/category/presentation/category_types.dart';
 
 /// Created by Balaji Malathi on 4/23/2025 at 15:59.
 class CategoryFormWidget extends StatefulWidget {
-  final Map<String, dynamic>? initialValue;
+  final Category? existing;
 
   const CategoryFormWidget({
     super.key,
-    this.initialValue,
+    this.existing,
   });
 
   @override
@@ -29,6 +31,21 @@ class CategoryFormWidget extends StatefulWidget {
 
 class _CategoryFormWidgetState
     extends BaseState<CategoryFormWidget, CategoryViewModel> {
+  final formKey = GlobalKey<FormBuilderState>();
+  late final Map<String, dynamic>? initialValue = widget.existing?.toJson();
+
+  Future<void> _save(Map<String, dynamic> form) async {
+    final isUpdate = widget.existing != null;
+    await model.save.execute((existing: widget.existing, form: form));
+    if (!mounted) return;
+    if (model.save.completed) {
+      showToast(isUpdate ? "✅ Category Updated" : "✅ New Category Added");
+      context.pop();
+    } else if (model.save.error) {
+      showToast("❌ Failed to save category");
+    }
+  }
+
   String iconPicked = '💡';
   Color iconPickedColor = Colors.amber;
   String category = '';
@@ -37,12 +54,10 @@ class _CategoryFormWidgetState
   @override
   void initState() {
     super.initState();
-    iconPickedColor = Color(widget.initialValue?["color"] ?? 0xFFFFB300);
-    iconPicked = widget.initialValue?["icon"] ?? '💡';
-    category = widget.initialValue?["name"] ?? '';
-    type = widget.initialValue?["type"] ?? CategoryType.debit;
-    model.setContext(context);
-    model.init();
+    iconPickedColor = Color(initialValue?["color"] ?? 0xFFFFB300);
+    iconPicked = initialValue?["icon"] ?? '💡';
+    category = initialValue?["name"] ?? '';
+    type = initialValue?["type"] ?? CategoryType.debit;
   }
 
   @override
@@ -82,14 +97,14 @@ class _CategoryFormWidgetState
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.initialValue == null ? 'Add Category' : 'Edit Category',
+          initialValue == null ? 'Add Category' : 'Edit Category',
         ),
       ),
       body: CustomScrollView(
         slivers: [
           FormBuilder(
-            key: model.formKey,
-            initialValue: widget.initialValue ?? {},
+            key: formKey,
+            initialValue: initialValue ?? {},
             child: Column(
               children: [
                 FieldBuilder(
@@ -277,10 +292,10 @@ class _CategoryFormWidgetState
               minimumSize: Size(context.width - 32, 48),
             ),
             onPressed: () async {
-              if (model.formKey.currentState?.saveAndValidate() ?? false) {
+              if (formKey.currentState?.saveAndValidate() ?? false) {
                 FocusManager.instance.primaryFocus?.unfocus();
 
-                var formVal = model.formKey.currentState!.value;
+                var formVal = formKey.currentState!.value;
                 var form = {
                   ...formVal,
                   "icon": iconPicked,
@@ -289,9 +304,9 @@ class _CategoryFormWidgetState
 
                 debugPrint(form.toString());
 
-                await model.submit(widget.initialValue, form);
+                await _save(form);
               } else {
-                debugPrint(model.formKey.currentState?.value.toString());
+                debugPrint(formKey.currentState?.value.toString());
                 debugPrint('validation failed');
               }
             },

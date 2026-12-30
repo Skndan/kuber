@@ -1,3 +1,5 @@
+import 'package:kuber/features/account/data/isar_account_repository.dart';
+import 'package:kuber/features/account/domain/account_repository.dart';
 import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
 import 'package:kuber/features/session/domain/start_session_use_case.dart';
 import 'package:kuber/features/category/data/isar_category_repository.dart';
@@ -43,6 +45,7 @@ List<SingleChildWidget> appProviders({
   Provider<ConsentRepository>(
     create: (c) => ConsentRepositoryImpl(c.read<ConsentService>()),
   ),
+  Provider<AccountRepository>(create: (c) => IsarAccountRepository(c.read())),
 
   // Use cases
   Provider<StartSessionUseCase>(

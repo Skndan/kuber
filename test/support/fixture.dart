@@ -1,3 +1,4 @@
+import 'package:kuber/features/account/data/isar_account_repository.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/features/category/data/isar_category_repository.dart';
 import 'package:kuber/features/session/data/isar_user_repository.dart';
@@ -32,4 +33,5 @@ class Fixture {
   final session = PrefsSessionRepository(LocalManager.instance);
   late final users = IsarUserRepository(db);
   late final categories = IsarCategoryRepository(db);
+  late final accounts = IsarAccountRepository(db);
 }
