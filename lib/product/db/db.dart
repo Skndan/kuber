@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
@@ -10,11 +12,33 @@ import 'schema/transaction.schema.dart';
 import 'schema/user.schema.dart';
 import 'schema/userBudget.schema.dart';
 
+class DatabaseException implements Exception {
+  const DatabaseException(this.message);
+  final String message;
+
+  @override
+  String toString() => 'DatabaseException: $message';
+}
+
 class DatabaseService {
   static final DatabaseService _instance = DatabaseService._internal();
   late Isar _isar;
 
   DatabaseService._internal();
+
+  DatabaseService.withIsar(Isar isar) : _isar = isar;
+
+  static const schemas = <CollectionSchema<dynamic>>[
+    UserSchema,
+    AccountSchema,
+    CategorySchema,
+    BudgetSchema,
+    UserBudgetSchema,
+    CategoryBudgetSchema,
+    TransactionSchema,
+  ];
+
+  static const _writeZone = #kuberWriteTxn;
 
   static DatabaseService get instance => _instance;
 
@@ -26,18 +50,23 @@ class DatabaseService {
 
     final dir = await getApplicationDocumentsDirectory();
     _isar = await Isar.open(
-      [
-        UserSchema,
-        AccountSchema,
-        CategorySchema,
-        BudgetSchema,
-        UserBudgetSchema,
-        CategoryBudgetSchema,
-        TransactionSchema,
-      ],
+      schemas,
       directory: dir.path,
       inspector: kDebugMode,
     );
+  }
+
+  /// Runs [action] in a write transaction, joining the active one if present.
+  Future<T> write<T>(Future<T> Function() action) async {
+    if (identical(Zone.current[_writeZone], _isar)) return action();
+    try {
+      return await runZoned(
+        () => _isar.writeTxn(action),
+        zoneValues: {_writeZone: _isar},
+      );
+    } on IsarError catch (error) {
+      throw DatabaseException(error.message);
+    }
   }
 
   // Accessor for the raw isar instance
