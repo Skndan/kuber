@@ -18,6 +18,12 @@ abstract interface class BudgetRepository {
     required DateTime start,
     required DateTime end,
   });
+
+  /// The category limits of [templateId]'s latest period ending before [before].
+  Future<List<CategoryWiseBudget>> previousCategories(
+    String templateId, {
+    required DateTime before,
+  });
   Future<String> savePeriodBudget(
     UserBudget budget, {
     required String templateId,

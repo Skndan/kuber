@@ -151,6 +151,25 @@ class DriftBudgetRepository implements BudgetRepository {
           ?.toModel();
 
   @override
+  Future<List<CategoryWiseBudget>> previousCategories(
+    String templateId, {
+    required DateTime before,
+  }) async {
+    final row =
+        await (_db.select(_db.userBudgets)
+              ..where(
+                (t) =>
+                    t.budgetId.equals(templateId) &
+                    t.endDate.isSmallerThanValue(_day.toSql(before)) &
+                    t.deletedAt.isNull(),
+              )
+              ..orderBy([(t) => OrderingTerm.desc(t.endDate)])
+              ..limit(1))
+            .getSingleOrNull();
+    return row == null ? [] : _categories(row.id);
+  }
+
+  @override
   Future<String> savePeriodBudget(
     UserBudget budget, {
     required String templateId,

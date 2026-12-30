@@ -1,3 +1,5 @@
+import 'package:kuber/core/money/money.dart';
+import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/core/command/result.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
@@ -181,5 +183,53 @@ void main() {
     await f.saveCategories(details, [limit(food)]);
     final saved = await f.activeBudget();
     expect(saved.categoryBudget!.map((c) => c.category.id), [food.id]);
+  });
+
+  test('rollover copies the previous limits and runs once', () async {
+    final rent = await f.addCategory();
+    final id = await f.budgets.saveTemplate(
+      Budget()..planned = rs(800),
+      userId: f.userId,
+    );
+    final old = await f.budgets.savePeriodBudget(
+      UserBudget()
+        ..planned = rs(800)
+        ..startDate = DateTime(2026, 11, 1)
+        ..endDate = DateTime(2026, 11, 30),
+      templateId: id,
+      userId: f.userId,
+    );
+    await f.budgets.saveCategory(
+      old,
+      limit(rent, 300),
+      spent: Money.zero,
+      userId: f.userId,
+    );
+    final now = DateTime(2026, 12, 10);
+    await f.ensurePeriods(now, userId: f.userId, now: now);
+    await f.ensurePeriods(now, userId: f.userId, now: now);
+    final d = (await f.budgets.getActive(now, userId: f.userId)).single;
+    expect(d.userBudget.planned, rs(800));
+    expect(d.categoryBudget!.single.categoryBudget.planned, rs(300));
+  });
+
+  test('each template rolls over even when another is active', () async {
+    final now = DateTime(2026, 12, 10);
+    await f.budgets.saveTemplate(Budget()..period = 'yearly', userId: f.userId);
+    await f.budgets.saveTemplate(Budget()..period = 'hourly', userId: f.userId);
+    await f.ensurePeriods(now, userId: f.userId, now: now);
+    await f.budgets.saveTemplate(Budget()..period = 'weekly', userId: f.userId);
+    await f.ensurePeriods(now, userId: f.userId, now: now);
+    expect(await f.budgets.getActive(now, userId: f.userId), hasLength(2));
+  });
+
+  test('other periods are not created', () async {
+    await f.budgets.saveTemplate(Budget(), userId: f.userId);
+    await f.ensurePeriods(
+      DateTime(2027, 2, 1),
+      userId: f.userId,
+      now: DateTime(2026, 12, 10),
+    );
+    expect(await f.count(f.db.userBudgets), 0);
   });
 }

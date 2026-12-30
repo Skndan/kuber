@@ -1,3 +1,4 @@
+import 'package:kuber/features/budget/domain/ensure_budget_periods_use_case.dart';
 import 'package:kuber/features/debug/data/notification_probe_service.dart';
 import 'package:kuber/features/debug/domain/notification_probe.dart';
 import 'package:kuber/features/profile/domain/delete_local_data_use_case.dart';
@@ -73,7 +74,9 @@ List<SingleChildWidget> appProviders({
   // Repositories
   Provider<SessionRepository>(create: (c) => PrefsSessionRepository(c.read())),
   Provider<UserRepository>(create: (c) => DriftUserRepository(c.read())),
-  Provider<CategoryRepository>(create: (c) => DriftCategoryRepository(c.read())),
+  Provider<CategoryRepository>(
+    create: (c) => DriftCategoryRepository(c.read()),
+  ),
   Provider<ConsentRepository>(
     create: (c) => ConsentRepositoryImpl(c.read<ConsentService>()),
   ),
@@ -129,10 +132,18 @@ List<SingleChildWidget> appProviders({
           runInTransaction: database.transaction,
         ),
   ),
+  Provider<EnsureBudgetPeriodsUseCase>(
+    create:
+        (c) => EnsureBudgetPeriodsUseCase(
+          budgets: c.read(),
+          runInTransaction: database.transaction,
+        ),
+  ),
   Provider<ApplyTransactionToBudgetsUseCase>(
     create:
         (c) => ApplyTransactionToBudgetsUseCase(
           budgets: c.read(),
+          ensurePeriods: c.read(),
           runInTransaction: database.transaction,
         ),
   ),

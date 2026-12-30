@@ -1,3 +1,4 @@
+import 'package:kuber/features/budget/domain/ensure_budget_periods_use_case.dart';
 import 'package:kuber/features/transaction/domain/balance_delta.dart';
 import 'package:drift/drift.dart' show Table, TableInfo;
 import 'package:kuber/core/money/money.dart';
@@ -63,8 +64,13 @@ class Fixture {
     session: session,
     runInTransaction: db.transaction,
   );
+  late final ensurePeriods = EnsureBudgetPeriodsUseCase(
+    budgets: budgets,
+    runInTransaction: db.transaction,
+  );
   late final applyToBudgets = ApplyTransactionToBudgetsUseCase(
     budgets: budgets,
+    ensurePeriods: ensurePeriods,
     runInTransaction: db.transaction,
   );
   late final saveCategories = SaveBudgetCategoriesUseCase(
