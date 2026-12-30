@@ -13,7 +13,7 @@ void main() {
     final account =
         Account()
           ..name = 'Cash'
-          ..balance = 100
+          ..balance = rs(100)
           ..createdAt = DateTime(2024);
     await f.accounts.save(account, userId: f.userId);
     return account;
@@ -23,15 +23,15 @@ void main() {
     await seed();
     expect((await f.accounts.getAll(f.userId)).single.name, 'Cash');
     expect(await f.accounts.watchAll(f.userId).first, hasLength(1));
-    expect(await f.accounts.getAll(999), isEmpty);
+    expect(await f.accounts.getAll('missing'), isEmpty);
   });
 
   test('adjusts the balance and rejects unknown accounts', () async {
     final account = await seed();
-    await f.accounts.adjustBalance(account.id, -30);
-    expect((await f.db.account.get(account.id))!.balance, 70);
+    await f.accounts.adjustBalance(account.id, rs(-30));
+    expect((await f.account(account.id)).balance, rs(70));
     await expectLater(
-      f.accounts.adjustBalance(999, 1),
+      f.accounts.adjustBalance('missing', rs(1)),
       throwsA(isA<AccountNotFoundException>()),
     );
   });
@@ -42,14 +42,20 @@ void main() {
     addTearDown(model.dispose);
 
     await model.save.execute((
-      existing: await f.db.account.get(account.id),
-      form: {'name': 'Wallet', 'balance': '250', 'type': 2},
+      existing: await f.account(account.id),
+      form: {
+        'name': 'Wallet',
+        'balance': '250',
+        'accountNumber': '1234',
+        'type': 2,
+      },
     ));
 
     expect(model.save.completed, isTrue);
     final saved = (await f.accounts.getAll(f.userId)).single;
     expect(saved.name, 'Wallet');
-    expect(saved.balance, 250);
+    expect(saved.balance, rs(250));
+    expect(saved.accountNumber, '1234');
     expect(saved.createdAt, DateTime(2024));
     expect(saved.updatedAt, isNotNull);
   });

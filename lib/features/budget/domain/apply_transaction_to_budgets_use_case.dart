@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/core/database/run_in_transaction.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:kuber/features/budget/domain/budget_repository.dart';
@@ -16,13 +17,13 @@ class ApplyTransactionToBudgetsUseCase {
   /// Counts [amount] toward every active budget that tracks [categoryId].
   /// Pass a negative [amount] to reverse an earlier transaction.
   Future<void> call({
-    required int userId,
-    required int categoryId,
-    required double amount,
+    required String userId,
+    required String categoryId,
+    required Money amount,
     required DateTime date,
   }) => _runInTransaction(() async {
     var active = await _budgets.getActive(date, userId: userId);
-    if (active.isEmpty && amount > 0) {
+    if (active.isEmpty && amount > Money.zero) {
       for (final template in await _budgets.getTemplates(userId)) {
         final range = budgetPeriodRange(template.period, date);
         if (range == null) continue;

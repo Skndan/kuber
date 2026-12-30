@@ -8,15 +8,16 @@ class PrefsSessionRepository implements SessionRepository {
   final LocalManager _prefs;
 
   @override
-  int get userId => _prefs.getInt(Pref.uid);
+  String get userId => _prefs.getString(Pref.userId);
+
+  /// Devices from the Isar builds have the flag but no usable user id.
+  @override
+  bool get isLoggedIn => _prefs.getBool(Pref.isLoggedIn) && userId.isNotEmpty;
 
   @override
-  bool get isLoggedIn => _prefs.getBool(Pref.isLoggedIn);
-
-  @override
-  Future<void> start({required int userId, required String suid}) async {
+  Future<void> start({required String userId, required String suid}) async {
     await _prefs.setString(Pref.suid, suid);
-    await _prefs.setInt(Pref.uid, userId);
+    await _prefs.setString(Pref.userId, userId);
   }
 
   @override
@@ -25,7 +26,7 @@ class PrefsSessionRepository implements SessionRepository {
   @override
   Future<void> clear() async {
     await _prefs.setBool(Pref.isLoggedIn, false);
-    await _prefs.setInt(Pref.uid, 0);
+    await _prefs.setString(Pref.userId, '');
     await _prefs.setString(Pref.suid, '');
   }
 }

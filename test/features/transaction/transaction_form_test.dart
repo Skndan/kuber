@@ -23,7 +23,7 @@ void main() {
             TransactionDraft(
               accountId: account.id,
               categoryId: category.id,
-              amount: 200,
+              amount: rs(200),
               createdAt: DateTime(2026, 1, 10),
               merchant: 'Landlord',
               description: 'January',
@@ -57,7 +57,7 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    expect(find.text('₹200.0'), findsOneWidget);
+    expect(find.text('₹200'), findsOneWidget);
     expect(find.text('Landlord'), findsOneWidget);
     expect(find.text('January'), findsOneWidget);
   });

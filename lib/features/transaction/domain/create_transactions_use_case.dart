@@ -31,7 +31,7 @@ class CreateTransactionsUseCase {
         final userId = _session.userId;
         for (final draft in drafts) {
           final tx = await _transactions.create(draft, userId: userId);
-          final type = tx.category.value?.type;
+          final type = tx.category?.type;
           await _accounts.adjustBalance(
             draft.accountId,
             balanceDelta(type, draft.amount),

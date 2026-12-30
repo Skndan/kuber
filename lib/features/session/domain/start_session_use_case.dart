@@ -17,7 +17,7 @@ class StartSessionUseCase {
   final Future<String> Function() _deviceId;
 
   /// Reuses the user stored for this device, or creates an anonymous one.
-  Future<int> call() async {
+  Future<String> call() async {
     final deviceId = await _deviceId();
     final existing = await _users.findByDeviceId(deviceId);
     if (existing != null) {
@@ -32,8 +32,7 @@ class StartSessionUseCase {
           ..suid = suid
           ..deviceId = deviceId
           ..isAnonymous = true
-          ..createdAt = now
-          ..updatedAt = now;
+          ..createdAt = now;
     final id = await _users.save(user);
     await _session.start(userId: id, suid: suid);
     return id;

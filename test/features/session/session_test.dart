@@ -40,7 +40,13 @@ void main() {
     expect(f.session.isLoggedIn, isTrue);
     await f.session.clear();
     expect(f.session.isLoggedIn, isFalse);
-    expect(f.session.userId, 0);
+    expect(f.session.userId, '');
+  });
+
+  test('a login flag without a user id does not count as signed in', () async {
+    await f.session.clear();
+    await f.session.markLoggedIn();
+    expect(f.session.isLoggedIn, isFalse);
   });
 
   test('user repository saves and finds users', () async {
@@ -52,7 +58,7 @@ void main() {
 
   test('start session reuses the user for this device', () async {
     expect(await start('device-1')(), f.userId);
-    expect(await f.db.user.count(), 1);
+    expect(await f.count(f.db.users), 1);
   });
 
   test('start session creates an anonymous user for a new device', () async {

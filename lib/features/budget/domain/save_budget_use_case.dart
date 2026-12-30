@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/core/database/run_in_transaction.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
@@ -36,9 +37,9 @@ class SaveBudgetUseCase {
           range.end,
           userId: userId,
         );
-        var spent = 0.0;
+        var spent = Money.zero;
         for (final tx in rows) {
-          final type = tx.category.value?.type;
+          final type = tx.category?.type;
           if (type == CategoryType.debit || type == CategoryType.debt) {
             spent += tx.amount;
           }

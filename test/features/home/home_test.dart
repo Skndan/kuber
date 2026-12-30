@@ -36,7 +36,7 @@ void main() {
     final rent = await f.addCategory();
     final salary = await f.addCategory(name: 'Pay', type: CategoryType.credit);
     final budget = (await f.addBudget(planned: 1000)).userBudget;
-    await f.budgets.setSpent(budget.id, 400);
+    await f.budgets.setSpent(budget.id, rs(400));
     final now = budget.endDate.subtract(const Duration(days: 4));
     await f.addRawTransaction(rent, 60, at: now);
     await f.addRawTransaction(rent, 40, at: now.add(const Duration(hours: 9)));
@@ -48,10 +48,10 @@ void main() {
     await f.addRawTransaction(salary, 900, at: now);
 
     final summary = (await getSummary('monthly', now: now))!;
-    expect(summary.planned, 1000);
-    expect(summary.remaining, 600);
-    expect(summary.spentToday, 100);
-    expect(summary.dailyAverage, 120);
+    expect(summary.planned, rs(1000));
+    expect(summary.remaining, rs(600));
+    expect(summary.spentToday, rs(100));
+    expect(summary.dailyAverage, rs(120));
   });
 
   test('view model exposes dashboard data', () async {
@@ -80,6 +80,6 @@ void main() {
 
     await f.addBudget();
     await model.loadSummary.execute('monthly');
-    expect(model.summary!.planned, 1000);
+    expect(model.summary!.planned, rs(1000));
   });
 }

@@ -161,7 +161,7 @@ class _TransactionFormState
                               FormBuilderTextField(
                                 name: 'amount',
                                 autofocus: true,
-                                keyboardType: TextInputType.number,
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 56,
@@ -352,7 +352,7 @@ class _TransactionFormState
                                                     value: a.id,
                                                     groupValue: model.accountId,
                                                     onChanged: (s) {
-                                                      model.accountId = s ?? 0;
+                                                      model.accountId = s;
                                                     },
                                                   ),
                                                 ],
@@ -495,10 +495,7 @@ class _TransactionFormState
 
                                       var form = {
                                         ...formVal,
-                                        "account":
-                                            model.accountId == 0
-                                                ? null
-                                                : model.accountId,
+                                        "account": model.accountId,
                                       };
 
                                       // debugPrint(form.toString());

@@ -20,14 +20,14 @@ samples, guidance on mobile development, and a full API reference.
 Each feature lives in `lib/features/<feature>/` and is split into three layers:
 
 - `domain/` holds repository interfaces, use cases and value types. It never imports Flutter or the other layers.
-  The Isar classes in `lib/product/db/schema` double as domain models.
-- `data/` implements the repositories. Only this layer runs Isar or Supabase queries.
+  The plain classes in `lib/product/db/schema` are the domain models. `lib/product/db/mappers.dart` converts them to and from Drift rows.
+- `data/` implements the repositories. Only this layer runs Drift or Supabase queries.
 - `presentation/` holds views, widgets and ViewModels. Async actions are `Command`s.
   Views handle navigation, dialogs, toasts and form keys.
 
 Add a use case when an action coordinates several repositories or holds a business rule.
 For a plain read or a single save, call the repository from the ViewModel.
-Use cases that must write atomically take `DatabaseService.write` as a `RunInTransaction`.
+Use cases that must write atomically take `AppDatabase.transaction` as a `RunInTransaction`.
 
 Register services, repositories and use cases in `lib/app/di/app_providers.dart`.
 
@@ -38,6 +38,8 @@ To add a route:
 3. Add a `viewModelRoute<M>` with that factory, or a `pageRoute` for a page without a ViewModel.
    The route creates the ViewModel and disposes it when the page closes.
 4. Read the ViewModel in the page by extending `BaseState<W, M>`, and navigate with `context.push` or `context.go`.
+
+After changing `lib/product/db/tables.dart`, run `dart run build_runner build` and commit the generated file. Once a build has shipped, also raise `schemaVersion` and add a migration.
 
 `test/architecture/layering_test.dart` checks these boundaries.
 

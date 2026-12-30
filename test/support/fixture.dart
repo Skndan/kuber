@@ -1,3 +1,6 @@
+import 'package:drift/drift.dart' show Table, TableInfo;
+import 'package:kuber/core/money/money.dart';
+import 'package:kuber/product/db/mappers.dart';
 import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
 import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
@@ -5,23 +8,26 @@ import 'package:kuber/features/budget/domain/apply_transaction_to_budgets_use_ca
 import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
 import 'package:kuber/features/budget/domain/budget_period.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
-import 'package:kuber/features/budget/data/isar_budget_repository.dart';
-import 'package:kuber/features/transaction/data/isar_transaction_repository.dart';
+import 'package:kuber/features/budget/data/drift_budget_repository.dart';
+import 'package:kuber/features/transaction/data/drift_transaction_repository.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
-import 'package:kuber/features/account/data/isar_account_repository.dart';
+import 'package:kuber/features/account/data/drift_account_repository.dart';
 import 'package:kuber/core/cache/local_manager.dart';
-import 'package:kuber/features/category/data/isar_category_repository.dart';
-import 'package:kuber/features/session/data/isar_user_repository.dart';
+import 'package:kuber/features/category/data/drift_category_repository.dart';
+import 'package:kuber/features/session/data/drift_user_repository.dart';
 import 'package:kuber/features/session/data/prefs_session_repository.dart';
-import 'package:kuber/product/db/db.dart';
+import 'package:kuber/product/db/app_database.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_database.dart';
+
+/// An amount in whole rupees.
+Money rs(int rupees) => Money.rupees(rupees);
 
 /// Real repositories over a throwaway database with one signed-in user.
 class Fixture {
@@ -30,8 +36,8 @@ class Fixture {
   static Future<Fixture> create() async {
     SharedPreferences.setMockInitialValues({});
     await LocalManager.preferencesInit();
-    final db = await openTestDatabase();
-    final id = await IsarUserRepository(db).save(
+    final db = openTestDatabase();
+    final id = await DriftUserRepository(db).save(
       User()
         ..deviceId = 'device-1'
         ..email = 'fixture@example.com',
@@ -42,42 +48,54 @@ class Fixture {
     return Fixture._(db, id);
   }
 
-  final DatabaseService db;
-  final int userId;
+  final AppDatabase db;
+  final String userId;
   final session = PrefsSessionRepository(LocalManager.instance);
-  late final users = IsarUserRepository(db);
-  late final categories = IsarCategoryRepository(db);
-  late final accounts = IsarAccountRepository(db);
-  late final budgets = IsarBudgetRepository(db);
-  late final transactions = IsarTransactionRepository(db);
+  late final users = DriftUserRepository(db);
+  late final categories = DriftCategoryRepository(db);
+  late final accounts = DriftAccountRepository(db);
+  late final budgets = DriftBudgetRepository(db);
+  late final transactions = DriftTransactionRepository(db);
   late final saveBudget = SaveBudgetUseCase(
     budgets: budgets,
     transactions: transactions,
     session: session,
-    runInTransaction: db.write,
+    runInTransaction: db.transaction,
   );
   late final applyToBudgets = ApplyTransactionToBudgetsUseCase(
     budgets: budgets,
-    runInTransaction: db.write,
+    runInTransaction: db.transaction,
   );
   late final saveCategories = SaveBudgetCategoriesUseCase(
     budgets: budgets,
     transactions: transactions,
     session: session,
-    runInTransaction: db.write,
+    runInTransaction: db.transaction,
   );
 
-  late final createTransactions = CreateTransactionsUseCase(transactions: transactions, accounts: accounts, applyToBudgets: applyToBudgets, session: session, runInTransaction: db.write,);
-  late final updateTransaction = UpdateTransactionUseCase(transactions: transactions, accounts: accounts, applyToBudgets: applyToBudgets, session: session, runInTransaction: db.write,);
+  late final createTransactions = CreateTransactionsUseCase(
+    transactions: transactions,
+    accounts: accounts,
+    applyToBudgets: applyToBudgets,
+    session: session,
+    runInTransaction: db.transaction,
+  );
+  late final updateTransaction = UpdateTransactionUseCase(
+    transactions: transactions,
+    accounts: accounts,
+    applyToBudgets: applyToBudgets,
+    session: session,
+    runInTransaction: db.transaction,
+  );
 
   /// A date safely inside the current monthly budget.
   final midMonth = DateTime(DateTime.now().year, DateTime.now().month, 15);
 
-  Future<Account> addAccount({double balance = 1000}) async {
+  Future<Account> addAccount({int balance = 1000}) async {
     final account =
         Account()
           ..name = 'Cash'
-          ..balance = balance;
+          ..balance = rs(balance);
     await accounts.save(account, userId: userId);
     return account;
   }
@@ -96,38 +114,43 @@ class Fixture {
 
   Future<Transaction> addRawTransaction(
     Category category,
-    double amount, {
+    int amount, {
     DateTime? at,
   }) async {
     final tx =
         Transaction()
-          ..amount = amount
+          ..amount = rs(amount)
           ..createdAt = at ?? midMonth
-          ..user.value = await users.get(userId)
-          ..category.value = category;
-    await db.write(() async {
-      await db.transaction.put(tx);
-      await tx.user.save();
-      await tx.category.save();
-    });
+          ..userId = userId
+          ..category = category;
+    await db.into(db.transactions).insert(tx.toRow());
     return tx;
   }
 
+  Future<Account> account(String id) async =>
+      (await accounts.getAll(userId)).firstWhere((a) => a.id == id);
+
+  Future<Category> category(String id) async =>
+      (await categories.getAll(userId)).firstWhere((c) => c.id == id);
+
+  Future<int> count(TableInfo<Table, dynamic> table) async =>
+      (await db.select(table).get()).length;
+
   /// Creates a monthly budget for the current month tracking [tracked].
   Future<BudgetDetails> addBudget({
-    double planned = 1000,
+    int planned = 1000,
     List<Category> tracked = const [],
   }) async {
     final template =
         Budget()
           ..title = 'Monthly'
-          ..planned = planned
+          ..planned = rs(planned)
           ..period = 'monthly';
     final templateId = await budgets.saveTemplate(template, userId: userId);
     final range = budgetPeriodRange('monthly', midMonth)!;
     final id = await budgets.savePeriodBudget(
       UserBudget()
-        ..planned = planned
+        ..planned = rs(planned)
         ..startDate = range.start
         ..endDate = range.end,
       templateId: templateId,
@@ -136,8 +159,8 @@ class Fixture {
     for (final c in tracked) {
       await budgets.saveCategory(
         id,
-        CategoryBudgetData(categoryData: c, budget: planned),
-        spent: 0,
+        CategoryBudgetData(categoryData: c, budget: rs(planned)),
+        spent: Money.zero,
         userId: userId,
       );
     }

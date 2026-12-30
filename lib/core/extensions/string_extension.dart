@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -15,36 +16,15 @@ extension Json on dynamic {
   }
 }
 
-extension IndianCurrencyFormat2 on double {
-  String get toAmount {
-    // Handle negative numbers
-    bool isNegative = this < 0;
-    String amount = this.abs().toString();
+extension MoneyFormat on Money {
+  /// Two decimals, such as "₹1,250.50".
+  String get toAmount =>
+      '${paise < 0 ? '-' : ''}${(paise.abs() ~/ 100).toAmount}'
+      '.${(paise.abs() % 100).toString().padLeft(2, '0')}';
 
-    // Split into rupees and paise
-    List<String> parts = amount.split('.');
-    String rupees = parts[0];
-    String paise =
-        parts.length > 1 ? '.${parts[1].padRight(2, '0').substring(0, 2)}' : '';
-
-    // Add commas in Indian style (from right)
-    String formattedRupees = '';
-    int count = 0;
-
-    for (int i = rupees.length - 1; i >= 0; i--) {
-      formattedRupees = rupees[i] + formattedRupees;
-      count++;
-      if (count == 3 && i > 0) {
-        formattedRupees = ',$formattedRupees';
-        count = 0;
-      }
-    }
-
-    // Combine everything
-    return '${isNegative ? '-' : ''}₹$formattedRupees$paise';
-  }
+  /// Rounded to the rupee, such as "₹1,251".
+  String get toWholeAmount => (paise / 100).round().toAmount;
 }
-
 
 extension IndianCurrencyFormat3 on int {
   String get toAmount {

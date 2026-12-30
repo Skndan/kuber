@@ -20,8 +20,8 @@ class TransactionDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Transaction tx = transaction;
-    Category? category = transaction.category.value;
-    Account? account = transaction.account.value;
+    Category? category = transaction.category;
+    Account? account = transaction.account;
 
     return Scaffold(
       appBar: AppBar(

@@ -48,6 +48,8 @@ void main() {
       );
       await tester.pump();
     }
+    // The summary can finish loading during the first frame.
+    await tester.pump();
 
     expect(tester.takeException(), isNull);
     expect(find.text('Your Budget'), findsOneWidget);

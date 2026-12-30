@@ -27,7 +27,7 @@ class UpdateTransactionUseCase {
   final RunInTransaction _runInTransaction;
 
   /// Reverses the old balance and budget effect, then applies the new one.
-  Future<Transaction> call(int id, TransactionDraft draft) =>
+  Future<Transaction> call(String id, TransactionDraft draft) =>
       _runInTransaction(() async {
         final old = await _transactions.get(id);
         if (old == null) throw TransactionNotFoundException(id);
@@ -38,19 +38,19 @@ class UpdateTransactionUseCase {
       });
 
   Future<void> _applyEffect(Transaction tx, int sign) async {
-    final account = tx.account.value;
-    final category = tx.category.value;
+    final account = tx.account;
+    final category = tx.category;
     if (account != null) {
       await _accounts.adjustBalance(
         account.id,
-        sign * balanceDelta(category?.type, tx.amount),
+        balanceDelta(category?.type, tx.amount) * sign,
       );
     }
     if (category != null) {
       await _applyToBudgets(
         userId: _session.userId,
         categoryId: category.id,
-        amount: sign * tx.amount,
+        amount: tx.amount * sign,
         date: tx.createdAt,
       );
     }

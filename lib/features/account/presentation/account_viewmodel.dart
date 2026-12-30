@@ -1,3 +1,4 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/command/command.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
@@ -16,18 +17,17 @@ class AccountViewModel extends BaseModel {
   }
 
   final AccountRepository _accounts;
-  final int _userId;
+  final String _userId;
   late final Command1<void, AccountInput> save;
   late final Stream<List<Account>> accounts = _accounts.watchAll(_userId);
 
   Future<void> _save(AccountInput input) {
     final form = input.form;
     final account = input.existing ?? Account();
-    if (input.existing != null) account.updatedAt = DateTime.now();
     account
       ..name = form["name"]?.toString() ?? ''
       ..accountNumber = form["accountNumber"]?.toString()
-      ..balance = double.tryParse(form["balance"].toString()) ?? 0.0
+      ..balance = Money.tryParse(form["balance"].toString()) ?? Money.zero
       ..accountType =
           (AccountType()
             ..id = int.tryParse(form["type"].toString()) ?? 0

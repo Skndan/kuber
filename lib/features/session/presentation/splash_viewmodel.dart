@@ -7,5 +7,5 @@ class SplashViewModel extends BaseModel {
     this.startSession = bindCommand(Command0(() => guard(startSession.call)));
   }
 
-  late final Command0<int> startSession;
+  late final Command0<String> startSession;
 }
