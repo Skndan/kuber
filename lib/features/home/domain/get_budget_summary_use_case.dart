@@ -1,9 +1,10 @@
 import 'package:kuber/features/budget/domain/get_active_budgets_use_case.dart';
-import 'package:kuber/features/budget/domain/budget_spending.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/session/domain/session_repository.dart';
 import 'package:kuber/features/budget/domain/budget_period.dart';
 import 'package:kuber/features/transaction/domain/transaction_repository.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/schema/transaction.schema.dart';
 
 class BudgetSummary {
   const BudgetSummary({
@@ -32,6 +33,11 @@ class GetBudgetSummaryUseCase {
   final TransactionRepository _transactions;
   final SessionRepository _session;
 
+  bool _isSpend(Transaction tx) {
+    final type = tx.category?.type;
+    return type == CategoryType.debit || type == CategoryType.debt;
+  }
+
   /// Summarizes the active budget for [period], or returns null if none.
   Future<BudgetSummary?> call(String period, {DateTime? now}) async {
     final at = now ?? DateTime.now();
@@ -45,16 +51,16 @@ class GetBudgetSummaryUseCase {
     final rows = await _transactions.getInDays(today, today, userId: userId);
     var spentToday = Money.zero;
     for (final tx in rows) {
-      if (countsToward(details, tx)) spentToday += tx.amount;
+      if (_isSpend(tx)) spentToday += tx.amount;
     }
 
     final remaining = budget.planned - budget.spent;
-    final daysRemaining = daysLeft(at, budget.endDate);
+    final daysInPeriod = daysLeft(budget.startDate, budget.endDate);
     return BudgetSummary(
       planned: budget.planned,
       remaining: remaining,
       spentToday: spentToday,
-      dailyAverage: remaining ~/ daysRemaining,
+      dailyAverage: remaining ~/ daysInPeriod,
     );
   }
 }

@@ -1,6 +1,7 @@
 import '../../support/fake_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/core/command/result.dart';
+import 'package:kuber/features/budget/domain/budget_period.dart';
 import 'package:kuber/features/home/domain/card_content.dart';
 import 'package:kuber/features/home/domain/get_budget_summary_use_case.dart';
 import 'package:kuber/features/home/presentation/home_viewmodel.dart';
@@ -50,11 +51,48 @@ void main() {
     expect(summary.planned, rs(1000));
     expect(summary.remaining, rs(600));
     expect(summary.spentToday, rs(100));
-    expect(summary.dailyAverage, rs(120));
+    expect(
+      summary.dailyAverage,
+      summary.remaining ~/ daysLeft(budget.startDate, budget.endDate),
+    );
 
     final later =
         (await getSummary('monthly', now: now.add(const Duration(hours: 10))))!;
-    expect(later.dailyAverage, rs(120));
+    expect(later.dailyAverage, summary.dailyAverage);
+  });
+
+  test(
+    'today spend counts every debit today, including untracked categories',
+    () async {
+      final rent = await f.addCategory();
+      final food = await f.addCategory(name: 'Food');
+      final salary = await f.addCategory(
+        name: 'Pay',
+        type: CategoryType.credit,
+      );
+      await f.addBudget(planned: 1000, tracked: [rent]);
+      final now = DateTime.now();
+      await f.addRawTransaction(rent, 40, at: now);
+      await f.addRawTransaction(food, 60, at: now);
+      await f.addRawTransaction(salary, 900, at: now);
+
+      final summary = (await getSummary('monthly', now: now))!;
+      expect(summary.spentToday, rs(100));
+      expect(summary.remaining, rs(960));
+    },
+  );
+
+  test('daily funds spread remaining across the whole month', () async {
+    final rent = await f.addCategory();
+    final budget = (await f.addBudget(planned: 1000)).userBudget;
+    await f.addRawTransaction(rent, 248, at: budget.endDate);
+
+    final summary = (await getSummary('monthly', now: budget.endDate))!;
+    final daysInMonth = daysLeft(budget.startDate, budget.endDate);
+    expect(summary.remaining, rs(752));
+    expect(summary.spentToday, rs(248));
+    expect(summary.dailyAverage, isNot(summary.remaining));
+    expect(summary.dailyAverage, summary.remaining ~/ daysInMonth);
   });
 
   test('view model exposes dashboard data', () async {
