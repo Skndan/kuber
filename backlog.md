@@ -103,7 +103,7 @@ About 8.25 hours of my work in total. Before v1.0, the calendar depends mostly o
 - [x] **K-06 Rewrite the money logic** (C, D, E)
   - One service saves an expense, its balance change and its budget effect in one transaction. Calculate "spent" from expenses instead of storing a running total.
   - *Done when:* create, edit, delete and category change all leave correct balances and budgets.
-- [ ] **K-07 Test suite** (point 5, J)
+- [x] **K-07 Test suite** (point 5, J)
   - Written before the code in K-05 and K-06. Unit tests for money, budgets and periods; database tests in memory; widget tests for the main forms; one integration test from first open to first expense.
   - *Done when:* CI blocks on failure and money and budget code has at least 90% line coverage.
 - [ ] **K-08 Clean startup, no login** (point 2)

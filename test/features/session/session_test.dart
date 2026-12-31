@@ -7,22 +7,8 @@ import 'package:kuber/features/session/presentation/shell_viewmodel.dart';
 import 'package:kuber/features/session/presentation/splash_viewmodel.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
 
+import '../../support/fake_lock.dart';
 import '../../support/fixture.dart';
-
-class FakeLock implements AppLock {
-  FakeLock({this.isEnabled = true, this.supported = true, this.ok = true});
-
-  @override
-  final bool isEnabled;
-  final bool supported;
-  final bool ok;
-
-  @override
-  Future<bool> canAuthenticate() async => supported;
-
-  @override
-  Future<bool> authenticate() async => ok;
-}
 
 void main() {
   late Fixture f;

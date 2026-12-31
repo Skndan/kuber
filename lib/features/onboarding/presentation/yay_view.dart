@@ -21,7 +21,7 @@ class YayView extends StatefulWidget {
 
 class _YayViewState extends State<YayView> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late InAppWebViewController _wontroller;
+  InAppWebViewController? _wontroller;
   bool _isLoaded = false;
 
   @override
@@ -34,7 +34,7 @@ class _YayViewState extends State<YayView> with SingleTickerProviderStateMixin {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(Duration(seconds: 1), () {
-        _wontroller.reload();
+        _wontroller?.reload();
       });
 
       Future.delayed(Duration(seconds: 5), () {

@@ -151,8 +151,11 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
 
                   debugPrint(formVal.toString());
 
-                  AccountTypeList accountType =
-                      formVal["type"] as AccountTypeList;
+                  final accountType = formVal["type"];
+                  if (accountType is! AccountTypeList) {
+                    debugPrint('validation failed');
+                    return;
+                  }
 
                   var form = {
                     ...formVal,

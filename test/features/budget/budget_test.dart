@@ -273,4 +273,32 @@ void main() {
     );
     expect(await f.count(f.db.userBudgets), 0);
   });
+
+  test('updateBudgetForCategory replaces a matching limit', () {
+    final rent = Category()..id = 'rent';
+    final food = Category()..id = 'food';
+    final limits = [
+      CategoryBudgetData(categoryData: rent, budget: rs(100)),
+      CategoryBudgetData(categoryData: food, budget: rs(50)),
+    ];
+    limits.updateBudgetForCategory(category: rent, newBudget: rs(200));
+    expect(limits.first.budget, rs(200));
+    expect(limits.last.budget, rs(50));
+  });
+
+  test('changing the cycle leaves weekly periods alone', () async {
+    final now = DateTime(2026, 1, 10);
+    await f.saveBudget(
+      Budget()
+        ..period = 'weekly'
+        ..planned = rs(100),
+      now: now,
+    );
+    final before =
+        (await f.activeBudgets(now, now: now)).single.userBudget;
+    await f.applyMonthCycle(5, now: now);
+    final after = (await f.activeBudgets(now, now: now)).single.userBudget;
+    expect(after.startDate, before.startDate);
+    expect(after.endDate, before.endDate);
+  });
 }

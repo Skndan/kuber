@@ -28,6 +28,11 @@ void main() {
     expect(const Money(-20005).toInput, '-200.05');
   });
 
+  test('orders amounts', () {
+    expect(const Money(1) < const Money(2), isTrue);
+    expect(const Money(2) > const Money(1), isTrue);
+  });
+
   test('ratio is safe when the total is zero', () {
     expect(const Money(50).ratioOf(const Money(200)), 0.25);
     expect(Money.zero.ratioOf(Money.zero), 0);

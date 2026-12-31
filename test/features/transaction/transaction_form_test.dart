@@ -7,6 +7,7 @@ import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:provider/provider.dart';
 
 import '../../support/fixture.dart';
+import '../../support/form_app.dart';
 
 Future<TransactionViewModel> openEditForm(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1600, 4000);
@@ -97,5 +98,68 @@ void main() {
     await tester.enterText(find.text('₹200'), '₹0');
     await tester.pump();
     expect(finish().onPressed, isNull);
+  });
+
+  testWidgets('creating an expense updates the account balance', (tester) async {
+    tester.view.physicalSize = const Size(1600, 4000);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    final f = (await tester.runAsync(Fixture.create))!;
+    final account =
+        (await tester.runAsync(() async {
+          final account = await f.addAccount();
+          await f.addCategory();
+          return account;
+        }))!;
+    final model = TransactionViewModel(
+      transactions: f.transactions,
+      accounts: f.accounts,
+      categories: f.categories,
+      session: f.session,
+      createTransactions: f.createTransactions,
+      updateTransaction: f.updateTransaction,
+    );
+    addTearDown(model.dispose);
+
+    await pumpForm(
+      tester,
+      ChangeNotifierProvider.value(
+        value: model,
+        child: const TransactionForm(),
+      ),
+    );
+    for (var i = 0; i < 20 && !model.initForm.completed; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Rent'));
+    await tester.pump();
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '200');
+    await tester.pump();
+    await tester.tap(find.text('Finish'));
+    await waitFor(
+      tester,
+      () async =>
+          (await tester.runAsync(
+            () => f.transactions.watchAll(f.userId).first,
+          ))!.isNotEmpty,
+    );
+    await settleToast(tester);
+
+    final txs =
+        (await tester.runAsync(() => f.transactions.watchAll(f.userId).first))!;
+    expect(txs, hasLength(1));
+    expect(txs.single.amount, rs(200));
+    expect(
+      (await tester.runAsync(() => f.account(account.id)))!.balance,
+      rs(800),
+    );
   });
 }

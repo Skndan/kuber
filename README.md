@@ -81,9 +81,7 @@ The flag has no effect when signing details are present.
 
 `.github/workflows/ci.yml` runs on pushes to `dev` and `main` and on pull requests:
 
-- `analyze-test` runs `flutter analyze`, `flutter test` and the release script tests. Only analyzer errors fail the job.
-- `prod-bundle` builds the prod app bundle with the placeholder values in `env/example.json`, signed with the debug key, checks that it has no notification listener,
-  and runs the Kotlin tests for the dev notification filter. The bundle is for checking the build only.
+- `analyze-test` runs `flutter analyze`, `flutter test --coverage`, the money and budget coverage gate, and the release script tests. Analyzer errors, test failures, and coverage below 90% fail the job.
 
 ## Versioning
 
