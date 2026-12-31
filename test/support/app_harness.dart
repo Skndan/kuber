@@ -16,7 +16,11 @@ import 'package:kuber/features/category/data/drift_category_repository.dart';
 import 'package:kuber/features/category/domain/category_repository.dart';
 import 'package:kuber/features/category/domain/save_category_use_case.dart';
 import 'package:kuber/features/home/domain/get_budget_summary_use_case.dart';
+import 'package:kuber/features/onboarding/data/prefs_money_plan_repository.dart';
+import 'package:kuber/features/onboarding/data/prefs_onboarding_draft_repository.dart';
 import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
+import 'package:kuber/features/onboarding/domain/onboarding_draft_repository.dart';
+import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/profile/data/prefs_settings_repository.dart';
 import 'package:kuber/features/profile/domain/settings_repository.dart';
 import 'package:kuber/features/session/data/drift_user_repository.dart';
@@ -84,6 +88,18 @@ class AppHarness {
         Provider<BudgetRepository>.value(value: budgets),
         Provider<TransactionRepository>.value(value: transactions),
         Provider<SettingsRepository>.value(value: settings),
+        Provider<OnboardingDraftRepository>.value(
+          value: PrefsOnboardingDraftRepository(LocalManager.instance),
+        ),
+        Provider<ReminderScheduler>.value(value: _HarnessScheduler()),
+        Provider<ScheduleReminderUseCase>.value(
+          value: ScheduleReminderUseCase(
+            settings: settings,
+            users: users,
+            session: session,
+            scheduler: _HarnessScheduler(),
+          ),
+        ),
         Provider<UnlockAppUseCase>.value(
           value: UnlockAppUseCase(FakeLock(isEnabled: false)),
         ),
@@ -95,7 +111,29 @@ class AppHarness {
           ),
         ),
         Provider<CompleteOnboardingUseCase>.value(
-          value: CompleteOnboardingUseCase(users: users, session: session),
+          value: CompleteOnboardingUseCase(
+            users: users,
+            session: session,
+            categories: categories,
+            accounts: accounts,
+            settings: settings,
+            saveBudget: SaveBudgetUseCase(
+              budgets: budgets,
+              session: session,
+              settings: settings,
+              runInTransaction: db.transaction,
+            ),
+            createTransactions: CreateTransactionsUseCase(
+              transactions: transactions,
+              accounts: accounts,
+              ensurePeriods: ensurePeriods,
+              session: session,
+              runInTransaction: db.transaction,
+            ),
+            drafts: PrefsOnboardingDraftRepository(LocalManager.instance),
+            plans: PrefsMoneyPlanRepository(LocalManager.instance),
+            runInTransaction: db.transaction,
+          ),
         ),
         Provider<EnsureBudgetPeriodsUseCase>.value(value: ensurePeriods),
         Provider<GetActiveBudgetsUseCase>.value(value: activeBudgets),
@@ -171,4 +209,19 @@ class AppHarness {
       ),
     );
   }
+}
+
+class _HarnessScheduler implements ReminderScheduler {
+  @override
+  Future<bool> requestPermission() async => true;
+
+  @override
+  Future<void> scheduleDaily({
+    required DateTime time,
+    required String title,
+    required String body,
+  }) async {}
+
+  @override
+  Future<void> cancel() async {}
 }

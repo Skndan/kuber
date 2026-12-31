@@ -155,7 +155,7 @@ class Fixture {
           ..createdAt = at ?? midMonth
           ..userId = userId
           ..category = category
-          ..transactionType = transactionTypeFor(category.type);
+          ..kind = kindFor(category.type);
     await db.into(db.transactions).insert(tx.toRow());
     return tx;
   }

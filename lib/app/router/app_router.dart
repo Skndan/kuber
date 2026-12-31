@@ -3,7 +3,8 @@ import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/analytics_consent_view.dart';
 import 'package:kuber/features/onboarding/presentation/consent_viewmodel.dart';
-import 'package:kuber/features/onboarding/presentation/category_collection_viewmodel.dart';
+import 'package:kuber/features/onboarding/presentation/onboarding_flow_view.dart';
+import 'package:kuber/features/onboarding/presentation/onboarding_flow_viewmodel.dart';
 import 'package:kuber/features/session/presentation/shell_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +24,6 @@ import 'package:kuber/features/category/presentation/category_form.dart';
 import 'package:kuber/features/debug/data/notification_probe_service.dart';
 import 'package:kuber/features/debug/presentation/notification_probe_view.dart';
 import 'package:kuber/features/home/presentation/home_view.dart';
-import 'package:kuber/features/onboarding/presentation/onboarding_view.dart';
 import 'package:kuber/features/profile/presentation/menu/about_view.dart';
 import 'package:kuber/features/profile/presentation/menu/faq_view.dart';
 import 'package:kuber/features/profile/presentation/menu/feedback_view.dart';
@@ -31,13 +31,11 @@ import 'package:kuber/features/profile/presentation/menu/security_view.dart';
 import 'package:kuber/features/profile/presentation/menu/settings_view.dart';
 import 'package:kuber/features/profile/presentation/menu/user_view.dart';
 import 'package:kuber/features/profile/presentation/profile_view.dart';
-import 'package:kuber/features/onboarding/presentation/category_collection_view.dart';
-import 'package:kuber/features/onboarding/presentation/question_view.dart';
-import 'package:kuber/features/onboarding/presentation/yay_view.dart';
 import 'package:kuber/features/session/presentation/root_view.dart';
 import 'package:kuber/features/session/presentation/splash_view.dart';
 import 'package:kuber/features/transaction/presentation/transaction_detail_view.dart';
 import 'package:kuber/features/transaction/presentation/transaction_form.dart';
+import 'package:kuber/features/transaction/presentation/transfer_form.dart';
 import 'package:kuber/features/transaction/presentation/transaction_view.dart';
 
 import 'package:kuber/app/router/view_model_route.dart';
@@ -47,12 +45,9 @@ import 'package:kuber/features/category/presentation/category_viewmodel.dart';
 import 'package:kuber/features/home/presentation/home_viewmodel.dart';
 import 'package:kuber/features/profile/domain/settings_repository.dart';
 import 'package:kuber/features/profile/presentation/profile_viewmodel.dart';
-import 'package:kuber/features/onboarding/presentation/question_viewmodel.dart';
 import 'package:kuber/features/session/presentation/splash_viewmodel.dart';
 import 'package:kuber/features/transaction/presentation/transaction_viewmodel.dart';
 import 'package:provider/provider.dart';
-
-typedef CategoryCollectionArgs = ({List<Category> categories, String persona});
 
 String? sessionRedirect({required bool isLoggedIn, required String location}) {
   if (isLoggedIn) return location == Routes.root ? Routes.home : null;
@@ -113,27 +108,10 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       create: _consentViewModel,
       builder: (_, _) => const AnalyticsConsentView(),
     ),
-    pageRoute(Routes.onboarding, (_, _) => const OnboardingScreen()),
-    viewModelRoute<QuestionViewModel>(
-      path: Routes.question,
-      create: _questionViewModel,
-      builder: (_, _) => const QuestionView(),
-    ),
-    viewModelRoute<CategoryCollectionViewModel>(
-      path: Routes.questionCategories,
-      create: _categoryCollectionViewModel,
-      redirect: requireExtra<CategoryCollectionArgs>(Routes.question),
-      builder: (_, state) {
-        final args = state.extra as CategoryCollectionArgs;
-        return CategoryCollectionView(
-          categories: args.categories,
-          persona: args.persona,
-        );
-      },
-    ),
-    pageRoute(
-      Routes.questionDone,
-      (_, state) => YayView(persona: extraOf<String>(state) ?? ''),
+    viewModelRoute<OnboardingFlowViewModel>(
+      path: Routes.onboarding,
+      create: _onboardingFlowViewModel,
+      builder: (_, _) => const OnboardingFlowView(),
     ),
     if (NotificationProbeService.isAvailable)
       pageRoute(
@@ -147,6 +125,13 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       builder:
           (_, state) =>
               TransactionForm(transaction: extraOf<Transaction>(state)),
+    ),
+    viewModelRoute<TransactionViewModel>(
+      path: Routes.transferForm,
+      create: _transactionViewModel,
+      fullscreenDialog: true,
+      builder:
+          (_, state) => TransferForm(transaction: extraOf<Transaction>(state)),
     ),
     viewModelRoute<TransactionDetailViewModel>(
       path: Routes.transactionDetail,
@@ -278,20 +263,21 @@ HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel(
   users: context.read(),
   session: context.read(),
   getBudgetSummary: context.read(),
+  plans: context.read(),
+  drafts: context.read(),
+  settings: context.read(),
 );
 
 ConsentViewModel _consentViewModel(BuildContext context) =>
     ConsentViewModel(consent: context.read());
 
-CategoryCollectionViewModel _categoryCollectionViewModel(
-  BuildContext context,
-) => CategoryCollectionViewModel(
-  categories: context.read(),
-  session: context.read(),
-);
-
-QuestionViewModel _questionViewModel(BuildContext context) =>
-    QuestionViewModel(completeOnboarding: context.read());
+OnboardingFlowViewModel _onboardingFlowViewModel(BuildContext context) =>
+    OnboardingFlowViewModel(
+      drafts: context.read(),
+      complete: context.read(),
+      scheduleReminder: context.read(),
+      session: context.read(),
+    );
 
 ShellViewModel _shellViewModel(BuildContext context) => ShellViewModel(
   unlockApp: context.read(),

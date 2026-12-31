@@ -1,0 +1,197 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kuber/core/cache/local_manager.dart';
+import 'package:kuber/features/onboarding/data/prefs_money_plan_repository.dart';
+import 'package:kuber/features/onboarding/data/prefs_onboarding_draft_repository.dart';
+import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
+import 'package:kuber/features/onboarding/domain/money_check.dart';
+import 'package:kuber/features/onboarding/domain/onboarding_draft.dart';
+import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
+import 'package:kuber/features/onboarding/presentation/onboarding_flow_viewmodel.dart';
+import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
+
+import '../../support/fixture.dart';
+class FakeScheduler implements ReminderScheduler {
+  @override
+  Future<bool> requestPermission() async => true;
+
+  @override
+  Future<void> scheduleDaily({
+    required DateTime time,
+    required String title,
+    required String body,
+  }) async {}
+
+  @override
+  Future<void> cancel() async {}
+}
+
+OnboardingFlowViewModel _model(
+  Fixture f, {
+  PrefsOnboardingDraftRepository? drafts,
+  CompleteOnboardingUseCase? complete,
+}) {
+  final repo = drafts ?? PrefsOnboardingDraftRepository(LocalManager.instance);
+  return OnboardingFlowViewModel(
+    drafts: repo,
+    complete: complete ??
+        CompleteOnboardingUseCase(
+          users: f.users,
+          session: f.session,
+          categories: f.categories,
+          accounts: f.accounts,
+          settings: f.settings,
+          saveBudget: f.saveBudget,
+          createTransactions: f.createTransactions,
+          drafts: repo,
+          plans: PrefsMoneyPlanRepository(LocalManager.instance),
+          runInTransaction: f.db.transaction,
+        ),
+    scheduleReminder: ScheduleReminderUseCase(
+      settings: f.settings,
+      users: f.users,
+      session: f.session,
+      scheduler: FakeScheduler(),
+    ),
+    session: f.session,
+  );
+}
+
+void main() {
+  late Fixture f;
+  late OnboardingFlowViewModel model;
+
+  setUp(() async {
+    f = await Fixture.create();
+    await f.session.clear();
+    await f.session.start(userId: f.userId, suid: 'suid-1');
+    model = _model(f);
+    addTearDown(model.dispose);
+  });
+
+  test('next, back and skip move through the journey', () async {
+    expect(model.draft.step, OnboardingStep.welcome);
+    await model.next();
+    expect(model.draft.step, OnboardingStep.persona);
+    await model.back();
+    expect(model.draft.step, OnboardingStep.welcome);
+  });
+
+  test('an unanswered question cannot be passed and offers no Skip', () async {
+    await model.next();
+    expect(model.canContinue, isFalse);
+    expect(model.canSkip, isFalse);
+    await model.next();
+    expect(model.draft.step, OnboardingStep.persona);
+  });
+
+  test('Prefer not to say counts as an answer', () async {
+    model.edit((d) {
+      d.step = OnboardingStep.income;
+      d.quiz.incomeAnswered = true;
+      d.quiz.incomeFrom = null;
+    });
+    expect(model.canContinue, isTrue);
+  });
+
+  test('None passes over the amount question', () async {
+    model.edit((d) {
+      d.step = OnboardingStep.smallCount;
+      d.quiz.smallPerDay = 0;
+    });
+    await model.next();
+    expect(model.draft.step, OnboardingStep.budgeting);
+  });
+
+  test('one picked area fills in the focus', () async {
+    model.edit((d) {
+      d.step = OnboardingStep.categories;
+      d.areas = {'Groceries'};
+    });
+    await model.next();
+    expect(model.draft.quiz.focusArea, 'Groceries');
+    expect(model.draft.step, OnboardingStep.income);
+  });
+
+  test('the payment answer preselects accounts', () {
+    model.edit((d) => d.quiz.payment = PaymentHabit.upi);
+    model.preselectAccounts();
+    expect(model.draft.accounts.keys, [StarterAccount.bank]);
+
+    model.edit((d) => d.quiz.payment = PaymentHabit.mix);
+    model.preselectAccounts();
+    expect(
+      model.draft.accounts.keys,
+      containsAll([StarterAccount.cash, StarterAccount.bank]),
+    );
+  });
+
+  test('no cost cards shows the positive version', () {
+    model.edit((d) {
+      d.quiz
+        ..lastMonth = LastMonth.exact
+        ..tightTime = TightTime.never
+        ..tracking = TrackingHabit.notes;
+    });
+    expect(model.costs, isEmpty);
+    expect(model.showsPositiveCost, isTrue);
+  });
+
+  test('changing an answer updates the money check and plan', () {
+    model.edit((d) => d.quiz.budgeting = Budgeting.none);
+    expect(model.weak, contains(MoneyArea.planning));
+    model.edit((d) {
+      d.quiz
+        ..budgeting = Budgeting.written
+        ..incomeFrom = rs(30000)
+        ..incomeAnswered = true;
+    });
+    expect(model.weak, isNot(contains(MoneyArea.planning)));
+    expect(model.plan.monthlyBudget, rs(24000));
+  });
+
+  test('resume starts from the saved step', () async {
+    final drafts = PrefsOnboardingDraftRepository(LocalManager.instance);
+    await drafts.save(OnboardingDraft()..step = OnboardingStep.cost);
+    final resumed = _model(f, drafts: drafts);
+    addTearDown(resumed.dispose);
+    expect(resumed.draft.step, OnboardingStep.cost);
+  });
+
+  test('a failed finish keeps the draft and can be retried', () async {
+    await f.session.clear();
+    model.edit((d) {
+      d.step = OnboardingStep.ready;
+      d.persona = 'Student';
+    });
+    await model.finish.execute();
+    expect(model.finish.error, isTrue);
+    expect(model.draft.persona, 'Student');
+
+    await f.session.start(userId: f.userId, suid: 'suid-1');
+    await model.finish.execute();
+    expect(model.finish.completed, isTrue);
+    expect(f.session.isLoggedIn, isTrue);
+  });
+
+  test('tapping Finish twice creates one set of data', () async {
+    model.edit((d) {
+      d.persona = 'Student';
+      d.areas = {'Groceries'};
+      d.monthlyBudget = rs(8000);
+    });
+    await model.finish.execute();
+    await model.finish.execute();
+    expect(await f.accounts.getAll(f.userId), hasLength(1));
+    expect(await f.categories.getAll(f.userId), isNotEmpty);
+    final first = (await f.categories.getAll(f.userId)).length;
+    await model.finish.execute();
+    expect(await f.categories.getAll(f.userId), hasLength(first));
+  });
+
+  test('Skip is offered only on setup steps', () {
+    model.edit((d) => d.step = OnboardingStep.accounts);
+    expect(model.canSkip, isTrue);
+    model.edit((d) => d.step = OnboardingStep.plan);
+    expect(model.canSkip, isFalse);
+  });
+}

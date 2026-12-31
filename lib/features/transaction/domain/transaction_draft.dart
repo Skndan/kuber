@@ -1,12 +1,15 @@
 import 'package:kuber/core/money/money.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 
 /// The values needed to create or update a transaction.
 class TransactionDraft {
   const TransactionDraft({
     required this.accountId,
-    required this.categoryId,
+    this.categoryId,
     required this.amount,
     required this.createdAt,
+    this.kind,
+    this.toAccountId,
     this.description,
     this.merchant,
     this.paymentMode,
@@ -31,7 +34,9 @@ class TransactionDraft {
   }
 
   final String accountId;
-  final String categoryId;
+  final String? categoryId;
+  final String? toAccountId;
+  final TransactionKind? kind;
   final Money amount;
   final DateTime createdAt;
   final String? description;
@@ -42,6 +47,13 @@ class TransactionDraft {
   void validate() {
     if (!(amount > Money.zero)) {
       throw const FormatException('Amount must be greater than zero');
+    }
+    if (kind == TransactionKind.transfer) {
+      if (toAccountId == null || toAccountId == accountId) {
+        throw const FormatException('Choose two different accounts');
+      }
+    } else if (categoryId == null) {
+      throw const FormatException('Category is required');
     }
   }
 

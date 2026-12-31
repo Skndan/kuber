@@ -19,6 +19,11 @@ enum Pref {
   securityEnabled,
   sync,
   monthStartDay,
+  onboardingDraft,
+  moneyPlan,
+  setupChecklistDismissed,
+  spentNothingOn,
+  missedDaysHiddenOn,
 
   //
 }

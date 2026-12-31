@@ -10,12 +10,15 @@ class NotificationReminderScheduler implements ReminderScheduler {
   final IConsentService _consent;
 
   @override
+  Future<bool> requestPermission() => _consent.requestNotificationPermission();
+
+  @override
   Future<void> scheduleDaily({
     required DateTime time,
     required String title,
     required String body,
   }) async {
-    await _consent.requestNotificationPermission();
+    if (!await requestPermission()) return;
     await _notifications.scheduleDailyExpenseReminder(
       title: title,
       body: body,

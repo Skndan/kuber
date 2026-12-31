@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 abstract class IConsentService {
   Future<void> init();
 
-  Future<void> requestNotificationPermission();
+  Future<bool> requestNotificationPermission();
 
   Future<void> requestStoragePermission();
 
@@ -44,12 +44,13 @@ class ConsentService extends IConsentService {
   }
 
   @override
-  Future<void> requestNotificationPermission() async {
+  Future<bool> requestNotificationPermission() async {
     final status = await Permission.notification.request();
     _setConsent("notifications", status.isGranted);
     if (status.isGranted) {
       await NotificationService.instance.initialize();
     }
+    return status.isGranted;
   }
 
   @override

@@ -1,4 +1,5 @@
 import 'package:kuber/product/db/schema/transaction.schema.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
 
 class TransactionNotFoundException implements Exception {
@@ -31,9 +32,9 @@ abstract interface class TransactionRepository {
     String categoryId, {
     required String userId,
   });
-  Future<void> setTransactionType(
+  Future<void> setKind(
     String categoryId,
-    String type, {
+    TransactionKind kind, {
     required String userId,
   });
 }

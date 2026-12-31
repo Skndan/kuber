@@ -12,7 +12,12 @@ import 'package:solar_icons/solar_icons.dart';
 
 import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/features/transaction/domain/transaction_draft.dart';
+import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
+import 'package:kuber/features/transaction/presentation/transfer_form.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
+import 'package:kuber/core/money/money.dart';
 
 /// Created by Balaji Malathi on 4/26/2025 at 13:02.
 class TransactionDetail extends StatelessWidget {
@@ -61,18 +66,26 @@ class TransactionDetail extends StatelessWidget {
     Transaction tx = transaction;
     Category? category = transaction.category;
     Account? account = transaction.account;
+    final transfer = tx.kind == TransactionKind.transfer;
+    final tint = Color(category?.color ?? 0xFF9E9E9E).withValues(alpha: 0.2);
+    final title = transfer ? transferLabel(tx) : (category?.name ?? 'Transaction');
+    final icon = transfer ? '🔁' : (category?.icon ?? '•');
 
     return Scaffold(
       appBar: AppBar(
         title: Text(''),
-        backgroundColor: Color(category!.color).withValues(alpha: 0.2),
+        backgroundColor: tint,
         actions: [
           IconButton(
             onPressed: () {
-              context.pushReplacement(
-                Routes.transactionForm,
-                extra: transaction,
-              );
+              if (transfer) {
+                context.pushReplacement(Routes.transferForm, extra: transaction);
+              } else {
+                context.pushReplacement(
+                  Routes.transactionForm,
+                  extra: transaction,
+                );
+              }
             },
             icon: Icon(SolarIconsBold.pen),
           ),
@@ -88,10 +101,7 @@ class TransactionDetail extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(category.color).withValues(alpha: 0.2),
-              Colors.transparent,
-            ],
+            colors: [tint, Colors.transparent],
           ),
         ),
         child: SingleChildScrollView(
@@ -106,13 +116,13 @@ class TransactionDetail extends StatelessWidget {
                       width: 100,
                       margin: EdgeInsets.only(top: 16),
                       decoration: BoxDecoration(
-                        color: Color(category.color).withValues(alpha: 0.2),
+                        color: tint,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       padding: context.paddingHighAll,
                       child: Center(
                         child: Text(
-                          category.icon,
+                          icon,
                           style: const TextStyle(
                             fontSize: 40,
                             fontWeight: FontWeight.bold,
@@ -122,7 +132,7 @@ class TransactionDetail extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    category.name,
+                    title,
                     style: TextStyle(
                       color: context.colors.onSurface,
                       fontSize: 24,
@@ -132,6 +142,14 @@ class TransactionDetail extends StatelessWidget {
                 ],
               ),
 
+              if (!transfer &&
+                  tx.kind == TransactionKind.expense &&
+                  (category?.type == CategoryType.debit ||
+                      category?.type == CategoryType.debt))
+                TextButton(
+                  onPressed: () => _recordRefund(context, tx),
+                  child: const Text('Record refund'),
+                ),
               Text(
                 tx.amount.toAmount,
                 style: context.textTheme.headlineLarge?.copyWith(
@@ -198,6 +216,51 @@ class TransactionDetail extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _recordRefund(BuildContext context, Transaction tx) async {
+    final controller = TextEditingController();
+    final amount = await showDialog<String>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Record refund'),
+            content: TextField(
+              controller: controller,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Amount'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, controller.text),
+                child: const Text('Save'),
+              ),
+            ],
+          ),
+    );
+    controller.dispose();
+    if (amount == null || amount.trim().isEmpty || !context.mounted) return;
+    try {
+      await context.read<CreateTransactionsUseCase>()([
+        TransactionDraft(
+          kind: TransactionKind.refund,
+          accountId: tx.account!.id,
+          categoryId: tx.category!.id,
+          amount: Money.parse(amount),
+          createdAt: DateTime.now(),
+        ),
+      ]);
+      if (context.mounted) {
+        showToast('Refund recorded');
+        context.pop();
+      }
+    } catch (_) {
+      if (context.mounted) showToast('❌ Failed to record refund');
+    }
   }
 
   String transactionIcon(String? tx) {

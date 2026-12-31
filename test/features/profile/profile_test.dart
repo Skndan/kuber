@@ -15,6 +15,10 @@ import '../../support/fixture.dart';
 class FakeScheduler implements ReminderScheduler {
   DateTime? scheduled;
   bool cancelled = false;
+  bool granted = true;
+
+  @override
+  Future<bool> requestPermission() async => granted;
 
   @override
   Future<void> scheduleDaily({
@@ -113,6 +117,31 @@ void main() {
 
     await model.setReminderEnabled.execute(false);
     expect(scheduler.cancelled, isTrue);
+  });
+
+  test('granted permission schedules the chosen time', () async {
+    scheduler.granted = true;
+    final time = DateTime(2026, 1, 1, 19);
+    await ScheduleReminderUseCase(
+      settings: settings,
+      users: f.users,
+      session: f.session,
+      scheduler: scheduler,
+    )(time);
+    expect(scheduler.scheduled, time);
+    expect(settings.reminderEnabled, isTrue);
+  });
+
+  test('denied permission schedules nothing and leaves reminders off', () async {
+    scheduler.granted = false;
+    await ScheduleReminderUseCase(
+      settings: settings,
+      users: f.users,
+      session: f.session,
+      scheduler: scheduler,
+    )(DateTime(2026, 1, 1, 19));
+    expect(scheduler.scheduled, isNull);
+    expect(settings.reminderEnabled, isFalse);
   });
 
   test('deleting local data clears the database and session', () async {

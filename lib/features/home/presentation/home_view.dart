@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/product/components/ui/callout.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/features/home/presentation/home_viewmodel.dart';
-import 'package:kuber/features/home/presentation/widgets/account_callout.dart';
-import 'package:kuber/features/home/presentation/widgets/budget_callout.dart';
 import 'package:kuber/features/home/presentation/widgets/card_widget.dart';
+import 'package:kuber/features/home/presentation/widgets/missed_days_note.dart';
+import 'package:kuber/features/home/presentation/widgets/plan_card.dart';
 import 'package:kuber/features/home/presentation/widgets/recent_transaction.dart';
-
+import 'package:kuber/features/home/presentation/widgets/setup_checklist.dart';
+import 'package:kuber/features/home/presentation/widgets/spend_breakdown.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 22:23.
 class HomeView extends StatefulWidget {
@@ -24,17 +24,25 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
+  Future<void> _onChecklist(String label) async {
+    switch (label) {
+      case 'Build my plan':
+        await model.startPlanQuiz();
+        if (mounted) context.go(Routes.onboarding);
+      case 'Add an account':
+        if (mounted) context.push(Routes.accountForm);
+      case 'Set a budget':
+        if (mounted) context.push(Routes.budgetForm);
+      case 'Log an expense':
+        if (mounted) context.push(Routes.transactionForm);
+      case 'Turn on a reminder':
+        if (mounted) context.push(Routes.profileSettings);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // floatingActionButton: FloatingActionButton(
-      //   onPressed: () async {
-      //     Navigator.push(context, Route(builder: (context) => SplashView()));
-      //     // final deviceInfo =
-      //     //     await DeviceInfoService.instance.getDeviceInfo();
-      //     // print(deviceInfo);
-      //   },
-      // ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -46,49 +54,24 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
                   fontWeight: FontWeight.w600,
                 ),
               ).phv(16, 0).pt(16),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                BudgetCallout(
-                  budgets: model.budgetTemplates,
-                  child: CalloutBox(
-                    icon: "🎯",
-                    title: "Set Your Limits",
-                    subtitle:
-                        "Plan your monthly spend by setting category-wise budgets.",
-                    type: CalloutType.warning,
-                    onTap: () {
-                      context.push(Routes.budgetForm);
-                    },
-                  ),
-                ).pltrb(16, 0, 16, 8),
-                AccountCallout(
-                  accounts: model.accounts,
-                  child: CalloutBox(
-                    icon: "🏦",
-                    title: "Add an Account",
-                    subtitle:
-                        "Start fresh by adding your wallets, banks, or cash.",
-                    type: CalloutType.warning,
-                    onTap: () {
-                      context.push(Routes.accountForm);
-                    },
-                  ).pb(8),
-                ).pltrb(16, 0, 16, 0),
-              ],
-            ),
+            if (model.plan case final plan?)
+              PlanCard(plan: plan, loggedOnFocus: model.loggedOnFocus),
+            if (model.showChecklist)
+              SetupChecklist(
+                items: [
+                  for (final label in model.missingChecklist)
+                    (label: label, onTap: () => _onChecklist(label)),
+                ],
+                onDismiss: model.dismissChecklist,
+              ),
+            if (model.showMissedDays)
+              MissedDaysNote(
+                since: model.missedSince,
+                onLog: () => context.push(Routes.transactionForm),
+                onSpentNothing: model.markSpentNothing,
+                onDismiss: model.hideMissedDays,
+              ),
             CardWidget(),
-            // StackedBar(
-            //   colors: [
-            //     Colors.blue,
-            //     Colors.amber,
-            //     Colors.deepOrange,
-            //     Colors.indigo,
-            //     Colors.green.shade900,
-            //     Colors.blueGrey,
-            //   ],
-            //   values: [10, 20, 20, 15, 5, 30],
-            // ),
             Column(
               children: [
                 Column(
@@ -122,35 +105,22 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
                     RecentTransaction(transactions: model.recentTransactions),
                   ],
                 ),
-                Center(
-                  child: Image.asset(
-                    context.isDarkMode
-                        ? "assets/image/dark-bar.png"
-                        : "assets/image/light-bar.png",
-                    width: context.width - 32,
-                    fit: BoxFit.cover,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'This month',
+                      style: context.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
-                Center(
-                  child: Image.asset(
-                    context.isDarkMode
-                        ? "assets/image/dark-pie.png"
-                        : "assets/image/light-pie.png",
-                    width: context.width - 32,
-                    fit: BoxFit.contain,
-                  ).pb(16),
-                ),
+                SpendBreakdown(rows: model.breakdown),
               ].divide(Spacing.vertical(24)),
-            ),
-            // SizedBox(
-            //   height: context.height * 0.42,
-            //   child: ThemedWebView(url: 'assets/html/bar-multiple.html'),
-            // ),
-            // SizedBox(
-            //   height: context.height * 0.515,
-            //   child: ThemedWebView(url: 'assets/html/pie-legend.html'),
-            // ),
-          ], //.addToEnd(Spacing.vertical(24)),
+            ).pb(16),
+          ],
         ),
       ),
     );

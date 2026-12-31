@@ -3,9 +3,6 @@ abstract final class Routes {
   static const root = '/';
   static const consent = '/consent';
   static const onboarding = '/onboarding';
-  static const question = '/question';
-  static const questionCategories = '/question/categories';
-  static const questionDone = '/question/done';
   static const notificationProbe = '/debug/notification-probe';
 
   // Tabs
@@ -16,6 +13,7 @@ abstract final class Routes {
 
   // Pages
   static const transactionForm = '/transaction/form';
+  static const transferForm = '/transaction/transfer';
   static const transactionDetail = '/transaction/detail';
   static const accountForm = '/account/form';
   static const budgetForm = '/budget/form';
@@ -38,9 +36,6 @@ abstract final class Routes {
     root,
     consent,
     onboarding,
-    question,
-    questionCategories,
-    questionDone,
     notificationProbe,
   };
 }

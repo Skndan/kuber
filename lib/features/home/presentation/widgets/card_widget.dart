@@ -1,6 +1,7 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/home/presentation/home_viewmodel.dart';
-import 'package:kuber/product/components/ui/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
@@ -31,13 +32,23 @@ class _CardWidgetState extends BaseState<CardWidget, HomeViewModel> {
   Future<void> _load(String period) async {
     if (model.loadSummary.running) return;
     await model.loadSummary.execute(period);
-    if (mounted && model.loadSummary.completed && model.summary == null) {
-      showToast('❌ No budget found for $period');
-    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (model.loadSummary.completed && model.summary == null) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+        child: SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: FilledButton(
+            onPressed: () => context.push(Routes.budgetForm),
+            child: const Text('Set a monthly budget'),
+          ),
+        ),
+      );
+    }
     return Column(
       children: [
         Container(

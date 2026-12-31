@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/converters.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 import 'package:kuber/product/db/tables.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -34,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -45,6 +46,13 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           "UPDATE transactions SET transaction_type = 'credit' "
           "WHERE category_id IN (SELECT id FROM categories WHERE type = 'credit')",
+        );
+      }
+      if (from < 3) {
+        await m.addColumn(transactions, transactions.toAccountId);
+        await customStatement(
+          "UPDATE transactions SET transaction_type = "
+          "CASE transaction_type WHEN 'credit' THEN 'income' ELSE 'expense' END",
         );
       }
     },

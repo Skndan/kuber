@@ -568,10 +568,14 @@ class _TransactionFormState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Text(
-        //   "Select categories you spent",
-        //   style: Theme.of(context).textTheme.titleLarge,
-        // ).phv(16, 16),
+        if (!_editing)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => context.push(Routes.transferForm),
+              child: const Text('Transfer between accounts'),
+            ),
+          ).phv(16, 8),
         Expanded(
           child: GridView.builder(
             itemCount: model.categoryList.length,

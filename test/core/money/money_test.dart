@@ -24,6 +24,7 @@ void main() {
     expect(const Money(125050).toAmount, '₹1,250.50');
     expect(const Money(-5).toAmount, '-₹0.05');
     expect(const Money(125050).toWholeAmount, '₹1,251');
+    expect(const Money.rupees(109500).toWholeAmount, '₹1,09,500');
     expect(const Money(20000).toInput, '200');
     expect(const Money(-20005).toInput, '-200.05');
   });

@@ -7,7 +7,7 @@ import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/features/session/presentation/splash_viewmodel.dart';
-import 'package:lottie/lottie.dart';
+import 'package:kuber/product/components/motion/coin_fall.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 20:58.
@@ -63,10 +63,10 @@ class _SplashViewState extends BaseState<SplashView, SplashViewModel> {
                           //   "assets/svg/union.svg",
                           //   height: 200,
                           // ),
-                          Lottie.network(
-                            'https://fonts.gstatic.com/s/e/notoemoji/latest/2728/lottie.json',
+                          const SizedBox(
                             height: 200,
-                          ).pr(8),
+                            child: CoinFall(scene: CoinScene.catchCoins),
+                          ),
                         ],
                       ),
                     ),

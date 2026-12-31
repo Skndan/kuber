@@ -225,6 +225,27 @@ List<Category> getInitialCategories(List<String> selectedCategories) {
       .toList();
 }
 
+const defaultAreas = [
+  'Food & Dining',
+  'Groceries',
+  'Travel',
+  'Bills & Utilities',
+  'Others',
+];
+
+/// Starter categories for [areas], plus persona extras. Duplicate names drop.
+List<Category> starterCategoriesFor(Set<String> areas, String? persona) {
+  final selected = areas.isEmpty ? defaultAreas : areas.toList();
+  final seen = <String>{};
+  return [
+    for (final category in [
+      ...getInitialCategories(selected),
+      ...getPersonaBasedCategories(persona ?? ''),
+    ])
+      if (seen.add(category.name)) category,
+  ];
+}
+
 List<Category> getPersonaBasedCategories(String persona) {
   final Map<String, List<Category>> categoryMap = {
     "Student": [

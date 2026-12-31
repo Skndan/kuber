@@ -103,10 +103,14 @@ About 7.5 hours of my work in total, not counting anything from K-31 onward. Wav
 - [x] **K-06 Rewrite the money logic** (C, D, E)
   - One service saves an expense, its balance change and its budget effect in one transaction. Calculate "spent" from expenses instead of storing a running total.
   - *Done when:* create, edit, delete and category change all leave correct balances and budgets.
-- [ ] **K-35 Transaction types** (do with K-05 and K-06)
+- [x] **K-35 Transaction types** (do with K-05 and K-06)
   - Expense, income, transfer and refund. Self-transfers, card bill payments, wallet top-ups, ATM withdrawals and money moved into investments are not spending. A refund reduces its original category.
   - Without this, automatic capture will overstate spending.
   - Plan the Drift schema for recurring items, loans, cards and holdings now, so wave 2 doesn't force a hard migration.
+  - Wave 2 schema, added later without changing existing rows:
+    - `recurring_items`: account, category, amount, schedule, next due. Later, a nullable `transactions.recurring_item_id`.
+    - `loans` and `cards`: one row per account, keyed by `account_id`. EMIs and bill payments are transfers plus an interest expense.
+    - `holdings`: belongs to an investment account. Buying is a transfer into that account.
   - *Done when:* a card purchase followed by paying the card bill counts the spend once.
 - [x] **K-07 Test suite** (point 5, J)
   - Written before the code in K-05 and K-06. Unit tests for money, budgets and periods; database tests in memory; widget tests for the main forms; one integration test from first open to first expense.

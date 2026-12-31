@@ -23,7 +23,11 @@ import 'package:kuber/features/transaction/data/drift_transaction_repository.dar
 import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/features/account/data/drift_account_repository.dart';
 import 'package:kuber/features/account/domain/account_repository.dart';
+import 'package:kuber/features/onboarding/data/prefs_money_plan_repository.dart';
+import 'package:kuber/features/onboarding/data/prefs_onboarding_draft_repository.dart';
 import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
+import 'package:kuber/features/onboarding/domain/money_plan_repository.dart';
+import 'package:kuber/features/onboarding/domain/onboarding_draft_repository.dart';
 import 'package:kuber/features/session/domain/start_session_use_case.dart';
 import 'package:kuber/features/category/data/drift_category_repository.dart';
 import 'package:kuber/features/category/domain/category_repository.dart';
@@ -94,9 +98,11 @@ List<SingleChildWidget> appProviders({
     },
   ),
   Provider<UnlockAppUseCase>(create: (c) => UnlockAppUseCase(c.read())),
-  Provider<CompleteOnboardingUseCase>(
-    create:
-        (c) => CompleteOnboardingUseCase(users: c.read(), session: c.read()),
+  Provider<OnboardingDraftRepository>(
+    create: (c) => PrefsOnboardingDraftRepository(c.read()),
+  ),
+  Provider<MoneyPlanRepository>(
+    create: (c) => PrefsMoneyPlanRepository(c.read()),
   ),
   Provider<SaveBudgetUseCase>(
     create:
@@ -151,6 +157,21 @@ List<SingleChildWidget> appProviders({
           runInTransaction: database.transaction,
         ),
   ),
+  Provider<CompleteOnboardingUseCase>(
+    create:
+        (c) => CompleteOnboardingUseCase(
+          users: c.read(),
+          session: c.read(),
+          categories: c.read(),
+          accounts: c.read(),
+          settings: c.read(),
+          saveBudget: c.read(),
+          createTransactions: c.read(),
+          drafts: c.read(),
+          plans: c.read(),
+          runInTransaction: database.transaction,
+        ),
+  ),
   Provider<UpdateTransactionUseCase>(
     create:
         (c) => UpdateTransactionUseCase(
@@ -200,6 +221,10 @@ List<SingleChildWidget> appProviders({
         (c) => DeleteLocalDataUseCase(
           clearDatabase: database.clear,
           session: c.read(),
+          clearOnboarding: () async {
+            await c.read<MoneyPlanRepository>().clear();
+            await c.read<OnboardingDraftRepository>().clear();
+          },
         ),
   ),
 

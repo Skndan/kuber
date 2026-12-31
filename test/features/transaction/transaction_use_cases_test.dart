@@ -5,6 +5,7 @@ import 'package:kuber/features/transaction/domain/balance_delta.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
 import 'package:kuber/features/transaction/presentation/transaction_viewmodel.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 
 import '../../support/fixture.dart';
 
@@ -62,9 +63,131 @@ void main() {
   }
 
   test('credit adds to the balance and other types subtract', () {
-    expect(balanceDelta(CategoryType.credit, rs(10)), rs(10));
-    expect(balanceDelta(CategoryType.savings, rs(10)), rs(-10));
-    expect(balanceDelta(null, rs(10)), Money.zero);
+    expect(
+      balanceDelta(TransactionKind.income, CategoryType.credit, rs(10)),
+      rs(10),
+    );
+    expect(
+      balanceDelta(TransactionKind.expense, CategoryType.savings, rs(10)),
+      rs(-10),
+    );
+    expect(balanceDelta(TransactionKind.expense, null, rs(10)), Money.zero);
+    expect(balanceDelta(TransactionKind.transfer, null, rs(10)), rs(-10));
+    expect(
+      balanceDelta(TransactionKind.refund, CategoryType.debit, rs(10)),
+      rs(10),
+    );
+  });
+
+  test('a card purchase and its bill payment count the spend once', () async {
+    final card = (await f.addAccount(balance: 0)).id;
+    await create([draft(amount: 200, account: card)]);
+    await create([
+      TransactionDraft(
+        kind: TransactionKind.transfer,
+        accountId: accountId,
+        toAccountId: card,
+        amount: rs(200),
+        createdAt: f.midMonth,
+      ),
+    ]);
+    expect(await spent(), rs(200));
+    expect(await balance(card), Money.zero);
+    expect(await balance(), rs(800));
+  });
+
+  test('a refund reduces its category and returns the money', () async {
+    await create([draft(amount: 200)]);
+    await create([
+      TransactionDraft(
+        kind: TransactionKind.refund,
+        accountId: accountId,
+        categoryId: rent,
+        amount: rs(50),
+        createdAt: f.midMonth,
+      ),
+    ]);
+    expect(await spent(), rs(150));
+    expect(await balance(), rs(850));
+  });
+
+  test('deleting a transfer restores both accounts', () async {
+    final card = (await f.addAccount(balance: 0)).id;
+    await create([
+      TransactionDraft(
+        kind: TransactionKind.transfer,
+        accountId: accountId,
+        toAccountId: card,
+        amount: rs(200),
+        createdAt: f.midMonth,
+      ),
+    ]);
+    final id = (await f.transactions.watchAll(f.userId).first).single.id;
+    expect(await balance(), rs(800));
+    expect(await balance(card), rs(200));
+    await f.deleteTransaction(id);
+    expect(await balance(), rs(1000));
+    expect(await balance(card), Money.zero);
+  });
+
+  test('editing a transfer restores the old pair of accounts', () async {
+    final card = (await f.addAccount(balance: 0)).id;
+    final other = (await f.addAccount(balance: 0)).id;
+    await create([
+      TransactionDraft(
+        kind: TransactionKind.transfer,
+        accountId: accountId,
+        toAccountId: card,
+        amount: rs(200),
+        createdAt: f.midMonth,
+      ),
+    ]);
+    final id = (await f.transactions.watchAll(f.userId).first).single.id;
+    await f.updateTransaction(
+      id,
+      TransactionDraft(
+        kind: TransactionKind.transfer,
+        accountId: accountId,
+        toAccountId: other,
+        amount: rs(100),
+        createdAt: f.midMonth,
+      ),
+    );
+    expect(await balance(), rs(900));
+    expect(await balance(card), Money.zero);
+    expect(await balance(other), rs(100));
+  });
+
+  test('a transfer to the same account throws FormatException', () async {
+    await expectLater(
+      create([
+        TransactionDraft(
+          kind: TransactionKind.transfer,
+          accountId: accountId,
+          toAccountId: accountId,
+          amount: rs(50),
+          createdAt: f.midMonth,
+        ),
+      ]),
+      throwsFormatException,
+    );
+  });
+
+  test('a missing destination rolls everything back', () async {
+    await expectLater(
+      create([
+        TransactionDraft(
+          kind: TransactionKind.transfer,
+          accountId: accountId,
+          toAccountId: 'missing',
+          amount: rs(50),
+          createdAt: f.midMonth,
+        ),
+      ]),
+      throwsException,
+    );
+    expect(await f.count(f.db.transactions), 0);
+    expect(await balance(), rs(1000));
   });
 
   test('creates one transaction and updates balance and budget', () async {
