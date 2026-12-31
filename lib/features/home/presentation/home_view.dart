@@ -1,4 +1,3 @@
-import 'package:kuber/features/profile/domain/auth_repository.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
@@ -40,29 +39,13 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            StreamBuilder<AuthUser?>(
-              stream: model.authUser,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const SizedBox.shrink();
-                }
-
-                final user = snapshot.data;
-
-                if (user == null || user.isAnonymous) {
-                  return const SizedBox.shrink();
-                }
-
-                final name = user.name ?? '';
-
-                return Text(
-                  'Hi, $name👋',
-                  style: context.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ).phv(16, 0).pt(16);
-              },
-            ),
+            if (model.displayName != null && model.displayName!.isNotEmpty)
+              Text(
+                'Hi, ${model.displayName}👋',
+                style: context.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ).phv(16, 0).pt(16),
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [

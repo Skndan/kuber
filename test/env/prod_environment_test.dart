@@ -9,13 +9,7 @@ void main() {
     expect(env.appEnvType, AppEnvType.prod);
   });
 
-  test('validate passes only when dart-define values are given', () {
-    if (const bool.hasEnvironment('SUPABASE_URL')) {
-      expect(env.supabaseUrl, startsWith('https://'));
-      expect(env.validate, returnsNormally);
-    } else {
-      expect(env.supabaseUrl, isEmpty);
-      expect(env.validate, throwsStateError);
-    }
+  test('validate does not require dart-define values', () {
+    expect(env.validate, returnsNormally);
   });
 }

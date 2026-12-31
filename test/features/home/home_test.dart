@@ -1,4 +1,3 @@
-import '../../support/fake_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/core/command/result.dart';
 import 'package:kuber/core/money/money.dart';
@@ -104,7 +103,6 @@ void main() {
     await f.users.save(user);
     await f.addAccount();
     final model = HomeViewModel(
-      auth: FakeAuthRepository(),
       accounts: f.accounts,
       budgets: f.budgets,
       transactions: f.transactions,
@@ -132,7 +130,6 @@ void main() {
     final rent = await f.addCategory();
     await f.addBudget();
     final model = HomeViewModel(
-      auth: FakeAuthRepository(),
       accounts: f.accounts,
       budgets: f.budgets,
       transactions: f.transactions,
@@ -170,7 +167,6 @@ void main() {
     final details = await f.addBudget(planned: 1000, tracked: [rent]);
     await f.addRawTransaction(food, 60, at: DateTime.now());
     final model = HomeViewModel(
-      auth: FakeAuthRepository(),
       accounts: f.accounts,
       budgets: f.budgets,
       transactions: f.transactions,

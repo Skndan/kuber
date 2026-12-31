@@ -1,4 +1,3 @@
-import '../../support/fake_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/core/command/result.dart';
 import 'package:kuber/features/session/domain/start_session_use_case.dart';
@@ -75,7 +74,8 @@ void main() {
 
     final model = ShellViewModel(
       unlockApp: UnlockAppUseCase(FakeLock(ok: false)),
-      auth: FakeAuthRepository(),
+      users: f.users,
+      session: f.session,
     );
     addTearDown(model.dispose);
     await model.unlock.execute();

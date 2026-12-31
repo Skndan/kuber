@@ -18,7 +18,6 @@ import 'package:kuber/features/category/domain/save_category_use_case.dart';
 import 'package:kuber/features/home/domain/get_budget_summary_use_case.dart';
 import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
 import 'package:kuber/features/profile/data/prefs_settings_repository.dart';
-import 'package:kuber/features/profile/domain/auth_repository.dart';
 import 'package:kuber/features/profile/domain/settings_repository.dart';
 import 'package:kuber/features/session/data/drift_user_repository.dart';
 import 'package:kuber/features/session/data/prefs_session_repository.dart';
@@ -36,11 +35,10 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
 
-import 'fake_auth.dart';
 import 'fake_lock.dart';
 import 'test_database.dart';
 
-/// First-open app: empty session, in-memory Drift, fake auth and lock.
+/// First-open app: empty session, in-memory Drift, and lock off.
 class AppHarness {
   AppHarness._(this.db, this.session, this.router);
 
@@ -86,7 +84,6 @@ class AppHarness {
         Provider<BudgetRepository>.value(value: budgets),
         Provider<TransactionRepository>.value(value: transactions),
         Provider<SettingsRepository>.value(value: settings),
-        Provider<AuthRepository>.value(value: FakeAuthRepository()),
         Provider<UnlockAppUseCase>.value(
           value: UnlockAppUseCase(FakeLock(isEnabled: false)),
         ),

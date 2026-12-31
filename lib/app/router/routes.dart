@@ -31,7 +31,6 @@ abstract final class Routes {
   static const profileFeedback = '/profile/feedback';
   static const profileFaq = '/profile/faq';
   static const profileAbout = '/profile/about';
-  static const profileLogout = '/profile/logout';
 
   static const tabs = [home, transactions, accounts, budget];
 

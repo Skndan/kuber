@@ -43,7 +43,6 @@ void main() {
     expect(
       _violations('presentation', [
         ..._database,
-        RegExp('^package:supabase_flutter/'),
         _layer('data'),
       ]),
       isEmpty,
@@ -64,6 +63,16 @@ void main() {
 
   test('legacy routing and service location stay removed', () {
     final banned = RegExp(r'MaterialPageRoute|package:get_it/|package:isar/');
+    expect([
+      for (final file in _dartFiles('lib'))
+        if (banned.hasMatch(file.readAsStringSync())) _path(file),
+    ], isEmpty);
+  });
+
+  test('cloud login stays removed', () {
+    final banned = RegExp(
+      r'package:supabase_flutter/|package:google_sign_in/',
+    );
     expect([
       for (final file in _dartFiles('lib'))
         if (banned.hasMatch(file.readAsStringSync())) _path(file),

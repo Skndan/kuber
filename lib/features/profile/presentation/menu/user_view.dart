@@ -1,16 +1,10 @@
-import 'package:kuber/features/profile/domain/auth_repository.dart';
-import 'package:kuber/product/components/ui/toast.dart';
-import 'package:go_router/go_router.dart';
-import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/avatar.dart';
-import 'package:kuber/product/components/ui/logo.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/features/profile/presentation/profile_viewmodel.dart';
-import 'package:solar_icons/solar_icons.dart';
 
 import 'package:kuber/features/profile/presentation/profile_view.dart';
 
@@ -29,77 +23,16 @@ class _UserViewState extends BaseState<UserView, ProfileViewModel> {
     model.load.execute();
   }
 
-  Future<void> _signIn() async {
-    await model.signIn.execute();
-    if (mounted && model.signIn.error) {
-      showToast('❌ Failed to sign in with Google');
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Profile"),
-        actions: [
-          IconButton(
-            onPressed: () {
-              handleLogout();
-            },
-            icon: Icon(SolarIconsBold.logout_3),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text("Profile")),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: StreamBuilder<AuthUser?>(
-                stream: model.authUser,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return CircularProgressIndicator();
-                  }
-
-                  final name = snapshot.data?.name;
-                  final imageUrl = snapshot.data?.avatarUrl;
-
-                  return userDetails(model, imageUrl: imageUrl, name: name);
-                },
-              ),
-            ),
-            // statRow(model),
+            Center(child: userDetails(model)),
             subTitle(text: "Account"),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '☁️',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                model.isSynced ? "Synced with Cloud" : "Not Synced",
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              subtitle: Text(
-                model.isSynced
-                    ? "Changes update automatically"
-                    : "Toggle on to enable cloud sync",
-              ),
-              trailing: Switch(
-                value: model.isSynced,
-                onChanged: (bool value) {
-                  model.isSynced = !model.isSynced;
-                },
-              ),
-              onTap: () {
-                model.isSynced = !model.isSynced;
-              },
-            ),
             ListTile(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -135,34 +68,19 @@ class _UserViewState extends BaseState<UserView, ProfileViewModel> {
     );
   }
 
-  Widget userDetails(
-    ProfileViewModel model, {
-    String? imageUrl = 'https://example.com/avatar.jpg',
-    String? name = 'Guest User',
-  }) {
+  Widget userDetails(ProfileViewModel model) {
+    final name = model.user?.name;
+    final imageUrl = model.user?.avatarUrl ?? '';
     return Column(
       children: [
         Stack(
           alignment: Alignment.bottomCenter,
           children: [
             Avatar(
-              imageUrl: imageUrl ?? '',
-              fallbackText: 'GU',
+              imageUrl: imageUrl,
+              fallbackText: (name == null || name.isEmpty) ? 'GU' : name[0],
               size: 80,
             ).pa(16),
-            // Container(
-            //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            //   decoration: BoxDecoration(
-            //     color: Colors.green[50],
-            //     borderRadius: BorderRadius.circular(20),
-            //   ),
-            //   child: Text(
-            //     'Pro',
-            //     style: context.textTheme.bodySmall?.copyWith(
-            //       color: Colors.green,
-            //     ),
-            //   ),
-            // ),
           ],
         ).pb(16),
         Text(
@@ -177,24 +95,6 @@ class _UserViewState extends BaseState<UserView, ProfileViewModel> {
             color: context.colors.onSurface.withValues(alpha: 0.5),
           ),
         ),
-        (name == null)
-            ? ElevatedButton(
-              onPressed: model.signIn.running ? null : _signIn,
-              style: ButtonStyle(
-                minimumSize: WidgetStatePropertyAll(Size(120, 40)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GoogleLogo(height: 20).pr(8),
-                  Text("Sign in with Google"),
-                ],
-              ),
-            ).pt(16)
-            : TextButton(
-              onPressed: model.signOut.execute,
-              child: Text("Logout"),
-            ),
       ],
     );
   }
@@ -248,9 +148,5 @@ class _UserViewState extends BaseState<UserView, ProfileViewModel> {
         ),
       ),
     );
-  }
-
-  void handleLogout() {
-    context.push(Routes.profileLogout);
   }
 }

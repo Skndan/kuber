@@ -6,7 +6,6 @@ import 'package:kuber/features/home/presentation/home_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:toastification/toastification.dart';
 
-import '../../support/fake_auth.dart';
 import '../../support/fixture.dart';
 
 void main() {
@@ -18,7 +17,6 @@ void main() {
     final f = (await tester.runAsync(Fixture.create))!;
     await tester.runAsync(f.addBudget);
     final model = HomeViewModel(
-      auth: FakeAuthRepository(),
       accounts: f.accounts,
       budgets: f.budgets,
       transactions: f.transactions,
@@ -73,7 +71,6 @@ void main() {
       await f.addRawTransaction(food, 60, at: now);
     });
     final model = HomeViewModel(
-      auth: FakeAuthRepository(),
       accounts: f.accounts,
       budgets: f.budgets,
       transactions: f.transactions,

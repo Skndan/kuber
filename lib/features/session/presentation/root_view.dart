@@ -1,4 +1,3 @@
-import 'package:kuber/features/profile/domain/auth_repository.dart';
 import 'package:kuber/features/session/presentation/shell_viewmodel.dart';
 import 'package:kuber/features/session/domain/unlock_app_use_case.dart';
 import 'package:kuber/core/command/result.dart';
@@ -29,6 +28,7 @@ class _RootViewState extends BaseState<RootView, ShellViewModel> {
   void initState() {
     super.initState();
     _unlock();
+    model.loadUser.execute();
   }
 
   Future<void> _unlock() async {
@@ -77,34 +77,23 @@ class _RootViewState extends BaseState<RootView, ShellViewModel> {
 
   @override
   Widget build(BuildContext context) {
+    final user = model.user;
+    final name = user?.name;
+    final imageUrl = user?.avatarUrl ?? '';
     return TabShell(
       location: widget.location,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        leading: StreamBuilder<AuthUser?>(
-          stream: model.authUser,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return CircularProgressIndicator();
-            }
-
-            final user = snapshot.data;
-
-            if (user == null || user.isAnonymous) {
-              return Center(child: Container());
-            }
-
-            final imageUrl = user.avatarUrl ?? '';
-
-            return Center(
-              child: Avatar(
-                size: 36,
-                imageUrl: imageUrl,
-                fallbackText: '',
-              ).pl(16),
-            );
-          },
-        ),
+        leading:
+            name == null || name.isEmpty
+                ? Center(child: Container())
+                : Center(
+                  child: Avatar(
+                    size: 36,
+                    imageUrl: imageUrl,
+                    fallbackText: name[0].toUpperCase(),
+                  ).pl(16),
+                ),
         title: Logo(height: 36),
         actions: [
           IconButton(

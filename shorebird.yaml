@@ -1,0 +1,22 @@
+# This file is used to configure the Shorebird updater used by your app.
+# Learn more at https://docs.shorebird.dev
+# This file does not contain any sensitive information and should be checked into version control.
+
+# Your app_id is the unique identifier assigned to your app.
+# It is used to identify your app when requesting patches from Shorebird's servers.
+# It is not a secret and can be shared publicly.
+#
+# Only the Play Store prod flavor is registered with Shorebird.
+# Do not run `shorebird init` again: it would recreate a Shorebird app for the Android `dev` flavor.
+app_id: 197e1074-abd5-436c-932a-8376f2412682
+flavors:
+  prod: 197e1074-abd5-436c-932a-8376f2412682
+
+# Keep releases and patches on the same Flutter the rest of the project uses.
+flutter_version: 3.44.9
+
+# auto_update controls if Shorebird should automatically update in the background on launch.
+# If auto_update: false, you will need to use package:shorebird_code_push to trigger updates.
+# https://pub.dev/packages/shorebird_code_push
+# Uncomment the following line to disable automatic updates.
+# auto_update: false

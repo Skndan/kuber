@@ -1,7 +1,5 @@
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
-import 'package:kuber/features/profile/domain/auth_repository.dart';
 import 'package:kuber/product/components/ui/toast.dart';
-import 'package:kuber/core/command/result.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
@@ -63,22 +61,6 @@ class DangerZoneCard extends StatelessWidget {
     }
   }
 
-  Future<void> _deleteAccount(BuildContext context) async {
-    final command = context.read<SettingsViewModel>().deleteAccount;
-    await command.execute();
-    switch (command.result) {
-      case Ok():
-        showToast(
-          "Account deleted. Contact support to fully remove credentials.",
-        );
-      case Error(error: NotSignedInException()):
-        showToast("❌ No user logged in");
-      case Error():
-        showToast("❌ Failed to delete account");
-      case null:
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -111,22 +93,6 @@ class DangerZoneCard extends StatelessWidget {
                   title: 'Delete Local Data?',
                   content: 'This will delete all locally stored data. Proceed?',
                   onConfirm: () => _deleteLocalData(context),
-                ),
-          ),
-          ListTile(
-            title: const Text('Delete Account'),
-            subtitle: const Text('Removes your Supabase account and data'),
-            trailing: const Icon(Icons.chevron_right),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            onTap:
-                () => _showConfirmationDialog(
-                  context: context,
-                  title: 'Delete Account?',
-                  content:
-                      'This will sign you out and delete your cloud data. Continue?',
-                  onConfirm: () => _deleteAccount(context),
                 ),
           ),
         ],

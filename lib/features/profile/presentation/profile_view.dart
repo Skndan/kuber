@@ -1,6 +1,4 @@
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
-import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
-import 'package:kuber/features/profile/presentation/widgets/rate_app_sheet.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
@@ -9,10 +7,12 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/components/ui/page.scaffold.dart';
 import 'package:kuber/product/data/content.dart';
+import 'package:kuber/product/data/support.dart';
 import 'package:kuber/features/profile/presentation/profile_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/widgets/notification_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:kuber/core/enums/app_theme.dart';
 
@@ -28,29 +28,8 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
     context.isDarkMode ? AppThemes.light : AppThemes.dark,
   );
 
-  Future<void> _showRateUs() {
-    final feedback = context.read<FeedbackViewModel>();
-    return showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder:
-          (_) => ChangeNotifierProvider.value(
-            value: feedback,
-            child: DraggableScrollableSheet(
-              snap: true,
-              snapSizes: const [0.4, 0.7],
-              expand: false,
-              initialChildSize: 0.8,
-              minChildSize: 0.3,
-              maxChildSize: 0.9,
-              builder:
-                  (context, scrollController) =>
-                      RateAppBottomSheet(controller: scrollController),
-            ),
-          ),
-    );
-  }
+  Future<void> _openPlayListing() =>
+      launchUrl(Uri.parse(Support.playStoreUrl));
 
   @override
   Widget build(BuildContext context) {
@@ -356,9 +335,7 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
                 ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
               ),
               trailing: Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                _showRateUs();
-              },
+              onTap: _openPlayListing,
             ),
             ListTile(
               shape: RoundedRectangleBorder(

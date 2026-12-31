@@ -27,7 +27,6 @@ import 'package:kuber/features/onboarding/presentation/onboarding_view.dart';
 import 'package:kuber/features/profile/presentation/menu/about_view.dart';
 import 'package:kuber/features/profile/presentation/menu/faq_view.dart';
 import 'package:kuber/features/profile/presentation/menu/feedback_view.dart';
-import 'package:kuber/features/profile/presentation/menu/logout_view.dart';
 import 'package:kuber/features/profile/presentation/menu/security_view.dart';
 import 'package:kuber/features/profile/presentation/menu/settings_view.dart';
 import 'package:kuber/features/profile/presentation/menu/user_view.dart';
@@ -189,15 +188,8 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       path: Routes.profile,
       create: _profileViewModel,
       builder:
-          (_, _) => MultiProvider(
-            providers: [
-              ChangeNotifierProvider<SettingsViewModel>(
-                create: _settingsViewModel,
-              ),
-              ChangeNotifierProvider<FeedbackViewModel>(
-                create: _feedbackViewModel,
-              ),
-            ],
+          (_, _) => ChangeNotifierProvider<SettingsViewModel>(
+            create: _settingsViewModel,
             child: const ProfileView(),
           ),
     ),
@@ -228,12 +220,6 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       (_, _) => const AboutView(),
       fullscreenDialog: true,
     ),
-    viewModelRoute<ProfileViewModel>(
-      path: Routes.profileLogout,
-      create: _profileViewModel,
-      fullscreenDialog: true,
-      builder: (_, _) => const LogoutView(),
-    ),
   ],
 );
 
@@ -243,18 +229,15 @@ FeedbackViewModel _feedbackViewModel(BuildContext context) =>
 
 SettingsViewModel _settingsViewModel(BuildContext context) => SettingsViewModel(
   settings: context.read(),
-  auth: context.read(),
   scheduleReminder: context.read(),
   deleteLocalData: context.read(),
   applyMonthCycle: context.read(),
 );
 
 ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel(
-  auth: context.read(),
   users: context.read(),
   session: context.read(),
   settings: context.read(),
-  signInWithGoogle: context.read(),
 );
 
 CategoryViewModel _categoryViewModel(BuildContext context) => CategoryViewModel(
@@ -289,7 +272,6 @@ TransactionDetailViewModel _transactionDetailViewModel(BuildContext context) =>
     TransactionDetailViewModel(deleteTransaction: context.read());
 
 HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel(
-  auth: context.read(),
   accounts: context.read(),
   budgets: context.read(),
   transactions: context.read(),
@@ -311,8 +293,11 @@ CategoryCollectionViewModel _categoryCollectionViewModel(
 QuestionViewModel _questionViewModel(BuildContext context) =>
     QuestionViewModel(completeOnboarding: context.read());
 
-ShellViewModel _shellViewModel(BuildContext context) =>
-    ShellViewModel(unlockApp: context.read(), auth: context.read());
+ShellViewModel _shellViewModel(BuildContext context) => ShellViewModel(
+  unlockApp: context.read(),
+  users: context.read(),
+  session: context.read(),
+);
 
 SplashViewModel _splashViewModel(BuildContext context) =>
     SplashViewModel(startSession: context.read());

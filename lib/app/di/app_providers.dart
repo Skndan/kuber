@@ -5,16 +5,9 @@ import 'package:kuber/features/budget/domain/ensure_budget_periods_use_case.dart
 import 'package:kuber/features/debug/data/notification_probe_service.dart';
 import 'package:kuber/features/debug/domain/notification_probe.dart';
 import 'package:kuber/features/profile/domain/delete_local_data_use_case.dart';
-import 'package:kuber/features/profile/domain/sign_in_with_google_use_case.dart';
-import 'package:kuber/product/data/about.dart';
-import 'package:kuber/env/app_env.dart';
 import 'package:kuber/features/profile/data/prefs_settings_repository.dart';
-import 'package:kuber/features/profile/data/supabase_auth_repository.dart';
-import 'package:kuber/features/profile/data/supabase_feedback_repository.dart';
-import 'package:kuber/features/profile/data/supabase_profile_sync_repository.dart';
-import 'package:kuber/features/profile/domain/auth_repository.dart';
+import 'package:kuber/features/profile/data/mailto_feedback_repository.dart';
 import 'package:kuber/features/profile/domain/feedback_repository.dart';
-import 'package:kuber/features/profile/domain/profile_sync_repository.dart';
 import 'package:kuber/features/profile/domain/settings_repository.dart';
 import 'package:kuber/features/profile/data/notification_reminder_scheduler.dart';
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
@@ -45,11 +38,9 @@ import 'package:kuber/features/session/domain/unlock_app_use_case.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/db/app_database.dart';
-import 'package:kuber/product/db/supabase.dart';
 import 'package:kuber/product/service/device.service.dart';
 import 'package:kuber/product/service/notification.service.dart';
 import 'package:kuber/product/service/consent.service.dart';
-import 'package:kuber/product/service/sms.service.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
@@ -63,8 +54,6 @@ List<SingleChildWidget> appProviders({
   Provider<AppDatabase>.value(value: database),
   Provider<ConsentService>.value(value: ConsentService.instance),
   Provider<NotificationService>.value(value: NotificationService.instance),
-  Provider<SMSService>.value(value: SMSService.instance),
-  Provider<SupabaseService>.value(value: SupabaseService.instance),
   Provider<DeviceInfoService>.value(value: DeviceInfoService.instance),
   Provider<AppLock>(create: (c) => AppLockService(c.read())),
   Provider<ReminderScheduler>(
@@ -88,24 +77,7 @@ List<SingleChildWidget> appProviders({
   Provider<TransactionRepository>(
     create: (c) => DriftTransactionRepository(c.read()),
   ),
-  Provider<AuthRepository>(
-    create:
-        (c) => SupabaseAuthRepository(
-          c.read<SupabaseService>().client,
-          googleClientId: AppEnvironment().supaWebClientId,
-        ),
-  ),
-  Provider<FeedbackRepository>(
-    create: (c) => SupabaseFeedbackRepository(c.read<SupabaseService>().client),
-  ),
-  Provider<ProfileSyncRepository>(
-    create:
-        (c) => SupabaseProfileSyncRepository(
-          c.read<SupabaseService>().client,
-          device: c.read<DeviceInfoService>().getDeviceInfo,
-          appVersion: appInfo.version,
-        ),
-  ),
+  Provider<FeedbackRepository>(create: (_) => MailtoFeedbackRepository()),
   Provider<SettingsRepository>(
     create: (c) => PrefsSettingsRepository(c.read()),
   ),
@@ -212,16 +184,6 @@ List<SingleChildWidget> appProviders({
           activeBudgets: c.read(),
           transactions: c.read(),
           session: c.read(),
-        ),
-  ),
-  Provider<SignInWithGoogleUseCase>(
-    create:
-        (c) => SignInWithGoogleUseCase(
-          auth: c.read(),
-          users: c.read(),
-          session: c.read(),
-          profileSync: c.read(),
-          settings: c.read(),
         ),
   ),
   Provider<ScheduleReminderUseCase>(

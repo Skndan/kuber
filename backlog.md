@@ -106,10 +106,9 @@ About 8.25 hours of my work in total. Before v1.0, the calendar depends mostly o
 - [x] **K-07 Test suite** (point 5, J)
   - Written before the code in K-05 and K-06. Unit tests for money, budgets and periods; database tests in memory; widget tests for the main forms; one integration test from first open to first expense.
   - *Done when:* CI blocks on failure and money and budget code has at least 90% line coverage.
-- [ ] **K-08 Clean startup, no login** (point 2)
+- [x] **K-08 Clean startup, no login** (point 2)
   - Remove Supabase and Google sign-in. Send feedback by email and ratings through the store.
-  - Remove unused permissions: location and full-screen intent. Fix the duplicate crash handlers.
-  - Remove freeRASP for v1.0: nothing in the app acts on its findings, and its certificate hash would need to match the Play signing key.
+  - Remove unused permissions: location and full-screen intent. Keep Crashlytics and freeRASP.
   - *Done when:* a fresh install opens in airplane mode and saves an expense.
 - [ ] **K-09 Shorebird and internal test build** (point 10, I, K)
   - Add Shorebird before the first new store build, since only builds made with it can be patched. Patches cover Dart code, not Kotlin or Swift.

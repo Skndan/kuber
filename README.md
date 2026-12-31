@@ -21,7 +21,7 @@ Each feature lives in `lib/features/<feature>/` and is split into three layers:
 
 - `domain/` holds repository interfaces, use cases and value types. It never imports Flutter or the other layers.
   The plain classes in `lib/product/db/schema` are the domain models. `lib/product/db/mappers.dart` converts them to and from Drift rows.
-- `data/` implements the repositories. Only this layer runs Drift or Supabase queries.
+- `data/` implements the repositories. Only this layer runs Drift queries.
 - `presentation/` holds views, widgets and ViewModels. Async actions are `Command`s.
   Views handle navigation, dialogs, toasts and form keys.
 
@@ -45,18 +45,32 @@ After changing `lib/product/db/tables.dart`, run `dart run build_runner build` a
 
 ## Environment values
 
-Copy `env/example.json` to `env/dev.json` and `env/prod.json` and fill in the values. Those two files are git-ignored.
-Pass one with `--dart-define-from-file=env/prod.json`, or set single values with `--dart-define=SUPABASE_URL=...`.
-The VS Code launch configs already pass the matching file. The app stops at startup if a required value is missing.
+Copy `env/example.json` to `env/dev.json` and `env/prod.json` if you need dart-define values. Those two files are git-ignored.
+The VS Code launch configs already pass the matching file. Startup no longer requires Supabase keys.
 
 ### Prod Build
+Store builds must go through Shorebird so later Dart patches can reach installed copies.
+Sign with the upload key (`android/key.properties` or the `KEYSTORE_*` environment variables).
+
 ```sh
-flutter build appbundle -t lib/main_prod.dart --flavor prod --dart-define-from-file=env/prod.json --obfuscate --split-debug-info=build/symbols
+shorebird release android --flavor prod --target lib/main_prod.dart -- --obfuscate --split-debug-info=build/symbols
 ```
+
+The AAB is `build/app/outputs/bundle/prodRelease/app-prod-release.aab`.
+`shorebird.yaml` registers only the `prod` flavor and pins Flutter `3.44.9`.
+Local `dev` builds stay on plain Flutter. Do not run `shorebird init` again, or it will recreate a Shorebird app for `dev`.
+
+A Dart-only patch for an installed version:
+
+```sh
+shorebird patch android --flavor prod --target lib/main_prod.dart --release-version <installed> --track=stable -- --obfuscate --split-debug-info=build/symbols
+```
+
+Use the same flavor, target, and obfuscation flags as the release. Shorebird applies the patch on the next cold start.
 
 ### Dev Build
 ```sh
-flutter build apk -t lib/main_dev.dart --flavor dev --dart-define-from-file=env/dev.json --debug
+flutter build apk -t lib/main_dev.dart --flavor dev --debug
 ```
 
 ## Release signing
