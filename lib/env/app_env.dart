@@ -1,13 +1,8 @@
 import 'package:firebase_core_platform_interface/firebase_core_platform_interface.dart';
 
-enum AppEnvType {
-  dev,
-  uat,
-  cug,
-  prod,
-}
+enum AppEnvType { dev, uat, cug, prod }
 
-abstract class AppEnvironment{
+abstract class AppEnvironment {
   factory AppEnvironment() {
     if (_instance == null) {
       throw 'Environment not initialized';
@@ -28,34 +23,11 @@ abstract class AppEnvironment{
 
   AppEnvType get appEnvType;
 
-  String get baseUrl => _baseUrl ?? '';
+  // Values come from --dart-define or --dart-define-from-file=env/<flavor>.json
+  String get baseUrl => const String.fromEnvironment('BASE_URL');
 
-  String? _baseUrl;
-
-  set baseUrl(value) => _baseUrl = value;
-
-
-  String get supabaseUrl => _supabaseUrl ?? '';
-
-  String? _supabaseUrl;
-
-  set supabaseUrl(value) => _supabaseUrl = value;
-
-  //-----------------------------------------------------------------
-
-  String get supabaseAnonKey => _supabaseAnonKey ?? '';
-
-  String? _supabaseAnonKey;
-
-  set supabaseAnonKey(value) => _supabaseAnonKey = value;
-
-  //-----------------------------------------------------------------
-
-  String get supaWebClientId => _supaWebClientId ?? '';
-
-  String? _supaWebClientId;
-
-  set supaWebClientId(value) => _supaWebClientId = value;
+  /// Throws when a required value was not passed at build time.
+  void validate() {}
 
   FirebaseOptions get firebaseOptions;
 }

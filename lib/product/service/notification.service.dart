@@ -1,7 +1,6 @@
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
-import 'package:kuber/core/navigation/router_service.dart';
-import 'package:kuber/view/consent/consent.service.dart';
+import 'package:kuber/product/service/consent.service.dart';
 
 /// Created by Balaji Malathi on 4/22/2025 at 16:30.
 ///
@@ -113,7 +112,6 @@ class NotificationService {
         final payload = receivedAction.payload ?? {};
         final channelKey = receivedAction.channelKey;
         final buttonPressed = receivedAction.buttonKeyPressed; // For button
-        final userInput = receivedAction.actionType; // For text replies
 
         switch (channelKey) {
           case _dailyExpenseChannel:
@@ -264,23 +262,11 @@ class NotificationService {
     }
   }
 
-  Future<bool> isNotificationLaunchedApp() async {
+  /// Returns the route carried by the notification that launched the app.
+  Future<String?> launchRoute() async {
     final receivedAction = await AwesomeNotifications()
         .getInitialNotificationAction(removeFromActionEvents: true);
-    if (receivedAction != null) {
-      final payload = receivedAction.payload;
-      if (payload != null) {
-        // Handle initial navigation
-        final targetRoute = payload['route'];
-        if (targetRoute != null) {
-          RouterService.instance.pushTo(targetRoute);
-        }
-
-        // Trigger callback
-        return true;
-      }
-    }
-    return false;
+    return receivedAction?.payload?['route'];
   }
 
   void _handleDailyExpenseReminder(
@@ -289,16 +275,16 @@ class NotificationService {
   ) {
     if (buttonPressed == 'YES') {
       // User marked it as done
-      print("✅ User confirmed expense logging");
+      debugPrint('User confirmed expense logging');
     } else if (buttonPressed == 'NO') {
       // User tapped "Log Now!"
-      print("📲 User wants to log now");
+      debugPrint('User wants to log now');
 
       // You can launch the app or navigate to the logging screen
       // You may use a custom method here if the app is in the foreground
     } else {
       // Notification tapped, but not action buttons
-      print("🔔 Expense reminder notification tapped");
+      debugPrint('Expense reminder notification tapped');
     }
   }
 }

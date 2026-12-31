@@ -1,15 +1,18 @@
 import "package:flutter/material.dart";
 import "package:flutter/scheduler.dart";
-import "package:kuber/core/cache/local_manager.dart";
 import "package:kuber/core/enums/app_theme.dart";
 import "package:kuber/product/theme/typography.dart";
 
-import "../../core/enums/pref.dart";
 
 /// Created by Balaji Malathi on 3/3/2024 at 12:55 PM.
 class MaterialTheme {
+  /// [savedTheme] is the stored preference: light, dark, system or empty.
+  MaterialTheme([this.savedTheme = '']);
+
+  final String savedTheme;
+
   ThemeData getTheme() {
-    var theme = LocalManager.instance.getString(Pref.theme);
+    final theme = savedTheme;
     var brightness =
         SchedulerBinding.instance.platformDispatcher.platformBrightness;
     bool isDarkMode = brightness == Brightness.dark;
@@ -27,7 +30,7 @@ class MaterialTheme {
   }
 
   AppThemes getAppTheme() {
-    var theme = LocalManager.instance.getString(Pref.theme);
+    final theme = savedTheme;
 
     var brightness =
         SchedulerBinding.instance.platformDispatcher.platformBrightness;
@@ -226,7 +229,7 @@ class MaterialTheme {
       style: ButtonStyle(
         foregroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
-            return colorScheme.primaryContainer.withOpacity(0.5);
+            return colorScheme.primaryContainer.withValues(alpha: 0.5);
           }
           return colorScheme.primaryContainer;
         }),
@@ -236,7 +239,7 @@ class MaterialTheme {
         side: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
             return BorderSide(
-              color: colorScheme.primaryContainer.withOpacity(0.3),
+              color: colorScheme.primaryContainer.withValues(alpha: 0.3),
               width: 1.5,
             );
           }
@@ -260,8 +263,8 @@ class MaterialTheme {
       style: ButtonStyle(
         foregroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
-            return colorScheme.primaryFixedDim.withOpacity(
-              0.5,
+            return colorScheme.primaryFixedDim.withValues(
+              alpha: 0.5,
             ); // default disabled text
           }
           return colorScheme.onPrimaryContainer;
@@ -269,8 +272,8 @@ class MaterialTheme {
 
         backgroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
-            return colorScheme.primaryContainer.withOpacity(
-              0.5,
+            return colorScheme.primaryContainer.withValues(
+              alpha: 0.5,
             ); // default disabled bg
           }
           return colorScheme.primaryContainer;

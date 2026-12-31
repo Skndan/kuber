@@ -40,7 +40,7 @@ class EmptyStateWidget extends StatelessWidget {
             Text(
               message,
               style: context.textTheme.bodyMedium?.copyWith(
-                color: context.colors.onSurface.withOpacity(0.5),
+                color: context.colors.onSurface.withValues(alpha: 0.5),
               ),
               textAlign: TextAlign.center,
             ).pb(16),

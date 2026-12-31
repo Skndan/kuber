@@ -58,57 +58,57 @@ FinArt already reads SMS, email and notifications and has family sync, but it is
 | --- | --- | --- | --- | --- |
 | R0 | Safe repo, working release build, notification check | 4, 13 | ~30 min | You: key reset, accounts, a few days of real payments |
 | R1 | Solid base, internal test build | 2, 5, 10, 11 | ~1.25 h | - |
-| R2 | **v1.0 live on Play** | 3, 4, 6, 7, 8, 9, 13 | ~2 h | At least 3 days of device testing, then Play review |
-| R3 | v1.1 SMS and email capture | 4, 13 | ~45 min | SMS declaration review; Gmail verification can take several weeks |
+| R2 | **v1.0 live on Play** | 3, 4, 6, 7, 8, 9, 13 | ~2.25 h | At least 3 days of device testing, then Play review |
+| R3 | v1.1 statement import, SMS and email capture | 4, 13 | ~1.25 h | You: sample statements; SMS declaration review; Gmail verification can take several weeks |
 | R4 | v1.2 backup and sync on Neon | 1 | ~1.25 h | - |
 | R5 | v1.3 iOS | 4, 10 | ~45 min | Apple review |
 | R6 | v2.0 family budgets | 12 | ~1 h | - |
 
-About 7.5 hours of my work in total. Before v1.0, the calendar depends mostly on collecting real payment notifications and testing on real phones.
+About 8.25 hours of my work in total. Before v1.0, the calendar depends mostly on collecting real payment notifications and testing on real phones.
 
 ---
 
 ## R0: Make it safe
 
-- [ ] **K-01 Reset the upload key** (A)
+- [x] **K-01 Reset the upload key** (A)
   - Balaji: make the repo private. Create a new upload keystore with a new password and request an upload key reset in Play Console now, so the wait overlaps with development.
   - Google keeps the app signing key, so existing users can still update.
   - Read the password only from the environment or an ignored `key.properties`, with no fallback in code.
   - *Done when:* no secret is in the current code and Play accepts a build signed with the new key.
-- [ ] **K-02 Check Play Console and open the accounts** (Balaji)
+- [x] **K-02 Check Play Console and open the accounts** (Balaji)
   - Note the highest version code ever uploaded, the number of active installs, and any open policy warnings. `pubspec.yaml` is still at version code 1.
   - Open RevenueCat, Mixpanel and Shorebird. Ask a handful of people with different banks to help test.
-- [ ] **K-03 Release build and CI**
+- [x] **K-03 Release build and CI**
   - Commit or drop the pending Android and iOS changes. Fix `ProdEnvironment`, which reports itself as `dev`.
   - Keep the package name `com.skndan.kuber` and set a version code above the last one uploaded.
   - Replace the unrelated llama.cpp workflow with analyze, test and a release build.
   - *Done when:* CI is green and the prod app bundle installs on a phone.
 - [ ] **K-30 Check which payments produce a notification** (points 4 and 13)
   - A small dev-only listener records the app, title, text and time of notifications from chosen bank and UPI apps, and from the email app for bank senders. It stays on the phone.
-  - Balaji and a few testers make real payments, including some of ₹500 or less, and compare the log with their UPI history.
+  - Balaji and a few testers make real payments, including some of ₹500 or less and some under ₹100, and compare the log with their UPI history.
+  - The result for payments under ₹100 decides whether K-32 ships in v1.0.
   - *Done when:* we know, per app, whether outgoing payments notify, whether the text has the amount and payee, and whether Android hides it. These samples become the parser tests.
 
 ## R1: Solid base
 
-- [ ] **K-04 `BaseState` owns the ViewModel** (point 11, H)
+- [x] **K-04** `BaseState` **owns the ViewModel** (point 11, H)
   - `abstract class BaseState<W extends StatefulWidget, M extends BaseModel> extends State<W>` creates, initializes and disposes the model. Move all 15 usages and delete `BaseView`.
   - Move connectivity out of `BaseModel` and remove the offline bar.
   - *Done when:* a test proves each model is disposed exactly once.
-- [ ] **K-05 Replace Isar with Drift (SQLite)** (B)
+- [x] **K-05 Replace Isar with Drift (SQLite)** (B)
   - Do it now, before new features depend on Isar.
   - People who installed the earlier release still get updates. If K-02 shows active installs, copy their Isar data into Drift once on first launch, drop the orphan rows from D, and recalculate balances and budgets.
   - Prepare for sync: UUID ids, money as integer paise, `updated_at`, `deleted_at`.
   - *Done when:* Isar is gone and every native library in the bundle is 16 KB aligned.
-- [ ] **K-06 Rewrite the money logic** (C, D, E)
+- [x] **K-06 Rewrite the money logic** (C, D, E)
   - One service saves an expense, its balance change and its budget effect in one transaction. Calculate "spent" from expenses instead of storing a running total.
   - *Done when:* create, edit, delete and category change all leave correct balances and budgets.
-- [ ] **K-07 Test suite** (point 5, J)
+- [x] **K-07 Test suite** (point 5, J)
   - Written before the code in K-05 and K-06. Unit tests for money, budgets and periods; database tests in memory; widget tests for the main forms; one integration test from first open to first expense.
   - *Done when:* CI blocks on failure and money and budget code has at least 90% line coverage.
-- [ ] **K-08 Clean startup, no login** (point 2)
+- [x] **K-08 Clean startup, no login** (point 2)
   - Remove Supabase and Google sign-in. Send feedback by email and ratings through the store.
-  - Remove unused permissions: location and full-screen intent. Fix the duplicate crash handlers.
-  - Remove freeRASP for v1.0: nothing in the app acts on its findings, and its certificate hash would need to match the Play signing key.
+  - Remove unused permissions: location and full-screen intent. Keep Crashlytics and freeRASP.
   - *Done when:* a fresh install opens in airplane mode and saves an expense.
 - [ ] **K-09 Shorebird and internal test build** (point 10, I, K)
   - Add Shorebird before the first new store build, since only builds made with it can be patched. Patches cover Dart code, not Kotlin or Swift.
@@ -131,6 +131,13 @@ These go to the internal test track as they are finished.
   - *Done when:* reminders arrive for 3 days running on Pixel, Samsung and Xiaomi or similar.
 - [ ] **K-11 Real, customizable home** (F, G)
   - Real charts. Show, hide and reorder cards and tabs, starting from the onboarding answers.
+- [ ] **K-31 Safe to spend today** (builds on K-11)
+  - One number on the home card: (budget left − unpaid bills due this period) ÷ days left, counting today. Work it out from the budget left at the start of the day, then subtract today's spending, so each rupee spent lowers the number by a rupee. Never show less than ₹0.
+  - `GetBudgetSummaryUseCase` already divides budget left by days left for the monthly budget. Extend that.
+  - Upcoming bills are new: a name, amount, category and monthly due day. Subtract only bills that count toward the budget. When a bill is paid, the user marks it paid or links the expense, so it isn't counted twice. Automatic detection of bills can wait.
+  - Tapping the number shows how it was worked out. With no budget, the card offers to create one.
+  - The home-screen widget shows the same number in K-12.
+  - *Done when:* tests cover the first and last day of a period, a bill before and after payment, a bill outside the budget, and an overspent budget.
 - [ ] **K-19 Bank and UPI notification capture (Android)** (points 4 and 13)
   - Opt-in. An explanation screen comes before Android's notification access setting, and the user picks which bank and UPI apps Kuber may read.
   - A Kotlin `NotificationListenerService` checks the app first and drops every other app without reading its text. It queues accepted notifications on disk, so capture works while Kuber is closed, and reconnects after app updates.
@@ -144,8 +151,13 @@ These go to the internal test track as they are finished.
   - Runs on the phone. OTPs, promotions and payment requests are ignored and never stored. Raw text is deleted after review and never reaches logs or Crashlytics.
   - Keep parsing rules in Dart, so a bank's new wording can be fixed with a Shorebird patch.
   - *Done when:* every anonymized sample from K-30 parses correctly in tests, and an unrecognized payment alert lands in the inbox.
+- [ ] **K-32 Small-money leaks** (needs K-11, K-18 and K-19)
+  - A home card such as "47 payments under ₹100 added up to ₹2,900 this month." Tapping it lists those payments. Hide the card until there are a handful.
+  - It fits the promise about small payments, since banks may stop SMS for payments of ₹500 or less from 1 Jan 2027. FinArt reads notifications too, so present this as a useful insight and don't claim only Kuber has it.
+  - *Go only if:* K-30 shows that payments under ₹100 produce usable notifications. Otherwise move this to R3, after K-33.
+  - *Done when:* the count and total match the list, and income and duplicates are left out.
 - [ ] **K-12 Quick add and "Pay & log"** (point 13)
-  - Home-screen widget and quick-settings tile for cash and missed payments. "Pay & log" opens your UPI app, then asks for the amount when you return, unless a notification already captured it.
+  - Home-screen widget and quick-settings tile for cash and missed payments. The widget also shows the K-31 number and refreshes after each expense and at midnight. "Pay & log" opens your UPI app, then asks for the amount when you return, unless a notification already captured it.
   - Delete `flutter_upi.dart`, which has no native code behind it.
 - [ ] **K-13 Onboarding journey** (point 9)
   - Goal, persona, categories, first account, automatic capture, first budget, **first expense**, reminder time, then the finished home screen.
@@ -153,20 +165,30 @@ These go to the internal test track as they are finished.
   - *Done when:* a new user has logged a real expense before reaching home.
 - [ ] **K-14 Analytics** (point 8)
   - One `AnalyticsService` sends the same events to Mixpanel and GA4. Crashlytics is already partly wired. Respect the user's consent choice.
-  - Start with about 12 events: onboarding steps, first expense, expense added (by source), budget created, reminder opened, support screen viewed, support purchased.
+  - Start with about 12 events: onboarding steps, first expense, expense added (by source), budget created, safe-to-spend details opened, small-money leaks opened, reminder opened, support screen viewed, support purchased.
   - **Never send amounts, merchants, account names or message text.** A test enforces this.
 - [ ] **K-15 Support Kuber** (points 3 and 6)
   - RevenueCat with three one-time amounts. Apple's rules explicitly allow tips by in-app purchase; a subscription must give ongoing value, which is harder to argue with nothing locked.
   - Ask only after a good moment, such as a budget met. Never in the first 14 days, at most once every 90 days, always easy to close. Permanent entry in Profile.
 - [ ] **K-16 Export and restore**
-  - Encrypted backup file plus CSV. Without sync, this is the only protection if a phone is lost.
+  - Encrypted backup file plus CSV. Without sync, this is the only protection if a phone is lost. The backup includes the bills from K-31.
 - [ ] **K-17 Launch**
   - Listing and screenshots. Release the update with a staged rollout (10%, 50%, 100%) and set the app back to Published under Advanced settings, App availability.
   - *Go only if:* crash-free users are at least 99.5%, no open money bug, reminders pass K-10 and capture passes K-19.
 
-## R3: v1.1 SMS and email capture (points 4 and 13)
+## R3: v1.1 statement import, SMS and email capture (points 4 and 13)
 
-Both sources feed the K-18 pipeline. One payment seen by SMS, notification and email must become one expense. Grow the test set to at least 200 anonymized real messages.
+All three sources feed the K-18 pipeline. One payment seen in a statement, SMS, notification and email must become one expense. Grow the test set to at least 200 anonymized real messages.
+
+- [ ] **K-33 Import a bank statement** (needs K-11, K-13 and K-18)
+  - No empty first screen: an optional onboarding step imports a statement and shows three months of spending within the first minute. Also offer it later from home.
+  - Do it first in R3 and ship it as its own update. It needs no store permission, so it doesn't wait for SMS or Gmail review.
+  - Start with the two or three banks most testers use, one file format each. Balaji: collect sample statements early. Bank formats differ, and PDFs are often password protected.
+  - Read the file on the phone. Don't keep the file or its password. Keep parsers in Dart, like K-18.
+  - Show a preview, then save everything in one go. Imported rows go through the K-18 duplicate check, so importing the same months twice adds nothing.
+  - Give every row a category, using simple rules and an "Uncategorized" fallback, because budgets ignore rows without one. Leave out transfers between the user's own accounts and credit card bill payments.
+  - Saving an expense changes the account balance today. After an import, set the balance to the statement's closing balance so past spending isn't subtracted twice.
+  - *Done when:* a tester imports three months from each supported bank and sees their spending within a minute of picking the file, and the totals match the statement.
 
 - [ ] **K-20 SMS (Android)**
   - Opt-in, with the Play permissions declaration and a demo video. The current receiver is unused and logs full message text; rewrite it.
@@ -180,6 +202,7 @@ Both sources feed the K-18 pipeline. One payment seen by SMS, notification and e
 - [ ] **K-22 API and database**
   - The app never connects to Neon directly, because that would put database credentials in the app. A small Cloudflare Worker sits between them and checks that each user reaches only their own rows.
 - [ ] **K-23 Offline queue and sync**
+  - Bills from K-31 sync along with expenses and budgets.
   - Each change and its queue entry are saved together, then sent when online, with retries that can't create duplicates. Latest edit wins; deletes sync too.
   - *Done when:* tests pass for two phones editing offline, a dropped connection mid-sync, a wrong phone clock, and 10,000 expenses.
 - [ ] **K-24 Optional sign-in**
@@ -190,7 +213,7 @@ Both sources feed the K-18 pipeline. One payment seen by SMS, notification and e
 ## R5: v1.3 iOS
 
 - [ ] **K-25 Make iOS shippable**
-  - Firebase config, Face ID permission text (missing today), signing, privacy details, Shorebird, TestFlight.
+  - Firebase config, Face ID permission text (missing today), signing, privacy details, Shorebird, TestFlight. Bring the K-12 widget with the K-31 number to iOS.
 - [ ] **K-26 iOS capture**
   - iOS apps can't read SMS or other apps' notifications directly. Add a Shortcuts action that the user connects to an automation: on a bank notification (iOS 27 or later) or a bank SMS. Also use Gmail and a share-sheet action, and describe the setup honestly in the listing.
   - Publish under an organization Apple Developer account using the D-U-N-S number. Apple expects apps in financial services to come from a legal entity.
@@ -214,6 +237,7 @@ Tell me if you disagree with any. The first two are expensive to change later.
 | Sync | Our own queue and a Worker | Neon can sleep when idle, so cost starts near zero | PowerSync: less code, but about $68/month once live ($49 plus about $19 for an always-on Neon) |
 | First release | Android with notification capture, no SMS or sync (agreed) | Automatic capture without the SMS declaration | SMS in v1.0: more coverage, higher review risk |
 | Support model | One-time amounts | Matches "no gates" | Yearly supporter plan, later |
+| Statement import | First update after v1.0 | Bank formats take real work and would delay launch | In v1.0: new users see their history from day one |
 
 ## Not now
 

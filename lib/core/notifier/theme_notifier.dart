@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
-
-import '../../product/theme/material_theme.dart';
-import '../cache/local_manager.dart';
-import '../enums/app_theme.dart';
-import '../enums/pref.dart';
+import 'package:kuber/core/cache/local_manager.dart';
+import 'package:kuber/core/enums/app_theme.dart';
+import 'package:kuber/core/enums/pref.dart';
+import 'package:kuber/product/theme/material_theme.dart';
 
 class ThemeNotifier extends ChangeNotifier implements IThemeNotifier {
-  ThemeData _currentTheme = MaterialTheme().getTheme();
+  ThemeNotifier(this._prefs) {
+    final theme = MaterialTheme(_prefs.getString(Pref.theme));
+    _currentTheme = theme.getTheme();
+    _currentThemeEnum = theme.getAppTheme();
+  }
 
-  AppThemes _currentThemeEnum = MaterialTheme().getAppTheme();
+  final LocalManager _prefs;
+  late ThemeData _currentTheme;
+  late AppThemes _currentThemeEnum;
 
   /// Application theme enum.
-  /// Default value is [AppThemes.system]
   AppThemes get currentThemeEnum => _currentThemeEnum;
 
   ThemeData get currentTheme => _currentTheme;
@@ -21,11 +25,11 @@ class ThemeNotifier extends ChangeNotifier implements IThemeNotifier {
     if (theme == AppThemes.light) {
       _currentTheme = MaterialTheme().light();
       _currentThemeEnum = AppThemes.light;
-      LocalManager.instance.setString(Pref.theme, 'light');
+      _prefs.setString(Pref.theme, 'light');
     } else {
       _currentTheme = MaterialTheme().dark();
       _currentThemeEnum = AppThemes.dark;
-      LocalManager.instance.setString(Pref.theme, 'dark');
+      _prefs.setString(Pref.theme, 'dark');
     }
     notifyListeners();
   }

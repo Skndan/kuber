@@ -16,9 +16,10 @@ typedef CloseContainerActionCallback<S> = void Function({S? returnValue});
 ///
 /// The `action` callback provided to [OpenContainer.openBuilder] can be used
 /// to close the container.
-typedef OpenContainerBuilder<S> = Widget Function(
-    BuildContext context,
-    CloseContainerActionCallback<S> action,
+typedef OpenContainerBuilder<S> =
+    Widget Function(
+      BuildContext context,
+      CloseContainerActionCallback<S> action,
     );
 
 /// Signature for a function that creates a [Widget] in closed state within an
@@ -26,10 +27,8 @@ typedef OpenContainerBuilder<S> = Widget Function(
 ///
 /// The `action` callback provided to [OpenContainer.closedBuilder] can be used
 /// to open the container.
-typedef CloseContainerBuilder = Widget Function(
-    BuildContext context,
-    VoidCallback action,
-    );
+typedef CloseContainerBuilder =
+    Widget Function(BuildContext context, VoidCallback action);
 
 /// The [OpenContainer] widget's fade transition type.
 ///
@@ -67,7 +66,6 @@ typedef ClosedCallback<S> = void Function(S data);
 /// `T` refers to the type of data returned by the route when the container
 /// is closed. This value can be accessed in the `onClosed` function.
 ///
-// TODO(goderbauer): Add example animations and sample code.
 ///
 /// See also:
 ///
@@ -80,7 +78,7 @@ class OpenContainer<T extends Object?> extends StatefulWidget {
   /// All arguments except for [key] must not be null. The arguments
   /// [openBuilder] and [closedBuilder] are required.
   const OpenContainer({
-    Key? key,
+    super.key,
     required this.onTap,
     this.closedColor = Colors.white,
     this.openColor = Colors.white,
@@ -100,7 +98,7 @@ class OpenContainer<T extends Object?> extends StatefulWidget {
     this.useRootNavigator = false,
     this.routeSettings,
     this.clipBehavior = Clip.antiAlias,
-  }) : super(key: key);
+  });
 
   //VoidCallback
 
@@ -266,7 +264,7 @@ class OpenContainer<T extends Object?> extends StatefulWidget {
   final Clip clipBehavior;
 
   @override
-  _OpenContainerState<T> createState() => _OpenContainerState<T>();
+  State<OpenContainer<T?>> createState() => _OpenContainerState<T>();
 }
 
 class _OpenContainerState<T> extends State<OpenContainer<T?>> {
@@ -285,28 +283,31 @@ class _OpenContainerState<T> extends State<OpenContainer<T?>> {
   Future<void> openContainer() async {
     widget.onTap();
     Future.delayed(Duration(milliseconds: 250), () async {
+      if (!mounted) return;
       final Color middleColor =
           widget.middleColor ?? Theme.of(context).canvasColor;
       final T? data = await Navigator.of(
         context,
         rootNavigator: widget.useRootNavigator,
-      ).push(_OpenContainerRoute<T>(
-        closedColor: widget.closedColor,
-        openColor: widget.openColor,
-        middleColor: middleColor,
-        closedElevation: widget.closedElevation,
-        openElevation: widget.openElevation,
-        closedShape: widget.closedShape,
-        openShape: widget.openShape,
-        closedBuilder: widget.closedBuilder,
-        openBuilder: widget.openBuilder,
-        hideableKey: _hideableKey,
-        closedBuilderKey: _closedBuilderKey,
-        transitionDuration: widget.transitionDuration,
-        transitionType: widget.transitionType,
-        useRootNavigator: widget.useRootNavigator,
-        routeSettings: widget.routeSettings,
-      ));
+      ).push(
+        _OpenContainerRoute<T>(
+          closedColor: widget.closedColor,
+          openColor: widget.openColor,
+          middleColor: middleColor,
+          closedElevation: widget.closedElevation,
+          openElevation: widget.openElevation,
+          closedShape: widget.closedShape,
+          openShape: widget.openShape,
+          closedBuilder: widget.closedBuilder,
+          openBuilder: widget.openBuilder,
+          hideableKey: _hideableKey,
+          closedBuilderKey: _closedBuilderKey,
+          transitionDuration: widget.transitionDuration,
+          transitionType: widget.transitionType,
+          useRootNavigator: widget.useRootNavigator,
+          routeSettings: widget.routeSettings,
+        ),
+      );
       if (widget.onClosed != null) {
         widget.onClosed!(data);
       }
@@ -348,10 +349,7 @@ class _OpenContainerState<T> extends State<OpenContainer<T?>> {
 ///    specified by `placeholderSize` is included in the tree. (The value of
 ///    `isVisible` is ignored).
 class _Hideable extends StatefulWidget {
-  const _Hideable({
-    Key? key,
-    required this.child,
-  }) : super(key: key);
+  const _Hideable({super.key, required this.child});
 
   final Widget child;
 
@@ -399,10 +397,7 @@ class _HideableState extends State<_Hideable> {
     if (_placeholderSize != null) {
       return SizedBox.fromSize(size: _placeholderSize);
     }
-    return Opacity(
-      opacity: _visible ? 1.0 : 0.0,
-      child: widget.child,
-    );
+    return Opacity(opacity: _visible ? 1.0 : 0.0, child: widget.child);
   }
 }
 
@@ -423,23 +418,20 @@ class _OpenContainerRoute<T> extends ModalRoute<T> {
     required this.transitionType,
     required this.useRootNavigator,
     required RouteSettings? routeSettings,
-  })  : _elevationTween = Tween<double>(
-    begin: closedElevation,
-    end: openElevation,
-  ),
-        _shapeTween = ShapeBorderTween(
-          begin: closedShape,
-          end: openShape,
-        ),
-        _colorTween = _getColorTween(
-          transitionType: transitionType,
-          closedColor: closedColor,
-          openColor: openColor,
-          middleColor: middleColor,
-        ),
-        _closedOpacityTween = _getClosedOpacityTween(transitionType),
-        _openOpacityTween = _getOpenOpacityTween(transitionType),
-        super(settings: routeSettings);
+  }) : _elevationTween = Tween<double>(
+         begin: closedElevation,
+         end: openElevation,
+       ),
+       _shapeTween = ShapeBorderTween(begin: closedShape, end: openShape),
+       _colorTween = _getColorTween(
+         transitionType: transitionType,
+         closedColor: closedColor,
+         openColor: openColor,
+         middleColor: middleColor,
+       ),
+       _closedOpacityTween = _getClosedOpacityTween(transitionType),
+       _openOpacityTween = _getOpenOpacityTween(transitionType),
+       super(settings: routeSettings);
 
   static _FlippableTweenSequence<Color?> _getColorTween({
     required ContainerTransitionType transitionType,
@@ -449,99 +441,89 @@ class _OpenContainerRoute<T> extends ModalRoute<T> {
   }) {
     switch (transitionType) {
       case ContainerTransitionType.fade:
-        return _FlippableTweenSequence<Color?>(
-          <TweenSequenceItem<Color?>>[
-            TweenSequenceItem<Color>(
-              tween: ConstantTween<Color>(closedColor),
-              weight: 1 / 5,
-            ),
-            TweenSequenceItem<Color?>(
-              tween: ColorTween(begin: closedColor, end: openColor),
-              weight: 1 / 5,
-            ),
-            TweenSequenceItem<Color>(
-              tween: ConstantTween<Color>(openColor),
-              weight: 3 / 5,
-            ),
-          ],
-        );
+        return _FlippableTweenSequence<Color?>(<TweenSequenceItem<Color?>>[
+          TweenSequenceItem<Color>(
+            tween: ConstantTween<Color>(closedColor),
+            weight: 1 / 5,
+          ),
+          TweenSequenceItem<Color?>(
+            tween: ColorTween(begin: closedColor, end: openColor),
+            weight: 1 / 5,
+          ),
+          TweenSequenceItem<Color>(
+            tween: ConstantTween<Color>(openColor),
+            weight: 3 / 5,
+          ),
+        ]);
       case ContainerTransitionType.fadeThrough:
-        return _FlippableTweenSequence<Color?>(
-          <TweenSequenceItem<Color?>>[
-            TweenSequenceItem<Color?>(
-              tween: ColorTween(begin: closedColor, end: middleColor),
-              weight: 1 / 5,
-            ),
-            TweenSequenceItem<Color?>(
-              tween: ColorTween(begin: middleColor, end: openColor),
-              weight: 4 / 5,
-            ),
-          ],
-        );
+        return _FlippableTweenSequence<Color?>(<TweenSequenceItem<Color?>>[
+          TweenSequenceItem<Color?>(
+            tween: ColorTween(begin: closedColor, end: middleColor),
+            weight: 1 / 5,
+          ),
+          TweenSequenceItem<Color?>(
+            tween: ColorTween(begin: middleColor, end: openColor),
+            weight: 4 / 5,
+          ),
+        ]);
     }
   }
 
   static _FlippableTweenSequence<double> _getClosedOpacityTween(
-      ContainerTransitionType transitionType) {
+    ContainerTransitionType transitionType,
+  ) {
     switch (transitionType) {
       case ContainerTransitionType.fade:
-        return _FlippableTweenSequence<double>(
-          <TweenSequenceItem<double>>[
-            TweenSequenceItem<double>(
-              tween: ConstantTween<double>(1.0),
-              weight: 1,
-            ),
-          ],
-        );
+        return _FlippableTweenSequence<double>(<TweenSequenceItem<double>>[
+          TweenSequenceItem<double>(
+            tween: ConstantTween<double>(1.0),
+            weight: 1,
+          ),
+        ]);
       case ContainerTransitionType.fadeThrough:
-        return _FlippableTweenSequence<double>(
-          <TweenSequenceItem<double>>[
-            TweenSequenceItem<double>(
-              tween: Tween<double>(begin: 1.0, end: 0.0),
-              weight: 1 / 5,
-            ),
-            TweenSequenceItem<double>(
-              tween: ConstantTween<double>(0.0),
-              weight: 4 / 5,
-            ),
-          ],
-        );
+        return _FlippableTweenSequence<double>(<TweenSequenceItem<double>>[
+          TweenSequenceItem<double>(
+            tween: Tween<double>(begin: 1.0, end: 0.0),
+            weight: 1 / 5,
+          ),
+          TweenSequenceItem<double>(
+            tween: ConstantTween<double>(0.0),
+            weight: 4 / 5,
+          ),
+        ]);
     }
   }
 
   static _FlippableTweenSequence<double> _getOpenOpacityTween(
-      ContainerTransitionType transitionType) {
+    ContainerTransitionType transitionType,
+  ) {
     switch (transitionType) {
       case ContainerTransitionType.fade:
-        return _FlippableTweenSequence<double>(
-          <TweenSequenceItem<double>>[
-            TweenSequenceItem<double>(
-              tween: ConstantTween<double>(0.0),
-              weight: 1 / 5,
-            ),
-            TweenSequenceItem<double>(
-              tween: Tween<double>(begin: 0.0, end: 1.0),
-              weight: 1 / 5,
-            ),
-            TweenSequenceItem<double>(
-              tween: ConstantTween<double>(1.0),
-              weight: 3 / 5,
-            ),
-          ],
-        );
+        return _FlippableTweenSequence<double>(<TweenSequenceItem<double>>[
+          TweenSequenceItem<double>(
+            tween: ConstantTween<double>(0.0),
+            weight: 1 / 5,
+          ),
+          TweenSequenceItem<double>(
+            tween: Tween<double>(begin: 0.0, end: 1.0),
+            weight: 1 / 5,
+          ),
+          TweenSequenceItem<double>(
+            tween: ConstantTween<double>(1.0),
+            weight: 3 / 5,
+          ),
+        ]);
       case ContainerTransitionType.fadeThrough:
-        return _FlippableTweenSequence<double>(
-          <TweenSequenceItem<double>>[
-            TweenSequenceItem<double>(
-              tween: ConstantTween<double>(0.0),
-              weight: 1 / 5,
-            ),
-            TweenSequenceItem<double>(
-              tween: Tween<double>(begin: 0.0, end: 1.0),
-              weight: 4 / 5,
-            ),
-          ],
-        );
+        return _FlippableTweenSequence<double>(<TweenSequenceItem<double>>[
+          TweenSequenceItem<double>(
+            tween: ConstantTween<double>(0.0),
+            weight: 1 / 5,
+          ),
+          TweenSequenceItem<double>(
+            tween: Tween<double>(begin: 0.0, end: 1.0),
+            weight: 4 / 5,
+          ),
+        ]);
     }
   }
 
@@ -571,18 +553,17 @@ class _OpenContainerRoute<T> extends ModalRoute<T> {
   final _FlippableTweenSequence<double> _openOpacityTween;
   final _FlippableTweenSequence<Color?> _colorTween;
 
-  static final TweenSequence<Color?> _scrimFadeInTween = TweenSequence<Color?>(
-    <TweenSequenceItem<Color?>>[
-      TweenSequenceItem<Color?>(
-        tween: ColorTween(begin: Colors.transparent, end: Colors.black54),
-        weight: 1 / 5,
-      ),
-      TweenSequenceItem<Color>(
-        tween: ConstantTween<Color>(Colors.black54),
-        weight: 4 / 5,
-      ),
-    ],
-  );
+  static final TweenSequence<Color?> _scrimFadeInTween =
+      TweenSequence<Color?>(<TweenSequenceItem<Color?>>[
+        TweenSequenceItem<Color?>(
+          tween: ColorTween(begin: Colors.transparent, end: Colors.black54),
+          weight: 1 / 5,
+        ),
+        TweenSequenceItem<Color>(
+          tween: ConstantTween<Color>(Colors.black54),
+          weight: 4 / 5,
+        ),
+      ]);
   static final Tween<Color?> _scrimFadeOutTween = ColorTween(
     begin: Colors.transparent,
     end: Colors.black54,
@@ -638,8 +619,9 @@ class _OpenContainerRoute<T> extends ModalRoute<T> {
     if (hideableKey.currentState?.isVisible == false) {
       // This route may be disposed without dismissing its animation if it is
       // removed by the navigator.
-      SchedulerBinding.instance
-          .addPostFrameCallback((Duration d) => _toggleHideable(hide: false));
+      SchedulerBinding.instance.addPostFrameCallback(
+        (Duration d) => _toggleHideable(hide: false),
+      );
     }
     super.dispose();
   }
@@ -656,10 +638,12 @@ class _OpenContainerRoute<T> extends ModalRoute<T> {
     required BuildContext navigatorContext,
     bool delayForSourceRoute = false,
   }) {
-    final RenderBox navigator = Navigator.of(
-      navigatorContext,
-      rootNavigator: useRootNavigator,
-    ).context.findRenderObject()! as RenderBox;
+    final RenderBox navigator =
+        Navigator.of(
+              navigatorContext,
+              rootNavigator: useRootNavigator,
+            ).context.findRenderObject()!
+            as RenderBox;
     final Size navSize = _getSize(navigator);
     _rectTween.end = Offset.zero & navSize;
 
@@ -672,8 +656,9 @@ class _OpenContainerRoute<T> extends ModalRoute<T> {
     }
 
     if (delayForSourceRoute) {
-      SchedulerBinding.instance
-          .addPostFrameCallback(takeMeasurementsInSourceRoute);
+      SchedulerBinding.instance.addPostFrameCallback(
+        takeMeasurementsInSourceRoute,
+      );
     } else {
       takeMeasurementsInSourceRoute();
     }
@@ -690,7 +675,7 @@ class _OpenContainerRoute<T> extends ModalRoute<T> {
     assert(key.currentContext != null);
     assert(ancestor.hasSize);
     final RenderBox render =
-    key.currentContext!.findRenderObject()! as RenderBox;
+        key.currentContext!.findRenderObject()! as RenderBox;
     assert(render.hasSize);
     return MatrixUtils.transformRect(
       render.getTransformTo(ancestor),
@@ -735,10 +720,10 @@ class _OpenContainerRoute<T> extends ModalRoute<T> {
 
   @override
   Widget buildPage(
-      BuildContext context,
-      Animation<double> animation,
-      Animation<double> secondaryAnimation,
-      ) {
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
     return Align(
       alignment: Alignment.topLeft,
       child: AnimatedBuilder(
@@ -764,7 +749,7 @@ class _OpenContainerRoute<T> extends ModalRoute<T> {
             parent: animation,
             curve: Curves.fastOutSlowIn,
             reverseCurve:
-            _transitionWasInterrupted ? null : Curves.fastOutSlowIn.flipped,
+                _transitionWasInterrupted ? null : Curves.fastOutSlowIn.flipped,
           );
           TweenSequence<Color?>? colorTween;
           TweenSequence<double>? closedOpacityTween, openOpacityTween;
@@ -826,21 +811,25 @@ class _OpenContainerRoute<T> extends ModalRoute<T> {
                             child: SizedBox(
                               width: _rectTween.begin!.width,
                               height: _rectTween.begin!.height,
-                              child: (hideableKey.currentState?.isInTree ??
-                                  false)
-                                  ? null
-                                  : Opacity(
-                                opacity: closedOpacityTween!
-                                    .evaluate(animation),
-                                child: Builder(
-                                  key: closedBuilderKey,
-                                  builder: (BuildContext context) {
-                                    // Use dummy "open container" callback
-                                    // since we are in the process of opening.
-                                    return closedBuilder(context, () {});
-                                  },
-                                ),
-                              ),
+                              child:
+                                  (hideableKey.currentState?.isInTree ?? false)
+                                      ? null
+                                      : Opacity(
+                                        opacity: closedOpacityTween!.evaluate(
+                                          animation,
+                                        ),
+                                        child: Builder(
+                                          key: closedBuilderKey,
+                                          builder: (BuildContext context) {
+                                            // Use dummy "open container" callback
+                                            // since we are in the process of opening.
+                                            return closedBuilder(
+                                              context,
+                                              () {},
+                                            );
+                                          },
+                                        ),
+                                      ),
                             ),
                           ),
 
@@ -901,10 +890,12 @@ class _FlippableTweenSequence<T> extends TweenSequence<T> {
     if (_flipped == null) {
       final List<TweenSequenceItem<T>> newItems = <TweenSequenceItem<T>>[];
       for (int i = 0; i < _items.length; i++) {
-        newItems.add(TweenSequenceItem<T>(
-          tween: _items[i].tween,
-          weight: _items[_items.length - 1 - i].weight,
-        ));
+        newItems.add(
+          TweenSequenceItem<T>(
+            tween: _items[i].tween,
+            weight: _items[_items.length - 1 - i].weight,
+          ),
+        );
       }
       _flipped = _FlippableTweenSequence<T>(newItems);
     }

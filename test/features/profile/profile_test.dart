@@ -1,0 +1,159 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kuber/core/cache/local_manager.dart';
+import 'package:kuber/features/profile/data/mailto_feedback_repository.dart';
+import 'package:kuber/features/profile/data/prefs_settings_repository.dart';
+import 'package:kuber/features/profile/domain/delete_local_data_use_case.dart';
+import 'package:kuber/features/profile/domain/feedback_repository.dart';
+import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
+import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
+import 'package:kuber/features/profile/presentation/profile_viewmodel.dart';
+import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
+import 'package:kuber/product/data/support.dart';
+
+import '../../support/fixture.dart';
+
+class FakeScheduler implements ReminderScheduler {
+  DateTime? scheduled;
+  bool cancelled = false;
+
+  @override
+  Future<void> scheduleDaily({
+    required DateTime time,
+    required String title,
+    required String body,
+  }) async => scheduled = time;
+
+  @override
+  Future<void> cancel() async => cancelled = true;
+}
+
+class FakeFeedback implements FeedbackRepository {
+  final sent = <Object?>[];
+
+  @override
+  Future<void> sendFeedback({
+    required int type,
+    required String feedback,
+    String? email,
+  }) async => sent.addAll([type, feedback, email]);
+
+  @override
+  Future<void> sendRating({
+    required int rating,
+    required String feedback,
+  }) async => sent.addAll([rating, feedback]);
+}
+
+void main() {
+  late Fixture f;
+  late FakeScheduler scheduler;
+  late PrefsSettingsRepository settings;
+
+  setUp(() async {
+    f = await Fixture.create();
+    scheduler = FakeScheduler();
+    settings = PrefsSettingsRepository(LocalManager.instance);
+  });
+
+  SettingsViewModel settingsModel() {
+    final model = SettingsViewModel(
+      settings: settings,
+      scheduleReminder: ScheduleReminderUseCase(
+        settings: settings,
+        users: f.users,
+        session: f.session,
+        scheduler: scheduler,
+      ),
+      deleteLocalData: DeleteLocalDataUseCase(
+        clearDatabase: f.db.clear,
+        session: f.session,
+      ),
+      applyMonthCycle: f.applyMonthCycle,
+    );
+    addTearDown(model.dispose);
+    return model;
+  }
+
+  test('profile view model loads the local user', () async {
+    final model = ProfileViewModel(
+      users: f.users,
+      session: f.session,
+      settings: settings,
+    );
+    addTearDown(model.dispose);
+
+    await model.load.execute();
+    expect(model.user!.id, f.userId);
+
+    await model.setBudgetAlert.execute(true);
+    expect(model.budgetAlert, isTrue);
+    expect(settings.budgetAlert, isTrue);
+  });
+
+  test('month start day defaults to 1 and clamps to 1 through 28', () async {
+    expect(settings.monthStartDay, 1);
+    await settings.setMonthStartDay(5);
+    expect(settings.monthStartDay, 5);
+    await settings.setMonthStartDay(31);
+    expect(settings.monthStartDay, 28);
+  });
+
+  test('settings persist app lock and reminders', () async {
+    final model = settingsModel();
+    expect(model.reminderTime.hour, 19);
+
+    await model.setAppLock.execute(true);
+    expect(settings.appLock, isTrue);
+
+    await model.setReminderEnabled.execute(true);
+    final time = DateTime(2026, 1, 1, 21, 30);
+    await model.setReminderTime.execute(time);
+    expect(settings.reminderTime, time);
+    expect(scheduler.scheduled, time);
+
+    await model.setReminderEnabled.execute(false);
+    expect(scheduler.cancelled, isTrue);
+  });
+
+  test('deleting local data clears the database and session', () async {
+    await f.session.markLoggedIn();
+    await f.addAccount();
+    final model = settingsModel();
+    await model.deleteLocalData.execute();
+    expect(model.deleteLocalData.completed, isTrue);
+    expect(await f.count(f.db.accounts), 0);
+    expect(f.session.isLoggedIn, isFalse);
+  });
+
+  test('feedback view model sends feedback and ratings', () async {
+    final feedback = FakeFeedback();
+    final model = FeedbackViewModel(feedback: feedback);
+    addTearDown(model.dispose);
+
+    await model.send.execute({'type': 1, 'feedback': 'Nice'});
+    await model.rate.execute((rating: 3, feedback: ''));
+    expect(feedback.sent, [1, 'Nice', null, 3, '']);
+
+    await model.send.execute({});
+    expect(model.send.error, isTrue);
+  });
+
+  test('mailto feedback opens email and the Play listing', () async {
+    final launched = <Uri>[];
+    final repo = MailtoFeedbackRepository(
+      launch: (uri) async {
+        launched.add(uri);
+        return true;
+      },
+    );
+
+    await repo.sendFeedback(type: 1, feedback: 'Nice', email: 'a@b.c');
+    await repo.sendRating(rating: 3, feedback: '');
+
+    expect(launched.first.scheme, 'mailto');
+    expect(launched.first.path, Support.email);
+    expect(launched.first.queryParameters['subject'], 'Kuber: Feature request');
+    expect(launched.first.queryParameters['body'], contains('Nice'));
+    expect(launched.last.toString(), Support.playStoreUrl);
+  });
+}

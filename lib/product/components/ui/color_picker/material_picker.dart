@@ -1,6 +1,6 @@
 /// Blocky Color Picker
 
-library block_colorpicker;
+library;
 
 import 'package:flutter/material.dart';
 import 'utils.dart';
@@ -41,8 +41,6 @@ const List<Color> _defaultColors = [
 
 // Provide a layout for [BlockPicker].
 Widget _defaultLayoutBuilder(BuildContext context, List<Color> colors, PickerItem child) {
-  Orientation orientation = MediaQuery.of(context).orientation;
-
   return SizedBox(
     height: 224,
     child: Column(
@@ -130,8 +128,8 @@ class _BlockPickerState extends State<BlockPicker> {
           (Color color) => widget.itemBuilder(
         color,
         (_currentColor != null && (widget.useInShowDialog ? true : widget.pickerColor != null))
-            ? (_currentColor?.value == color.value) &&
-            (widget.useInShowDialog ? true : widget.pickerColor?.value == color.value)
+            ? (_currentColor?.toARGB32() == color.toARGB32()) &&
+            (widget.useInShowDialog ? true : widget.pickerColor?.toARGB32() == color.toARGB32())
             : false,
             () => changeColor(color),
       ),

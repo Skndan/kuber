@@ -1,0 +1,158 @@
+import 'package:go_router/go_router.dart';
+import 'package:kuber/app/router/routes.dart';
+import 'package:flutter/material.dart';
+import 'package:kuber/core/base/base_state.dart';
+import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/core/extensions/widget_extension.dart';
+import 'package:kuber/product/components/ui/callout.dart';
+import 'package:kuber/product/components/ui/spacing.dart';
+import 'package:kuber/features/home/presentation/home_viewmodel.dart';
+import 'package:kuber/features/home/presentation/widgets/account_callout.dart';
+import 'package:kuber/features/home/presentation/widgets/budget_callout.dart';
+import 'package:kuber/features/home/presentation/widgets/card_widget.dart';
+import 'package:kuber/features/home/presentation/widgets/recent_transaction.dart';
+
+
+/// Created by Balaji Malathi on 4/18/2025 at 22:23.
+class HomeView extends StatefulWidget {
+  final VoidCallback onTap;
+
+  const HomeView({super.key, required this.onTap});
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // floatingActionButton: FloatingActionButton(
+      //   onPressed: () async {
+      //     Navigator.push(context, Route(builder: (context) => SplashView()));
+      //     // final deviceInfo =
+      //     //     await DeviceInfoService.instance.getDeviceInfo();
+      //     // print(deviceInfo);
+      //   },
+      // ),
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (model.displayName != null && model.displayName!.isNotEmpty)
+              Text(
+                'Hi, ${model.displayName}👋',
+                style: context.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ).phv(16, 0).pt(16),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                BudgetCallout(
+                  budgets: model.budgetTemplates,
+                  child: CalloutBox(
+                    icon: "🎯",
+                    title: "Set Your Limits",
+                    subtitle:
+                        "Plan your monthly spend by setting category-wise budgets.",
+                    type: CalloutType.warning,
+                    onTap: () {
+                      context.push(Routes.budgetForm);
+                    },
+                  ),
+                ).pltrb(16, 0, 16, 8),
+                AccountCallout(
+                  accounts: model.accounts,
+                  child: CalloutBox(
+                    icon: "🏦",
+                    title: "Add an Account",
+                    subtitle:
+                        "Start fresh by adding your wallets, banks, or cash.",
+                    type: CalloutType.warning,
+                    onTap: () {
+                      context.push(Routes.accountForm);
+                    },
+                  ).pb(8),
+                ).pltrb(16, 0, 16, 0),
+              ],
+            ),
+            CardWidget(),
+            // StackedBar(
+            //   colors: [
+            //     Colors.blue,
+            //     Colors.amber,
+            //     Colors.deepOrange,
+            //     Colors.indigo,
+            //     Colors.green.shade900,
+            //     Colors.blueGrey,
+            //   ],
+            //   values: [10, 20, 20, 15, 5, 30],
+            // ),
+            Column(
+              children: [
+                Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Recent Expenses",
+                          style: context.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: widget.onTap,
+                          style: ButtonStyle(
+                            elevation: WidgetStateProperty.all(0),
+                            minimumSize: WidgetStateProperty.all(Size(64, 40)),
+                          ),
+                          child: Text(
+                            "View All",
+                            style: context.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ).phv(16, 0),
+                    RecentTransaction(transactions: model.recentTransactions),
+                  ],
+                ),
+                Center(
+                  child: Image.asset(
+                    context.isDarkMode
+                        ? "assets/image/dark-bar.png"
+                        : "assets/image/light-bar.png",
+                    width: context.width - 32,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                Center(
+                  child: Image.asset(
+                    context.isDarkMode
+                        ? "assets/image/dark-pie.png"
+                        : "assets/image/light-pie.png",
+                    width: context.width - 32,
+                    fit: BoxFit.contain,
+                  ).pb(16),
+                ),
+              ].divide(Spacing.vertical(24)),
+            ),
+            // SizedBox(
+            //   height: context.height * 0.42,
+            //   child: ThemedWebView(url: 'assets/html/bar-multiple.html'),
+            // ),
+            // SizedBox(
+            //   height: context.height * 0.515,
+            //   child: ThemedWebView(url: 'assets/html/pie-legend.html'),
+            // ),
+          ], //.addToEnd(Spacing.vertical(24)),
+        ),
+      ),
+    );
+  }
+}

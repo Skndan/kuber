@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
@@ -7,6 +9,39 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val keyProperties = Properties().apply {
+    val source = rootProject.file("key.properties")
+    if (source.exists()) source.inputStream().use { load(it) }
+}
+
+fun signingValue(envName: String, propertyName: String): String? =
+    System.getenv(envName)?.takeIf { it.isNotBlank() }
+        ?: keyProperties.getProperty(propertyName)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = signingValue("KEYSTORE_FILE", "storeFile")
+val releaseStorePassword = signingValue("KEYSTORE_PASSWORD", "storePassword")
+val releaseKeyAlias = signingValue("KEY_ALIAS", "keyAlias")
+val releaseKeyPassword = signingValue("KEY_PASSWORD", "keyPassword")
+
+val signingValues = listOf(releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword)
+val hasReleaseSigning = signingValues.all { it != null }
+val useDebugSigning = signingValues.all { it == null } &&
+    providers.gradleProperty("allowDebugSigning").orNull == "true"
+
+if (!hasReleaseSigning && !useDebugSigning) {
+    val appProject = project
+    val releaseTask = Regex("^(assemble|bundle|package|install|validateSigning).*Release$")
+    gradle.taskGraph.whenReady {
+        if (allTasks.any { it.project == appProject && releaseTask.matches(it.name) }) {
+            throw GradleException(
+                "Release signing is not configured. Set KEYSTORE_FILE, KEYSTORE_PASSWORD, " +
+                    "KEY_ALIAS and KEY_PASSWORD, or fill in android/key.properties. " +
+                    "For a test build, pass -P allowDebugSigning=true."
+            )
+        }
+    }
 }
 
 android {
@@ -35,17 +70,23 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = file(System.getenv("KEYSTORE_FILE") ?: "/kuber.jks")
-            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "Kogo1104:-*"
-            keyAlias = System.getenv("KEY_ALIAS") ?: "kuber"
-            keyPassword = System.getenv("KEY_PASSWORD") ?: "Kogo1104:-*"
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = when {
+                hasReleaseSigning -> signingConfigs.getByName("release")
+                useDebugSigning -> signingConfigs.getByName("debug")
+                else -> null
+            }
         }
     }
 
@@ -72,4 +113,8 @@ android {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

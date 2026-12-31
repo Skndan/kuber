@@ -4,6 +4,9 @@ import 'dart:math';
 import 'package:flutter/painting.dart';
 import 'colors.dart';
 
+/// Converts a 0.0–1.0 color channel to an 8-bit 0–255 value.
+int colorChannel8(double channel) => (channel * 255.0).round().clamp(0, 255);
+
 /// Check if is good condition to use white foreground color by passing
 /// the background color, and optional bias.
 ///
@@ -17,10 +20,12 @@ bool useWhiteForeground(Color backgroundColor, {double bias = 0.0}) {
   // return 1.05 / (color.computeLuminance() + 0.05) > 4.5;
 
   // New:
-  int v = sqrt(pow(backgroundColor.red, 2) * 0.299 +
-          pow(backgroundColor.green, 2) * 0.587 +
-          pow(backgroundColor.blue, 2) * 0.114)
-      .round();
+  int v =
+      sqrt(
+        pow(colorChannel8(backgroundColor.r), 2) * 0.299 +
+            pow(colorChannel8(backgroundColor.g), 2) * 0.587 +
+            pow(colorChannel8(backgroundColor.b), 2) * 0.114,
+      ).round();
   return v < 130 + bias ? true : false;
 }
 
@@ -55,7 +60,10 @@ HSVColor hslToHsv(HSLColor color) {
   double s = 0.0;
   double v = 0.0;
 
-  v = color.lightness + color.saturation * (color.lightness < 0.5 ? color.lightness : 1 - color.lightness);
+  v =
+      color.lightness +
+      color.saturation *
+          (color.lightness < 0.5 ? color.lightness : 1 - color.lightness);
   if (v != 0) s = 2 - 2 * color.lightness / v;
 
   return HSVColor.fromAHSV(
@@ -92,7 +100,8 @@ const String kValidHexPattern = r'^#?[0-9a-fA-F]{1,8}';
 /// if (hexCompleteValidator.hasMatch(hex)) print('$hex is valid HEX color');
 /// ```
 /// Reference: https://en.wikipedia.org/wiki/Web_colors#Hex_triplet
-const String kCompleteValidHexPattern = r'^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$';
+const String kCompleteValidHexPattern =
+    r'^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$';
 
 /// Try to convert text input or any [String] to valid [Color].
 /// The [String] must be provided in one of those formats:
@@ -188,11 +197,12 @@ String colorToHex(
   bool enableAlpha = true,
   bool toUpperCase = true,
 }) {
-  final String hex = (includeHashSign ? '#' : '') +
-      (enableAlpha ? _padRadix(color.alpha) : '') +
-      _padRadix(color.red) +
-      _padRadix(color.green) +
-      _padRadix(color.blue);
+  final String hex =
+      (includeHashSign ? '#' : '') +
+      (enableAlpha ? _padRadix(colorChannel8(color.a)) : '') +
+      _padRadix(colorChannel8(color.r)) +
+      _padRadix(colorChannel8(color.g)) +
+      _padRadix(colorChannel8(color.b));
   return toUpperCase ? hex.toUpperCase() : hex;
 }
 
@@ -210,6 +220,14 @@ extension ColorExtension1 on String {
 
 // Extension from Color
 extension ColorExtension2 on Color {
-  String toHexString({bool includeHashSign = false, bool enableAlpha = true, bool toUpperCase = true}) =>
-      colorToHex(this, includeHashSign: false, enableAlpha: true, toUpperCase: true);
+  String toHexString({
+    bool includeHashSign = false,
+    bool enableAlpha = true,
+    bool toUpperCase = true,
+  }) => colorToHex(
+    this,
+    includeHashSign: false,
+    enableAlpha: true,
+    toUpperCase: true,
+  );
 }
