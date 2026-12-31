@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/components/motion/coin_burst.dart';
-import 'package:kuber/product/components/motion/coin_fall.dart';
 import 'package:kuber/product/components/motion/count_up_amount.dart';
 import 'package:kuber/product/components/motion/journey_progress.dart';
 import 'package:kuber/product/components/motion/money_check_reveal.dart';
@@ -69,17 +68,6 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Next step'), findsOneWidget);
-    await _dispose(tester);
-  });
-
-  testWidgets('CoinFall paints a still scene with reduced motion', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(const SizedBox(height: 180, child: CoinFall(scene: CoinScene.slip))),
-    );
-    await tester.pump();
-    expect(find.byType(CoinFall), findsOneWidget);
     await _dispose(tester);
   });
 
@@ -254,18 +242,6 @@ void main() {
     await tester.pump();
     expect(taps, 1);
     await tester.pump(const Duration(milliseconds: 300));
-    await _dispose(tester);
-  });
-
-  testWidgets('looping CoinFall stops after disposal', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        const SizedBox(height: 180, child: CoinFall(scene: CoinScene.drain)),
-        reduce: false,
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
     await _dispose(tester);
   });
 }

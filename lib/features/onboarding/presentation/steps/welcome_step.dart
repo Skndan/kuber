@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:kuber/product/components/motion/coin_fall.dart';
 
 class WelcomeStep extends StatelessWidget {
   const WelcomeStep({super.key, required this.onStart});
@@ -21,7 +20,8 @@ class WelcomeStep extends StatelessWidget {
           'Answer a few questions and get a money plan built from your answers. Everything stays on your phone.',
           textAlign: TextAlign.center,
         ),
-        const Expanded(child: CoinFall(scene: CoinScene.slip)),
+        Spacer(),
+        // const Expanded(child: CoinFall(scene: CoinScene.slip)),
         FilledButton(
           onPressed: onStart,
           child: const Text('Build my plan'),

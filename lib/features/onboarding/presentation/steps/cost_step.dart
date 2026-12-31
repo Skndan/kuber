@@ -3,7 +3,6 @@ import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/features/onboarding/domain/cost_of_waiting.dart';
 import 'package:kuber/features/onboarding/domain/money_plan.dart';
 import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
-import 'package:kuber/product/components/motion/coin_fall.dart';
 import 'package:kuber/product/components/motion/count_up_amount.dart';
 
 class CostStep extends StatelessWidget {
@@ -57,7 +56,6 @@ class CostStep extends StatelessWidget {
           'If nothing changes',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
-        const SizedBox(height: 80, child: CoinFall(scene: CoinScene.drain)),
         for (final card in cards) ...[
           const SizedBox(height: 12),
           switch (card.kind) {

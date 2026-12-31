@@ -7,7 +7,6 @@ import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/features/session/presentation/splash_viewmodel.dart';
-import 'package:kuber/product/components/motion/coin_fall.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Created by Balaji Malathi on 4/18/2025 at 20:58.
@@ -59,14 +58,9 @@ class _SplashViewState extends BaseState<SplashView, SplashViewModel> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // SvgPicture.asset(
-                          //   "assets/svg/union.svg",
-                          //   height: 200,
-                          // ),
-                          const SizedBox(
+                          SvgPicture.asset("assets/svg/union.svg",
                             height: 200,
-                            child: CoinFall(scene: CoinScene.catchCoins),
-                          ),
+                          )
                         ],
                       ),
                     ),
@@ -90,7 +84,7 @@ class _SplashViewState extends BaseState<SplashView, SplashViewModel> {
                                   ..onTap = () {
                                     launchUrl(
                                       Uri.parse(
-                                        "https://yourdomain.com/privacy",
+                                        "https://skndan.com/kuber/privacy-policy",
                                       ),
                                     );
                                   },
