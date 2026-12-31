@@ -95,7 +95,7 @@ class AboutView extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
-                          color: colors.secondaryContainer.withOpacity(0.3),
+                          color: colors.secondaryContainer.withValues(alpha: 0.3),
                         ),
                         child: Row(
                           children: [

@@ -19,14 +19,10 @@ class BudgetView extends StatefulWidget {
   State<BudgetView> createState() => _BudgetViewState();
 }
 
-class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
-    with SingleTickerProviderStateMixin {
-  late TabController _controller;
-
+class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel> {
   @override
   void initState() {
     super.initState();
-    _controller = TabController(vsync: this, length: 2);
     model.loadBudgets.execute(null);
   }
 
@@ -38,7 +34,8 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
               ? null
               : FloatingActionButton(
                 onPressed: () {
-                  context.push(Routes.budgetForm)
+                  context
+                      .push(Routes.budgetForm)
                       .then((value) => model.loadBudgets.execute(null));
                 },
                 child: Icon(Icons.add),
@@ -48,9 +45,7 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
         children: [
           Text(
             'Budgets(${model.budgetList.length})',
-            style: Theme.of(
-              context,
-            ).textTheme.headlineMedium?.copyWith(
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
               letterSpacing: -0.8,
               fontWeight: FontWeight.w600,
             ),
@@ -73,7 +68,8 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
                 ratio: 1.5,
                 action: ElevatedButton(
                   onPressed: () {
-                    context.push(Routes.budgetForm)
+                    context
+                        .push(Routes.budgetForm)
                         .then((value) => model.loadBudgets.execute(null));
                   },
                   child: Text('Start Mindful Budgeting'),
@@ -90,9 +86,7 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
                       period: model.getPeriod(budget.budget),
                       onAddCategory: () async {
                         // Get the category wise budget and load the valuelistener
-                        model.selectCategories(
-                          budget.categoryBudget ?? [],
-                        );
+                        model.selectCategories(budget.categoryBudget ?? []);
 
                         await showEnhancedBottomSheet(
                           budget,
@@ -104,15 +98,15 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel>
                       },
                       onTap: () {
                         // Budget Details
-                        context.push(Routes.budgetDetail, extra: budget)
-                            .then((value) {
-                              model.loadBudgets.execute(null);
-                            });
+                        context.push(Routes.budgetDetail, extra: budget).then((
+                          value,
+                        ) {
+                          model.loadBudgets.execute(null);
+                        });
                       },
                     );
                   },
-                  separatorBuilder:
-                      (context, index) => Spacing.vertical(16),
+                  separatorBuilder: (context, index) => Spacing.vertical(16),
                 ),
               ),
         ],

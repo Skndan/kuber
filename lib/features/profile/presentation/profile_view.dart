@@ -429,7 +429,7 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
       child: Text(
         text,
         style: context.textTheme.bodyMedium?.copyWith(
-          color: context.colors.onSurface.withOpacity(0.5),
+          color: context.colors.onSurface.withValues(alpha: 0.5),
         ),
       ),
     );
@@ -478,7 +478,7 @@ class Pill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
+        color: color.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(

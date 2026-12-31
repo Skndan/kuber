@@ -24,8 +24,8 @@ class _SecurityViewState extends BaseState<SecurityView, SettingsViewModel> {
         title: Text('Security'),
         backgroundColor:
             securityEnabled
-                ? Colors.green.withOpacity(0.2)
-                : Colors.red.withOpacity(0.2),
+                ? Colors.green.withValues(alpha: 0.2)
+                : Colors.red.withValues(alpha: 0.2),
       ),
       body: Container(
         decoration: BoxDecoration(
@@ -34,8 +34,8 @@ class _SecurityViewState extends BaseState<SecurityView, SettingsViewModel> {
             end: Alignment.bottomCenter,
             colors: [
               securityEnabled
-                  ? Colors.green.withOpacity(0.2)
-                  : Colors.red.withOpacity(0.2),
+                  ? Colors.green.withValues(alpha: 0.2)
+                  : Colors.red.withValues(alpha: 0.2),
               Colors.transparent,
             ],
           ),
@@ -50,7 +50,7 @@ class _SecurityViewState extends BaseState<SecurityView, SettingsViewModel> {
               Text(
                 'Protect your account with your fingerprint.',
                 style: context.textTheme.bodyLarge?.copyWith(
-                  color: context.colors.onSurface.withOpacity(0.5),
+                  color: context.colors.onSurface.withValues(alpha: 0.5),
                 ),
               ),
               Lottie.network(

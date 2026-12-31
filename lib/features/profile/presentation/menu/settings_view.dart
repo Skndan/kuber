@@ -81,7 +81,7 @@ class SettingsView extends StatelessWidget {
       child: Text(
         text,
         style: context.textTheme.bodyMedium?.copyWith(
-          color: context.colors.onSurface.withOpacity(0.5),
+          color: context.colors.onSurface.withValues(alpha: 0.5),
         ),
       ),
     );

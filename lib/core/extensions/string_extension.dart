@@ -30,7 +30,7 @@ extension IndianCurrencyFormat3 on int {
   String get toAmount {
     // Handle negative numbers
     bool isNegative = this < 0;
-    String amount = this.abs().toString();
+    String amount = abs().toString();
 
     // Split into rupees and paise
     List<String> parts = amount.split('.');
@@ -60,7 +60,7 @@ extension IndianCurrencyFormat on BigInt {
   String get toAmount {
     // Handle negative numbers
     bool isNegative = this < BigInt.zero;
-    String amount = this.abs().toString();
+    String amount = abs().toString();
 
     // Split into rupees and paise
     List<String> parts = amount.split('.');
@@ -100,7 +100,7 @@ extension StringExtension on String {
   }
 
   String get toInitials {
-    List<String> words = this.split(' ');
+    List<String> words = split(' ');
 
     if (words.length == 1) {
       // If there's only one word, return its initial
@@ -118,7 +118,7 @@ extension StringExtension on String {
   }
 
   String toCapitalize() {
-    return this[0].toUpperCase() + this.substring(1);
+    return this[0].toUpperCase() + substring(1);
   }
 }
 

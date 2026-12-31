@@ -86,9 +86,9 @@ class TransactionTile extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            color: Color(cd!.color).withOpacity(0.2),
+            color: Color(cd!.color).withValues(alpha: 0.2),
           ),
-          child: Text(cd.icon ?? '', style: context.textTheme.titleLarge),
+          child: Text(cd.icon, style: context.textTheme.titleLarge),
         ),
       ),
       title: Text(title, style: context.textTheme.titleMedium),

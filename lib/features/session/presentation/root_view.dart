@@ -79,7 +79,6 @@ class _RootViewState extends BaseState<RootView, ShellViewModel> {
   Widget build(BuildContext context) {
     return TabShell(
       location: widget.location,
-      child: widget.child,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: StreamBuilder<AuthUser?>(
@@ -116,6 +115,7 @@ class _RootViewState extends BaseState<RootView, ShellViewModel> {
           ),
         ],
       ),
+      child: widget.child,
     );
   }
 }

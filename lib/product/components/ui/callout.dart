@@ -50,7 +50,7 @@ class CalloutBox extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.colors.secondaryContainer,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade50.withOpacity(0.1))
+          border: Border.all(color: Colors.grey.shade50.withValues(alpha: 0.1))
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -58,7 +58,7 @@ class CalloutBox extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.2),
+                color: color.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
               child: Center(
@@ -74,7 +74,7 @@ class CalloutBox extends StatelessWidget {
                   Text(
                     subtitle,
                     style: context.textTheme.titleSmall?.copyWith(
-                      color: context.colors.onSurface.withOpacity(0.5),
+                      color: context.colors.onSurface.withValues(alpha: 0.5),
                     ),
                   ),
                 ],

@@ -229,7 +229,7 @@ class MaterialTheme {
       style: ButtonStyle(
         foregroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
-            return colorScheme.primaryContainer.withOpacity(0.5);
+            return colorScheme.primaryContainer.withValues(alpha: 0.5);
           }
           return colorScheme.primaryContainer;
         }),
@@ -239,7 +239,7 @@ class MaterialTheme {
         side: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
             return BorderSide(
-              color: colorScheme.primaryContainer.withOpacity(0.3),
+              color: colorScheme.primaryContainer.withValues(alpha: 0.3),
               width: 1.5,
             );
           }
@@ -263,8 +263,8 @@ class MaterialTheme {
       style: ButtonStyle(
         foregroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
-            return colorScheme.primaryFixedDim.withOpacity(
-              0.5,
+            return colorScheme.primaryFixedDim.withValues(
+              alpha: 0.5,
             ); // default disabled text
           }
           return colorScheme.onPrimaryContainer;
@@ -272,8 +272,8 @@ class MaterialTheme {
 
         backgroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
-            return colorScheme.primaryContainer.withOpacity(
-              0.5,
+            return colorScheme.primaryContainer.withValues(
+              alpha: 0.5,
             ); // default disabled bg
           }
           return colorScheme.primaryContainer;

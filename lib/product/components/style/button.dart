@@ -32,13 +32,13 @@ class ShadcnStyle {
     return ButtonStyle(
       foregroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return Theme.of(context).colorScheme.primaryFixedDim.withOpacity(0.5); // default disabled text
+          return Theme.of(context).colorScheme.primaryFixedDim.withValues(alpha: 0.5); // default disabled text
         }
         return Theme.of(context).colorScheme.onPrimaryContainer;
       }),
       backgroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return Theme.of(context).colorScheme.primaryContainer.withOpacity(0.5); // default disabled bg
+          return Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.5); // default disabled bg
         }
         return Theme.of(context).colorScheme.primaryContainer;
       }),
@@ -69,7 +69,7 @@ class ShadcnStyle {
     return ButtonStyle(
       foregroundColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
-          return Theme.of(context).colorScheme.primaryContainer.withOpacity(0.5);
+          return Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.5);
         }
         return Theme.of(context).colorScheme.primaryContainer;
       }),
@@ -79,7 +79,7 @@ class ShadcnStyle {
       side: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
           return BorderSide(
-            color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.3),
+            color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
             width: 1.5,
           );
         }

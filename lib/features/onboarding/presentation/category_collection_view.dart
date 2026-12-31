@@ -101,7 +101,7 @@ class _CategoryCollectionViewState extends BaseState<CategoryCollectionView, Cat
                   child: AnimatedContainer(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Color(c.color).withOpacity(0.2),
+                      color: Color(c.color).withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(12),
                       border:
                           selected

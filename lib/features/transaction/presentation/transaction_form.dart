@@ -180,7 +180,10 @@ class _TransactionFormState
                               FormBuilderTextField(
                                 name: 'amount',
                                 autofocus: true,
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 56,
@@ -228,7 +231,7 @@ class _TransactionFormState
                                     style: context.textTheme.bodyMedium
                                         ?.copyWith(
                                           color: context.colors.onSurface
-                                              .withOpacity(0.5),
+                                              .withValues(alpha: 0.5),
                                         ),
                                   ).pt(8)
                                   : SizedBox.shrink(),
@@ -320,73 +323,72 @@ class _TransactionFormState
                                   title: 'No Accounts',
                                   subtitle: 'Please add an account to continue',
                                 )
-                                : Container(
-                                  decoration: BoxDecoration(
-                                    color: context.colors.secondaryContainer,
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Column(
-                                    children: model.accountList
-                                        .map(
-                                          (a) => InkWell(
-                                            borderRadius: BorderRadius.circular(
-                                              16,
-                                            ),
-                                            onTap: () {
-                                              model.accountId = a.id;
-                                            },
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                color:
-                                                    context
-                                                        .colors
-                                                        .secondaryContainer,
-                                                borderRadius:
-                                                    BorderRadius.circular(16),
-                                              ),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Text(
-                                                        a.accountType?.icon ??
-                                                            '',
-                                                        style:
-                                                            context
-                                                                .textTheme
-                                                                .titleLarge,
+                                : RadioGroup<String>(
+                                  groupValue: model.accountId,
+                                  onChanged: (s) {
+                                    model.accountId = s;
+                                  },
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: context.colors.secondaryContainer,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Column(
+                                      children: model.accountList
+                                          .map(
+                                            (a) => InkWell(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                              onTap: () {
+                                                model.accountId = a.id;
+                                              },
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      context
+                                                          .colors
+                                                          .secondaryContainer,
+                                                  borderRadius:
+                                                      BorderRadius.circular(16),
+                                                ),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Text(
+                                                          a.accountType?.icon ??
+                                                              '',
+                                                          style:
+                                                              context
+                                                                  .textTheme
+                                                                  .titleLarge,
+                                                        ),
+                                                        Text(
+                                                          a.name ?? '',
+                                                          style:
+                                                              context
+                                                                  .textTheme
+                                                                  .bodyLarge,
+                                                        ),
+                                                      ].divide(
+                                                        Spacing.horizontal(8),
                                                       ),
-                                                      Text(
-                                                        a.name ?? '',
-                                                        style:
-                                                            context
-                                                                .textTheme
-                                                                .bodyLarge,
-                                                      ),
-                                                    ].divide(
-                                                      Spacing.horizontal(8),
-                                                    ),
-                                                  ).pl(16),
-                                                  Radio(
-                                                    value: a.id,
-                                                    groupValue: model.accountId,
-                                                    onChanged: (s) {
-                                                      model.accountId = s;
-                                                    },
-                                                  ),
-                                                ],
+                                                    ).pl(16),
+                                                    Radio(value: a.id),
+                                                  ],
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        )
-                                        .toList()
-                                        .divide(Divider(height: 1)),
+                                          )
+                                          .toList()
+                                          .divide(Divider(height: 1)),
+                                    ),
                                   ),
                                 ),
                             model.accountError.isEmpty
@@ -599,7 +601,7 @@ class _TransactionFormState
                 child: AnimatedContainer(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Color(c.color).withOpacity(0.2),
+                    color: Color(c.color).withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
                     border:
                         selected
@@ -651,7 +653,6 @@ class _TransactionFormState
 
   Widget inOut(Category c, bool isDarkMode) {
     Color color = Colors.blueGrey;
-    String content = "IN";
     var icons = SolarIconsBold.roundDoubleAltArrowDown;
 
     switch (c.type) {
@@ -659,25 +660,22 @@ class _TransactionFormState
       case CategoryType.savings:
       case CategoryType.investment:
         color = dynamicColor(Colors.green, isDarkMode);
-        content = "IN";
         icons = SolarIconsBold.roundDoubleAltArrowUp;
         break;
       case CategoryType.debit:
       case CategoryType.debt:
         color = dynamicColor(Colors.red, isDarkMode);
-        content = "OUT";
         icons = SolarIconsBold.roundDoubleAltArrowDown;
         break;
       default:
         color = dynamicColor(Colors.blue, isDarkMode);
-        content = "TRANSFER";
         icons = SolarIconsBold.doubleAltArrowDown;
         break;
     }
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
+        color: color.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(

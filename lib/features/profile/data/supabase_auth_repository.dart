@@ -39,6 +39,8 @@ class SupabaseAuthRepository implements AuthRepository {
     if (accessToken == null) throw Exception('No Access Token found.');
     if (idToken == null) throw Exception('No ID Token found.');
 
+    // gotrue still marks this native ID-token path experimental.
+    // ignore: experimental_member_use
     final response = await _client.auth.signInWithIdToken(
       provider: OAuthProvider.google,
       idToken: idToken,

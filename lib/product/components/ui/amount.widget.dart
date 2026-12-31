@@ -39,7 +39,7 @@ class AmountWidget extends StatelessWidget {
               text: '.${parts[1]}',
               style: subTextStyle_?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: color.withOpacity(0.5),
+                color: color.withValues(alpha: 0.5),
               ),
             ),
         ],

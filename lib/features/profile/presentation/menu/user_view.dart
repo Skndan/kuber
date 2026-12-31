@@ -129,7 +129,7 @@ class _UserViewState extends BaseState<UserView, ProfileViewModel> {
       child: Text(
         text,
         style: context.textTheme.bodyMedium?.copyWith(
-          color: context.colors.onSurface.withOpacity(0.5),
+          color: context.colors.onSurface.withValues(alpha: 0.5),
         ),
       ),
     );
@@ -174,7 +174,7 @@ class _UserViewState extends BaseState<UserView, ProfileViewModel> {
         Text(
           "Member since ${model.user?.createdAt.toMMMddyyyy()}",
           style: context.textTheme.bodyMedium?.copyWith(
-            color: context.colors.onSurface.withOpacity(0.5),
+            color: context.colors.onSurface.withValues(alpha: 0.5),
           ),
         ),
         (name == null)
@@ -219,7 +219,7 @@ class _UserViewState extends BaseState<UserView, ProfileViewModel> {
       child: Container(
         padding: context.paddingNormalAll,
         decoration: BoxDecoration(
-          color: context.colors.secondaryContainer.withOpacity(0.3),
+          color: context.colors.secondaryContainer.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -241,7 +241,7 @@ class _UserViewState extends BaseState<UserView, ProfileViewModel> {
             Text(
               title,
               style: context.textTheme.bodySmall?.copyWith(
-                color: context.colors.onSurface.withOpacity(0.5),
+                color: context.colors.onSurface.withValues(alpha: 0.5),
               ),
             ),
           ],

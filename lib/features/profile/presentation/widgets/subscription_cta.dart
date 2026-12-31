@@ -21,7 +21,7 @@ class SubscriptionCta extends StatelessWidget {
             child: Container(
               padding: context.paddingHighAll,
               decoration: BoxDecoration(
-                color: context.colors.secondaryContainer.withOpacity(0.5),
+                color: context.colors.secondaryContainer.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
@@ -48,7 +48,7 @@ class SubscriptionCta extends StatelessWidget {
                         Text(
                           "Take control of your finances and start saving today!",
                           style: context.textTheme.bodySmall?.copyWith(
-                            color: context.colors.onSurface.withOpacity(0.5),
+                            color: context.colors.onSurface.withValues(alpha: 0.5),
                           ),
                         ),
                       ],

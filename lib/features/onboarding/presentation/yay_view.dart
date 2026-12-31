@@ -16,7 +16,7 @@ class YayView extends StatefulWidget {
   const YayView({super.key, required this.persona});
 
   @override
-  _YayViewState createState() => _YayViewState();
+  State<YayView> createState() => _YayViewState();
 }
 
 class _YayViewState extends State<YayView> with SingleTickerProviderStateMixin {
@@ -76,12 +76,10 @@ class _YayViewState extends State<YayView> with SingleTickerProviderStateMixin {
                   _isLoaded = true;
                 });
               },
-              initialOptions: InAppWebViewGroupOptions(
-                crossPlatform: InAppWebViewOptions(
-                  transparentBackground: true,
-                  disableContextMenu: true,
-                  useShouldOverrideUrlLoading: true,
-                ),
+              initialSettings: InAppWebViewSettings(
+                transparentBackground: true,
+                disableContextMenu: true,
+                useShouldOverrideUrlLoading: true,
               ),
             ),
           ),

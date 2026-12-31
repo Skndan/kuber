@@ -52,7 +52,7 @@ class _LogoutViewState extends BaseState<LogoutView, ProfileViewModel> {
                   Text(
                     'We appreciate your feedback and will use it to make Kuber even better.',
                     style: textTheme.titleSmall?.copyWith(
-                      color: colors.onSurface.withOpacity(0.7),
+                      color: colors.onSurface.withValues(alpha: 0.7),
                     ),
                     textAlign: TextAlign.center,
                   ).phv(16, 16),
@@ -73,7 +73,7 @@ class _LogoutViewState extends BaseState<LogoutView, ProfileViewModel> {
                         Text(
                           "Oh no! You're leaving...",
                           style: context.textTheme.titleSmall?.copyWith(
-                            color: context.colors.onSurface.withOpacity(0.5),
+                            color: context.colors.onSurface.withValues(alpha: 0.5),
                           ),
                         ).pb(16),
                         Text(

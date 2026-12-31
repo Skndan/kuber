@@ -45,9 +45,7 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.budget == null ? 'Create Budget' : 'Update Budget',
-        ),
+        title: Text(widget.budget == null ? 'Create Budget' : 'Update Budget'),
       ),
       body: FormBuilder(
         key: formKey,
@@ -69,9 +67,7 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
                 child: FormBuilderTextField(
                   name: 'title',
                   autofocus: true,
-                  decoration: const InputDecoration(
-                    hintText: 'Budget Title',
-                  ),
+                  decoration: const InputDecoration(hintText: 'Budget Title'),
                   inputFormatters: [LengthLimitingTextInputFormatter(30)],
                   keyboardType: TextInputType.name,
                   textCapitalization: TextCapitalization.words,
@@ -104,7 +100,9 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
                           amountInWords = s ?? '';
                         });
                       },
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       validator: FormBuilderValidators.compose([
                         FormBuilderValidators.required(),
                       ]),
@@ -131,68 +129,60 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
                           color: context.colors.secondaryContainer,
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        child: Column(
-                          children: periodList
-                              .map(
-                                (a) => InkWell(
-                                  borderRadius: BorderRadius.circular(16),
-                                  onTap: () {
-                                    // model.period = a.value;
-                                    FocusManager.instance.primaryFocus
-                                        ?.unfocus();
-                                    field.didChange(a.value);
-                                  },
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color:
-                                          context.colors.secondaryContainer,
-                                      borderRadius: BorderRadius.circular(
-                                        16,
+                        child: RadioGroup<String>(
+                          groupValue: formValue,
+                          onChanged: (s) {
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            if (s != null) field.didChange(s);
+                          },
+                          child: Column(
+                            children: periodList
+                                .map(
+                                  (a) => InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    onTap: () {
+                                      // model.period = a.value;
+                                      FocusManager.instance.primaryFocus
+                                          ?.unfocus();
+                                      field.didChange(a.value);
+                                    },
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color:
+                                            context.colors.secondaryContainer,
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                a.icon,
+                                                style:
+                                                    context
+                                                        .textTheme
+                                                        .titleLarge,
+                                              ),
+                                              Text(
+                                                a.name,
+                                                style:
+                                                    context.textTheme.bodyLarge,
+                                              ),
+                                            ].divide(Spacing.horizontal(8)),
+                                          ).pl(16),
+                                          Radio(value: a.value),
+                                        ],
                                       ),
                                     ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              a.icon,
-                                              style:
-                                                  context
-                                                      .textTheme
-                                                      .titleLarge,
-                                            ),
-                                            Text(
-                                              a.name,
-                                              style:
-                                                  context
-                                                      .textTheme
-                                                      .bodyLarge,
-                                            ),
-                                          ].divide(Spacing.horizontal(8)),
-                                        ).pl(16),
-                                        Radio(
-                                          value: a.value,
-                                          groupValue: formValue,
-                                          onChanged: (s) {
-                                            // model.period = s ?? 'Monthly';
-                                            FocusManager
-                                                .instance
-                                                .primaryFocus
-                                                ?.unfocus();
-                                            field.didChange(a.value);
-                                          },
-                                        ),
-                                      ],
-                                    ),
                                   ),
-                                ),
-                              )
-                              .toList()
-                              .divide(Divider(height: 1)),
+                                )
+                                .toList()
+                                .divide(Divider(height: 1)),
+                          ),
                         ),
                       );
                     },
@@ -222,7 +212,12 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
                                 },
                               ),
                             ),
-                            Text("${((field.value ?? 0.5) * 100).round().toString()}%", style: context.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)).pr(16),
+                            Text(
+                              "${((field.value ?? 0.5) * 100).round().toString()}%",
+                              style: context.textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ).pr(16),
                           ],
                         );
                       },
@@ -231,7 +226,7 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
                   Text(
                     'Receive alert when it reaches a certain limit',
                     style: context.textTheme.bodySmall?.copyWith(
-                      color: context.colors.onSurface.withOpacity(0.5),
+                      color: context.colors.onSurface.withValues(alpha: 0.5),
                     ),
                   ).phv(16, 0).pt(4),
                 ],
@@ -239,24 +234,19 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
 
               ElevatedButton(
                 onPressed: () async {
-                  if (formKey.currentState?.saveAndValidate() ??
-                      false) {
+                  if (formKey.currentState?.saveAndValidate() ?? false) {
                     FocusManager.instance.primaryFocus?.unfocus();
                     var formVal = formKey.currentState!.value;
                     debugPrint(formVal.toString());
 
                     await _save(formVal);
                   } else {
-                    debugPrint(
-                      formKey.currentState?.value.toString(),
-                    );
+                    debugPrint(formKey.currentState?.value.toString());
                     debugPrint('validation failed');
                   }
                 },
                 child: Text(
-                  widget.budget == null
-                      ? 'Create Budget'
-                      : 'Update Budget',
+                  widget.budget == null ? 'Create Budget' : 'Update Budget',
                 ),
               ).phv(16, 0).pb(16),
             ].divide(Spacing.vertical(16)),

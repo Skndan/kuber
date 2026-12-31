@@ -4,7 +4,8 @@ import 'dart:io';
 /// Created by Balaji Malathi on 4/23/2025 at 13:11.
 class DeviceInfoService {
   DeviceInfoService._privateConstructor();
-  static final DeviceInfoService instance = DeviceInfoService._privateConstructor();
+  static final DeviceInfoService instance =
+      DeviceInfoService._privateConstructor();
 
   final DeviceInfoPlugin _deviceInfoPlugin = DeviceInfoPlugin();
 
@@ -26,8 +27,8 @@ class DeviceInfoService {
           platform: 'ios',
           deviceId: ios.identifierForVendor ?? '',
           manufacturer: 'Apple',
-          model: ios.model ?? '',
-          osVersion: ios.systemVersion ?? '',
+          model: ios.model,
+          osVersion: ios.systemVersion,
           sdk: '',
         );
       } else {

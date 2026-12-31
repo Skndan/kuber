@@ -57,7 +57,7 @@ class _TransactionViewState
               FieldBuilder(
                 label: "Category",
                 child: DropdownButtonFormField<String>(
-                  value: model.selectedCategory,
+                  initialValue: model.selectedCategory,
                   decoration: const InputDecoration(hintText: 'Category'),
                   items:
                       model.categoryList
@@ -76,7 +76,7 @@ class _TransactionViewState
               FieldBuilder(
                 label: "Transaction Type",
                 child: DropdownButtonFormField<String>(
-                  value: model.selectedType?.toCapitalize(),
+                  initialValue: model.selectedType?.toCapitalize(),
                   decoration: const InputDecoration(
                     hintText: 'Transaction Type',
                   ),

@@ -112,7 +112,6 @@ class NotificationService {
         final payload = receivedAction.payload ?? {};
         final channelKey = receivedAction.channelKey;
         final buttonPressed = receivedAction.buttonKeyPressed; // For button
-        final userInput = receivedAction.actionType; // For text replies
 
         switch (channelKey) {
           case _dailyExpenseChannel:
@@ -276,16 +275,16 @@ class NotificationService {
   ) {
     if (buttonPressed == 'YES') {
       // User marked it as done
-      print("✅ User confirmed expense logging");
+      debugPrint('User confirmed expense logging');
     } else if (buttonPressed == 'NO') {
       // User tapped "Log Now!"
-      print("📲 User wants to log now");
+      debugPrint('User wants to log now');
 
       // You can launch the app or navigate to the logging screen
       // You may use a custom method here if the app is in the foreground
     } else {
       // Notification tapped, but not action buttons
-      print("🔔 Expense reminder notification tapped");
+      debugPrint('Expense reminder notification tapped');
     }
   }
 }

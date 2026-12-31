@@ -27,7 +27,7 @@ class FieldBuilder extends StatelessWidget {
             ? Text(
               message ?? '',
               style: context.textTheme.bodySmall?.copyWith(
-                color: context.colors.onSurface.withOpacity(0.5),
+                color: context.colors.onSurface.withValues(alpha: 0.5),
               ),
             ).pt(4)
             : const SizedBox.shrink(),

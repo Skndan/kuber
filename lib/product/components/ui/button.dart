@@ -8,19 +8,20 @@ import 'package:flutter/material.dart';
 class LoadingButton extends ButtonStyleButton {
   final bool isLoading;
 
-  const LoadingButton(
-      {super.key,
-      required super.onPressed,
-      super.onLongPress,
-      super.onHover,
-      super.onFocusChange,
-      super.style,
-      super.focusNode,
-      super.autofocus = false,
-      this.isLoading = false,
-      super.clipBehavior = Clip.none,
-      super.statesController,
-      required super.child});
+  const LoadingButton({
+    super.key,
+    required super.onPressed,
+    super.onLongPress,
+    super.onHover,
+    super.onFocusChange,
+    super.style,
+    super.focusNode,
+    super.autofocus = false,
+    this.isLoading = false,
+    super.clipBehavior = Clip.none,
+    super.statesController,
+    required super.child,
+  });
 
   factory LoadingButton.loading({
     Key? key,
@@ -59,27 +60,32 @@ class LoadingButton extends ButtonStyleButton {
     bool? enableFeedback,
     AlignmentGeometry? alignment,
     InteractiveInkFeatureFactory? splashFactory,
-    @Deprecated('Use backgroundColor instead. '
-        'This feature was deprecated after v3.1.0.')
+    @Deprecated(
+      'Use backgroundColor instead. '
+      'This feature was deprecated after v3.1.0.',
+    )
     Color? primary,
-    @Deprecated('Use foregroundColor instead. '
-        'This feature was deprecated after v3.1.0.')
+    @Deprecated(
+      'Use foregroundColor instead. '
+      'This feature was deprecated after v3.1.0.',
+    )
     Color? onPrimary,
     @Deprecated(
-        'Use disabledForegroundColor and disabledBackgroundColor instead. '
-        'This feature was deprecated after v3.1.0.')
+      'Use disabledForegroundColor and disabledBackgroundColor instead. '
+      'This feature was deprecated after v3.1.0.',
+    )
     Color? onSurface,
   }) {
     final Color? background = backgroundColor ?? primary;
     final Color? disabledBackground =
-        disabledBackgroundColor ?? onSurface?.withOpacity(0.12);
+        disabledBackgroundColor ?? onSurface?.withValues(alpha: 0.12);
     final WidgetStateProperty<Color?>? backgroundColorProp =
         (background == null && disabledBackground == null)
             ? null
             : _ElevatedButtonDefaultColor(background, disabledBackground);
     final Color? foreground = foregroundColor ?? onPrimary;
     final Color? disabledForeground =
-        disabledForegroundColor ?? onSurface?.withOpacity(0.38);
+        disabledForegroundColor ?? onSurface?.withValues(alpha: 0.38);
     final WidgetStateProperty<Color?>? foregroundColorProp =
         (foreground == null && disabledForeground == null)
             ? null
@@ -92,7 +98,9 @@ class LoadingButton extends ButtonStyleButton {
         (enabledMouseCursor == null && disabledMouseCursor == null)
             ? null
             : _ElevatedButtonDefaultMouseCursor(
-                enabledMouseCursor, disabledMouseCursor);
+              enabledMouseCursor,
+              disabledMouseCursor,
+            );
 
     return ButtonStyle(
       textStyle: WidgetStatePropertyAll<TextStyle?>(textStyle),
@@ -126,8 +134,8 @@ class LoadingButton extends ButtonStyleButton {
     return styleFrom(
       backgroundColor: colorScheme.primary,
       foregroundColor: colorScheme.onPrimary,
-      disabledBackgroundColor: colorScheme.onSurface.withOpacity(0.12),
-      disabledForegroundColor: colorScheme.onSurface.withOpacity(0.38),
+      disabledBackgroundColor: colorScheme.onSurface.withValues(alpha: 0.12),
+      disabledForegroundColor: colorScheme.onSurface.withValues(alpha: 0.38),
       shadowColor: theme.shadowColor,
       elevation: 2,
       textStyle: theme.textTheme.labelLarge,
@@ -135,7 +143,8 @@ class LoadingButton extends ButtonStyleButton {
       minimumSize: const Size(64, 36),
       maximumSize: Size.infinite,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(4))),
+        borderRadius: BorderRadius.all(Radius.circular(4)),
+      ),
       enabledMouseCursor: SystemMouseCursors.click,
       disabledMouseCursor: SystemMouseCursors.basic,
       visualDensity: theme.visualDensity,
@@ -155,8 +164,8 @@ class LoadingButton extends ButtonStyleButton {
     return styleFrom(
       backgroundColor: colorScheme.primary,
       foregroundColor: colorScheme.onPrimary,
-      disabledBackgroundColor: colorScheme.onSurface.withOpacity(0.12),
-      disabledForegroundColor: colorScheme.onSurface.withOpacity(0.38),
+      disabledBackgroundColor: colorScheme.onSurface.withValues(alpha: 0.12),
+      disabledForegroundColor: colorScheme.onSurface.withValues(alpha: 0.38),
       shadowColor: theme.shadowColor,
       elevation: 2,
       textStyle: theme.textTheme.labelLarge,
@@ -164,7 +173,8 @@ class LoadingButton extends ButtonStyleButton {
       minimumSize: const Size(36, 36),
       maximumSize: Size.infinite,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(6))),
+        borderRadius: BorderRadius.all(Radius.circular(6)),
+      ),
       enabledMouseCursor: SystemMouseCursors.click,
       disabledMouseCursor: SystemMouseCursors.basic,
       visualDensity: theme.visualDensity,
@@ -204,11 +214,11 @@ class _ElevatedButtonDefaultOverlay extends WidgetStateProperty<Color?>
   @override
   Color? resolve(Set<WidgetState> states) {
     if (states.contains(WidgetState.hovered)) {
-      return overlay.withOpacity(0.08);
+      return overlay.withValues(alpha: 0.08);
     }
     if (states.contains(WidgetState.focused) ||
         states.contains(WidgetState.pressed)) {
-      return overlay.withOpacity(0.24);
+      return overlay.withValues(alpha: 0.24);
     }
     return null;
   }
@@ -221,14 +231,17 @@ EdgeInsetsGeometry _scaledPadding(BuildContext context) {
     EdgeInsets.symmetric(horizontal: horizontal, vertical: vertical),
     EdgeInsets.symmetric(horizontal: horizontal / 2, vertical: vertical / 2),
     EdgeInsets.symmetric(
-        horizontal: horizontal / 2 / 2, vertical: vertical / 2 / 2),
-    MediaQuery.textScaleFactorOf(context),
+      horizontal: horizontal / 2 / 2,
+      vertical: vertical / 2 / 2,
+    ),
+    MediaQuery.textScalerOf(context).scale(1),
   );
 }
 
 @immutable
 class _ElevatedButtonDefaultMouseCursor
-    extends WidgetStateProperty<MouseCursor?> with Diagnosticable {
+    extends WidgetStateProperty<MouseCursor?>
+    with Diagnosticable {
   _ElevatedButtonDefaultMouseCursor(this.enabledCursor, this.disabledCursor);
 
   final MouseCursor? enabledCursor;
@@ -282,17 +295,24 @@ class _UIButtonWithIcon extends LoadingButton {
     required Widget loading,
     required Widget child,
   }) : super(
-          autofocus: autofocus ?? false,
-          clipBehavior: clipBehavior ?? Clip.none,
-          child: _UIButtonWithIconChild(
-              icon: loading, label: child, isLoading: isLoading),
-        );
+         autofocus: autofocus ?? false,
+         clipBehavior: clipBehavior ?? Clip.none,
+         child: _UIButtonWithIconChild(
+           icon: loading,
+           label: child,
+           isLoading: isLoading,
+         ),
+       );
 
   @override
   ButtonStyle? themeStyleOf(BuildContext context) {
-    return super.themeStyleOf(context)?.copyWith(
-        padding: WidgetStateProperty.all<EdgeInsets>(
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 16)));
+    return super
+        .themeStyleOf(context)
+        ?.copyWith(
+          padding: WidgetStateProperty.all<EdgeInsets>(
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          ),
+        );
   }
 }
 
@@ -314,15 +334,17 @@ class _UIButtonWithIconChild extends StatefulWidget {
 class _UIButtonWithIconChildState extends State<_UIButtonWithIconChild> {
   @override
   Widget build(BuildContext context) {
-    final double scale = MediaQuery.textScaleFactorOf(context);
+    final double scale = MediaQuery.textScalerOf(context).scale(1);
     final double gap =
         scale <= 1 ? 8 : lerpDouble(8, 4, math.min(scale - 1, 1))!;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        widget.isLoading ? SizedBox(height: 16, width: 16, child: widget.icon) : const SizedBox.shrink(),
+        widget.isLoading
+            ? SizedBox(height: 16, width: 16, child: widget.icon)
+            : const SizedBox.shrink(),
         widget.isLoading ? SizedBox(width: gap) : const SizedBox.shrink(),
-        Flexible(child: widget.label)
+        Flexible(child: widget.label),
       ],
     );
   }

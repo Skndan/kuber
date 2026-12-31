@@ -53,7 +53,7 @@ class _FaqsViewState extends State<FaqsView> {
                     child: TextField(
                       decoration: InputDecoration(
                         hintText: 'Search FAQs...',
-                        fillColor: colorScheme.surfaceVariant,
+                        fillColor: colorScheme.surfaceContainerHighest,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -78,7 +78,7 @@ class _FaqsViewState extends State<FaqsView> {
                           Column(
                             children: [
                               CircleAvatar(
-                                backgroundColor: colorScheme.surfaceVariant,
+                                backgroundColor: colorScheme.surfaceContainerHighest,
                                 child: Icon(
                                   SolarIconsOutline.infoCircle,
                                   color: colorScheme.onSurface.withValues(

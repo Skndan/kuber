@@ -31,7 +31,7 @@ class DangerZoneCard extends StatelessWidget {
           content: Text(
             content,
             style: context.textTheme.bodyLarge?.copyWith(
-              color: context.colors.onSurface.withOpacity(0.5),
+              color: context.colors.onSurface.withValues(alpha: 0.5),
             ),
           ),
           actions: [
@@ -140,7 +140,7 @@ class DangerZoneCard extends StatelessWidget {
       child: Text(
         text,
         style: context.textTheme.bodyMedium?.copyWith(
-          color: context.colors.error.withOpacity(0.5),
+          color: context.colors.error.withValues(alpha: 0.5),
         ),
       ),
     );

@@ -260,7 +260,7 @@ class _CategoryFormWidgetState
                           width: 100,
                           margin: EdgeInsets.only(top: 16),
                           decoration: BoxDecoration(
-                            color: iconPickedColor.withOpacity(0.5),
+                            color: iconPickedColor.withValues(alpha: 0.5),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           padding: context.paddingHighAll,
@@ -307,7 +307,7 @@ class _CategoryFormWidgetState
                 var form = {
                   ...formVal,
                   "icon": iconPicked,
-                  "color": iconPickedColor.value,
+                  "color": iconPickedColor.toARGB32(),
                 };
 
                 debugPrint(form.toString());

@@ -120,7 +120,7 @@ class _CategoryViewState extends BaseState<CategoryView, CategoryViewModel> {
                         decoration: BoxDecoration(
                           color: Color(
                             data[index].color,
-                          ).withOpacity(0.2),
+                          ).withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(12),
                           // border: GradientBoxBorder(
                           //   gradient: LinearGradient(

@@ -8,7 +8,10 @@ import 'package:provider/provider.dart';
 /// Created by Balaji Malathi on 4/29/2025 at 15:15.
 class ThemedWebView extends StatefulWidget {
   final String url;
-  const ThemedWebView({super.key, this.url = 'assets/html/radical-stacked.html'});
+  const ThemedWebView({
+    super.key,
+    this.url = 'assets/html/radical-stacked.html',
+  });
 
   @override
   State<ThemedWebView> createState() => _ThemedWebViewState();
@@ -16,7 +19,6 @@ class ThemedWebView extends StatefulWidget {
 
 class _ThemedWebViewState extends State<ThemedWebView> {
   InAppWebViewController? _controller;
-  String? _currentTheme;
 
   bool _isLoaded = false;
 
@@ -50,10 +52,10 @@ class _ThemedWebViewState extends State<ThemedWebView> {
     //   },
     // );
 
-     void updateTheme(AppThemes theme) {
+    void updateTheme(AppThemes theme) {
       final themeString = theme == AppThemes.dark ? "dark" : "light";
 
-      if(_controller == null) {
+      if (_controller == null) {
         return;
       }
       _controller!.evaluateJavascript(
@@ -66,7 +68,6 @@ class _ThemedWebViewState extends State<ThemedWebView> {
       duration: Duration(milliseconds: 500),
       child: Consumer<ThemeNotifier>(
         builder: (context, themeNotifier, _) {
-
           final theme = themeNotifier.currentThemeEnum;
           final themeString = theme == AppThemes.dark ? "dark" : "light";
 

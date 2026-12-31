@@ -172,14 +172,14 @@ class _BudgetDetailState extends State<BudgetDetail>
                           children: [
                             Icon(
                               SolarIconsBold.calendarMinimalistic,
-                              color: context.colors.onSurface.withOpacity(0.5),
+                              color: context.colors.onSurface.withValues(alpha: 0.5),
                               size: 20,
                             ).pr(4),
                             Text(
                               dateRange,
                               style: context.textTheme.bodyMedium?.copyWith(
-                                color: context.colors.onSurface.withOpacity(
-                                  0.5,
+                                color: context.colors.onSurface.withValues(
+                                  alpha: 0.5,
                                 ),
                               ),
                             ),
@@ -361,7 +361,7 @@ class _BudgetDetailState extends State<BudgetDetail>
           Text(
             title,
             style: context.textTheme.bodySmall?.copyWith(
-              color: context.colors.onSurface.withOpacity(0.5),
+              color: context.colors.onSurface.withValues(alpha: 0.5),
             ),
           ),
           Text(amount, style: context.textTheme.titleLarge),
@@ -383,7 +383,7 @@ class _BudgetDetailState extends State<BudgetDetail>
     return Text(
       data,
       style: context.textTheme.bodyMedium?.copyWith(
-        color: context.colors.onSurface.withOpacity(0.5),
+        color: context.colors.onSurface.withValues(alpha: 0.5),
       ),
     );
   }

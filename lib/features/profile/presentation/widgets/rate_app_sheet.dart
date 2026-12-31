@@ -63,7 +63,7 @@ class _RateAppBottomSheetState
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2),
+              color: Colors.black.withValues(alpha: 0.2),
               blurRadius: 10,
               spreadRadius: 5,
             ),
@@ -115,7 +115,7 @@ class _RateAppBottomSheetState
                           Text(
                             'We appreciate your feedback and will use it to make Kuber even better.',
                             style: textTheme.titleSmall?.copyWith(
-                              color: colors.onSurface.withOpacity(0.7),
+                              color: colors.onSurface.withValues(alpha: 0.7),
                             ),
                             textAlign: TextAlign.center,
                           ).phv(16, 16),
@@ -213,7 +213,7 @@ class _RateAppBottomSheetState
                                   Text(
                                     'Please consider rating us on the App Store. It really helps!',
                                     style: textTheme.bodyMedium?.copyWith(
-                                      color: colors.onSurface.withOpacity(0.7),
+                                      color: colors.onSurface.withValues(alpha: 0.7),
                                     ),
                                   ),
                                 ],

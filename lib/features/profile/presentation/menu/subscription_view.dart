@@ -4,7 +4,6 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/button_tab.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/features/profile/presentation/widgets/subscription_cta.dart';
-import 'package:lottie/lottie.dart';
 
 import 'package:kuber/product/data/subscription.dart';
 
@@ -45,7 +44,7 @@ class _SubscriptionViewState extends State<SubscriptionView>
               Text(
                 "Upgrade to unlock premium features and sync across devices",
                 style: context.textTheme.bodySmall?.copyWith(
-                  color: context.colors.onSurface.withOpacity(0.5),
+                  color: context.colors.onSurface.withValues(alpha: 0.5),
                 ),
               ),
             ],

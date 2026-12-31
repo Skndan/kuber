@@ -13,10 +13,10 @@ import 'package:kuber/product/db/schema/category.schema.dart';
 /// Created by Balaji Malathi on 4/28/2025 at 18:11.
 
 Future showEnhancedBottomSheet(
-    BudgetDetails budget,
-    BuildContext context,
-    BudgetViewModel model,
-    ) async {
+  BudgetDetails budget,
+  BuildContext context,
+  BudgetViewModel model,
+) async {
   await showModalBottomSheet(
     context: context,
     useRootNavigator: true,
@@ -44,7 +44,7 @@ Future showEnhancedBottomSheet(
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.2),
+                    color: Colors.black.withValues(alpha: 0.2),
                     blurRadius: 10,
                     spreadRadius: 5,
                   ),
@@ -79,160 +79,160 @@ Future showEnhancedBottomSheet(
                   // Scrollable content
                   model.categoryList.isEmpty
                       ? SingleChildScrollView(
-                    controller: scrollController,
-                    physics: const BouncingScrollPhysics(),
-                    child: EmptyStateWidget(
-                      asset: "assets/svg/illustrations/goal.svg",
-                      title: "No Categories",
-                      message:
-                      "Organize your student expenses like food, transport, and study materials",
-                    ),
-                  )
+                        controller: scrollController,
+                        physics: const BouncingScrollPhysics(),
+                        child: EmptyStateWidget(
+                          asset: "assets/svg/illustrations/goal.svg",
+                          title: "No Categories",
+                          message:
+                              "Organize your student expenses like food, transport, and study materials",
+                        ),
+                      )
                       : Expanded(
-                    child: ValueListenableBuilder<
-                        List<CategoryBudgetData>
-                    >(
-                      valueListenable: model.selectedCategories,
-                      builder: (context, selected, _) {
-                        final selectedCategoryIds =
-                        selected
-                            .map((cbd) => cbd.categoryData.id)
-                            .toSet();
+                        child: ValueListenableBuilder<List<CategoryBudgetData>>(
+                          valueListenable: model.selectedCategories,
+                          builder: (context, selected, _) {
+                            final selectedCategoryIds =
+                                selected
+                                    .map((cbd) => cbd.categoryData.id)
+                                    .toSet();
 
-                        return ListView.builder(
-                          controller: scrollController,
-                          physics: const BouncingScrollPhysics(),
-                          itemCount: model.categoryList.length,
-                          padding: EdgeInsets.only(
-                            top: 16,
-                            bottom: context.height * 0.2,
-                          ),
-                          itemBuilder: (context, index) {
-                            Category category =
-                            model.categoryList[index];
+                            return ListView.builder(
+                              controller: scrollController,
+                              physics: const BouncingScrollPhysics(),
+                              itemCount: model.categoryList.length,
+                              padding: EdgeInsets.only(
+                                top: 16,
+                                bottom: context.height * 0.2,
+                              ),
+                              itemBuilder: (context, index) {
+                                Category category = model.categoryList[index];
 
-                            final isSelected = selectedCategoryIds
-                                .contains(category.id);
+                                final isSelected = selectedCategoryIds.contains(
+                                  category.id,
+                                );
 
-                            String? planned;
+                                String? planned;
 
-                            if (isSelected) {
-                              var dd =
-                                  model.selectedCategories.value
-                                      .where(
-                                        (e) =>
-                                    e.categoryData.id ==
-                                        category.id,
-                                  )
-                                      .first;
-                              if (dd.budget > Money.zero) {
-                                planned = dd.budget.toInput;
-                              }
-                            }
+                                if (isSelected) {
+                                  var dd =
+                                      model.selectedCategories.value
+                                          .where(
+                                            (e) =>
+                                                e.categoryData.id ==
+                                                category.id,
+                                          )
+                                          .first;
+                                  if (dd.budget > Money.zero) {
+                                    planned = dd.budget.toInput;
+                                  }
+                                }
 
-                            return ListTile(
-                              title: Row(
-                                crossAxisAlignment:
-                                CrossAxisAlignment.center,
-                                children: [
-                                  Expanded(
-                                    flex: 1,
-                                    child: Text(category.name),
-                                  ),
-                                  isSelected
-                                      ? Expanded(
-                                    flex: 1,
-                                    child: TextFormField(
-                                      initialValue: planned,
-                                      decoration: InputDecoration(
-                                        hintText: "Category Budget",
-                                        prefixIcon: Icon(
-                                          Icons.currency_rupee,
-                                        ),
-                                        prefixIconConstraints:
-                                        BoxConstraints(
-                                          minHeight: 48,
-                                          minWidth: 36,
-                                          maxHeight: 48,
-                                          maxWidth: 36,
-                                        ),
+                                return ListTile(
+                                  title: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Expanded(
+                                        flex: 1,
+                                        child: Text(category.name),
                                       ),
-                                      onChanged: (s) {
-                                        final budgetAmount =
-                                            Money.tryParse(s) ?? Money.zero;
-                                        final newList = List<
-                                            CategoryBudgetData
-                                        >.from(
-                                          model
-                                              .selectedCategories
-                                              .value,
-                                        );
+                                      isSelected
+                                          ? Expanded(
+                                            flex: 1,
+                                            child: TextFormField(
+                                              initialValue: planned,
+                                              decoration: InputDecoration(
+                                                hintText: "Category Budget",
+                                                prefixIcon: Icon(
+                                                  Icons.currency_rupee,
+                                                ),
+                                                prefixIconConstraints:
+                                                    BoxConstraints(
+                                                      minHeight: 48,
+                                                      minWidth: 36,
+                                                      maxHeight: 48,
+                                                      maxWidth: 36,
+                                                    ),
+                                              ),
+                                              onChanged: (s) {
+                                                final budgetAmount =
+                                                    Money.tryParse(s) ??
+                                                    Money.zero;
+                                                final newList = List<
+                                                  CategoryBudgetData
+                                                >.from(
+                                                  model
+                                                      .selectedCategories
+                                                      .value,
+                                                );
 
-                                        newList
-                                            .updateBudgetForCategory(
-                                          category: category,
-                                          newBudget: budgetAmount,
-                                        );
+                                                newList.updateBudgetForCategory(
+                                                  category: category,
+                                                  newBudget: budgetAmount,
+                                                );
 
-                                        model
-                                            .selectedCategories
-                                            .value = newList;
-                                      },
-                                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                      inputFormatters: [MoneyInputFormatter()],
-                                    ),
-                                  )
-                                      : SizedBox.shrink(),
-                                ],
-                              ),
-                              leading: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
-                                  color: Color(
-                                    category.color,
-                                  ).withOpacity(isSelected ? 0.4 : 0.2),
-                                ),
-                                child: Text(
-                                  category.icon ?? '',
-                                  style: context.textTheme.titleLarge
-                                      ?.copyWith(
-                                    color:
-                                    isSelected
-                                        ? Colors.white
-                                        : null,
+                                                model.selectedCategories.value =
+                                                    newList;
+                                              },
+                                              keyboardType:
+                                                  const TextInputType.numberWithOptions(
+                                                    decimal: true,
+                                                  ),
+                                              inputFormatters: [
+                                                MoneyInputFormatter(),
+                                              ],
+                                            ),
+                                          )
+                                          : SizedBox.shrink(),
+                                    ],
                                   ),
-                                ),
-                              ),
-                              trailing: Checkbox(
-                                value: isSelected,
-                                onChanged: (bool? value) {
-                                  _toggleCategorySelection(
-                                    category,
-                                    model,
-                                  );
-                                },
-                              ),
-                              onTap:
-                                  () => _toggleCategorySelection(
-                                category,
-                                model,
-                              ),
-                              tileColor:
-                              isSelected
-                                  ? Color(
-                                category.color,
-                              ).withOpacity(0.1)
-                                  : null,
+                                  leading: Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8),
+                                      color: Color(category.color).withValues(
+                                        alpha: isSelected ? 0.4 : 0.2,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      category.icon,
+                                      style: context.textTheme.titleLarge
+                                          ?.copyWith(
+                                            color:
+                                                isSelected
+                                                    ? Colors.white
+                                                    : null,
+                                          ),
+                                    ),
+                                  ),
+                                  trailing: Checkbox(
+                                    value: isSelected,
+                                    onChanged: (bool? value) {
+                                      _toggleCategorySelection(category, model);
+                                    },
+                                  ),
+                                  onTap:
+                                      () => _toggleCategorySelection(
+                                        category,
+                                        model,
+                                      ),
+                                  tileColor:
+                                      isSelected
+                                          ? Color(
+                                            category.color,
+                                          ).withValues(alpha: 0.1)
+                                          : null,
+                                );
+                              },
                             );
                           },
-                        );
-                      },
-                    ),
-                  ),
+                        ),
+                      ),
                   ElevatedButton(
                     onPressed: () async {
                       await model.saveCategories.execute(budget);
+                      if (!context.mounted) return;
                       Navigator.of(context).pop();
                     },
                     child: Text("Save"),
@@ -248,13 +248,11 @@ Future showEnhancedBottomSheet(
 }
 
 void _toggleCategorySelection(Category category, BudgetViewModel model) {
-  final newList = List<CategoryBudgetData>.from(
-    model.selectedCategories.value,
-  );
+  final newList = List<CategoryBudgetData>.from(model.selectedCategories.value);
 
   // Check if category already exists in selected list
   final existingIndex = newList.indexWhere(
-        (cbd) => cbd.categoryData.id == category.id,
+    (cbd) => cbd.categoryData.id == category.id,
   );
 
   if (existingIndex != -1) {

@@ -21,7 +21,7 @@ class BudgetCategoryTile extends StatelessWidget {
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
-          color: Color(category.color).withOpacity(0.2),
+          color: Color(category.color).withValues(alpha: 0.2),
         ),
         child: Text(
           category.icon,
@@ -38,13 +38,13 @@ class BudgetCategoryTile extends StatelessWidget {
       subtitle: Text(
         "${catBudget.spent.toWholeAmount} of ${catBudget.planned.toWholeAmount}",
         style: context.textTheme.bodyMedium?.copyWith(
-          color: context.colors.onSurface.withOpacity(0.5),
+          color: context.colors.onSurface.withValues(alpha: 0.5),
         ),
       ),
       trailing: Container(
         padding: EdgeInsets.symmetric(horizontal: 6, vertical: 0),
         decoration: BoxDecoration(
-          color: getPercentColor(percentile).withOpacity(0.2),
+          color: getPercentColor(percentile).withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Text(

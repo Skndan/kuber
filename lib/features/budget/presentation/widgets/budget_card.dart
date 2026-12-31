@@ -96,7 +96,7 @@ class BudgetCard extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(SolarIconsBold.wallet, color: context.colors.onSurface.withOpacity(0.5), size: 18,).pr(2),
+                        Icon(SolarIconsBold.wallet, color: context.colors.onSurface.withValues(alpha: 0.5), size: 18,).pr(2),
                         AmountWidget(
                           amountString: ub.planned.toAmount,
                           mainTextStyle: context.textTheme.bodyLarge?.copyWith(
@@ -111,7 +111,7 @@ class BudgetCard extends StatelessWidget {
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 6, vertical: 0),
                           decoration: BoxDecoration(
-                            color: getProgressColor(percent).withOpacity(0.2),
+                            color: getProgressColor(percent).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text("$percent% used", style: context.textTheme.bodyMedium?.copyWith(color: getProgressColor(percent)),),
@@ -121,7 +121,7 @@ class BudgetCard extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(SolarIconsBold.squareDoubleAltArrowDown, color: context.colors.error.withOpacity(0.5), size: 18,).pr(2),
+                        Icon(SolarIconsBold.squareDoubleAltArrowDown, color: context.colors.error.withValues(alpha: 0.5), size: 18,).pr(2),
                         AmountWidget(
                           amountString: ub.spent.toAmount,
                           mainTextStyle: context.textTheme.bodyLarge?.copyWith(
@@ -162,7 +162,7 @@ class BudgetCard extends StatelessWidget {
                             width: 36,
                             height: 36,
                             decoration: BoxDecoration(
-                              color: Color(c.category.color).withOpacity(0.5),
+                              color: Color(c.category.color).withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(18),
                             ),
                             child: Center(
@@ -239,7 +239,7 @@ class BudgetCard extends StatelessWidget {
           Text(
             "Planned",
             style: context.textTheme.bodyMedium?.copyWith(
-              color: context.colors.onSurface.withOpacity(0.5),
+              color: context.colors.onSurface.withValues(alpha: 0.5),
             ),
           ),
           AmountWidget(

@@ -46,7 +46,7 @@ class WidgetStack extends StatelessWidget {
                 child: widget,
               ),
             );
-          }).toList(),
+          }),
           if (hasOverflow)
             Positioned(
               left: (maxVisible - 1) * (itemSize - overlap),
