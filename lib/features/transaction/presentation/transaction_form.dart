@@ -14,6 +14,7 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
+import 'package:kuber/product/components/ui/keypad.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/service/currency.service.dart';
@@ -146,10 +147,12 @@ class _TransactionFormState
               : SizedBox.shrink(),
         ],
       ),
-      body:
-          model.step == 0
-              ? _buildCategorySelection(model, context.isDarkMode)
-              : _buildTransactionForm(model),
+      body: KeypadHost(
+        child:
+            model.step == 0
+                ? _buildCategorySelection(model, context.isDarkMode)
+                : _buildTransactionForm(model),
+      ),
     );
   }
 
@@ -177,13 +180,17 @@ class _TransactionFormState
                           padding: const EdgeInsets.symmetric(horizontal: 32.0),
                           child: Column(
                             children: [
-                              FormBuilderTextField(
+                              KeypadTarget(
+                                mode: KeypadMode.money,
+                                formatters: [
+                                  CurrencyPrefixInputFormatter(
+                                    prefix: "".toAmount,
+                                  ),
+                                ],
+                                child: FormBuilderTextField(
                                 name: 'amount',
                                 autofocus: true,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
+                                keyboardType: TextInputType.none,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 56,
@@ -224,6 +231,7 @@ class _TransactionFormState
                                     prefix: "".toAmount,
                                   ),
                                 ],
+                              ),
                               ),
                               amountInWords.isNotEmpty
                                   ? Text(

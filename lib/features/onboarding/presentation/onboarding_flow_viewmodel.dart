@@ -98,8 +98,33 @@ class OnboardingFlowViewModel extends BaseModel {
 
   bool get canContinue {
     if (draft.step == OnboardingStep.welcome) return true;
+    if (draft.step == OnboardingStep.reminder) return draft.reminder != null;
     if (!_quizSteps.contains(draft.step)) return true;
     return _answered(draft.step);
+  }
+
+  bool get showContinue {
+    final step = draft.step;
+    if (step == OnboardingStep.welcome ||
+        step == OnboardingStep.plan ||
+        step == OnboardingStep.ready) {
+      return false;
+    }
+    final question = questionFor(step);
+    if (question == null) return true;
+    return question.multi;
+  }
+
+  String? get chapterMessage {
+    var previous = previousQuizStep(draft.step);
+    if (draft.step == OnboardingStep.budgeting && draft.quiz.smallPerDay == 0) {
+      previous = OnboardingStep.smallCount;
+    }
+    if (draft.step == OnboardingStep.income && draft.areas.length == 1) {
+      previous = OnboardingStep.categories;
+    }
+    if (previous == null) return null;
+    return chapterMessageAfter(previous, draft.quiz);
   }
 
   void edit(void Function(OnboardingDraft draft) change) {
@@ -122,8 +147,85 @@ class OnboardingFlowViewModel extends BaseModel {
               .firstWhere((o) => savingForFrom(o.$1) == quiz.savingFor)
               .$1,
       },
+      OnboardingStep.savingTarget => {
+        if (quiz.savingTarget != null)
+          for (final option
+              in questionFor(OnboardingStep.savingTarget)!.options)
+            if (savingTargetFrom(option.$1) == quiz.savingTarget) option.$1,
+      },
+      OnboardingStep.tracking => {
+        if (quiz.tracking != null)
+          for (final option in questionFor(OnboardingStep.tracking)!.options)
+            if (trackingFrom(option.$1) == quiz.tracking) option.$1,
+      },
+      OnboardingStep.lastMonth => {
+        if (quiz.lastMonth != null)
+          for (final option in questionFor(OnboardingStep.lastMonth)!.options)
+            if (lastMonthFrom(option.$1) == quiz.lastMonth) option.$1,
+      },
+      OnboardingStep.triedBefore => {
+        if (quiz.triedBefore != null)
+          for (final option
+              in questionFor(OnboardingStep.triedBefore)!.options)
+            if (triedFrom(option.$1) == quiz.triedBefore) option.$1,
+      },
+      OnboardingStep.obstacle => {
+        if (quiz.obstacle != null)
+          for (final option in questionFor(OnboardingStep.obstacle)!.options)
+            if (obstacleFrom(option.$1) == quiz.obstacle) option.$1,
+      },
+      OnboardingStep.payment => {
+        if (quiz.payment != null)
+          for (final option in questionFor(OnboardingStep.payment)!.options)
+            if (paymentFrom(option.$1) == quiz.payment) option.$1,
+      },
+      OnboardingStep.places => {
+        if (quiz.places != null)
+          for (final option in questionFor(OnboardingStep.places)!.options)
+            if (placesFrom(option.$1) == quiz.places) option.$1,
+      },
+      OnboardingStep.smallCount => {
+        if (quiz.smallPerDay != null)
+          for (final option in questionFor(OnboardingStep.smallCount)!.options)
+            if (smallCountFrom(option.$1) == quiz.smallPerDay) option.$1,
+      },
+      OnboardingStep.smallAmount => {
+        if (quiz.smallAmount != null)
+          for (final option
+              in questionFor(OnboardingStep.smallAmount)!.options)
+            if (smallAmountFrom(option.$1) == quiz.smallAmount) option.$1,
+      },
+      OnboardingStep.budgeting => {
+        if (quiz.budgeting != null)
+          for (final option in questionFor(OnboardingStep.budgeting)!.options)
+            if (budgetingFrom(option.$1) == quiz.budgeting) option.$1,
+      },
+      OnboardingStep.overspend => {
+        if (quiz.overspend != null)
+          for (final option in questionFor(OnboardingStep.overspend)!.options)
+            if (overspendFrom(option.$1) == quiz.overspend) option.$1,
+      },
+      OnboardingStep.tightTime => {
+        if (quiz.tightTime != null)
+          for (final option in questionFor(OnboardingStep.tightTime)!.options)
+            if (tightFrom(option.$1) == quiz.tightTime) option.$1,
+      },
       OnboardingStep.income when quiz.incomeAnswered && quiz.incomeFrom == null =>
         {'Prefer not to say'},
+      OnboardingStep.income when quiz.incomeFrom != null => {
+        for (final option in questionFor(OnboardingStep.income)!.options)
+          if (option.$1 != 'Prefer not to say' &&
+              incomeFromRange(option.$1) == quiz.incomeFrom)
+            option.$1,
+      },
+      OnboardingStep.monthStart when draft.monthStartAnswered => {
+        draft.monthStartDay == 1 ? 'The 1st' : 'Day ${draft.monthStartDay}',
+      },
+      OnboardingStep.dailyTime => {
+        if (quiz.dailyTime != null)
+          for (final option in questionFor(OnboardingStep.dailyTime)!.options)
+            if (dailyTimeFrom(option.$1) == quiz.dailyTime) option.$1,
+      },
       _ => {},
     };
   }
@@ -174,7 +276,8 @@ class OnboardingFlowViewModel extends BaseModel {
         draft.quiz.incomeFrom =
             label == 'Prefer not to say' ? null : incomeFromRange(label);
       case OnboardingStep.monthStart:
-        draft.monthStartDay = label == 'The 1st' ? 1 : draft.monthStartDay;
+        draft.monthStartDay =
+            label == 'The 1st' ? 1 : int.parse(label.split(' ').last);
         draft.monthStartAnswered = true;
       case OnboardingStep.dailyTime:
         draft.quiz.dailyTime = dailyTimeFrom(label);
@@ -183,10 +286,6 @@ class OnboardingFlowViewModel extends BaseModel {
     }
     await _drafts.save(draft);
     notifyListeners();
-    final question = questionFor(draft.step);
-    if (question != null && !question.multi && canContinue) {
-      await next();
-    }
   }
 
   void preselectAccounts() {

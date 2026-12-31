@@ -2,8 +2,23 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:kuber/features/onboarding/domain/onboarding_draft.dart';
 import 'package:kuber/product/components/motion/pressable_scale.dart';
 import 'package:kuber/product/components/motion/reduce_motion.dart';
+
+enum QuestionLayout { rows, grid, numbers }
+
+QuestionLayout layoutFor(OnboardingStep step) => switch (step) {
+  OnboardingStep.categories || OnboardingStep.focus => QuestionLayout.grid,
+  OnboardingStep.savingTarget ||
+  OnboardingStep.smallAmount ||
+  OnboardingStep.income ||
+  OnboardingStep.monthStart ||
+  OnboardingStep.dailyTime ||
+  OnboardingStep.smallCount ||
+  OnboardingStep.places => QuestionLayout.numbers,
+  _ => QuestionLayout.rows,
+};
 
 class QuestionStep extends StatefulWidget {
   const QuestionStep({
@@ -13,6 +28,8 @@ class QuestionStep extends StatefulWidget {
     required this.selected,
     required this.multi,
     required this.onSelect,
+    this.layout = QuestionLayout.rows,
+    this.chapterMessage,
   });
 
   final String question;
@@ -20,6 +37,8 @@ class QuestionStep extends StatefulWidget {
   final Set<String> selected;
   final bool multi;
   final ValueChanged<String> onSelect;
+  final QuestionLayout layout;
+  final String? chapterMessage;
 
   @override
   State<QuestionStep> createState() => _QuestionStepState();
@@ -65,72 +84,141 @@ class _QuestionStepState extends State<QuestionStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.chapterMessage != null) ...[
+          Text(
+            widget.chapterMessage!,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         Text(
           widget.question,
-          style: Theme.of(context).textTheme.headlineSmall,
-          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.6,
+            height: 1.15,
+          ),
         ),
         if (widget.multi)
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text('Pick at least one.', textAlign: TextAlign.center),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              'Pick at least one.',
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
           ),
-        const SizedBox(height: 16),
-        Expanded(
-          child: ListView.separated(
-            itemCount: widget.options.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, index) {
-              final option = widget.options[index];
-              final isSelected = widget.selected.contains(option.$1);
-              final tile = PressableScale(
-                key: ValueKey(option.$1),
-                onTap: () => widget.onSelect(option.$1),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: AnimatedContainer(
-                    duration:
-                        reduce
-                            ? Duration.zero
-                            : const Duration(milliseconds: 160),
-                    curve: Curves.easeOut,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color:
-                            isSelected
-                                ? Theme.of(context).colorScheme.primary
-                                : Theme.of(context).colorScheme.outlineVariant,
-                        width: 2,
-                      ),
-                      color:
-                          isSelected
-                              ? Theme.of(context).colorScheme.secondaryContainer
-                              : Theme.of(context).colorScheme.surface,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        Text(option.$2, style: const TextStyle(fontSize: 22)),
-                        const SizedBox(width: 12),
-                        Expanded(child: Text(option.$1)),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-              if (!playEntrance) return tile;
-              return tile
-                  .animate(key: ValueKey('enter-${option.$1}'))
-                  .fadeIn(delay: (40 * index).ms, duration: 200.ms)
-                  .slideY(begin: 0.08, delay: (40 * index).ms);
-            },
-          ),
-        ),
+        const SizedBox(height: 20),
+        Expanded(child: _options(playEntrance, reduce)),
       ],
     );
+  }
+
+  Widget _options(bool playEntrance, bool reduce) {
+    if (widget.layout == QuestionLayout.grid) {
+      return GridView.builder(
+        itemCount: widget.options.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 1.55,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+        ),
+        itemBuilder: (context, index) => _tile(index, playEntrance, reduce),
+      );
+    }
+    if (widget.layout == QuestionLayout.numbers) {
+      return GridView.builder(
+        itemCount: widget.options.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 1.7,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+        ),
+        itemBuilder: (context, index) => _tile(index, playEntrance, reduce),
+      );
+    }
+    return ListView.separated(
+      itemCount: widget.options.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      itemBuilder: (context, index) => _tile(index, playEntrance, reduce),
+    );
+  }
+
+  Widget _tile(int index, bool playEntrance, bool reduce) {
+    final option = widget.options[index];
+    final isSelected = widget.selected.contains(option.$1);
+    final colors = Theme.of(context).colorScheme;
+    final numbers = widget.layout == QuestionLayout.numbers;
+    final tile = PressableScale(
+      key: ValueKey(option.$1),
+      onTap: () => widget.onSelect(option.$1),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: AnimatedContainer(
+          duration: reduce ? Duration.zero : const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color:
+                isSelected ? colors.primaryContainer : colors.surfaceContainerLow,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child:
+              numbers
+                  ? Center(
+                    child: Text(
+                      option.$1,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.4,
+                        color:
+                            isSelected
+                                ? colors.onPrimaryContainer
+                                : colors.onSurface,
+                      ),
+                    ),
+                  )
+                  : Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: colors.surface.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          option.$2,
+                          style: const TextStyle(fontSize: 20),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          option.$1,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color:
+                                    isSelected
+                                        ? colors.onPrimaryContainer
+                                        : colors.onSurface,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+        ),
+      ),
+    );
+    if (!playEntrance) return tile;
+    return tile
+        .animate(key: ValueKey('enter-${option.$1}'))
+        .fadeIn(delay: (40 * index).ms, duration: 200.ms)
+        .slideY(begin: 0.08, delay: (40 * index).ms);
   }
 }

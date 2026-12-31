@@ -205,7 +205,13 @@ class AppHarness {
         ),
       ],
       child: ToastificationWrapper(
-        child: MaterialApp.router(routerConfig: router),
+        child: Consumer<ThemeNotifier>(
+          builder:
+              (context, theme, _) => MaterialApp.router(
+                routerConfig: router,
+                theme: theme.currentTheme,
+              ),
+        ),
       ),
     );
   }

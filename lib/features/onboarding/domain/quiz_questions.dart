@@ -240,6 +240,25 @@ QuizQuestion? questionFor(OnboardingStep step) {
   return null;
 }
 
+/// Chapter note shown on the step after [answered], or null when it would be untrue.
+String? chapterMessageAfter(OnboardingStep answered, QuizAnswers quiz) {
+  final message = questionFor(answered)?.chapterEnd;
+  if (message == null) return null;
+  if (answered == OnboardingStep.obstacle) {
+    final tried = quiz.triedBefore;
+    if (tried != TriedBefore.quitInWeek && tried != TriedBefore.quitInMonths) {
+      return null;
+    }
+  }
+  return message;
+}
+
+OnboardingStep? previousQuizStep(OnboardingStep step) {
+  final index = OnboardingStep.values.indexOf(step);
+  if (index <= 0) return null;
+  return OnboardingStep.values[index - 1];
+}
+
 SavingFor? savingForFrom(String label) => switch (label) {
   'Emergency fund' => SavingFor.emergency,
   'Trip' => SavingFor.trip,

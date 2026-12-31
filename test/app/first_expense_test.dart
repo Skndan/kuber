@@ -17,27 +17,25 @@ Future<void> _start(WidgetTester tester, AppHarness harness) async {
 
   await tester.pumpWidget(harness.app);
   await tester.pump();
-  await tester.tap(find.text('Start Now'));
+  await tester.tap(find.text('Build my plan'));
   await waitFor(
     tester,
-    () async => find.text('Build my plan').evaluate().isNotEmpty,
+    () async => find.text('What best describes you?').evaluate().isNotEmpty,
   );
 }
 
 Future<void> _answerQuiz(WidgetTester tester) async {
-  await tester.tap(find.text('Build my plan'));
-  await tester.pump();
-
   Future<void> pick(String label) async {
-    await tester.ensureVisible(find.text(label).first);
-    await tester.tap(find.text(label).first);
-    await tester.pump();
+    final finder = find.text(label).first;
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
   }
 
   await pick('Student');
   await pick('Track spending');
   await tester.tap(find.text('Continue'));
-  await tester.pump();
+  await tester.pumpAndSettle();
   await pick('Trip');
   await pick('₹2,000');
   await pick('Notes or a sheet');
@@ -52,15 +50,15 @@ Future<void> _answerQuiz(WidgetTester tester) async {
   await pick('Never');
   await pick('Groceries');
   await tester.tap(find.text('Continue'));
-  await tester.pump();
+  await tester.pumpAndSettle();
   await pick('Prefer not to say');
   await pick('The 1st');
   await pick('30 seconds');
 
   await tester.tap(find.text('Continue'));
-  await tester.pump();
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Show me my plan'));
-  await tester.pump();
+  await tester.pumpAndSettle();
   await tester.tap(find.text('Start my plan'));
   await tester.pumpAndSettle();
 }
@@ -73,25 +71,25 @@ void main() {
     await _answerQuiz(tester);
 
     await tester.tap(find.text('Continue'));
-    await tester.pump();
-    await tester.enterText(find.byType(TextFormField).last, '8000');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, '8000');
     await tester.pump();
     await tester.tap(find.text('Continue'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Amount'), '240');
-    await tester.pump();
     await tester.tap(find.text('Groceries').last);
     await tester.pump();
-    await tester.tap(find.text('cash'));
+    await tester.tap(find.text('Cash').last);
+    await tester.pump();
+    await tester.enterText(find.widgetWithText(TextField, 'Amount'), '240');
     await tester.pump();
     await tester.tap(find.text('Continue'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('7 PM'));
     await tester.pump();
     await tester.tap(find.text('Remind me'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Open Kuber'));
     await waitFor(tester, () async => harness.session.isLoggedIn);
     await settleToast(tester);

@@ -194,4 +194,47 @@ void main() {
     model.edit((d) => d.step = OnboardingStep.plan);
     expect(model.canSkip, isFalse);
   });
+
+  test('going back restores income and month start answers', () async {
+    model.edit((d) {
+      d.step = OnboardingStep.income;
+    });
+    await model.answer('₹30,000–₹50,000');
+    expect(model.selectedLabels, {'₹30,000–₹50,000'});
+    model.edit((d) => d.step = OnboardingStep.monthStart);
+    await model.answer('Day 7');
+    expect(model.draft.monthStartDay, 7);
+    expect(model.selectedLabels, {'Day 7'});
+    await model.back();
+    expect(model.draft.step, OnboardingStep.income);
+    expect(model.selectedLabels, {'₹30,000–₹50,000'});
+  });
+
+  test('chapter notes appear after a chapter and skip untrue lines', () {
+    model.edit((d) {
+      d.step = OnboardingStep.tracking;
+      d.quiz.savingTarget = rs(2000);
+    });
+    expect(model.chapterMessage, 'A clear target makes the rest of the plan easier.');
+
+    model.edit((d) {
+      d.step = OnboardingStep.payment;
+      d.quiz.triedBefore = TriedBefore.never;
+      d.quiz.obstacle = Obstacle.forget;
+    });
+    expect(model.chapterMessage, isNull);
+
+    model.edit((d) => d.quiz.triedBefore = TriedBefore.quitInWeek);
+    expect(
+      model.chapterMessage,
+      "You've tried before and stopped. We'll keep this to one log a day.",
+    );
+  });
+
+  test('Remind me stays off until a time is picked', () {
+    model.edit((d) => d.step = OnboardingStep.reminder);
+    expect(model.canContinue, isFalse);
+    model.edit((d) => d.reminder = (hour: 19, minute: 0));
+    expect(model.canContinue, isTrue);
+  });
 }

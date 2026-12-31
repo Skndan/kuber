@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kuber/product/theme/material_theme.dart';
 import 'package:toastification/toastification.dart';
 
 /// Pumps [form] above a parent route so a successful save can pop.
@@ -22,7 +23,12 @@ Future<GoRouter> pumpForm(WidgetTester tester, Widget form) async {
   addTearDown(router.dispose);
 
   await tester.pumpWidget(
-    ToastificationWrapper(child: MaterialApp.router(routerConfig: router)),
+    ToastificationWrapper(
+      child: MaterialApp.router(
+        theme: MaterialTheme().light(),
+        routerConfig: router,
+      ),
+    ),
   );
   await tester.pumpAndSettle();
   return router;

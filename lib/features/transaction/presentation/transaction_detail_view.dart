@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
+import 'package:kuber/product/components/ui/keypad.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
+import 'package:kuber/core/money/money_input_formatter.dart';
 import 'package:provider/provider.dart';
 import 'package:solar_icons/solar_icons.dart';
 
@@ -220,26 +222,57 @@ class TransactionDetail extends StatelessWidget {
 
   Future<void> _recordRefund(BuildContext context, Transaction tx) async {
     final controller = TextEditingController();
-    final amount = await showDialog<String>(
+    final amount = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
       builder:
-          (ctx) => AlertDialog(
-            title: const Text('Record refund'),
-            content: TextField(
-              controller: controller,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Amount'),
+          (ctx) => Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(ctx).bottom,
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Cancel'),
+            child: SizedBox(
+              height: 420,
+              child: KeypadHost(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Record refund',
+                        style: Theme.of(ctx).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 16),
+                      KeypadField(
+                        mode: KeypadMode.money,
+                        controller: controller,
+                        autofocus: true,
+                        formatters: [MoneyInputFormatter()],
+                        decoration: const InputDecoration(labelText: 'Amount'),
+                      ),
+                      const Spacer(),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextButton(
+                              onPressed: () => Navigator.pop(ctx),
+                              child: const Text('Cancel'),
+                            ),
+                          ),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed:
+                                  () => Navigator.pop(ctx, controller.text),
+                              child: const Text('Save'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, controller.text),
-                child: const Text('Save'),
-              ),
-            ],
+            ),
           ),
     );
     controller.dispose();

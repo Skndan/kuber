@@ -15,7 +15,7 @@ class StackedBar extends StatelessWidget {
       height: 32,
       margin: EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.grey.shade300,
+        color: context.colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: context.colors.primary, width: 4),
       ),

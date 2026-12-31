@@ -1,5 +1,6 @@
 import 'package:kuber/core/money/money_input_formatter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kuber/product/components/ui/keypad.dart';
 import 'package:kuber/product/components/ui/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -45,7 +46,8 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text('Add Account')),
-      body: FormBuilder(
+      body: KeypadHost(
+        child: FormBuilder(
         key: formKey,
 
         initialValue:
@@ -100,9 +102,15 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
             ),
             FieldBuilder(
               label: "Account Number (Optional)",
-              child: FormBuilderTextField(
+              child: KeypadTarget(
+                mode: KeypadMode.digits,
+                formatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(4),
+                ],
+                child: FormBuilderTextField(
                 name: "accountNumber",
-                keyboardType: TextInputType.number,
+                keyboardType: TextInputType.none,
                 decoration: InputDecoration(
                   hintText:
                       "Last 4 digits of Account Number or Card Number",
@@ -112,15 +120,16 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
                   LengthLimitingTextInputFormatter(4),
                 ],
               ),
+              ),
             ),
             FieldBuilder(
               label: "Current Balance",
-              child: FormBuilderTextField(
+              child: KeypadTarget(
+                mode: KeypadMode.signedMoney,
+                formatters: [MoneyInputFormatter(allowNegative: true)],
+                child: FormBuilderTextField(
                 name: "balance",
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: true,
-                ),
+                keyboardType: TextInputType.none,
                 decoration: InputDecoration(
                   hintText: "Current Balance",
                   prefixIcon: Icon(Icons.currency_rupee),
@@ -137,6 +146,7 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
                   });
                 },
                 inputFormatters: [MoneyInputFormatter(allowNegative: true)],
+              ),
               ),
             ),
             amountInWords.isNotEmpty
@@ -176,6 +186,7 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

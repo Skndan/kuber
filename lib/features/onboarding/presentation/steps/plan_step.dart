@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/features/onboarding/domain/money_check.dart';
 import 'package:kuber/features/onboarding/domain/money_plan.dart';
@@ -45,12 +46,11 @@ class PlanStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final lines = [
       _goal(),
-      if (plan.freedPerMonth != null)
-        'Cutting one in five small payments covers about ${plan.freedPerMonth!.toWholeAmount} of it',
-      'Fix first: ${_fix(plan.fixFirst)}',
-      'Monthly budget: ${plan.monthlyBudget.toWholeAmount}',
       if (plan.smallPerDayLimit != null)
         'Stay under ${plan.smallPerDayLimit!.toWholeAmount} a day',
+      'Fix first: ${_fix(plan.fixFirst)}',
+      if (plan.freedPerMonth != null)
+        'Cutting one in five small payments covers about ${plan.freedPerMonth!.toWholeAmount} of it',
       if (plan.focusArea != null) 'Watch: ${plan.focusArea}',
       _habit(),
     ];
@@ -59,29 +59,55 @@ class PlanStep extends StatelessWidget {
       children: [
         Text(
           'Your personal plan',
-          style: Theme.of(context).textTheme.headlineSmall,
+          style: context.textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.6,
+          ),
         ),
         const SizedBox(height: 12),
         Expanded(
           child: PlanAssembly(
             lines: lines,
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final line in lines)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Text(line),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+              decoration: BoxDecoration(
+                color: context.colors.tertiaryContainer,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: ListView(
+                children: [
+                  Text(
+                    'Monthly budget',
+                    style: context.textTheme.titleMedium?.copyWith(
+                      color: context.colors.onTertiaryContainer,
+                    ),
+                  ),
+                  Text(
+                    plan.monthlyBudget.toWholeAmount,
+                    style: context.textTheme.displaySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -1.2,
+                      color: context.colors.onTertiaryContainer,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  for (final line in lines)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(
+                        line,
+                        style: context.textTheme.bodyLarge?.copyWith(
+                          color: context.colors.onTertiaryContainer,
+                        ),
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ),
           ),
         ),
+        const SizedBox(height: 12),
         FilledButton(onPressed: onStart, child: const Text('Start my plan')),
       ],
     );

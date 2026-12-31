@@ -12,6 +12,7 @@ import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
+import 'package:kuber/features/budget/presentation/budget_progress_color.dart';
 import 'package:kuber/features/budget/presentation/widgets/budget_category_tile.dart';
 import 'package:kuber/features/budget/presentation/widgets/card_scaffold.dart';
 import 'package:solar_icons/solar_icons.dart';
@@ -72,17 +73,8 @@ class _BudgetDetailState extends State<BudgetDetail>
     return '${daysLeft(now.isBefore(from) ? from : now, to)} days left';
   }
 
-  Color getProgressColor(double progress) {
-    if (progress < 0.5) {
-      return Colors.green;
-    } else if (progress < 0.7) {
-      return Colors.amber;
-    } else if (progress < 0.9) {
-      return Colors.orange;
-    } else {
-      return Colors.red;
-    }
-  }
+  Color getProgressColor(double progress) =>
+      budgetProgressColor(context, progress);
 
   String getProgressEmoji(double progress) {
     if (progress < 0.5) {

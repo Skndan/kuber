@@ -22,7 +22,7 @@ class AboutView extends StatelessWidget {
           onPressed: () {
             Navigator.of(context).pop();
           },
-          icon: Icon(Icons.close, color: Colors.black),
+          icon: Icon(Icons.close, color: colors.onSecondaryContainer),
         ),
       ),
       body: ListView(

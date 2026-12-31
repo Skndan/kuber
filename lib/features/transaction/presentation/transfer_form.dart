@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/core/base/base_state.dart';
+import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/money/money.dart';
+import 'package:kuber/core/money/money_input_formatter.dart';
 import 'package:kuber/features/transaction/presentation/transaction_viewmodel.dart';
+import 'package:kuber/product/components/ui/keypad.dart';
 import 'package:kuber/product/components/ui/toast.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
+import 'package:kuber/product/service/currency.service.dart';
 
 class TransferForm extends StatefulWidget {
   const TransferForm({super.key, this.transaction});
@@ -76,70 +81,93 @@ class _TransferFormState extends BaseState<TransferForm, TransactionViewModel> {
     final accounts = model.accountList;
     return Scaffold(
       appBar: AppBar(title: const Text('Transfer between accounts')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: _amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Amount'),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            key: const Key('transfer-from'),
-            initialValue: _fromId,
-            decoration: const InputDecoration(labelText: 'From'),
-            items: [
-              for (final account in accounts)
-                DropdownMenuItem(
-                  value: account.id,
-                  child: Text(account.name ?? 'Account'),
+      body: KeypadHost(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            KeypadField(
+              mode: KeypadMode.money,
+              controller: _amount,
+              autofocus: true,
+              textAlign: TextAlign.center,
+              formatters: [MoneyInputFormatter()],
+              style: const TextStyle(fontSize: 56, fontWeight: FontWeight.bold),
+              decoration: InputDecoration(
+                hintText: '0'.toAmount,
+                hintStyle: const TextStyle(
+                  fontSize: 56,
+                  fontWeight: FontWeight.bold,
                 ),
-            ],
-            onChanged: (value) => setState(() => _fromId = value),
-          ),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            key: const Key('transfer-to'),
-            initialValue: _toId,
-            decoration: const InputDecoration(labelText: 'To'),
-            items: [
-              for (final account in accounts)
-                DropdownMenuItem(
-                  value: account.id,
-                  child: Text(account.name ?? 'Account'),
-                ),
-            ],
-            onChanged: (value) => setState(() => _toId = value),
-          ),
-          const SizedBox(height: 16),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Date'),
-            subtitle: Text(
-              '${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}',
+                border: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                enabledBorder: InputBorder.none,
+              ),
+              onChanged: (_) => setState(() {}),
             ),
-            onTap: () async {
-              final picked = await showDatePicker(
-                context: context,
-                initialDate: _date,
-                firstDate: DateTime(2000),
-                lastDate: DateTime(2100),
-              );
-              if (picked != null) setState(() => _date = picked);
-            },
-          ),
-          TextField(
-            controller: _note,
-            decoration: const InputDecoration(labelText: 'Note'),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _canSave ? _save : null,
-            child: const Text('Save'),
-          ),
-        ],
+            if (_amount.text.isNotEmpty)
+              Text(
+                getCurrencyInWords(_amount.text),
+                textAlign: TextAlign.center,
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: context.colors.onSurface.withValues(alpha: 0.5),
+                ),
+              ),
+            const SizedBox(height: 24),
+            DropdownButtonFormField<String>(
+              key: const Key('transfer-from'),
+              initialValue: _fromId,
+              decoration: const InputDecoration(labelText: 'From'),
+              items: [
+                for (final account in accounts)
+                  DropdownMenuItem(
+                    value: account.id,
+                    child: Text(account.name ?? 'Account'),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _fromId = value),
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              key: const Key('transfer-to'),
+              initialValue: _toId,
+              decoration: const InputDecoration(labelText: 'To'),
+              items: [
+                for (final account in accounts)
+                  DropdownMenuItem(
+                    value: account.id,
+                    child: Text(account.name ?? 'Account'),
+                  ),
+              ],
+              onChanged: (value) => setState(() => _toId = value),
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Date'),
+              subtitle: Text(
+                '${_date.year}-${_date.month.toString().padLeft(2, '0')}-${_date.day.toString().padLeft(2, '0')}',
+              ),
+              onTap: () async {
+                final picked = await showDatePicker(
+                  context: context,
+                  initialDate: _date,
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime(2100),
+                );
+                if (picked != null) setState(() => _date = picked);
+              },
+            ),
+            TextField(
+              controller: _note,
+              decoration: const InputDecoration(labelText: 'Note'),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: _canSave ? _save : null,
+              child: const Text('Save'),
+            ),
+          ],
+        ),
       ),
     );
   }

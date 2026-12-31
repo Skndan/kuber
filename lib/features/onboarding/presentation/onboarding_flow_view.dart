@@ -16,9 +16,11 @@ import 'package:kuber/features/onboarding/presentation/steps/question_step.dart'
 import 'package:kuber/features/onboarding/presentation/steps/ready_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/reminder_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/welcome_step.dart';
-import 'package:kuber/features/onboarding/presentation/widgets/home_preview_card.dart';
+import 'package:kuber/features/onboarding/presentation/widgets/home_block.dart';
 import 'package:kuber/product/components/motion/journey_progress.dart';
+import 'package:kuber/product/components/motion/reduce_motion.dart';
 import 'package:kuber/product/components/motion/step_transition.dart';
+import 'package:kuber/product/components/ui/keypad.dart';
 
 class OnboardingFlowView extends StatefulWidget {
   const OnboardingFlowView({super.key});
@@ -29,6 +31,9 @@ class OnboardingFlowView extends StatefulWidget {
 
 class _OnboardingFlowViewState
     extends BaseState<OnboardingFlowView, OnboardingFlowViewModel> {
+  var _keypadOpen = false;
+  var _advancing = false;
+
   double get _chapterProgress {
     const chapters = <List<OnboardingStep>>[
       [
@@ -121,76 +126,18 @@ class _OnboardingFlowViewState
     await model.next();
   }
 
-  Set<String> _selected(QuizQuestion question) {
-    final quiz = model.draft.quiz;
-    return switch (question.step) {
-      OnboardingStep.persona => {
-        if (model.draft.persona != null) model.draft.persona!,
-      },
-      OnboardingStep.goals => model.draft.goals,
-      OnboardingStep.savingFor => {
-        for (final option in question.options)
-          if (savingForFrom(option.$1) == quiz.savingFor) option.$1,
-      },
-      OnboardingStep.savingTarget => {
-        for (final option in question.options)
-          if (savingTargetFrom(option.$1) == quiz.savingTarget) option.$1,
-      },
-      OnboardingStep.tracking => {
-        for (final option in question.options)
-          if (trackingFrom(option.$1) == quiz.tracking) option.$1,
-      },
-      OnboardingStep.lastMonth => {
-        for (final option in question.options)
-          if (lastMonthFrom(option.$1) == quiz.lastMonth) option.$1,
-      },
-      OnboardingStep.triedBefore => {
-        for (final option in question.options)
-          if (triedFrom(option.$1) == quiz.triedBefore) option.$1,
-      },
-      OnboardingStep.obstacle => {
-        for (final option in question.options)
-          if (obstacleFrom(option.$1) == quiz.obstacle) option.$1,
-      },
-      OnboardingStep.payment => {
-        for (final option in question.options)
-          if (paymentFrom(option.$1) == quiz.payment) option.$1,
-      },
-      OnboardingStep.places => {
-        for (final option in question.options)
-          if (placesFrom(option.$1) == quiz.places) option.$1,
-      },
-      OnboardingStep.smallCount => {
-        for (final option in question.options)
-          if (smallCountFrom(option.$1) == quiz.smallPerDay) option.$1,
-      },
-      OnboardingStep.smallAmount => {
-        for (final option in question.options)
-          if (smallAmountFrom(option.$1) == quiz.smallAmount) option.$1,
-      },
-      OnboardingStep.budgeting => {
-        for (final option in question.options)
-          if (budgetingFrom(option.$1) == quiz.budgeting) option.$1,
-      },
-      OnboardingStep.overspend => {
-        for (final option in question.options)
-          if (overspendFrom(option.$1) == quiz.overspend) option.$1,
-      },
-      OnboardingStep.tightTime => {
-        for (final option in question.options)
-          if (tightFrom(option.$1) == quiz.tightTime) option.$1,
-      },
-      OnboardingStep.categories => model.draft.areas,
-      OnboardingStep.focus => {if (quiz.focusArea != null) quiz.focusArea!},
-      OnboardingStep.income => {
-        if (quiz.incomeAnswered && quiz.incomeFrom == null) 'Prefer not to say',
-      },
-      OnboardingStep.dailyTime => {
-        for (final option in question.options)
-          if (dailyTimeFrom(option.$1) == quiz.dailyTime) option.$1,
-      },
-      _ => {},
-    };
+  Future<void> _select(String label) async {
+    await model.answer(label);
+    final question = questionFor(model.draft.step);
+    if (question == null || question.multi || !model.canContinue) return;
+    if (_advancing) return;
+    _advancing = true;
+    final pause = mounted && !reduceMotion(context);
+    if (pause) {
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+    }
+    if (mounted) await model.next();
+    _advancing = false;
   }
 
   Widget _body() {
@@ -202,7 +149,19 @@ class _OnboardingFlowViewState
     if (question != null) {
       var options = question.options;
       if (step == OnboardingStep.focus) {
-        options = [for (final area in model.draft.areas) (area, '🎯')];
+        final categoryOptions =
+            questionFor(OnboardingStep.categories)?.options ?? const [];
+        options = [
+          for (final area in model.draft.areas)
+            (
+              area,
+              categoryOptions
+                      .where((option) => option.$1 == area)
+                      .firstOrNull
+                      ?.$2 ??
+                  '🎯',
+            ),
+        ];
       }
       if (step == OnboardingStep.monthStart) {
         options = [
@@ -213,21 +172,11 @@ class _OnboardingFlowViewState
       return QuestionStep(
         question: question.prompt,
         options: options,
-        selected: _selected(question),
+        selected: model.selectedLabels,
         multi: question.multi,
-        onSelect: (label) async {
-          if (step == OnboardingStep.monthStart) {
-            model.edit((d) {
-              d.monthStartDay =
-                  label == 'The 1st' ? 1 : int.parse(label.split(' ').last);
-              d.monthStartAnswered = true;
-            });
-            await model.persist();
-            await model.next();
-            return;
-          }
-          await model.answer(label);
-        },
+        layout: layoutFor(step),
+        chapterMessage: model.chapterMessage,
+        onSelect: _select,
       );
     }
     return switch (step) {
@@ -272,7 +221,8 @@ class _OnboardingFlowViewState
       ),
       OnboardingStep.ready => ReadyStep(
         budget: model.draft.monthlyBudget,
-        expense: model.draft.firstExpense?.amount,
+        expense: model.draft.firstExpense,
+        categories: model.expenseCategories,
         onOpen: _continue,
       ),
       _ => const SizedBox.shrink(),
@@ -318,56 +268,57 @@ class _OnboardingFlowViewState
               TextButton(onPressed: model.skip, child: const Text('Skip')),
           ],
         ),
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (model.draft.step != OnboardingStep.welcome)
-                  JourneyProgress(
-                    chapter: _chapter,
-                    progress: _chapterProgress,
-                  ),
-                if (setup)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: HomePreviewCard(
-                      remaining: model.previewRemaining,
-                      spentToday: model.draft.firstExpense?.amount,
+        body: KeypadHost(
+          onOpenChanged: (open) => setState(() => _keypadOpen = open),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (model.draft.step != OnboardingStep.welcome)
+                    JourneyProgress(
+                      chapter: _chapter,
+                      progress: _chapterProgress,
+                    ),
+                  if (setup && model.draft.step != OnboardingStep.ready)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12, bottom: 12),
+                      child: HomeBlock(
+                        remaining: model.previewRemaining,
+                        spentToday: model.draft.firstExpense?.amount,
+                        compact: _keypadOpen,
+                      ),
+                    ),
+                  Expanded(
+                    child: StepTransition(
+                      key: ValueKey(model.draft.step),
+                      forward: model.forward,
+                      child: _body(),
                     ),
                   ),
-                Expanded(
-                  child: StepTransition(
-                    key: ValueKey(model.draft.step),
-                    forward: model.forward,
-                    child: _body(),
-                  ),
-                ),
-                if (model.draft.step != OnboardingStep.welcome &&
-                    model.draft.step != OnboardingStep.plan &&
-                    model.draft.step != OnboardingStep.ready)
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: FilledButton(
-                      onPressed:
-                          model.canContinue
-                              ? () async {
-                                if (model.draft.step ==
-                                    OnboardingStep.reminder) {
-                                  final time =
-                                      model.draft.reminder ??
-                                      (hour: 19, minute: 0);
-                                  await model.enableReminder.execute(time);
+                  if (model.showContinue)
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: FilledButton(
+                        onPressed:
+                            model.canContinue
+                                ? () async {
+                                  if (model.draft.step ==
+                                      OnboardingStep.reminder) {
+                                    final time = model.draft.reminder;
+                                    if (time == null) return;
+                                    await model.enableReminder.execute(time);
+                                  }
+                                  await _continue();
                                 }
-                                await _continue();
-                              }
-                              : null,
-                      child: Text(_buttonLabel),
+                                : null,
+                        child: Text(_buttonLabel),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

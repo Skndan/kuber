@@ -222,7 +222,37 @@ class MaterialTheme {
         shape: WidgetStateProperty.all(
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),
-        minimumSize: WidgetStateProperty.all(const Size(double.infinity, 40)),
+        minimumSize: WidgetStateProperty.all(const Size(64, 48)),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: ButtonStyle(
+        foregroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.primaryFixedDim.withValues(alpha: 0.5);
+          }
+          return colorScheme.onPrimaryContainer;
+        }),
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return colorScheme.primaryContainer.withValues(alpha: 0.5);
+          }
+          return colorScheme.primaryContainer;
+        }),
+        shape: WidgetStateProperty.all(
+          const RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(6)),
+          ),
+        ),
+        padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
+        minimumSize: WidgetStateProperty.all(const Size(double.infinity, 48)),
+        textStyle: WidgetStateProperty.all(
+          const TextStyle(
+            fontSize: 14,
+            fontFamily: "Gabarito",
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -249,7 +279,7 @@ class MaterialTheme {
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         ),
         padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
-        minimumSize: WidgetStateProperty.all(const Size(double.infinity, 40)),
+        minimumSize: WidgetStateProperty.all(const Size(double.infinity, 48)),
         textStyle: WidgetStateProperty.all(
           TextStyle(
             fontSize: 14,
@@ -286,7 +316,7 @@ class MaterialTheme {
         ),
         padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
         minimumSize: WidgetStateProperty.all(
-          Size(double.infinity, 40), // full width, custom height
+          Size(double.infinity, 48), // full width, custom height
         ),
         textStyle: WidgetStateProperty.all(
           TextStyle(
@@ -440,7 +470,13 @@ extension MaterialSchemeUtils on MaterialScheme {
       onErrorContainer: onErrorContainer,
       surface: surface,
       onSurface: onSurface,
-      surfaceContainerHighest: surfaceVariant,
+      surfaceDim: surfaceDim,
+      surfaceBright: surfaceBright,
+      surfaceContainerLowest: surfaceContainerLowest,
+      surfaceContainerLow: surfaceContainerLow,
+      surfaceContainer: surfaceContainer,
+      surfaceContainerHigh: surfaceContainerHigh,
+      surfaceContainerHighest: surfaceContainerHighest,
       onSurfaceVariant: onSurfaceVariant,
       outline: outline,
       outlineVariant: outlineVariant,

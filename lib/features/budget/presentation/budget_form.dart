@@ -1,5 +1,6 @@
 import 'package:kuber/core/money/money_input_formatter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kuber/product/components/ui/keypad.dart';
 import 'package:kuber/product/components/ui/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -47,7 +48,8 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
       appBar: AppBar(
         title: Text(widget.budget == null ? 'Create Budget' : 'Update Budget'),
       ),
-      body: FormBuilder(
+      body: KeypadHost(
+        child: FormBuilder(
         key: formKey,
         initialValue:
             widget.budget == null
@@ -81,7 +83,10 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
                 children: [
                   FieldBuilder(
                     label: 'Budget Amount',
-                    child: FormBuilderTextField(
+                    child: KeypadTarget(
+                      mode: KeypadMode.money,
+                      formatters: [MoneyInputFormatter()],
+                      child: FormBuilderTextField(
                       name: 'planned',
                       autofocus: true,
                       decoration: const InputDecoration(
@@ -100,12 +105,11 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
                           amountInWords = s ?? '';
                         });
                       },
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
+                      keyboardType: TextInputType.none,
                       validator: FormBuilderValidators.compose([
                         FormBuilderValidators.required(),
                       ]),
+                    ),
                     ),
                   ),
                   amountInWords.isNotEmpty
@@ -252,6 +256,7 @@ class _BudgetFormState extends BaseState<BudgetForm, BudgetViewModel> {
             ].divide(Spacing.vertical(16)),
           ),
         ),
+      ),
       ),
     );
   }
