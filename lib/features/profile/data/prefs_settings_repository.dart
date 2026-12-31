@@ -1,5 +1,6 @@
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/core/enums/pref.dart';
+import 'package:kuber/features/budget/domain/budget_period.dart';
 import 'package:kuber/features/profile/domain/settings_repository.dart';
 
 class PrefsSettingsRepository implements SettingsRepository {
@@ -41,4 +42,14 @@ class PrefsSettingsRepository implements SettingsRepository {
     final type = _prefs.getInt(Pref.reminderType);
     return type == 0 ? 1 : type;
   }
+
+  @override
+  int get monthStartDay {
+    final day = _prefs.getInt(Pref.monthStartDay);
+    return clampMonthStartDay(day == 0 ? 1 : day);
+  }
+
+  @override
+  Future<void> setMonthStartDay(int day) =>
+      _prefs.setInt(Pref.monthStartDay, clampMonthStartDay(day));
 }

@@ -159,6 +159,101 @@ void main() {
     expect(d.categoryBudget!.single.categoryBudget.planned, rs(300));
   });
 
+  test('a monthly budget uses the saved cycle start day', () async {
+    await f.settings.setMonthStartDay(5);
+    await f.saveBudget(
+      Budget()
+        ..title = 'Home'
+        ..planned = rs(1000),
+      now: DateTime(2026, 1, 10),
+    );
+    final details =
+        (await f.activeBudgets(
+          DateTime(2026, 1, 10),
+          now: DateTime(2026, 1, 10),
+        )).single;
+    expect(details.userBudget.startDate, DateTime(2026, 1, 5));
+    expect(details.userBudget.endDate, DateTime(2026, 2, 4));
+  });
+
+  test('saving a budget updates the active monthly period', () async {
+    await f.saveBudget(
+      Budget()..planned = rs(1000),
+      now: DateTime(2026, 1, 10),
+    );
+    final template =
+        (await f.activeBudgets(
+          DateTime(2026, 1, 10),
+          now: DateTime(2026, 1, 10),
+        )).single.budget!;
+    await f.settings.setMonthStartDay(5);
+    template.planned = rs(1200);
+    await f.saveBudget(template, now: DateTime(2026, 1, 10));
+    expect(await f.count(f.db.userBudgets), 1);
+    expect(
+      (await f.activeBudgets(
+        DateTime(2026, 1, 10),
+        now: DateTime(2026, 1, 10),
+      )).single.userBudget.planned,
+      rs(1200),
+    );
+  });
+
+  test('changing the cycle extends the current monthly period', () async {
+    await f.saveBudget(
+      Budget()..planned = rs(1000),
+      now: DateTime(2026, 1, 10),
+    );
+    await f.applyMonthCycle(5, now: DateTime(2026, 1, 10));
+    final current =
+        (await f.activeBudgets(
+          DateTime(2026, 1, 10),
+          now: DateTime(2026, 1, 10),
+        )).single.userBudget;
+    expect(current.startDate, DateTime(2026, 1, 1));
+    expect(current.endDate, DateTime(2026, 2, 4));
+    expect(f.settings.monthStartDay, 5);
+
+    final next =
+        (await f.activeBudgets(
+          DateTime(2026, 2, 5),
+          now: DateTime(2026, 2, 5),
+        )).single.userBudget;
+    expect(next.startDate, DateTime(2026, 2, 5));
+    expect(next.endDate, DateTime(2026, 3, 4));
+  });
+
+  test(
+    'the current cycle loads with today so weekly budgets stay visible',
+    () async {
+      await f.settings.setMonthStartDay(5);
+      final now = DateTime(2026, 2, 3);
+      await f.saveBudget(
+        Budget()
+          ..period = 'weekly'
+          ..planned = rs(100),
+        now: now,
+      );
+      await f.saveBudget(Budget()..planned = rs(1000), now: now);
+      final model = BudgetViewModel(
+        activeBudgets: f.activeBudgets,
+        categories: f.categories,
+        session: f.session,
+        saveBudget: f.saveBudget,
+        saveCategories: f.saveCategories,
+        monthStartDay: () => f.settings.monthStartDay,
+        now: () => now,
+      );
+      addTearDown(model.dispose);
+      model.selectedDateTime = DateTime(2026, 1, 5);
+      await model.loadBudgets.execute(DateTime(2026, 1, 5));
+      expect(
+        model.budgetList.map((d) => d.budget!.period),
+        containsAll(['weekly', 'monthly']),
+      );
+    },
+  );
+
   test('each template rolls over even when another is active', () async {
     final now = DateTime(2026, 12, 10);
     await f.budgets.saveTemplate(Budget()..period = 'yearly', userId: f.userId);

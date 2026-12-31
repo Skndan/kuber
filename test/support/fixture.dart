@@ -9,6 +9,7 @@ import 'package:kuber/product/db/mappers.dart';
 import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
 import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
+import 'package:kuber/features/budget/domain/apply_month_cycle_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
 import 'package:kuber/features/budget/domain/budget_period.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
@@ -24,6 +25,7 @@ import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/features/category/data/drift_category_repository.dart';
 import 'package:kuber/features/session/data/drift_user_repository.dart';
 import 'package:kuber/features/session/data/prefs_session_repository.dart';
+import 'package:kuber/features/profile/data/prefs_settings_repository.dart';
 import 'package:kuber/product/db/app_database.dart';
 import 'package:kuber/product/db/schema/user.schema.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -60,13 +62,22 @@ class Fixture {
   late final accounts = DriftAccountRepository(db);
   late final budgets = DriftBudgetRepository(db);
   late final transactions = DriftTransactionRepository(db);
+  late final settings = PrefsSettingsRepository(LocalManager.instance);
   late final saveBudget = SaveBudgetUseCase(
     budgets: budgets,
     session: session,
+    settings: settings,
     runInTransaction: db.transaction,
   );
   late final ensurePeriods = EnsureBudgetPeriodsUseCase(
     budgets: budgets,
+    settings: settings,
+    runInTransaction: db.transaction,
+  );
+  late final applyMonthCycle = ApplyMonthCycleUseCase(
+    settings: settings,
+    budgets: budgets,
+    session: session,
     runInTransaction: db.transaction,
   );
   late final activeBudgets = GetActiveBudgetsUseCase(

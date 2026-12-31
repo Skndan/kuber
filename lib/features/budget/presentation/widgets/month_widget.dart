@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/features/budget/domain/budget_period.dart';
 
 /// Created by Balaji Malathi on 4/28/2025 at 12:06.
 class BudgetMonthNavigator extends StatefulWidget {
   final ValueChanged<DateTime> onMonthChanged;
+  final int monthStartDay;
 
   const BudgetMonthNavigator({
     super.key,
     required this.onMonthChanged,
+    required this.monthStartDay,
   });
 
   @override
@@ -16,17 +19,28 @@ class BudgetMonthNavigator extends StatefulWidget {
 }
 
 class _BudgetMonthNavigatorState extends State<BudgetMonthNavigator> {
-  late DateTime _currentMonth;
+  late BudgetPeriod _range;
   final _pageController = PageController();
+
+  BudgetPeriod get _currentRange =>
+      budgetPeriodRange(
+        'monthly',
+        DateTime.now(),
+        monthStartDay: widget.monthStartDay,
+      )!;
 
   @override
   void initState() {
     super.initState();
-    _currentMonth = DateTime(
-      DateTime.now().year,
-      DateTime.now().month,
-      1,
-    );
+    _range = _currentRange;
+  }
+
+  @override
+  void didUpdateWidget(BudgetMonthNavigator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.monthStartDay != widget.monthStartDay) {
+      _range = _currentRange;
+    }
   }
 
   @override
@@ -37,12 +51,18 @@ class _BudgetMonthNavigatorState extends State<BudgetMonthNavigator> {
 
   void _changeMonth(int delta) {
     setState(() {
-      _currentMonth = DateTime(
-        _currentMonth.year,
-        _currentMonth.month + delta,
-        1,
+      final nextStart = DateTime(
+        _range.start.year,
+        _range.start.month + delta,
+        _range.start.day,
       );
-      widget.onMonthChanged(_currentMonth);
+      _range =
+          budgetPeriodRange(
+            'monthly',
+            nextStart,
+            monthStartDay: widget.monthStartDay,
+          )!;
+      widget.onMonthChanged(_range.start);
     });
   }
 
@@ -56,7 +76,7 @@ class _BudgetMonthNavigatorState extends State<BudgetMonthNavigator> {
           margin: context.paddingHighAll,
           decoration: BoxDecoration(
             color: context.colors.secondaryContainer,
-            borderRadius: BorderRadius.circular(16)
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -66,16 +86,16 @@ class _BudgetMonthNavigatorState extends State<BudgetMonthNavigator> {
                 onPressed: () => _changeMonth(-1),
               ),
               Text(
-                DateFormat('MMMM yyyy').format(_currentMonth),
+                '${DateFormat('d MMM').format(_range.start)} – '
+                '${DateFormat('d MMM yyyy').format(_range.end)}',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               IconButton(
                 icon: const Icon(Icons.chevron_right),
-                onPressed: _currentMonth == DateTime(
-                  DateTime.now().year,
-                  DateTime.now().month,
-                  1,
-                ) ? null : () => _changeMonth(1),
+                onPressed:
+                    _range.start == _currentRange.start
+                        ? null
+                        : () => _changeMonth(1),
               ),
             ],
           ),

@@ -36,6 +36,40 @@ void main() {
     expect(budgetPeriodRange('hourly', date), isNull);
   });
 
+  test('monthly with start day 5 runs from the 5th to the 4th', () {
+    expect(
+      budgetPeriodRange('monthly', DateTime(2026, 1, 10), monthStartDay: 5),
+      (start: DateTime(2026, 1, 5), end: DateTime(2026, 2, 4)),
+    );
+    expect(
+      budgetPeriodRange('monthly', DateTime(2026, 1, 3), monthStartDay: 5),
+      (start: DateTime(2025, 12, 5), end: DateTime(2026, 1, 4)),
+    );
+    expect(
+      budgetPeriodRange('monthly', DateTime(2026, 2, 4), monthStartDay: 5),
+      (start: DateTime(2026, 1, 5), end: DateTime(2026, 2, 4)),
+    );
+    expect(
+      budgetPeriodRange('monthly', DateTime(2026, 2, 5), monthStartDay: 5),
+      (start: DateTime(2026, 2, 5), end: DateTime(2026, 3, 4)),
+    );
+  });
+
+  test('month start day is clamped to 1 through 28', () {
+    expect(clampMonthStartDay(0), 1);
+    expect(clampMonthStartDay(31), 28);
+    expect(
+      budgetPeriodRange('monthly', DateTime(2026, 1, 10), monthStartDay: 31),
+      budgetPeriodRange('monthly', DateTime(2026, 1, 10), monthStartDay: 28),
+    );
+  });
+
+  test('nextMonthCycleStart is the first start day after a date', () {
+    expect(nextMonthCycleStart(DateTime(2026, 1, 31), 5), DateTime(2026, 2, 5));
+    expect(nextMonthCycleStart(DateTime(2026, 2, 4), 1), DateTime(2026, 3, 1));
+    expect(nextMonthCycleStart(DateTime(2026, 1, 31), 1), DateTime(2026, 2, 1));
+  });
+
   test('daysLeft counts whole calendar days including today', () {
     expect(daysLeft(DateTime(2026, 12, 27, 22), DateTime(2026, 12, 31)), 5);
     expect(daysLeft(DateTime(2026, 12, 31, 8), DateTime(2026, 12, 31)), 1);

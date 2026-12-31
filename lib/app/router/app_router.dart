@@ -46,6 +46,7 @@ import 'package:kuber/features/account/presentation/account_viewmodel.dart';
 import 'package:kuber/features/budget/presentation/budget_viewmodel.dart';
 import 'package:kuber/features/category/presentation/category_viewmodel.dart';
 import 'package:kuber/features/home/presentation/home_viewmodel.dart';
+import 'package:kuber/features/profile/domain/settings_repository.dart';
 import 'package:kuber/features/profile/presentation/profile_viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/question_viewmodel.dart';
 import 'package:kuber/features/session/presentation/splash_viewmodel.dart';
@@ -245,6 +246,7 @@ SettingsViewModel _settingsViewModel(BuildContext context) => SettingsViewModel(
   auth: context.read(),
   scheduleReminder: context.read(),
   deleteLocalData: context.read(),
+  applyMonthCycle: context.read(),
 );
 
 ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel(
@@ -267,6 +269,7 @@ BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel(
   session: context.read(),
   saveBudget: context.read(),
   saveCategories: context.read(),
+  monthStartDay: () => context.read<SettingsRepository>().monthStartDay,
 );
 
 AccountViewModel _accountViewModel(BuildContext context) =>

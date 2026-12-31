@@ -75,6 +75,10 @@ class HomeViewModel extends BaseModel {
             .watchTemplates(_session.userId)
             .skip(1)
             .listen((_) => _refresh()),
+        _budgets
+            .watchCategoryLimits(_session.userId)
+            .skip(1)
+            .listen((_) => _refresh()),
       ]);
     }
     cardContent ??= cardContentFor(
@@ -90,7 +94,7 @@ class HomeViewModel extends BaseModel {
     return result;
   }
 
-  /// Reloads the summary after transactions or budgets change elsewhere.
+  /// Reloads the summary after transactions, budgets, or category limits change.
   /// Runs beside [loadSummary], which would ignore a tap while busy.
   Future<void> _refresh() async {
     try {

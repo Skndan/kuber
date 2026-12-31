@@ -97,6 +97,7 @@ void main() {
         clearDatabase: f.db.clear,
         session: f.session,
       ),
+      applyMonthCycle: f.applyMonthCycle,
     );
     addTearDown(model.dispose);
     return model;
@@ -152,6 +153,14 @@ void main() {
 
     await model.signOut.execute();
     expect(auth.signedOut, isTrue);
+  });
+
+  test('month start day defaults to 1 and clamps to 1 through 28', () async {
+    expect(settings.monthStartDay, 1);
+    await settings.setMonthStartDay(5);
+    expect(settings.monthStartDay, 5);
+    await settings.setMonthStartDay(31);
+    expect(settings.monthStartDay, 28);
   });
 
   test('settings persist app lock and reminders', () async {

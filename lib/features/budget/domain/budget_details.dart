@@ -9,7 +9,16 @@ class BudgetDetails {
   final Budget? budget;
   final List<CategoryWiseBudget>? categoryBudget;
 
-  BudgetDetails({required this.userBudget, this.categoryBudget, this.budget});
+  /// Debit and debt spend in the period that this budget does not track.
+  /// Calculated when budgets are loaded. Never stored.
+  Money untrackedSpent;
+
+  BudgetDetails({
+    required this.userBudget,
+    this.categoryBudget,
+    this.budget,
+    this.untrackedSpent = Money.zero,
+  });
 }
 
 class CategoryWiseBudget {

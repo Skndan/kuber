@@ -22,6 +22,7 @@ import 'package:kuber/features/home/domain/get_budget_summary_use_case.dart';
 import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
 import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
+import 'package:kuber/features/budget/domain/apply_month_cycle_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
 import 'package:kuber/features/budget/data/drift_budget_repository.dart';
 import 'package:kuber/features/budget/domain/budget_repository.dart';
@@ -130,6 +131,7 @@ List<SingleChildWidget> appProviders({
         (c) => SaveBudgetUseCase(
           budgets: c.read(),
           session: c.read(),
+          settings: c.read(),
           runInTransaction: database.transaction,
         ),
   ),
@@ -137,6 +139,7 @@ List<SingleChildWidget> appProviders({
     create:
         (c) => EnsureBudgetPeriodsUseCase(
           budgets: c.read(),
+          settings: c.read(),
           runInTransaction: database.transaction,
         ),
   ),
@@ -147,6 +150,15 @@ List<SingleChildWidget> appProviders({
           transactions: c.read(),
           ensurePeriods: c.read(),
           session: c.read(),
+        ),
+  ),
+  Provider<ApplyMonthCycleUseCase>(
+    create:
+        (c) => ApplyMonthCycleUseCase(
+          settings: c.read(),
+          budgets: c.read(),
+          session: c.read(),
+          runInTransaction: database.transaction,
         ),
   ),
   Provider<SaveBudgetCategoriesUseCase>(

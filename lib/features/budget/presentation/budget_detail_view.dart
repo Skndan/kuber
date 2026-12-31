@@ -35,6 +35,7 @@ class _BudgetDetailState extends State<BudgetDetail>
   Budget? b;
   late UserBudget ub;
   List<CategoryWiseBudget> cb = [];
+  late Money untracked;
 
   @override
   void initState() {
@@ -44,6 +45,7 @@ class _BudgetDetailState extends State<BudgetDetail>
     b = widget.budget.budget;
     ub = widget.budget.userBudget;
     cb = widget.budget.categoryBudget ?? [];
+    untracked = widget.budget.untrackedSpent;
   }
 
   @override
@@ -127,9 +129,7 @@ class _BudgetDetailState extends State<BudgetDetail>
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Budget Overview'),
-      ),
+      appBar: AppBar(title: Text('Budget Overview')),
       body: Column(
         children: [
           Container(
@@ -172,7 +172,9 @@ class _BudgetDetailState extends State<BudgetDetail>
                           children: [
                             Icon(
                               SolarIconsBold.calendarMinimalistic,
-                              color: context.colors.onSurface.withValues(alpha: 0.5),
+                              color: context.colors.onSurface.withValues(
+                                alpha: 0.5,
+                              ),
                               size: 20,
                             ).pr(4),
                             Text(
@@ -214,10 +216,7 @@ class _BudgetDetailState extends State<BudgetDetail>
                       amount: total.toWholeAmount,
                     ),
                     statCard(title: 'Spent', amount: spent.toWholeAmount),
-                    statCard(
-                      title: 'Balance',
-                      amount: balance.toWholeAmount,
-                    ),
+                    statCard(title: 'Balance', amount: balance.toWholeAmount),
                   ],
                 ).phv(0, 24),
                 Row(
@@ -242,6 +241,13 @@ class _BudgetDetailState extends State<BudgetDetail>
                     bottomText('${total.toWholeAmount} budget'),
                   ],
                 ),
+                if (untracked > Money.zero)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: bottomText(
+                      '${untracked.toWholeAmount} outside this budget',
+                    ),
+                  ).pt(8),
               ],
             ),
           ),
@@ -252,7 +258,7 @@ class _BudgetDetailState extends State<BudgetDetail>
             contentCenter: true,
             width: (context.width / 2) - 16,
             physics: const ClampingScrollPhysics(),
-            backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+            backgroundColor: Theme.of(context).colorScheme.primaryFixed,
             unselectedBackgroundColor:
                 Theme.of(context).colorScheme.secondaryContainer,
             unselectedLabelStyle: TextStyle(
@@ -262,7 +268,7 @@ class _BudgetDetailState extends State<BudgetDetail>
             ),
             labelStyle: TextStyle(
               fontFamily: "Gabarito",
-              color: Theme.of(context).colorScheme.onSurface,
+              color: Theme.of(context).colorScheme.onPrimaryFixed,
               fontWeight: FontWeight.w600,
             ),
             tabs: [Tab(text: "Categories"), Tab(text: "Analytics")],
@@ -278,9 +284,41 @@ class _BudgetDetailState extends State<BudgetDetail>
                       message: "No Category-wise budget is set",
                     )
                     : ListView.builder(
-                      itemCount: cb.length,
+                      itemCount: cb.length + (untracked > Money.zero ? 1 : 0),
                       padding: EdgeInsets.symmetric(vertical: 16),
                       itemBuilder: (context, index) {
+                        if (index == cb.length) {
+                          return ListTile(
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                color: context.colors.outline.withValues(
+                                  alpha: 0.2,
+                                ),
+                              ),
+                              child: const Text('📦'),
+                            ),
+                            title: Text(
+                              'Outside this budget',
+                              style: context.textTheme.bodyLarge?.copyWith(
+                                color: context.colors.onSurface,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${untracked.toWholeAmount} spent',
+                              style: context.textTheme.bodyMedium?.copyWith(
+                                color: context.colors.onSurface.withValues(
+                                  alpha: 0.5,
+                                ),
+                              ),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          );
+                        }
                         CategoryWiseBudget cwb = cb[index];
                         return BudgetCategoryTile(cb: cwb);
                       },
@@ -309,6 +347,12 @@ class _BudgetDetailState extends State<BudgetDetail>
                               allocatedBudget.toWholeAmount,
                             ),
                             _row(context, "Total Spent", spent.toWholeAmount),
+                            if (untracked > Money.zero)
+                              _row(
+                                context,
+                                "Outside this budget",
+                                untracked.toWholeAmount,
+                              ),
                             _row(
                               context,
                               "Budget Utilization",

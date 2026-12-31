@@ -3,15 +3,19 @@ import 'package:kuber/features/budget/domain/budget_details.dart';
 import 'package:kuber/features/budget/domain/budget_repository.dart';
 import 'package:kuber/features/budget/domain/budget_period.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
+import 'package:kuber/features/profile/domain/settings_repository.dart';
 
 class EnsureBudgetPeriodsUseCase {
   EnsureBudgetPeriodsUseCase({
     required BudgetRepository budgets,
+    required SettingsRepository settings,
     required RunInTransaction runInTransaction,
   }) : _budgets = budgets,
+       _settings = settings,
        _runInTransaction = runInTransaction;
 
   final BudgetRepository _budgets;
+  final SettingsRepository _settings;
   final RunInTransaction _runInTransaction;
 
   /// Gives every template without a budget on [date] one for that period,
@@ -26,9 +30,19 @@ class EnsureBudgetPeriodsUseCase {
         };
         for (final template in await _budgets.getTemplates(userId)) {
           if (covered.contains(template.id)) continue;
-          final range = budgetPeriodRange(template.period, date);
+          final startDay = _settings.monthStartDay;
+          final range = budgetPeriodRange(
+            template.period,
+            date,
+            monthStartDay: startDay,
+          );
           if (range == null ||
-              range != budgetPeriodRange(template.period, today)) {
+              range !=
+                  budgetPeriodRange(
+                    template.period,
+                    today,
+                    monthStartDay: startDay,
+                  )) {
             continue;
           }
           final carried = await _budgets.previousCategories(

@@ -51,6 +51,7 @@ class _BudgetViewState extends BaseState<BudgetView, BudgetViewModel> {
             ),
           ).pltrb(16, 16, 16, 0),
           BudgetMonthNavigator(
+            monthStartDay: model.monthStartDay,
             onMonthChanged: (newMonth) async {
               model.selectedDateTime = newMonth;
               await model.loadBudgets.execute(newMonth);

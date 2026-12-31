@@ -13,4 +13,8 @@ abstract interface class SettingsRepository {
   Future<void> setReminderTime(DateTime time);
 
   int get reminderType;
+
+  /// Day monthly budgets start. Unset storage reads as 1.
+  int get monthStartDay;
+  Future<void> setMonthStartDay(int day);
 }

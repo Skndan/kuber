@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gradient_borders/box_borders/gradient_box_border.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/amount.widget.dart';
@@ -33,7 +34,6 @@ class BudgetCard extends StatelessWidget {
     var b = budget.budget;
 
     var cb = budget.categoryBudget ?? [];
-
 
     var percent = (ub.spent.ratioOf(ub.planned) * 100).ceil();
     return GestureDetector(
@@ -96,7 +96,13 @@ class BudgetCard extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(SolarIconsBold.wallet, color: context.colors.onSurface.withValues(alpha: 0.5), size: 18,).pr(2),
+                        Icon(
+                          SolarIconsBold.wallet,
+                          color: context.colors.onSurface.withValues(
+                            alpha: 0.5,
+                          ),
+                          size: 18,
+                        ).pr(2),
                         AmountWidget(
                           amountString: ub.planned.toAmount,
                           mainTextStyle: context.textTheme.bodyLarge?.copyWith(
@@ -109,19 +115,33 @@ class BudgetCard extends StatelessWidget {
                     Expanded(
                       child: Center(
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 0),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 0,
+                          ),
                           decoration: BoxDecoration(
-                            color: getProgressColor(percent).withValues(alpha: 0.2),
+                            color: getProgressColor(
+                              percent,
+                            ).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          child: Text("$percent% used", style: context.textTheme.bodyMedium?.copyWith(color: getProgressColor(percent)),),
+                          child: Text(
+                            "$percent% used",
+                            style: context.textTheme.bodyMedium?.copyWith(
+                              color: getProgressColor(percent),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(SolarIconsBold.squareDoubleAltArrowDown, color: context.colors.error.withValues(alpha: 0.5), size: 18,).pr(2),
+                        Icon(
+                          SolarIconsBold.squareDoubleAltArrowDown,
+                          color: context.colors.error.withValues(alpha: 0.5),
+                          size: 18,
+                        ).pr(2),
                         AmountWidget(
                           amountString: ub.spent.toAmount,
                           mainTextStyle: context.textTheme.bodyLarge?.copyWith(
@@ -133,9 +153,16 @@ class BudgetCard extends StatelessWidget {
                     ),
                   ].divide(Spacing.horizontal(16)),
                 ),
+                if (budget.untrackedSpent > Money.zero)
+                  Text(
+                    '${budget.untrackedSpent.toAmount} outside this budget',
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: context.colors.onSurface.withValues(alpha: 0.5),
+                    ),
+                  ),
               ].divide(Spacing.vertical(8)),
             ).pa(16),
-            Divider(height: 1,),
+            Divider(height: 1),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -162,7 +189,9 @@ class BudgetCard extends StatelessWidget {
                             width: 36,
                             height: 36,
                             decoration: BoxDecoration(
-                              color: Color(c.category.color).withValues(alpha: 0.5),
+                              color: Color(
+                                c.category.color,
+                              ).withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(18),
                             ),
                             child: Center(
@@ -267,7 +296,6 @@ class BudgetCard extends StatelessWidget {
             ),
             child: Text("${period.icon} ${period.name}"),
           ),
-
         ],
       ),
     );

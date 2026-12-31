@@ -18,6 +18,7 @@ enum Pref {
   budgetAlert,
   securityEnabled,
   sync,
+  monthStartDay,
 
   //
 }

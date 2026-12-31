@@ -4,6 +4,9 @@ import 'package:kuber/features/budget/domain/budget_details.dart';
 
 abstract interface class BudgetRepository {
   Stream<List<Budget>> watchTemplates(String userId);
+
+  /// Fires when category limits on any period budget change.
+  Stream<void> watchCategoryLimits(String userId);
   Future<List<Budget>> getTemplates(String userId);
   Future<String> saveTemplate(Budget budget, {required String userId});
 

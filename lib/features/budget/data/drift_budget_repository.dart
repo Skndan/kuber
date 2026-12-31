@@ -71,6 +71,11 @@ class DriftBudgetRepository implements BudgetRepository {
       _templates(userId).watch();
 
   @override
+  Stream<void> watchCategoryLimits(String userId) =>
+      (_db.select(_db.categoryBudgets)
+        ..where((t) => t.userId.equals(userId))).watch().map((_) {});
+
+  @override
   Future<List<Budget>> getTemplates(String userId) => _templates(userId).get();
 
   @override

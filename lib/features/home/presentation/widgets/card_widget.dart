@@ -1,8 +1,10 @@
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/home/presentation/home_viewmodel.dart';
 import 'package:kuber/product/components/ui/toast.dart';
 import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/package/animated_flipper_counter.dart';
 import 'package:kuber/features/home/presentation/widgets/period_toggle.dart';
@@ -215,6 +217,14 @@ class _CardWidgetState extends BaseState<CardWidget, HomeViewModel> {
             ),
           ],
         ),
+        if (model.summary != null && model.summary!.untrackedToday > Money.zero)
+          Text(
+            '${model.summary!.spentTodayTracked.toAmount} counts toward budget · '
+            '${model.summary!.untrackedToday.toAmount} outside budget',
+            style: context.textTheme.bodySmall?.copyWith(
+              color: context.colors.onSurface.withValues(alpha: 0.6),
+            ),
+          ).phv(4, 8),
       ],
     ).phv(16, 0);
   }

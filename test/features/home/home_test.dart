@@ -1,10 +1,12 @@
 import '../../support/fake_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/core/command/result.dart';
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/budget/domain/budget_period.dart';
 import 'package:kuber/features/home/domain/card_content.dart';
 import 'package:kuber/features/home/domain/get_budget_summary_use_case.dart';
 import 'package:kuber/features/home/presentation/home_viewmodel.dart';
+import 'package:kuber/features/budget/domain/budget_details.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 
 import '../../support/fixture.dart';
@@ -78,6 +80,8 @@ void main() {
 
       final summary = (await getSummary('monthly', now: now))!;
       expect(summary.spentToday, rs(100));
+      expect(summary.spentTodayTracked, rs(40));
+      expect(summary.untrackedToday, rs(60));
       expect(summary.remaining, rs(960));
     },
   );
@@ -158,5 +162,46 @@ void main() {
     await f.addRawTransaction(rent, 100);
     await reload;
     await waitFor(800);
+  });
+
+  test('the summary follows category tracking changes', () async {
+    final rent = await f.addCategory();
+    final food = await f.addCategory(name: 'Food');
+    final details = await f.addBudget(planned: 1000, tracked: [rent]);
+    await f.addRawTransaction(food, 60, at: DateTime.now());
+    final model = HomeViewModel(
+      auth: FakeAuthRepository(),
+      accounts: f.accounts,
+      budgets: f.budgets,
+      transactions: f.transactions,
+      users: f.users,
+      session: f.session,
+      getBudgetSummary: getSummary,
+    );
+    addTearDown(model.dispose);
+
+    Future<void> waitFor(int remaining) async {
+      for (
+        var i = 0;
+        i < 100 && model.summary?.remaining != rs(remaining);
+        i++
+      ) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(model.summary!.remaining, rs(remaining));
+    }
+
+    await model.loadSummary.execute('monthly');
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(model.summary!.remaining, rs(1000));
+    expect(model.summary!.untrackedToday, rs(60));
+
+    await f.saveCategories(details, [
+      CategoryBudgetData(categoryData: rent, budget: rs(500)),
+      CategoryBudgetData(categoryData: food, budget: rs(500)),
+    ]);
+    await waitFor(940);
+    expect(model.summary!.spentTodayTracked, rs(60));
+    expect(model.summary!.untrackedToday, Money.zero);
   });
 }

@@ -4,6 +4,7 @@ import 'package:kuber/features/profile/domain/auth_repository.dart';
 import 'package:kuber/features/profile/domain/settings_repository.dart';
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/profile/domain/delete_local_data_use_case.dart';
+import 'package:kuber/features/budget/domain/apply_month_cycle_use_case.dart';
 
 class SettingsViewModel extends BaseModel {
   SettingsViewModel({
@@ -11,10 +12,15 @@ class SettingsViewModel extends BaseModel {
     required AuthRepository auth,
     required ScheduleReminderUseCase scheduleReminder,
     required DeleteLocalDataUseCase deleteLocalData,
+    required ApplyMonthCycleUseCase applyMonthCycle,
   }) : _settings = settings,
        _auth = auth,
        _scheduleReminder = scheduleReminder,
-       _deleteLocalData = deleteLocalData {
+       _deleteLocalData = deleteLocalData,
+       _applyMonthCycle = applyMonthCycle {
+    setMonthStartDay = bindCommand(
+      Command1((day) => guard(() => _applyMonthCycle(day))),
+    );
     setAppLock = bindCommand(
       Command1((v) => guard(() => _settings.setAppLock(v))),
     );
@@ -34,6 +40,8 @@ class SettingsViewModel extends BaseModel {
   final AuthRepository _auth;
   final ScheduleReminderUseCase _scheduleReminder;
   final DeleteLocalDataUseCase _deleteLocalData;
+  final ApplyMonthCycleUseCase _applyMonthCycle;
+  late final Command1<void, int> setMonthStartDay;
   late final Command1<void, bool> setAppLock;
   late final Command1<void, bool> setReminderEnabled;
   late final Command1<void, DateTime> setReminderTime;
@@ -42,6 +50,7 @@ class SettingsViewModel extends BaseModel {
 
   bool get appLock => _settings.appLock;
   bool get reminderEnabled => _settings.reminderEnabled;
+  int get monthStartDay => _settings.monthStartDay;
 
   DateTime get reminderTime {
     final now = DateTime.now();

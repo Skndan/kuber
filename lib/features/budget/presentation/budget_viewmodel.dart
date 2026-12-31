@@ -11,6 +11,7 @@ import 'package:kuber/features/budget/domain/budget_details.dart';
 import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
 import 'package:kuber/features/budget/presentation/period_items.dart';
+import 'package:kuber/features/budget/domain/budget_period.dart';
 
 typedef BudgetInput = ({Budget? existing, Map<String, dynamic> form});
 
@@ -21,16 +22,31 @@ class BudgetViewModel extends BaseModel {
     required SessionRepository session,
     required SaveBudgetUseCase saveBudget,
     required SaveBudgetCategoriesUseCase saveCategories,
-  }) {
+    int Function()? monthStartDay,
+    DateTime Function()? now,
+  }) : _monthStartDay = monthStartDay ?? (() => 1),
+       _now = now ?? DateTime.now {
     loadBudgets = bindCommand(
       Command1(
         (date) => guard(() async {
           final selected = date ?? _selectedDateTime;
-          final now = DateTime.now();
-          final thisMonth =
-              selected.year == now.year && selected.month == now.month;
-          // The month picker gives the 1st, which would hide this week's budgets.
-          budgetList = await activeBudgets(thisMonth ? now : selected);
+          final now = _now();
+          final startDay = _monthStartDay();
+          final selectedRange = budgetPeriodRange(
+            'monthly',
+            selected,
+            monthStartDay: startDay,
+          );
+          final currentRange = budgetPeriodRange(
+            'monthly',
+            now,
+            monthStartDay: startDay,
+          );
+          // The cycle picker gives the cycle start, which would hide this week's budgets.
+          budgetList = await activeBudgets(
+            selectedRange == currentRange ? now : selected,
+            now: now,
+          );
           categoryList = [
             for (final c in await categories.getAll(session.userId))
               if (c.type != CategoryType.credit) c,
@@ -57,6 +73,10 @@ class BudgetViewModel extends BaseModel {
   List<Category> categoryList = [];
   final ValueNotifier<List<CategoryBudgetData>> selectedCategories =
       ValueNotifier([]);
+
+  final int Function() _monthStartDay;
+  final DateTime Function() _now;
+  int get monthStartDay => _monthStartDay();
 
   DateTime _selectedDateTime = DateTime.now();
   DateTime get selectedDateTime => _selectedDateTime;

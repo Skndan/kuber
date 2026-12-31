@@ -22,6 +22,7 @@ void main() {
       );
     }
     expect(await spent(), rs(20));
+    expect((await f.activeBudget()).untrackedSpent, Money.zero);
   });
 
   test('a budget with categories counts only those, without credit', () async {
@@ -34,6 +35,7 @@ void main() {
     }
     final d = await f.activeBudget();
     expect(d.userBudget.spent, rs(20));
+    expect(d.untrackedSpent, rs(10));
     expect(
       {
         for (final c in d.categoryBudget!)
@@ -41,6 +43,21 @@ void main() {
       },
       {rent.id: rs(10), fund.id: rs(10), pay.id: rs(0)},
     );
+  });
+
+  test('untracked debit and debt sit outside a tracked budget', () async {
+    final rent = await f.addCategory();
+    final food = await f.addCategory(name: 'Food');
+    final loan = await f.addCategory(name: 'Loan', type: CategoryType.debt);
+    final pay = await f.addCategory(name: 'Pay', type: CategoryType.credit);
+    await f.addBudget(tracked: [rent]);
+    await f.addRawTransaction(rent, 40);
+    await f.addRawTransaction(food, 60);
+    await f.addRawTransaction(loan, 15);
+    await f.addRawTransaction(pay, 900);
+    final d = await f.activeBudget();
+    expect(d.userBudget.spent, rs(40));
+    expect(d.untrackedSpent, rs(75));
   });
 
   test('daily budgets count the whole day', () async {
