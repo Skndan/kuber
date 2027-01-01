@@ -2,6 +2,7 @@ import 'package:kuber/features/category/domain/category_repository.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 
 import '../../support/fixture.dart';
 
@@ -76,9 +77,9 @@ void main() {
       createdAt: f.midMonth,
     );
     final tx = await f.transactions.create(draft(pay.id), userId: f.userId);
-    expect(tx.transactionType, 'credit');
+    expect(tx.kind, TransactionKind.income);
     final edited = await f.transactions.update(tx.id, draft(rent.id));
-    expect(edited.transactionType, 'debit');
+    expect(edited.kind, TransactionKind.expense);
     await expectLater(
       f.transactions.create(draft('missing'), userId: f.userId),
       throwsA(isA<CategoryNotFoundException>()),

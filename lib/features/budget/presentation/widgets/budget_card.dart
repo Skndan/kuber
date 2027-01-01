@@ -7,6 +7,7 @@ import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/amount.widget.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/userBudget.schema.dart';
+import 'package:kuber/features/budget/presentation/budget_progress_color.dart';
 import 'package:kuber/features/budget/presentation/widgets/stack_widget.dart';
 import 'package:solar_icons/solar_icons.dart';
 
@@ -121,6 +122,7 @@ class BudgetCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: getProgressColor(
+                              context,
                               percent,
                             ).withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(16),
@@ -128,7 +130,7 @@ class BudgetCard extends StatelessWidget {
                           child: Text(
                             "$percent% used",
                             style: context.textTheme.bodyMedium?.copyWith(
-                              color: getProgressColor(percent),
+                              color: getProgressColor(context, percent),
                             ),
                           ),
                         ),
@@ -301,15 +303,6 @@ class BudgetCard extends StatelessWidget {
     );
   }
 
-  Color getProgressColor(int progress) {
-    if (progress < 50) {
-      return Colors.green;
-    } else if (progress < 70) {
-      return Colors.amber;
-    } else if (progress < 90) {
-      return Colors.orange;
-    } else {
-      return Colors.red;
-    }
-  }
+  Color getProgressColor(BuildContext context, int progress) =>
+      budgetProgressColor(context, progress / 100);
 }

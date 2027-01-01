@@ -14,12 +14,17 @@ class AppLockService implements AppLock {
   bool get isEnabled => _prefs.getBool(Pref.securityEnabled);
 
   @override
-  Future<bool> canAuthenticate() async =>
-      await _auth.canCheckBiometrics || await _auth.isDeviceSupported();
+  Future<bool> canAuthenticate() async {
+    try {
+      return (await _auth.getAvailableBiometrics()).isNotEmpty;
+    } on Exception {
+      return false;
+    }
+  }
 
   @override
   Future<bool> authenticate() => _auth.authenticate(
-    localizedReason: 'Please authenticate to show account balance',
+    localizedReason: 'Authenticate to unlock Kuber',
     options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
   );
 }

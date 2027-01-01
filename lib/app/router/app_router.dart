@@ -1,9 +1,9 @@
 import 'package:kuber/features/transaction/presentation/transaction_detail_viewmodel.dart';
+import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
-import 'package:kuber/features/onboarding/presentation/analytics_consent_view.dart';
-import 'package:kuber/features/onboarding/presentation/consent_viewmodel.dart';
-import 'package:kuber/features/onboarding/presentation/category_collection_viewmodel.dart';
+import 'package:kuber/features/onboarding/presentation/onboarding_flow_view.dart';
+import 'package:kuber/features/onboarding/presentation/onboarding_flow_viewmodel.dart';
 import 'package:kuber/features/session/presentation/shell_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +11,7 @@ import 'package:kuber/app/router/routes.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/features/account/presentation/account_form.dart';
 import 'package:kuber/features/account/presentation/account_view.dart';
@@ -20,24 +21,27 @@ import 'package:kuber/features/budget/presentation/budget_form.dart';
 import 'package:kuber/features/budget/presentation/budget_view.dart';
 import 'package:kuber/features/category/presentation/category_view.dart';
 import 'package:kuber/features/category/presentation/category_form.dart';
+import 'package:kuber/features/charts/presentation/charts_view.dart';
 import 'package:kuber/features/debug/data/notification_probe_service.dart';
 import 'package:kuber/features/debug/presentation/notification_probe_view.dart';
 import 'package:kuber/features/home/presentation/home_view.dart';
-import 'package:kuber/features/onboarding/presentation/onboarding_view.dart';
 import 'package:kuber/features/profile/presentation/menu/about_view.dart';
 import 'package:kuber/features/profile/presentation/menu/faq_view.dart';
 import 'package:kuber/features/profile/presentation/menu/feedback_view.dart';
+import 'package:kuber/features/profile/presentation/menu/help_view.dart';
+import 'package:kuber/features/profile/presentation/menu/notifications_view.dart';
 import 'package:kuber/features/profile/presentation/menu/security_view.dart';
-import 'package:kuber/features/profile/presentation/menu/settings_view.dart';
+import 'package:kuber/features/widget/presentation/widget_settings_view.dart';
+import 'package:kuber/features/widget/presentation/widget_settings_viewmodel.dart';
+import 'package:kuber/features/profile/presentation/menu/subscription_view.dart';
+import 'package:kuber/features/profile/presentation/subscription_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/menu/user_view.dart';
 import 'package:kuber/features/profile/presentation/profile_view.dart';
-import 'package:kuber/features/onboarding/presentation/category_collection_view.dart';
-import 'package:kuber/features/onboarding/presentation/question_view.dart';
-import 'package:kuber/features/onboarding/presentation/yay_view.dart';
 import 'package:kuber/features/session/presentation/root_view.dart';
 import 'package:kuber/features/session/presentation/splash_view.dart';
 import 'package:kuber/features/transaction/presentation/transaction_detail_view.dart';
 import 'package:kuber/features/transaction/presentation/transaction_form.dart';
+import 'package:kuber/features/transaction/presentation/transfer_form.dart';
 import 'package:kuber/features/transaction/presentation/transaction_view.dart';
 
 import 'package:kuber/app/router/view_model_route.dart';
@@ -47,12 +51,9 @@ import 'package:kuber/features/category/presentation/category_viewmodel.dart';
 import 'package:kuber/features/home/presentation/home_viewmodel.dart';
 import 'package:kuber/features/profile/domain/settings_repository.dart';
 import 'package:kuber/features/profile/presentation/profile_viewmodel.dart';
-import 'package:kuber/features/onboarding/presentation/question_viewmodel.dart';
 import 'package:kuber/features/session/presentation/splash_viewmodel.dart';
 import 'package:kuber/features/transaction/presentation/transaction_viewmodel.dart';
 import 'package:provider/provider.dart';
-
-typedef CategoryCollectionArgs = ({List<Category> categories, String persona});
 
 String? sessionRedirect({required bool isLoggedIn, required String location}) {
   if (isLoggedIn) return location == Routes.root ? Routes.home : null;
@@ -108,32 +109,10 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       create: _splashViewModel,
       builder: (_, _) => const SplashView(),
     ),
-    viewModelRoute<ConsentViewModel>(
-      path: Routes.consent,
-      create: _consentViewModel,
-      builder: (_, _) => const AnalyticsConsentView(),
-    ),
-    pageRoute(Routes.onboarding, (_, _) => const OnboardingScreen()),
-    viewModelRoute<QuestionViewModel>(
-      path: Routes.question,
-      create: _questionViewModel,
-      builder: (_, _) => const QuestionView(),
-    ),
-    viewModelRoute<CategoryCollectionViewModel>(
-      path: Routes.questionCategories,
-      create: _categoryCollectionViewModel,
-      redirect: requireExtra<CategoryCollectionArgs>(Routes.question),
-      builder: (_, state) {
-        final args = state.extra as CategoryCollectionArgs;
-        return CategoryCollectionView(
-          categories: args.categories,
-          persona: args.persona,
-        );
-      },
-    ),
-    pageRoute(
-      Routes.questionDone,
-      (_, state) => YayView(persona: extraOf<String>(state) ?? ''),
+    viewModelRoute<OnboardingFlowViewModel>(
+      path: Routes.onboarding,
+      create: _onboardingFlowViewModel,
+      builder: (_, _) => const OnboardingFlowView(),
     ),
     if (NotificationProbeService.isAvailable)
       pageRoute(
@@ -145,8 +124,17 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       create: _transactionViewModel,
       fullscreenDialog: true,
       builder:
-          (_, state) =>
-              TransactionForm(transaction: extraOf<Transaction>(state)),
+          (_, state) => TransactionForm(
+            transaction: extraOf<Transaction>(state),
+            income: state.extra == TransactionKind.income,
+          ),
+    ),
+    viewModelRoute<TransactionViewModel>(
+      path: Routes.transferForm,
+      create: _transactionViewModel,
+      fullscreenDialog: true,
+      builder:
+          (_, state) => TransferForm(transaction: extraOf<Transaction>(state)),
     ),
     viewModelRoute<TransactionDetailViewModel>(
       path: Routes.transactionDetail,
@@ -184,14 +172,11 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       builder:
           (_, state) => CategoryFormWidget(existing: extraOf<Category>(state)),
     ),
-    viewModelRoute<ProfileViewModel>(
+    pageRoute(Routes.charts, (_, _) => const ChartsView()),
+    viewModelRoute<SettingsViewModel>(
       path: Routes.profile,
-      create: _profileViewModel,
-      builder:
-          (_, _) => ChangeNotifierProvider<SettingsViewModel>(
-            create: _settingsViewModel,
-            child: const ProfileView(),
-          ),
+      create: _settingsViewModel,
+      builder: (_, _) => const ProfileView(),
     ),
     viewModelRoute<ProfileViewModel>(
       path: Routes.profileUser,
@@ -203,10 +188,24 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       create: _settingsViewModel,
       builder: (_, _) => const SecurityView(),
     ),
-    viewModelRoute<SettingsViewModel>(
-      path: Routes.profileSettings,
-      create: _settingsViewModel,
-      builder: (_, _) => const SettingsView(),
+    viewModelRoute<SubscriptionViewModel>(
+      path: Routes.profileSubscription,
+      create: _subscriptionViewModel,
+      builder: (_, _) => const SubscriptionView(),
+    ),
+    viewModelRoute<ProfileViewModel>(
+      path: Routes.profileNotifications,
+      create: _profileViewModel,
+      builder:
+          (_, _) => ChangeNotifierProvider<SettingsViewModel>(
+            create: _settingsViewModel,
+            child: const NotificationsView(),
+          ),
+    ),
+    viewModelRoute<WidgetSettingsViewModel>(
+      path: Routes.widgetSettings,
+      create: _widgetSettingsViewModel,
+      builder: (_, _) => const WidgetSettingsView(),
     ),
     viewModelRoute<FeedbackViewModel>(
       path: Routes.profileFeedback,
@@ -214,6 +213,7 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       fullscreenDialog: true,
       builder: (_, _) => const FeedbackView(),
     ),
+    pageRoute(Routes.profileHelp, (_, _) => const HelpView()),
     pageRoute(Routes.profileFaq, (_, _) => const FaqsView()),
     pageRoute(
       Routes.profileAbout,
@@ -229,16 +229,37 @@ FeedbackViewModel _feedbackViewModel(BuildContext context) =>
 
 SettingsViewModel _settingsViewModel(BuildContext context) => SettingsViewModel(
   settings: context.read(),
+  lock: context.read(),
   scheduleReminder: context.read(),
   deleteLocalData: context.read(),
   applyMonthCycle: context.read(),
+  consent: context.read(),
+  analytics: context.read(),
 );
 
 ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel(
   users: context.read(),
   session: context.read(),
   settings: context.read(),
+  scheduleReminder: context.read(),
+  checkBudgetAlerts: context.read(),
 );
+
+WidgetSettingsViewModel _widgetSettingsViewModel(BuildContext context) =>
+    WidgetSettingsViewModel(
+      shortcuts: context.read(),
+      accounts: context.read(),
+      categories: context.read(),
+      transactions: context.read(),
+      session: context.read(),
+      sync: context.read(),
+      publisher: context.read(),
+      requestNotifications:
+          context.read<ScheduleReminderUseCase>().requestPermission,
+    );
+
+SubscriptionViewModel _subscriptionViewModel(BuildContext context) =>
+    SubscriptionViewModel(purchases: context.read(), analytics: context.read());
 
 CategoryViewModel _categoryViewModel(BuildContext context) => CategoryViewModel(
   categories: context.read(),
@@ -250,9 +271,11 @@ BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel(
   activeBudgets: context.read(),
   categories: context.read(),
   session: context.read(),
+  transactions: context.read(),
   saveBudget: context.read(),
   saveCategories: context.read(),
   monthStartDay: () => context.read<SettingsRepository>().monthStartDay,
+  analytics: context.read(),
 );
 
 AccountViewModel _accountViewModel(BuildContext context) =>
@@ -266,6 +289,7 @@ TransactionViewModel _transactionViewModel(BuildContext context) =>
       session: context.read(),
       createTransactions: context.read(),
       updateTransaction: context.read(),
+      analytics: context.read(),
     );
 
 TransactionDetailViewModel _transactionDetailViewModel(BuildContext context) =>
@@ -278,20 +302,20 @@ HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel(
   users: context.read(),
   session: context.read(),
   getBudgetSummary: context.read(),
+  activeBudgets: context.read(),
+  plans: context.read(),
+  drafts: context.read(),
+  settings: context.read(),
 );
 
-ConsentViewModel _consentViewModel(BuildContext context) =>
-    ConsentViewModel(consent: context.read());
-
-CategoryCollectionViewModel _categoryCollectionViewModel(
-  BuildContext context,
-) => CategoryCollectionViewModel(
-  categories: context.read(),
-  session: context.read(),
-);
-
-QuestionViewModel _questionViewModel(BuildContext context) =>
-    QuestionViewModel(completeOnboarding: context.read());
+OnboardingFlowViewModel _onboardingFlowViewModel(BuildContext context) =>
+    OnboardingFlowViewModel(
+      drafts: context.read(),
+      complete: context.read(),
+      scheduleReminder: context.read(),
+      session: context.read(),
+      analytics: context.read(),
+    );
 
 ShellViewModel _shellViewModel(BuildContext context) => ShellViewModel(
   unlockApp: context.read(),
@@ -323,3 +347,8 @@ class NotFoundView extends StatelessWidget {
     return const Scaffold(body: Center(child: Text("Error Route")));
   }
 }
+
+/// Opens [route] from outside the app's pages, such as a notification.
+/// Pushing a tab while a page covers the tabs throws, so tabs are switched to.
+void openRoute(GoRouter router, String route) =>
+    Routes.tabs.contains(route) ? router.go(route) : router.push(route);

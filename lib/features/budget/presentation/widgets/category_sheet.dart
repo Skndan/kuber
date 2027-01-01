@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/empty_state.dart';
+import 'package:kuber/product/components/ui/keypad.dart';
 import 'package:kuber/product/components/ui/scrollhandle.widget.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
 import 'package:kuber/features/budget/presentation/budget_viewmodel.dart';
@@ -50,7 +51,8 @@ Future showEnhancedBottomSheet(
                   ),
                 ],
               ),
-              child: Column(
+              child: KeypadHost(
+                child: Column(
                 children: [
                   // Drag handle
                   ScrollHandle(),
@@ -140,8 +142,11 @@ Future showEnhancedBottomSheet(
                                       isSelected
                                           ? Expanded(
                                             flex: 1,
-                                            child: TextFormField(
+                                            child: KeypadField(
+                                              formField: true,
+                                              mode: KeypadMode.money,
                                               initialValue: planned,
+                                              formatters: [MoneyInputFormatter()],
                                               decoration: InputDecoration(
                                                 hintText: "Category Budget",
                                                 prefixIcon: Icon(
@@ -175,13 +180,6 @@ Future showEnhancedBottomSheet(
                                                 model.selectedCategories.value =
                                                     newList;
                                               },
-                                              keyboardType:
-                                                  const TextInputType.numberWithOptions(
-                                                    decimal: true,
-                                                  ),
-                                              inputFormatters: [
-                                                MoneyInputFormatter(),
-                                              ],
                                             ),
                                           )
                                           : SizedBox.shrink(),
@@ -238,6 +236,7 @@ Future showEnhancedBottomSheet(
                     child: Text("Save"),
                   ).pa(16),
                 ],
+              ),
               ),
             );
           },

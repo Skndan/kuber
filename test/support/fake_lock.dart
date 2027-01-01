@@ -7,10 +7,14 @@ class FakeLock implements AppLock {
   final bool isEnabled;
   final bool supported;
   final bool ok;
+  int authenticateCalls = 0;
 
   @override
   Future<bool> canAuthenticate() async => supported;
 
   @override
-  Future<bool> authenticate() async => ok;
+  Future<bool> authenticate() async {
+    authenticateCalls++;
+    return ok;
+  }
 }

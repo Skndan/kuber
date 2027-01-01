@@ -1,4 +1,5 @@
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
+import 'package:kuber/features/profile/presentation/widgets/delete_data_sheet.dart';
 import 'package:kuber/product/components/ui/toast.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -12,42 +13,16 @@ import 'package:kuber/core/extensions/context_extension.dart';
 class DangerZoneCard extends StatelessWidget {
   const DangerZoneCard({super.key});
 
-  void _showConfirmationDialog({
-    required BuildContext context,
-    required String title,
-    required String content,
-    required VoidCallback onConfirm,
-  }) {
-    showDialog(
+  Future<void> _confirmDelete(BuildContext context) async {
+    final confirmed = await showModalBottomSheet<bool>(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Text(title, style: TextStyle(fontWeight: FontWeight.bold)),
-          content: Text(
-            content,
-            style: context.textTheme.bodyLarge?.copyWith(
-              color: context.colors.onSurface.withValues(alpha: 0.5),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                onConfirm();
-              },
-              child: const Text('OK', style: TextStyle(color: Colors.red)),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
-            ),
-          ],
-        );
-      },
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const DeleteDataSheet(),
     );
+    if (confirmed == true && context.mounted) {
+      await _deleteLocalData(context);
+    }
   }
 
   Future<void> _deleteLocalData(BuildContext context) async {
@@ -87,13 +62,7 @@ class DangerZoneCard extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
-            onTap:
-                () => _showConfirmationDialog(
-                  context: context,
-                  title: 'Delete Local Data?',
-                  content: 'This will delete all locally stored data. Proceed?',
-                  onConfirm: () => _deleteLocalData(context),
-                ),
+            onTap: () => _confirmDelete(context),
           ),
         ],
       ),

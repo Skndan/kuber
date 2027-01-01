@@ -10,10 +10,13 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:kuber/core/base/base_state.dart';
+import 'package:kuber/core/logging/app_log.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
+import 'package:kuber/product/components/ui/empty_state.dart';
+import 'package:kuber/product/components/ui/keypad.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/service/currency.service.dart';
@@ -28,7 +31,10 @@ import 'package:kuber/product/db/schema/transaction.schema.dart'
 class TransactionForm extends StatefulWidget {
   final Transaction? transaction;
 
-  const TransactionForm({super.key, this.transaction});
+  /// Offers only income categories for a new entry.
+  final bool income;
+
+  const TransactionForm({super.key, this.transaction, this.income = false});
 
   @override
   State<TransactionForm> createState() => _TransactionFormState();
@@ -111,7 +117,11 @@ class _TransactionFormState
         title:
             model.step == 0
                 ? Text(
-                  _editing ? "Change category" : "Select categories you spent",
+                  _editing
+                      ? "Change category"
+                      : widget.income
+                      ? "Where did it come from?"
+                      : "Select categories you spent",
                 )
                 : model.selectedCategories.isNotEmpty
                 ? Text(
@@ -146,10 +156,12 @@ class _TransactionFormState
               : SizedBox.shrink(),
         ],
       ),
-      body:
-          model.step == 0
-              ? _buildCategorySelection(model, context.isDarkMode)
-              : _buildTransactionForm(model),
+      body: KeypadHost(
+        child:
+            model.step == 0
+                ? _buildCategorySelection(model, context.isDarkMode)
+                : _buildTransactionForm(model),
+      ),
     );
   }
 
@@ -177,53 +189,60 @@ class _TransactionFormState
                           padding: const EdgeInsets.symmetric(horizontal: 32.0),
                           child: Column(
                             children: [
-                              FormBuilderTextField(
-                                name: 'amount',
-                                autofocus: true,
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 56,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: "0".toAmount,
-                                  hintStyle: const TextStyle(
-                                    fontSize: 56,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                  border: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedErrorBorder: InputBorder.none,
-                                  errorBorder: InputBorder.none,
-                                ),
-                                onChanged: (s) {
-                                  setState(() {
-                                    amountInWords = s ?? '';
-                                  });
-                                },
-                                validator: FormBuilderValidators.compose([
-                                  FormBuilderValidators.required(errorText: ""),
-                                  FormBuilderValidators.minLength(
-                                    2,
-                                    errorText: "",
-                                  ),
-                                  (value) =>
-                                      (Money.tryParse(value ?? '') ??
-                                                  Money.zero) >
-                                              Money.zero
-                                          ? null
-                                          : '',
-                                ]),
-                                inputFormatters: [
+                              KeypadTarget(
+                                mode: KeypadMode.money,
+                                formatters: [
                                   CurrencyPrefixInputFormatter(
                                     prefix: "".toAmount,
                                   ),
                                 ],
+                                child: FormBuilderTextField(
+                                  name: 'amount',
+                                  autofocus: true,
+                                  keyboardType: TextInputType.none,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    fontSize: 56,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: "0".toAmount,
+                                    hintStyle: const TextStyle(
+                                      fontSize: 56,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    border: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedErrorBorder: InputBorder.none,
+                                    errorBorder: InputBorder.none,
+                                  ),
+                                  onChanged: (s) {
+                                    setState(() {
+                                      amountInWords = s ?? '';
+                                    });
+                                  },
+                                  validator: FormBuilderValidators.compose([
+                                    FormBuilderValidators.required(
+                                      errorText: "",
+                                    ),
+                                    FormBuilderValidators.minLength(
+                                      2,
+                                      errorText: "",
+                                    ),
+                                    (value) =>
+                                        (Money.tryParse(value ?? '') ??
+                                                    Money.zero) >
+                                                Money.zero
+                                            ? null
+                                            : '',
+                                  ]),
+                                  inputFormatters: [
+                                    CurrencyPrefixInputFormatter(
+                                      prefix: "".toAmount,
+                                    ),
+                                  ],
+                                ),
                               ),
                               amountInWords.isNotEmpty
                                   ? Text(
@@ -516,16 +535,14 @@ class _TransactionFormState
                                           ?.unfocus();
                                       var formVal = formKey.currentState!.value;
 
-                                      debugPrint(
-                                        "formVal.toString() => $formVal",
-                                      );
+                                      AppLog.debug('transaction', formVal);
 
                                       var form = {
                                         ...formVal,
                                         "account": model.accountId,
                                       };
 
-                                      // debugPrint(form.toString());
+                                      // AppLog.debug('transaction', form);
 
                                       if (form['account'] == null) {
                                         model.accountError =
@@ -565,16 +582,43 @@ class _TransactionFormState
   }
 
   Widget _buildCategorySelection(TransactionViewModel model, bool isDarkMode) {
+    final categories =
+        widget.income && !_editing
+            ? [
+              for (final c in model.categoryList)
+                if (c.type == CategoryType.credit) c,
+            ]
+            : model.categoryList;
+    if (widget.income && categories.isEmpty && model.initForm.completed) {
+      return Center(
+        child: EmptyStateWidget(
+          asset: 'assets/image/empty-document.png',
+          title: 'No income categories yet',
+          message: 'Add one, such as Salary',
+          action: ElevatedButton(
+            onPressed: () async {
+              await context.push(Routes.categoryForm);
+              if (mounted) await _init();
+            },
+            child: const Text('Add a category'),
+          ),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Text(
-        //   "Select categories you spent",
-        //   style: Theme.of(context).textTheme.titleLarge,
-        // ).phv(16, 16),
+        if (!_editing && !widget.income)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () => context.push(Routes.transferForm),
+              child: const Text('Transfer between accounts'),
+            ),
+          ).phv(16, 8),
         Expanded(
           child: GridView.builder(
-            itemCount: model.categoryList.length,
+            itemCount: categories.length,
             padding: EdgeInsets.symmetric(horizontal: 16),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
@@ -583,7 +627,7 @@ class _TransactionFormState
               mainAxisSpacing: 8,
             ),
             itemBuilder: (BuildContext context, int index) {
-              Category c = model.categoryList[index];
+              Category c = categories[index];
               final selected =
                   _editing
                       ? model.selectedCategories.any((s) => s.id == c.id)

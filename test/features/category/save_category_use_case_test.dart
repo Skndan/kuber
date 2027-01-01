@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 
 import '../../support/fixture.dart';
 
@@ -28,7 +29,7 @@ void main() {
     await f.saveCategory(category..type = CategoryType.credit);
     final rows = await f.transactions.watchAll(f.userId).first;
     expect((await f.account(accountId)).balance, rs(1200));
-    expect(rows.map((t) => t.transactionType), everyElement('credit'));
+    expect(rows.map((t) => t.kind), everyElement(TransactionKind.income));
     expect((await f.activeBudget()).userBudget.spent, rs(0));
 
     for (final tx in rows) {
@@ -58,5 +59,23 @@ void main() {
     final added = Category()..name = 'Food';
     await f.saveCategory(added);
     expect((await f.category(added.id)).name, 'Food');
+  });
+
+  test('changing a category type leaves its refunds as refunds', () async {
+    await f.createTransactions([
+      TransactionDraft(
+        kind: TransactionKind.refund,
+        accountId: accountId,
+        categoryId: category.id,
+        amount: rs(50),
+        createdAt: f.midMonth,
+      ),
+    ]);
+    await f.saveCategory(category..type = CategoryType.credit);
+    final refund = (await f.transactions.watchAll(f.userId).first).firstWhere(
+      (t) => t.kind == TransactionKind.refund,
+    );
+    expect(refund.kind, TransactionKind.refund);
+    expect((await f.account(accountId)).balance, rs(1250));
   });
 }

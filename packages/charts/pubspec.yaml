@@ -1,0 +1,41 @@
+name: shadcn_chart
+description: Flutter widgets for rendering shadcn/ui Recharts charts through in-app WebViews.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.7.2
+  flutter: ">=3.24.0"
+
+platforms:
+  android:
+  ios:
+  macos:
+  windows:
+  web:
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_inappwebview: ^6.1.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/charts/area-interactive.html
+    - assets/charts/bar-interactive.html
+    - assets/charts/bar-multiple.html
+    - assets/charts/line-interactive.html
+    - assets/charts/pie-donut.html
+    - assets/charts/pie-legend.html
+    - assets/charts/radial-stacked.html
+    - assets/charts/area-category.html
+    - assets/charts/bar-category.html
+    - assets/charts/line-category.html
+    - assets/charts/pie.html
+    - assets/charts/radar.html
+    - assets/charts/radial.html

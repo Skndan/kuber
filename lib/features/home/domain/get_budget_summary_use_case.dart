@@ -51,8 +51,8 @@ class GetBudgetSummaryUseCase {
     var spentTodayTracked = Money.zero;
     for (final tx in rows) {
       if (!isSpend(tx)) continue;
-      spentToday += tx.amount;
-      if (countsToward(details, tx)) spentTodayTracked += tx.amount;
+      spentToday += spendAmount(tx);
+      if (countsToward(details, tx)) spentTodayTracked += spendAmount(tx);
     }
 
     final remaining = budget.planned - budget.spent;

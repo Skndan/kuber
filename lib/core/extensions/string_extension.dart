@@ -16,6 +16,19 @@ extension Json on dynamic {
   }
 }
 
+String _indianGrouped(String rupees) {
+  if (rupees.length <= 3) return rupees;
+  final lastThree = rupees.substring(rupees.length - 3);
+  var rest = rupees.substring(0, rupees.length - 3);
+  final groups = <String>[];
+  while (rest.length > 2) {
+    groups.insert(0, rest.substring(rest.length - 2));
+    rest = rest.substring(0, rest.length - 2);
+  }
+  if (rest.isNotEmpty) groups.insert(0, rest);
+  return '${groups.join(',')},$lastThree';
+}
+
 extension MoneyFormat on Money {
   /// Two decimals, such as "₹1,250.50".
   String get toAmount =>
@@ -38,21 +51,7 @@ extension IndianCurrencyFormat3 on int {
     String paise =
     parts.length > 1 ? '.${parts[1].padRight(2, '0').substring(0, 2)}' : '';
 
-    // Add commas in Indian style (from right)
-    String formattedRupees = '';
-    int count = 0;
-
-    for (int i = rupees.length - 1; i >= 0; i--) {
-      formattedRupees = rupees[i] + formattedRupees;
-      count++;
-      if (count == 3 && i > 0) {
-        formattedRupees = ',$formattedRupees';
-        count = 0;
-      }
-    }
-
-    // Combine everything
-    return '${isNegative ? '-' : ''}₹$formattedRupees$paise';
+    return '${isNegative ? '-' : ''}₹${_indianGrouped(rupees)}$paise';
   }
 }
 
@@ -68,21 +67,7 @@ extension IndianCurrencyFormat on BigInt {
     String paise =
         parts.length > 1 ? '.${parts[1].padRight(2, '0').substring(0, 2)}' : '';
 
-    // Add commas in Indian style (from right)
-    String formattedRupees = '';
-    int count = 0;
-
-    for (int i = rupees.length - 1; i >= 0; i--) {
-      formattedRupees = rupees[i] + formattedRupees;
-      count++;
-      if (count == 3 && i > 0) {
-        formattedRupees = ',$formattedRupees';
-        count = 0;
-      }
-    }
-
-    // Combine everything
-    return '${isNegative ? '-' : ''}₹$formattedRupees$paise';
+    return '${isNegative ? '-' : ''}₹${_indianGrouped(rupees)}$paise';
   }
 }
 

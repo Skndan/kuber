@@ -186,11 +186,16 @@ extension CategoryBudgetMapper on CategoryBudget {
 }
 
 extension TransactionRowMapper on TransactionRow {
-  Transaction toModel({AccountRow? account, CategoryRow? category}) =>
+  Transaction toModel({
+    AccountRow? account,
+    AccountRow? toAccount,
+    CategoryRow? category,
+  }) =>
       Transaction()
         ..id = id
         ..userId = userId
         ..account = account?.toModel()
+        ..toAccount = toAccount?.toModel()
         ..category = category?.toModel()
         ..amount = amount
         ..description = description
@@ -200,7 +205,7 @@ extension TransactionRowMapper on TransactionRow {
         ..merchant = merchant
         ..location = location
         ..source = source
-        ..transactionType = transactionType
+        ..kind = transactionType
         ..isAiCategorized = isAiCategorized
         ..createdAt = createdAt
         ..updatedAt = updatedAt;
@@ -211,6 +216,7 @@ extension TransactionMapper on Transaction {
     id: Value(id),
     userId: Value(userId),
     accountId: Value(account?.id),
+    toAccountId: Value(toAccount?.id),
     categoryId: Value(category?.id),
     amount: Value(amount),
     description: Value(description),
@@ -220,7 +226,7 @@ extension TransactionMapper on Transaction {
     merchant: Value(merchant),
     location: Value(location),
     source: Value(source),
-    transactionType: Value(transactionType),
+    transactionType: Value(kind),
     isAiCategorized: Value(isAiCategorized),
     createdAt: Value(createdAt),
     updatedAt: Value(DateTime.now()),

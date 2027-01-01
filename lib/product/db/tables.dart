@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/converters.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 
 /// Columns every synced table needs. Rows with [deletedAt] are hidden.
 mixin SyncColumns on Table {
@@ -96,6 +97,8 @@ class CategoryBudgets extends Table with SyncColumns {
 class Transactions extends Table with SyncColumns {
   TextColumn get userId => text().references(Users, #id)();
   TextColumn get accountId => text().nullable().references(Accounts, #id)();
+  @ReferenceName('incomingTransfers')
+  TextColumn get toAccountId => text().nullable().references(Accounts, #id)();
   TextColumn get categoryId => text().nullable().references(Categories, #id)();
   IntColumn get amount =>
       integer().map(TypeConverter.extensionType<Money, int>())();
@@ -106,7 +109,8 @@ class Transactions extends Table with SyncColumns {
   TextColumn get merchant => text().nullable()();
   TextColumn get location => text().nullable()();
   TextColumn get source => text()();
-  TextColumn get transactionType => text()();
+  TextColumn get transactionType =>
+      textEnum<TransactionKind>().named('transaction_type')();
   BoolColumn get isAiCategorized =>
       boolean().withDefault(const Constant(false))();
 }

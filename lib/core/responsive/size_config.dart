@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kuber/core/logging/app_log.dart';
 
 class SizeConfig {
   static late double _screenWidth;
@@ -23,7 +24,7 @@ class SizeConfig {
       screenHeight_ = constraints.maxHeight;
       screenWidth_ = constraints.maxWidth;
 
-      debugPrint("Portrait");
+      AppLog.debug('layout', 'Portrait');
       isPortrait = true;
 
       //isTab finder
@@ -32,7 +33,6 @@ class SizeConfig {
       } else {
         isTab = false;
       }
-
     } else {
       _screenHeight = constraints.maxWidth;
       _screenWidth = constraints.maxHeight;
@@ -40,7 +40,7 @@ class SizeConfig {
       screenHeight_ = constraints.maxHeight;
       screenWidth_ = constraints.maxWidth;
 
-      debugPrint("Landscape");
+      AppLog.debug('layout', 'Landscape');
       isPortrait = false;
 
       // isTab finder

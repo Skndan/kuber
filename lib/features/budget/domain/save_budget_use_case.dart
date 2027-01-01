@@ -26,6 +26,11 @@ class SaveBudgetUseCase {
   Future<void> call(Budget budget, {DateTime? now}) =>
       _runInTransaction(() async {
         final userId = _session.userId;
+        // Read before saving: the form edits the same object in place.
+        final oldPeriod =
+            (await _budgets.getTemplates(
+              userId,
+            )).where((b) => b.id == budget.id).firstOrNull?.period;
         final templateId = await _budgets.saveTemplate(budget, userId: userId);
         final nowAt = now ?? DateTime.now();
         final range = budgetPeriodRange(
@@ -51,6 +56,13 @@ class SaveBudgetUseCase {
               ..startDate = range.start
               ..endDate = range.end);
         period.planned = budget.planned;
+        // An unchanged period keeps its dates, as a new month start day can
+        // have extended them.
+        if (oldPeriod != null && oldPeriod != budget.period) {
+          period
+            ..startDate = range.start
+            ..endDate = range.end;
+        }
         await _budgets.savePeriodBudget(
           period,
           templateId: templateId,

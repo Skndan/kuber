@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
-import 'package:kuber/core/extensions/widget_extension.dart';
-import 'package:kuber/product/components/ui/button_tab.dart';
-import 'package:kuber/product/components/ui/spacing.dart';
-import 'package:kuber/features/profile/presentation/widgets/subscription_cta.dart';
+import 'package:kuber/features/profile/domain/purchases_repository.dart';
+import 'package:kuber/features/profile/presentation/subscription_viewmodel.dart';
+import 'package:kuber/product/analytics/analytics_event.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
+import 'package:kuber/product/components/ui/toast.dart';
+import 'package:provider/provider.dart';
 
-import 'package:kuber/product/data/subscription.dart';
-
-/// Created by Balaji Malathi on 5/8/2025 at 17:29.
 class SubscriptionView extends StatefulWidget {
   const SubscriptionView({super.key});
 
@@ -15,113 +15,96 @@ class SubscriptionView extends StatefulWidget {
   State<SubscriptionView> createState() => _SubscriptionViewState();
 }
 
-class _SubscriptionViewState extends State<SubscriptionView>
-    with SingleTickerProviderStateMixin {
-  late TabController _controller;
-
+class _SubscriptionViewState
+    extends BaseState<SubscriptionView, SubscriptionViewModel> {
   @override
   void initState() {
-    _controller = TabController(vsync: this, length: 2);
     super.initState();
+    model.load.execute();
+    context.read<AnalyticsService>().track(AnalyticsEvent.supportScreenViewed);
+  }
+
+  Future<void> _buy(StorePackage package) async {
+    await model.purchase.execute(package.id);
+    if (!mounted) return;
+    if (model.purchase.error) {
+      showToast('Purchase failed. Try again.');
+    }
+  }
+
+  Future<void> _restore() async {
+    await model.restore.execute();
+    if (!mounted) return;
+    if (model.restore.error) {
+      showToast('Could not restore purchases.');
+      return;
+    }
+    showToast(model.isPro ? 'Kuber Pro restored.' : 'No purchases to restore.');
   }
 
   @override
   Widget build(BuildContext context) {
+    final busy = model.purchase.running || model.restore.running;
+
     return Scaffold(
-      appBar: AppBar(title: Text('Subscription')),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "✨ Your Plan: Free",
-                style: context.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ).pb(8),
-              Text(
-                "Upgrade to unlock premium features and sync across devices",
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: context.colors.onSurface.withValues(alpha: 0.5),
-                ),
-              ),
-            ],
-          ).phv(16, 16),
-          ButtonsTabBar(
-            controller: _controller,
-            radius: 12,
-            contentCenter: true,
-            width: (context.width / 2) - 16,
-            physics: const ClampingScrollPhysics(),
-            backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-            unselectedBackgroundColor:
-                Theme.of(context).colorScheme.secondaryContainer,
-            unselectedLabelStyle: TextStyle(
-              fontSize: 14,
-              fontFamily: "Gabarito",
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-            labelStyle: TextStyle(
-              fontFamily: "Gabarito",
-              color: Theme.of(context).colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
-            ),
-            tabs: [Tab(text: "✨ Free"), Tab(text: "🌟 Premium")],
-          ).pltrb(16, 0, 16, 16),
-          Expanded(
-            child: TabBarView(
-              controller: _controller,
-              children: [
-                SubscriptionCard(subscription: subscriptionList[0]),
-                SubscriptionCard(subscription: subscriptionList[1]),
-              ],
-            ),
-          ),
-          SubscriptionCta(),
-        ],
-      ),
-    );
-  }
-}
-
-class SubscriptionCard extends StatelessWidget {
-  final Subscription subscription;
-
-  const SubscriptionCard({super.key, required this.subscription});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      appBar: AppBar(title: const Text('Kuber Pro')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
           Text(
-            subscription.title,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            model.isPro ? 'Your plan: Kuber Pro' : 'Your plan: Free',
+            style: context.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
-            subscription.description,
-            style: const TextStyle(fontSize: 16, color: Colors.grey),
+            model.isPro
+                ? 'Thanks for supporting Kuber.'
+                : 'Yearly or lifetime. Every feature stays available either way.',
+            style: context.textTheme.bodySmall?.copyWith(
+              color: context.colors.onSurface.withValues(alpha: 0.5),
+            ),
           ),
-          const SizedBox(height: 16),
-          Column(
-            children: [
-              ...subscription.benefits.map(
-                (b) => Row(children: [Text('✅').pr(8), Text(b)]),
+          const SizedBox(height: 24),
+          if (model.load.running)
+            const Center(child: CircularProgressIndicator())
+          else if (model.load.error)
+            Text(
+              'Could not load plans. Check your connection and try again.',
+              style: context.textTheme.bodyMedium,
+            )
+          else
+            ...model.packages.map(
+              (package) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  tileColor: context.colors.secondaryContainer.withValues(
+                    alpha: 0.5,
+                  ),
+                  title: Text(package.title),
+                  subtitle: Text(package.priceString),
+                  trailing:
+                      model.isPro
+                          ? const Text('Active')
+                          : FilledButton(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(72, 40),
+                            ),
+                            onPressed: busy ? null : () => _buy(package),
+                            child: const Text('Buy'),
+                          ),
+                ),
               ),
-              ...subscription.limitations.map(
-                (l) => Row(children: [Text('⬜').pr(8), Text(l)]),
-              ),
-            ].divide(Spacing.vertical(8)),
+            ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: busy ? null : _restore,
+            child: const Text('Restore purchases'),
           ),
-          Text(
-            '₹${subscription.price}/lifetime',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ).pt(16),
         ],
       ),
     );

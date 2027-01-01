@@ -1,5 +1,6 @@
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/command/command.dart';
+import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
@@ -10,6 +11,18 @@ import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
 import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
 import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
+
+typedef TransferSave =
+    ({
+      Transaction? existing,
+      Money amount,
+      String fromId,
+      String toId,
+      DateTime date,
+      String? note,
+    });
 
 class TransactionViewModel extends BaseModel {
   TransactionViewModel({
@@ -19,14 +32,19 @@ class TransactionViewModel extends BaseModel {
     required SessionRepository session,
     required CreateTransactionsUseCase createTransactions,
     required UpdateTransactionUseCase updateTransaction,
+    AnalyticsService? analytics,
   }) : _transactions = transactions,
        _accounts = accounts,
        _categories = categories,
        _session = session,
        _createTransactions = createTransactions,
-       _updateTransaction = updateTransaction {
+       _updateTransaction = updateTransaction,
+       _analytics = analytics {
     initForm = bindCommand(Command1((tx) => guard(() => _initForm(tx))));
     save = bindCommand(Command1((tx) => guard(() => _save(tx))));
+    saveTransfer = bindCommand(
+      Command1((draft) => guard(() => _saveTransfer(draft))),
+    );
   }
 
   final TransactionRepository _transactions;
@@ -35,11 +53,14 @@ class TransactionViewModel extends BaseModel {
   final SessionRepository _session;
   final CreateTransactionsUseCase _createTransactions;
   final UpdateTransactionUseCase _updateTransaction;
+  final AnalyticsService? _analytics;
 
   late final Command1<void, Transaction?> initForm;
 
   /// Saves the form entries. Completes with the updated transaction on edit.
   late final Command1<Transaction?, Transaction?> save;
+
+  late final Command1<void, TransferSave> saveTransfer;
 
   late final Stream<List<Transaction>> transactions = _transactions.watchAll(
     _session.userId,
@@ -109,7 +130,7 @@ class TransactionViewModel extends BaseModel {
   }
 
   Future<void> _initForm(Transaction? transaction) async {
-    if (transaction != null) {
+    if (transaction != null && transaction.category != null) {
       entries
         ..clear()
         ..add({
@@ -169,8 +190,64 @@ class TransactionViewModel extends BaseModel {
             .where((entry) => entry['account'] != null)
             .map(TransactionDraft.fromForm)
             .toList();
-    if (existing != null) return _updateTransaction(existing.id, drafts.first);
+    if (existing != null) {
+      final draft = drafts.first;
+      return _updateTransaction(
+        existing.id,
+        TransactionDraft(
+          accountId: draft.accountId,
+          categoryId: draft.categoryId,
+          amount: draft.amount,
+          createdAt: draft.createdAt,
+          // Income or expense follows the category, which may have changed.
+          kind: switch (existing.kind) {
+            TransactionKind.refund || TransactionKind.transfer => existing.kind,
+            _ => null,
+          },
+          toAccountId: existing.toAccount?.id,
+          description: draft.description,
+          merchant: draft.merchant,
+          paymentMode: draft.paymentMode,
+        ),
+      );
+    }
     await _createTransactions(drafts);
+    await _trackNewExpenses(drafts);
     return null;
+  }
+
+  Future<void> _trackNewExpenses(List<TransactionDraft> drafts) async {
+    final analytics = _analytics;
+    if (analytics == null) return;
+    final source = analytics.takeExpenseSource();
+    for (final draft in drafts) {
+      final category =
+          categoryList.where((c) => c.id == draft.categoryId).firstOrNull;
+      final kind =
+          draft.kind ??
+          switch (category?.type) {
+            CategoryType.credit => TransactionKind.income,
+            CategoryType.debt => TransactionKind.expense,
+            _ => TransactionKind.expense,
+          };
+      if (kind != TransactionKind.expense) continue;
+      await analytics.expenseAdded(source: source);
+    }
+  }
+
+  Future<void> _saveTransfer(TransferSave draft) async {
+    final transfer = TransactionDraft(
+      kind: TransactionKind.transfer,
+      accountId: draft.fromId,
+      toAccountId: draft.toId,
+      amount: draft.amount,
+      createdAt: draft.date,
+      description: draft.note,
+    );
+    if (draft.existing != null) {
+      await _updateTransaction(draft.existing!.id, transfer);
+    } else {
+      await _createTransactions([transfer]);
+    }
   }
 }

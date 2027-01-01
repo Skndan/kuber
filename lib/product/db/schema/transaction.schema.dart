@@ -3,11 +3,13 @@ import 'package:kuber/core/money/money.dart';
 
 import 'account.schema.dart';
 import 'category.schema.dart';
+import 'transaction_kind.dart';
 
 class Transaction {
   String id = newId();
   String userId = '';
   Account? account;
+  Account? toAccount;
   Category? category;
   Money amount = Money.zero;
   String? description;
@@ -17,7 +19,7 @@ class Transaction {
   String? merchant;
   String? location;
   String source = 'manual';
-  String transactionType = 'debit';
+  TransactionKind kind = TransactionKind.expense;
   bool isAiCategorized = false;
   DateTime createdAt = DateTime.now();
   DateTime? updatedAt;

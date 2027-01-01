@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
+import 'package:kuber/features/budget/presentation/budget_progress_color.dart';
 
 /// Created by Balaji Malathi on 4/28/2025 at 20:41.
 class BudgetCategoryTile extends StatelessWidget {
@@ -44,13 +45,13 @@ class BudgetCategoryTile extends StatelessWidget {
       trailing: Container(
         padding: EdgeInsets.symmetric(horizontal: 6, vertical: 0),
         decoration: BoxDecoration(
-          color: getPercentColor(percentile).withValues(alpha: 0.2),
+          color: getPercentColor(context, percentile).withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Text(
           "${percentile.ceil()}%",
           style: context.textTheme.bodyMedium?.copyWith(
-            color: getPercentColor(percentile),
+            color: getPercentColor(context, percentile),
           ),
         ),
       ),
@@ -64,15 +65,6 @@ class BudgetCategoryTile extends StatelessWidget {
     );
   }
 
-  Color getPercentColor(double progress) {
-    if (progress < 50) {
-      return Colors.green;
-    } else if (progress < 70) {
-      return Colors.amber;
-    } else if (progress < 90) {
-      return Colors.orange;
-    } else {
-      return Colors.red;
-    }
-  }
+  Color getPercentColor(BuildContext context, double progress) =>
+      budgetProgressColor(context, progress / 100);
 }

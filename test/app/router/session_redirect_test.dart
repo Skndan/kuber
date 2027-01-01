@@ -16,12 +16,12 @@ void main() {
   });
 
   test('logged out user may open onboarding', () {
-    expect(sessionRedirect(isLoggedIn: false, location: '/question'), isNull);
+    expect(sessionRedirect(isLoggedIn: false, location: '/onboarding'), isNull);
   });
 
   test('onboarding continues after the session is marked logged in', () {
     expect(
-      sessionRedirect(isLoggedIn: true, location: Routes.questionCategories),
+      sessionRedirect(isLoggedIn: true, location: Routes.onboarding),
       isNull,
     );
   });

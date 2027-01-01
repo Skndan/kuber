@@ -6,6 +6,7 @@ import 'package:kuber/features/session/domain/session_repository.dart';
 import 'package:kuber/features/transaction/domain/balance_delta.dart';
 import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 
 class SaveCategoryUseCase {
   SaveCategoryUseCase({
@@ -43,19 +44,20 @@ class SaveCategoryUseCase {
       category.id,
       userId: userId,
     )) {
+      if (tx.kind == TransactionKind.refund) continue;
       final id = tx.account?.id;
       if (id == null) continue;
       final change =
-          balanceDelta(category.type, tx.amount) -
-          balanceDelta(old.type, tx.amount);
+          balanceDelta(tx.kind, category.type, tx.amount) -
+          balanceDelta(tx.kind, old.type, tx.amount);
       totals[id] = (totals[id] ?? Money.zero) + change;
     }
     for (final MapEntry(key: id, value: change) in totals.entries) {
       if (change != Money.zero) await _accounts.adjustBalance(id, change);
     }
-    final type = transactionTypeFor(category.type);
-    if (type != transactionTypeFor(old.type)) {
-      await _transactions.setTransactionType(category.id, type, userId: userId);
+    final kind = kindFor(category.type);
+    if (kind != kindFor(old.type)) {
+      await _transactions.setKind(category.id, kind, userId: userId);
     }
   });
 }

@@ -8,7 +8,9 @@ import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/product/db/app_database.dart';
 import 'package:kuber/product/db/converters.dart';
 import 'package:kuber/product/db/mappers.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 
 class DriftTransactionRepository implements TransactionRepository {
   DriftTransactionRepository(this._db);
@@ -16,6 +18,8 @@ class DriftTransactionRepository implements TransactionRepository {
   final AppDatabase _db;
 
   static const _instant = InstantConverter();
+
+  late final _toAccounts = _db.alias(_db.accounts, 'to_accounts');
 
   /// Live transactions matching [filter], newest first, with links loaded.
   Selectable<Transaction> _query(Expression<bool> filter, {int? limit}) {
@@ -25,6 +29,10 @@ class DriftTransactionRepository implements TransactionRepository {
             leftOuterJoin(
               _db.accounts,
               _db.accounts.id.equalsExp(transactions.accountId),
+            ),
+            leftOuterJoin(
+              _toAccounts,
+              _toAccounts.id.equalsExp(transactions.toAccountId),
             ),
             leftOuterJoin(
               _db.categories,
@@ -42,6 +50,7 @@ class DriftTransactionRepository implements TransactionRepository {
           .readTable(transactions)
           .toModel(
             account: row.readTableOrNull(_db.accounts),
+            toAccount: row.readTableOrNull(_toAccounts),
             category: row.readTableOrNull(_db.categories),
           ),
     );
@@ -50,17 +59,47 @@ class DriftTransactionRepository implements TransactionRepository {
   Expression<bool> _ofUser(String userId) =>
       _db.transactions.userId.equals(userId);
 
-  Future<Transaction> _save(Transaction tx, TransactionDraft draft) async {
+  Future<AccountRow> _account(String id) async {
     final account =
         await (_db.select(_db.accounts)..where(
-          (t) => t.id.equals(draft.accountId) & t.deletedAt.isNull(),
+          (t) => t.id.equals(id) & t.deletedAt.isNull(),
         )).getSingleOrNull();
-    if (account == null) throw AccountNotFoundException(draft.accountId);
+    if (account == null) throw AccountNotFoundException(id);
+    return account;
+  }
+
+  Future<CategoryRow?> _category(String? id) async {
+    if (id == null) return null;
     final category =
         await (_db.select(_db.categories)..where(
-          (t) => t.id.equals(draft.categoryId) & t.deletedAt.isNull(),
+          (t) => t.id.equals(id) & t.deletedAt.isNull(),
         )).getSingleOrNull();
-    if (category == null) throw CategoryNotFoundException(draft.categoryId);
+    if (category == null) throw CategoryNotFoundException(id);
+    return category;
+  }
+
+  Future<Transaction> _save(Transaction tx, TransactionDraft draft) async {
+    final account = await _account(draft.accountId);
+    final kind = draft.kind ?? TransactionKind.expense;
+    CategoryRow? category;
+    AccountRow? toAccount;
+    if (kind == TransactionKind.transfer) {
+      toAccount = await _account(draft.toAccountId!);
+    } else {
+      category = await _category(draft.categoryId);
+      if (category == null) {
+        throw const FormatException('Category is required');
+      }
+      if (kind == TransactionKind.refund &&
+          category.type == CategoryType.credit) {
+        throw const FormatException('Refunds need a spending category');
+      }
+    }
+    final resolved =
+        draft.kind ??
+        (category == null
+            ? TransactionKind.expense
+            : kindFor(category.type));
     tx
       ..amount = draft.amount
       ..createdAt = draft.createdAt
@@ -68,8 +107,9 @@ class DriftTransactionRepository implements TransactionRepository {
       ..merchant = draft.merchant
       ..paymentMode = draft.paymentMode
       ..account = account.toModel()
-      ..category = category.toModel()
-      ..transactionType = transactionTypeFor(category.type);
+      ..toAccount = toAccount?.toModel()
+      ..category = category?.toModel()
+      ..kind = resolved;
     await _db.into(_db.transactions).insertOnConflictUpdate(tx.toRow());
     return tx;
   }
@@ -135,18 +175,19 @@ class DriftTransactionRepository implements TransactionRepository {
       ).get();
 
   @override
-  Future<void> setTransactionType(
+  Future<void> setKind(
     String categoryId,
-    String type, {
+    TransactionKind kind, {
     required String userId,
   }) => (_db.update(_db.transactions)..where(
     (t) =>
         t.userId.equals(userId) &
         t.categoryId.equals(categoryId) &
-        t.deletedAt.isNull(),
+        t.deletedAt.isNull() &
+        t.transactionType.equalsValue(TransactionKind.refund).not(),
   )).write(
     TransactionsCompanion(
-      transactionType: Value(type),
+      transactionType: Value(kind),
       updatedAt: Value(DateTime.now()),
     ),
   );

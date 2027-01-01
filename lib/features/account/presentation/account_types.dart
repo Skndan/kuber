@@ -95,4 +95,9 @@ List<AccountTypeList> accountList = [
     name: "Mortgage",
     icon: "🏠",
   ),
+  AccountTypeList(
+    id: 9,
+    name: "Wallet",
+    icon: "👛",
+  ),
 ];

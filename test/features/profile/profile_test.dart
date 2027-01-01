@@ -7,24 +7,56 @@ import 'package:kuber/features/profile/domain/feedback_repository.dart';
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/profile_viewmodel.dart';
+import 'package:kuber/features/onboarding/domain/consent_repository.dart';
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 import 'package:kuber/product/data/support.dart';
 
+import '../../support/fake_lock.dart';
 import '../../support/fixture.dart';
 
 class FakeScheduler implements ReminderScheduler {
   DateTime? scheduled;
   bool cancelled = false;
+  bool granted = true;
+  bool confirmed = false;
+  int shownNow = 0;
+
+  @override
+  Future<bool> requestPermission() async => granted;
+
+  @override
+  Future<bool> hasPermission() async => granted;
 
   @override
   Future<void> scheduleDaily({
     required DateTime time,
     required String title,
     required String body,
-  }) async => scheduled = time;
+    bool confirm = true,
+  }) async {
+    scheduled = time;
+    confirmed = confirm;
+  }
+
+  @override
+  Future<void> showNow({required String title, required String body}) async {
+    shownNow++;
+  }
 
   @override
   Future<void> cancel() async => cancelled = true;
+}
+
+class _FakeConsent implements ConsentRepository {
+  bool granted = true;
+
+  @override
+  Future<bool> analyticsEnabled() async => granted;
+
+  @override
+  Future<void> setAnalyticsConsent(bool granted) async =>
+      this.granted = granted;
 }
 
 class FakeFeedback implements FeedbackRepository {
@@ -55,9 +87,10 @@ void main() {
     settings = PrefsSettingsRepository(LocalManager.instance);
   });
 
-  SettingsViewModel settingsModel() {
+  SettingsViewModel settingsModel({FakeLock? lock}) {
     final model = SettingsViewModel(
       settings: settings,
+      lock: lock ?? FakeLock(),
       scheduleReminder: ScheduleReminderUseCase(
         settings: settings,
         users: f.users,
@@ -69,6 +102,8 @@ void main() {
         session: f.session,
       ),
       applyMonthCycle: f.applyMonthCycle,
+      consent: _FakeConsent(),
+      analytics: AnalyticsService.silent(),
     );
     addTearDown(model.dispose);
     return model;
@@ -105,7 +140,14 @@ void main() {
     await model.setAppLock.execute(true);
     expect(settings.appLock, isTrue);
 
+    await model.setAppLock.execute(false);
+    expect(settings.appLock, isFalse);
+
     await model.setReminderEnabled.execute(true);
+    expect(settings.reminderEnabled, isTrue);
+    expect(scheduler.scheduled?.hour, 19);
+    expect(scheduler.confirmed, isTrue);
+
     final time = DateTime(2026, 1, 1, 21, 30);
     await model.setReminderTime.execute(time);
     expect(settings.reminderTime, time);
@@ -114,6 +156,118 @@ void main() {
     await model.setReminderEnabled.execute(false);
     expect(scheduler.cancelled, isTrue);
   });
+
+  test('granted permission schedules the chosen time', () async {
+    scheduler.granted = true;
+    final time = DateTime(2026, 1, 1, 19);
+    await ScheduleReminderUseCase(
+      settings: settings,
+      users: f.users,
+      session: f.session,
+      scheduler: scheduler,
+    )(time);
+    expect(scheduler.scheduled, time);
+    expect(settings.reminderEnabled, isTrue);
+  });
+
+  test('turning reminders on schedules the saved time', () async {
+    await settings.setReminderTime(DateTime(2026, 1, 1, 8, 15));
+    await settingsModel().setReminderEnabled.execute(true);
+    expect(scheduler.scheduled, DateTime(2026, 1, 1, 8, 15));
+    expect(settings.reminderEnabled, isTrue);
+  });
+
+  test('denied permission leaves the reminder switch off', () async {
+    scheduler.granted = false;
+    await settingsModel().setReminderEnabled.execute(true);
+    expect(scheduler.scheduled, isNull);
+    expect(settings.reminderEnabled, isFalse);
+  });
+
+  test(
+    'app start reschedules an enabled reminder without a confirmation',
+    () async {
+      await settings.setReminderEnabled(true);
+      await settings.setReminderTime(DateTime(2026, 1, 1, 7, 45));
+      await ScheduleReminderUseCase(
+        settings: settings,
+        users: f.users,
+        session: f.session,
+        scheduler: scheduler,
+      ).restore();
+      expect(scheduler.scheduled, DateTime(2026, 1, 1, 7, 45));
+      expect(scheduler.confirmed, isFalse);
+    },
+  );
+
+  test('app start leaves reminders alone when they are off', () async {
+    await ScheduleReminderUseCase(
+      settings: settings,
+      users: f.users,
+      session: f.session,
+      scheduler: scheduler,
+    ).restore();
+    expect(scheduler.scheduled, isNull);
+  });
+
+  test('a test reminder is shown immediately', () async {
+    await settingsModel().sendTestReminder.execute();
+    expect(scheduler.shownNow, 1);
+  });
+
+  test(
+    'denied permission schedules nothing and leaves reminders off',
+    () async {
+      scheduler.granted = false;
+      await ScheduleReminderUseCase(
+        settings: settings,
+        users: f.users,
+        session: f.session,
+        scheduler: scheduler,
+      )(DateTime(2026, 1, 1, 19));
+      expect(scheduler.scheduled, isNull);
+      expect(settings.reminderEnabled, isFalse);
+    },
+  );
+
+  test(
+    'app lock stays off when the device has no enrolled biometrics',
+    () async {
+      final lock = FakeLock(supported: false);
+      final model = settingsModel(lock: lock);
+
+      await model.loadBiometrics.execute();
+      expect(model.biometricsAvailable, isFalse);
+
+      await model.setAppLock.execute(true);
+      expect(settings.appLock, isFalse);
+      expect(lock.authenticateCalls, 0);
+    },
+  );
+
+  test('app lock stays off when biometric authentication fails', () async {
+    final lock = FakeLock(ok: false);
+    final model = settingsModel(lock: lock);
+
+    await model.setAppLock.execute(true);
+    expect(settings.appLock, isFalse);
+    expect(lock.authenticateCalls, 1);
+  });
+
+  test(
+    'app lock turns on only after biometric authentication succeeds',
+    () async {
+      final lock = FakeLock();
+      final model = settingsModel(lock: lock);
+
+      await model.loadBiometrics.execute();
+      expect(model.biometricsAvailable, isTrue);
+
+      await model.setAppLock.execute(true);
+      expect(settings.appLock, isTrue);
+      expect(lock.authenticateCalls, 1);
+    },
+  );
 
   test('deleting local data clears the database and session', () async {
     await f.session.markLoggedIn();

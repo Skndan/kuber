@@ -59,4 +59,21 @@ void main() {
     expect(saved.createdAt, DateTime(2024));
     expect(saved.updatedAt, isNotNull);
   });
+
+  test('a new card stores what is owed as negative', () async {
+    final model = AccountViewModel(accounts: f.accounts, session: f.session);
+    addTearDown(model.dispose);
+    Future<Account> save(String balance, {Account? existing}) async {
+      await model.save.execute((
+        existing: existing,
+        form: {'name': 'Card', 'balance': balance, 'type': 3},
+      ));
+      return (await f.accounts.getAll(f.userId)).single;
+    }
+
+    final card = await save('300');
+    expect(card.balance, rs(-300));
+    // An overpaid card keeps its credit when edited.
+    expect((await save('50', existing: card)).balance, rs(50));
+  });
 }

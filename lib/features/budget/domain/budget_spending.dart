@@ -3,12 +3,21 @@ import 'package:kuber/features/budget/domain/budget_details.dart';
 import 'package:kuber/features/budget/domain/budget_period.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 
-/// Whether [tx] is a debit or debt expense.
+/// Whether [tx] is a debit or debt expense, or a refund of one.
 bool isSpend(Transaction tx) {
+  if (tx.kind == TransactionKind.transfer ||
+      tx.kind == TransactionKind.income) {
+    return false;
+  }
   final type = tx.category?.type;
   return type == CategoryType.debit || type == CategoryType.debt;
 }
+
+/// What [tx] adds to spending. A refund takes away.
+Money spendAmount(Transaction tx) =>
+    tx.kind == TransactionKind.refund ? -tx.amount : tx.amount;
 
 bool _inPeriod(BudgetDetails details, Transaction tx) {
   final budget = details.userBudget;
@@ -43,6 +52,23 @@ bool isUntrackedSpend(BudgetDetails details, Transaction tx) {
       !countsToward(details, tx);
 }
 
+/// Net spending per category, largest first. Fully refunded ones are left out.
+List<({Category category, Money amount})> spendByCategory(
+  Iterable<Transaction> rows,
+) {
+  final totals = <String, ({Category category, Money amount})>{};
+  for (final tx in rows.where(isSpend)) {
+    final category = tx.category!;
+    final before = totals[category.id]?.amount ?? Money.zero;
+    totals[category.id] = (
+      category: category,
+      amount: before + spendAmount(tx),
+    );
+  }
+  return totals.values.where((t) => t.amount > Money.zero).toList()
+    ..sort((a, b) => b.amount.paise.compareTo(a.amount.paise));
+}
+
 /// Sets the spending of [details] and of each of its categories from [rows].
 void fillSpending(BudgetDetails details, Iterable<Transaction> rows) {
   final byCategory = <String, Money>{};
@@ -51,10 +77,10 @@ void fillSpending(BudgetDetails details, Iterable<Transaction> rows) {
   for (final tx in rows) {
     if (countsToward(details, tx)) {
       final id = tx.category!.id;
-      byCategory[id] = (byCategory[id] ?? Money.zero) + tx.amount;
-      total += tx.amount;
+      byCategory[id] = (byCategory[id] ?? Money.zero) + spendAmount(tx);
+      total += spendAmount(tx);
     } else if (isUntrackedSpend(details, tx)) {
-      untracked += tx.amount;
+      untracked += spendAmount(tx);
     }
   }
   details.userBudget.spent = total;

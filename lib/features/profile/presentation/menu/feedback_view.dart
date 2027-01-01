@@ -1,4 +1,5 @@
 import 'package:kuber/core/base/base_state.dart';
+import 'package:kuber/core/logging/app_log.dart';
 import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
 import 'package:kuber/product/components/ui/toast.dart';
 import 'package:go_router/go_router.dart';
@@ -95,9 +96,8 @@ class _FeedbackViewState extends BaseState<FeedbackView, FeedbackViewModel> {
                     showToast("❌ Failed to send feedback");
                   }
                 } else {
-                  debugPrint(formKey.currentState?.value.toString());
-
-                  debugPrint('validation failed');
+                  AppLog.debug('feedback', formKey.currentState?.value);
+                  AppLog.warn('feedback', 'validation failed');
                 }
               },
               child: Text("Send Feedback"),

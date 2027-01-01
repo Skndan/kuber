@@ -63,4 +63,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BottomNavigationBar), findsOneWidget);
   });
+
+  testWidgets('a notification can open a tab from a pushed page', (
+    tester,
+  ) async {
+    final router = buildRouter();
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    openRoute(router, Routes.profile);
+    await tester.pumpAndSettle();
+    expect(find.text('pushed'), findsOneWidget);
+
+    openRoute(router, Routes.transactions);
+    await tester.pumpAndSettle();
+    expect(find.text('page /transactions'), findsOneWidget);
+  });
 }

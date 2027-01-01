@@ -81,7 +81,7 @@ class _TransactionViewState
                     hintText: 'Transaction Type',
                   ),
                   items:
-                      ['Credit', 'Debit']
+                      ['Expense', 'Income', 'Transfer', 'Refund']
                           .map(
                             (t) => DropdownMenuItem(value: t, child: Text(t)),
                           )
@@ -166,7 +166,7 @@ class _TransactionViewState
                           tx.category?.id == model.selectedCategory;
                       final matchType =
                           model.selectedType == null ||
-                          tx.transactionType == model.selectedType;
+                          tx.kind.name == model.selectedType;
                       return matchCategory && matchType;
                     }).toList();
 
@@ -179,7 +179,7 @@ class _TransactionViewState
                     continue;
                   }
                   if (model.selectedType != null &&
-                      tx.transactionType != model.selectedType) {
+                      tx.kind.name != model.selectedType) {
                     continue;
                   }
 

@@ -119,12 +119,57 @@ void main() {
     expect(model.budgetList, isEmpty);
   });
 
+  test('the alert level is saved and kept when not moved', () async {
+    final model = BudgetViewModel(
+      activeBudgets: f.activeBudgets,
+      categories: f.categories,
+      session: f.session,
+      saveBudget: f.saveBudget,
+      saveCategories: f.saveCategories,
+    );
+    addTearDown(model.dispose);
+
+    await model.save.execute((
+      existing: null,
+      form: {'title': 'Home', 'planned': '1000', 'alert': 0.8},
+    ));
+    final saved = (await f.activeBudget()).budget!;
+    expect(saved.alert, 80);
+
+    await model.save.execute((
+      existing: saved,
+      form: {'title': 'Home', 'planned': '1200', 'alert': null},
+    ));
+    expect((await f.activeBudget()).budget!.alert, 80);
+  });
+
   test('editing an active budget updates its planned amount', () async {
     final template = (await f.addBudget()).budget!..planned = rs(1500);
     await f.saveBudget(template);
     final details = await f.activeBudget();
     expect(details.budget!.planned, rs(1500));
     expect(details.userBudget.planned, rs(1500));
+  });
+
+  test('changing the period moves the active budget to the new dates', () async {
+    final now = DateTime(2026, 6, 10);
+    final budget =
+        Budget()
+          ..title = 'Home'
+          ..planned = rs(10000)
+          ..period = 'monthly';
+    await f.saveBudget(budget, now: now);
+    await f.saveBudget(
+      budget
+        ..planned = rs(2000)
+        ..period = 'weekly',
+      now: now,
+    );
+    final active =
+        (await f.budgets.getActive(now, userId: f.userId)).single.userBudget;
+    expect(active.planned, rs(2000));
+    expect(active.startDate, DateTime(2026, 6, 8));
+    expect(active.endDate, DateTime(2026, 6, 14));
   });
 
   test('removing one category and adding another applies both', () async {

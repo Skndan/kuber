@@ -1,20 +1,21 @@
-import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
-import 'package:flutter/material.dart';
 import 'package:kuber/core/base/base_state.dart';
+import 'package:kuber/core/enums/app_theme.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
+import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
+import 'package:kuber/features/profile/presentation/widgets/menu_tile.dart';
+import 'package:kuber/product/components/ui/logo.dart';
 import 'package:kuber/product/components/ui/page.scaffold.dart';
 import 'package:kuber/product/data/content.dart';
 import 'package:kuber/product/data/support.dart';
-import 'package:kuber/features/profile/presentation/profile_viewmodel.dart';
-import 'package:kuber/features/profile/presentation/widgets/notification_sheet.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import 'package:kuber/core/enums/app_theme.dart';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -23,390 +24,186 @@ class ProfileView extends StatefulWidget {
   State<ProfileView> createState() => _ProfileViewState();
 }
 
-class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
+class _ProfileViewState extends BaseState<ProfileView, SettingsViewModel> {
+  String? _version;
+
+  @override
+  void initState() {
+    super.initState();
+    model.loadAnalytics.execute();
+    PackageInfo.fromPlatform().then((info) {
+      if (mounted) setState(() => _version = info.version);
+    });
+  }
+
+  Future<void> _toggleAnalytics() async {
+    await model.setAnalyticsEnabled.execute(!model.analyticsEnabled);
+  }
+
   void _toggleTheme() => context.read<ThemeNotifier>().changeValue(
     context.isDarkMode ? AppThemes.light : AppThemes.dark,
   );
 
-  Future<void> _openPlayListing() =>
-      launchUrl(Uri.parse(Support.playStoreUrl));
+  String _ordinal(int n) {
+    if (n >= 11 && n <= 13) return '${n}th';
+    return switch (n % 10) {
+      1 => '${n}st',
+      2 => '${n}nd',
+      3 => '${n}rd',
+      _ => '${n}th',
+    };
+  }
+
+  String get _cycleLabel {
+    final day = model.monthStartDay;
+    final start = _ordinal(day);
+    final end = day == 1 ? 'last day' : _ordinal(day - 1);
+    return '$start · $start to $end';
+  }
+
+  Future<void> _pickMonthStartDay() async {
+    final day = await showDialog<int>(
+      context: context,
+      builder:
+          (context) => SimpleDialog(
+            title: const Text('Month cycle'),
+            children: [
+              for (var d = 1; d <= 28; d++)
+                SimpleDialogOption(
+                  onPressed: () => Navigator.pop(context, d),
+                  child: Text(_ordinal(d)),
+                ),
+            ],
+          ),
+    );
+    if (day != null) await model.setMonthStartDay.execute(day);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: PageScaffold(
-        title: "Kuber",
+        title: 'Kuber',
+        logo: const Logo(height: 48),
         child: ListView(
-          padding: EdgeInsets.zero,
+          padding: EdgeInsets.only(bottom: 64),
           children: [
-            subTitle(text: "Account"),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '👤',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Profile',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                // RouterService.instance.pushTo(Routes.budget);
-                context.push(Routes.profileUser);
-              },
+            const MenuHeader('Account'),
+            MenuTile(
+              icon: '👤',
+              title: 'Profile',
+              onTap: () => context.push(Routes.profileUser),
             ),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '🔒',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Security',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                // RouterService.instance.pushTo(Routes.budget);
-                context.push(Routes.profileSecurity);
-              },
+            MenuTile(
+              icon: '🔒',
+              title: 'Security & Data',
+              onTap: () => context.push(Routes.profileSecurity),
             ),
-            // ListTile(
-            //   shape: RoundedRectangleBorder(
-            //     borderRadius: BorderRadius.circular(16),
-            //   ),
-            //   leading: Text(
-            //     '💳',
-            //     style: Theme.of(context).textTheme.titleMedium,
-            //   ),
-            //   title: Text(
-            //     'Subscription',
-            //     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            //       fontWeight: FontWeight.w500,
-            //     ),
-            //   ),
-            //   trailing: Icon(Icons.chevron_right_rounded),
-            //   onTap: () {
-            //     // RouterService.instance.pushTo(Routes.budget);
-            //     Navigator.push(
-            //       context,
-            //       Route(
-            //         builder: (context) => SubscriptionView(),
-            //       ),
-            //     );
-            //   },
+            // MenuTile(
+            //   icon: '💳',
+            //   title: 'Kuber Pro',
+            //   onTap: () => context.push(Routes.profileSubscription),
             // ),
-            // Change Theme
-            subTitle(text: "Appearance"),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                !context.isDarkMode ? '🌙' : '🔆',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                !context.isDarkMode ? 'Dark Mode' : 'Light Mode',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
+
+            const MenuHeader('Money'),
+            MenuTile(
+              icon: '📚',
+              title: 'Categories',
+              onTap: () => context.push(Routes.category),
+            ),
+            MenuTile(
+              icon: '📅',
+              title: 'Month cycle',
+              subtitle: _cycleLabel,
+              onTap: _pickMonthStartDay,
+            ),
+            // TODO: Uncomment when budget templates work.
+            // const MenuTile(
+            //   icon: '📊',
+            //   title: 'Budget Templates',
+            //   trailing: Pill(status: PillStatus.baking),
+            // ),
+            // TODO: Uncomment when scheduled transactions work.
+            // const MenuTile(
+            //   icon: '⏰',
+            //   title: 'Scheduled Transactions',
+            //   trailing: Pill(status: PillStatus.baking),
+            // ),
+            const MenuHeader('Preferences'),
+            MenuTile(
+              icon: context.isDarkMode ? '🌙' : '🔆',
+              title: 'Dark Mode',
               trailing: Switch(
                 value: context.isDarkMode,
-                onChanged: (bool value) {
-                  _toggleTheme();
-                },
+                onChanged: (_) => _toggleTheme(),
               ),
-              onTap: () {
-                _toggleTheme();
-              },
+              onTap: _toggleTheme,
             ),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '🌐',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Language',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Pill(status: PillStatus.baking),
-              onTap: null,
+            // TODO: Uncomment when language selection works.
+            // const MenuTile(
+            //   icon: '🌐',
+            //   title: 'Language',
+            //   trailing: Pill(status: PillStatus.baking),
+            // ),
+            MenuTile(
+              icon: '🔔',
+              title: 'Notifications',
+              onTap: () => context.push(Routes.profileNotifications),
             ),
+            // MenuTile(
+            //   icon: '📈',
+            //   title: 'Usage analytics',
+            //   subtitle: 'Anonymous events that never include amounts',
+            //   trailing: Switch(
+            //     value: model.analyticsEnabled,
+            //     onChanged: (_) => _toggleAnalytics(),
+            //   ),
+            //   onTap: _toggleAnalytics,
+            // ),
+            if (defaultTargetPlatform == TargetPlatform.android)
+              MenuTile(
+                icon: '📱',
+                title: 'Home screen widget',
+                subtitle: 'Pin cash expenses for one-tap logging',
+                onTap: () => context.push(Routes.widgetSettings),
+              ),
 
-            // Planning
-            subTitle(text: "Planning"),
-            // Budget
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '📚',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Category',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                context.push(Routes.category);
-              },
+            const MenuHeader('Support'),
+            MenuTile(
+              icon: '❓',
+              title: 'Help',
+              onTap: () => context.push(Routes.profileHelp),
             ),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '📊',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Budget Templates',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Pill(status: PillStatus.baking),
-              onTap: () {
-                // RouterService.instance.pushTo(Routes.budget);
-              },
+            MenuTile(
+              icon: '👫️',
+              title: 'Invite a friend',
+              onTap:
+                  () => SharePlus.instance.share(
+                    ShareParams(text: Content.invite),
+                  ),
             ),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '⏰',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Scheduled Transactions',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Pill(status: PillStatus.baking),
-              onTap: null,
+            MenuTile(
+              icon: '⭐',
+              title: 'Rate App',
+              onTap: () => launchUrl(Uri.parse(Support.playStoreUrl)),
             ),
-
-            // Notifications
-            subTitle(text: "Notifications"),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '🔔',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Daily Reminder',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded),
-              onTap: () async {
-                final settings = context.read<SettingsViewModel>();
-                await showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) {
-                    return GestureDetector(
-                      onTap: () {},
-                      // Prevents dismiss when tapping on sheet
-                      behavior: HitTestBehavior.opaque,
-                      child: DraggableScrollableSheet(
-                        snap: true,
-                        // Snap to initial size when released
-                        snapSizes: const [0.4, 0.7],
-                        // Snap points
-                        expand: false,
-                        initialChildSize: 0.6,
-                        minChildSize: 0.3,
-                        maxChildSize: 0.9,
-                        builder: (context, scrollController) {
-                          return ChangeNotifierProvider.value(
-                            value: settings,
-                            child: const NotificationSheet(),
-                          );
-                        },
-                      ),
-                    );
-                  },
-                );
-              },
+            MenuTile(
+              icon: 'ℹ️',
+              title: 'About App',
+              onTap: () => context.push(Routes.profileAbout),
             ),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+            if (_version != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+                child: Text(
+                  'Version $_version',
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: context.colors.onSurface.withValues(alpha: 0.5),
+                  ),
+                ),
               ),
-              leading: Text(
-                '🚨',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Budget Alerts',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Switch(
-                value: model.budgetAlert,
-                onChanged: (bool value) {
-                  model.setBudgetAlert.execute(value);
-                },
-              ),
-              onTap: () {
-                model.setBudgetAlert.execute(!model.budgetAlert);
-              },
-            ),
-            subTitle(text: "More"),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '⚙️',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Settings',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                context.push(Routes.profileSettings);
-              },
-            ),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '👫️',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Invite a friend',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                SharePlus.instance.share(ShareParams(text: Content.invite));
-              },
-            ),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '⭐',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Rate App',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded),
-              onTap: _openPlayListing,
-            ),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '📋',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'Feedback',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                context.push(Routes.profileFeedback);
-              },
-            ),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                '❓',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'FAQs',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                context.push(Routes.profileFaq);
-              },
-            ),
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              leading: Text(
-                'ℹ️',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              title: Text(
-                'About App',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-              ),
-              trailing: Icon(Icons.chevron_right_rounded),
-              onTap: () {
-                context.push(Routes.profileAbout);
-              },
-            ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget subTitle({required String text}) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
-      child: Text(
-        text,
-        style: context.textTheme.bodyMedium?.copyWith(
-          color: context.colors.onSurface.withValues(alpha: 0.5),
         ),
       ),
     );

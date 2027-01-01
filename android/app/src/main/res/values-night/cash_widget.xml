@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From darkScheme() in lib/product/theme/material_theme.dart -->
+    <color name="cash_surface">#FF181309</color>
+    <color name="cash_on_surface">#FFECE1D0</color>
+    <color name="cash_muted">#FFD4C5AB</color>
+    <color name="cash_add_tile">#FF2F291E</color>
+    <color name="cash_saved">#FFB9D13E</color>
+    <color name="cash_on_saved">#FF313A00</color>
+    <color name="cash_failed">#FF93000A</color>
+    <color name="cash_on_failed">#FFFFDAD6</color>
+    <color name="cash_ripple">#33ECE1D0</color>
+</resources>

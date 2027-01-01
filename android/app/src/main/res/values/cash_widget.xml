@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- From lightScheme() in lib/product/theme/material_theme.dart -->
+    <color name="cash_surface">#FFFFF8F2</color>
+    <color name="cash_on_surface">#FF201B11</color>
+    <color name="cash_muted">#FF4F4632</color>
+    <color name="cash_add_tile">#FFF2E7D5</color>
+    <color name="cash_saved">#FFC6DE4A</color>
+    <color name="cash_on_saved">#FF394300</color>
+    <color name="cash_failed">#FFFFDAD6</color>
+    <color name="cash_on_failed">#FF410002</color>
+    <color name="cash_ripple">#33201B11</color>
+
+    <dimen name="cash_widget_radius">24dp</dimen>
+    <dimen name="cash_tile_radius">16dp</dimen>
+
+    <style name="CashTile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">3dp</item>
+        <item name="android:layout_marginEnd">3dp</item>
+        <item name="android:background">@drawable/cash_tile_ripple</item>
+    </style>
+    <!-- A category color fills this shape. Keep the alpha equal to
+         widgetTileAlpha in home_widget_preview.dart -->
+    <style name="CashTileFill">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:alpha">0.32</item>
+        <item name="android:scaleType">fitXY</item>
+        <item name="android:src">@drawable/cash_tile_shape</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="CashTileBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">4dp</item>
+        <item name="android:importantForAccessibility">noHideDescendants</item>
+    </style>
+    <style name="CashTileEmoji">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/cash_on_surface</item>
+        <item name="android:textSize">24dp</item>
+    </style>
+    <style name="CashTileLabel">
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/cash_on_surface</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <!-- A fixed height, so a long amount shrinks to fit the tile -->
+    <style name="CashTileAmount">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:autoSizeMaxTextSize">16sp</item>
+        <item name="android:autoSizeMinTextSize">9sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/cash_on_surface</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="CashStatus">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">end|center_vertical</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+    <style name="CashTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:textColor">@color/cash_on_surface</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

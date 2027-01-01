@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/db/app_database.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 
 void main() {
   final created = DateTime(2026, 1, 2, 3, 4, 5, 6, 7);
@@ -77,6 +78,19 @@ void main() {
     expect(await db.select(db.accounts).get(), isEmpty);
   });
 
+  test('a file database uses WAL and a busy timeout', () async {
+    final dir = await Directory.systemTemp.createTemp('kuber_db');
+    addTearDown(() => dir.delete(recursive: true));
+    final db = AppDatabase.file(File('${dir.path}/kuber.sqlite'));
+    addTearDown(db.close);
+    final journal =
+        await db.customSelect('PRAGMA journal_mode').getSingle();
+    final timeout =
+        await db.customSelect('PRAGMA busy_timeout').getSingle();
+    expect(journal.data.values.single.toString().toLowerCase(), 'wal');
+    expect(timeout.data.values.single, 5000);
+  });
+
   test('data survives closing and reopening the file', () async {
     final dir = await Directory.systemTemp.createTemp('kuber_db');
     addTearDown(() => dir.delete(recursive: true));
@@ -119,11 +133,17 @@ void main() {
             amount: const Money(100),
             tagIds: const [],
             source: 'manual',
-            transactionType: 'debit',
+            transactionType: TransactionKind.expense,
             createdAt: created,
             updatedAt: created,
           ),
         );
+    await first.customStatement(
+      "UPDATE transactions SET transaction_type = 'debit'",
+    );
+    await first.customStatement(
+      'ALTER TABLE transactions DROP COLUMN to_account_id',
+    );
     for (final table in ['user_budgets', 'category_budgets']) {
       await first.customStatement(
         'ALTER TABLE $table ADD COLUMN spent INTEGER NOT NULL DEFAULT 0',
@@ -134,7 +154,8 @@ void main() {
 
     final second = AppDatabase.file(file);
     final tx = await second.select(second.transactions).getSingle();
-    expect(tx.transactionType, 'credit');
+    expect(tx.transactionType, TransactionKind.income);
+    expect(tx.toAccountId, isNull);
     for (final table in ['user_budgets', 'category_budgets']) {
       final columns =
           await second.customSelect('PRAGMA table_info($table)').get();
@@ -143,6 +164,42 @@ void main() {
         isNot(contains('spent')),
       );
     }
+    await second.close();
+  });
+
+  test('upgrading from version 2 turns debit into expense', () async {
+    final dir = await Directory.systemTemp.createTemp('kuber_db');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/kuber.sqlite');
+    final first = AppDatabase.file(file);
+    await addUser(first);
+    await first
+        .into(first.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            id: 't1',
+            userId: 'u1',
+            amount: const Money(100),
+            tagIds: const [],
+            source: 'manual',
+            transactionType: TransactionKind.expense,
+            createdAt: created,
+            updatedAt: created,
+          ),
+        );
+    await first.customStatement(
+      "UPDATE transactions SET transaction_type = 'debit'",
+    );
+    await first.customStatement(
+      'ALTER TABLE transactions DROP COLUMN to_account_id',
+    );
+    await first.customStatement('PRAGMA user_version = 2');
+    await first.close();
+
+    final second = AppDatabase.file(file);
+    final tx = await second.select(second.transactions).getSingle();
+    expect(tx.transactionType, TransactionKind.expense);
+    expect(tx.toAccountId, isNull);
     await second.close();
   });
 }
