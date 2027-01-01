@@ -52,6 +52,7 @@ dependencies:
   flutter_sticky_header: ^0.8.0
   awesome_notifications: ^0.10.1
   time_picker_spinner_pop_up: ^2.0.0
+  emoji_picker_flutter: ^4.5.4
 
   # Database
   drift: ^2.34.3
