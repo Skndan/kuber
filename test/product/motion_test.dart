@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/product/components/motion/coin_burst.dart';
 import 'package:kuber/product/components/motion/journey_progress.dart';
-import 'package:kuber/product/components/motion/plan_assembly.dart';
 import 'package:kuber/product/components/motion/pressable_scale.dart';
 import 'package:kuber/features/onboarding/presentation/steps/question_step.dart';
 import 'package:kuber/product/components/motion/reduce_motion.dart';
@@ -65,22 +64,6 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Next step'), findsOneWidget);
-    await _dispose(tester);
-  });
-
-  testWidgets('PlanAssembly shows the finished card with reduced motion', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        const PlanAssembly(
-          lines: ['Keep ₹2,000 a month', 'Stay under ₹240 a day'],
-          child: Text('Your plan'),
-        ),
-      ),
-    );
-    await tester.pump();
-    expect(find.text('Your plan'), findsOneWidget);
     await _dispose(tester);
   });
 

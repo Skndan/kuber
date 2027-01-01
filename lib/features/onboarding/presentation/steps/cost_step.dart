@@ -6,6 +6,7 @@ import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/onboarding/domain/money_plan.dart';
 import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
+import 'package:kuber/features/onboarding/presentation/saving_for_copy.dart';
 import 'package:kuber/features/onboarding/presentation/widgets/big_number.dart';
 import 'package:kuber/features/onboarding/presentation/widgets/goal_bar.dart';
 import 'package:kuber/features/onboarding/presentation/widgets/poster.dart';
@@ -52,23 +53,9 @@ class _CostStepState extends State<CostStep> {
 
   bool get _small => widget.quiz.smallPerYear != null;
 
-  String get _goal => switch (widget.quiz.savingFor) {
-    SavingFor.emergency => 'your emergency fund',
-    SavingFor.trip => 'your trip',
-    SavingFor.debt => 'clearing a debt',
-    SavingFor.purchase => 'something you want',
-    SavingFor.family => 'your family',
-    null => 'what you are saving for',
-  };
+  String get _goal => savingForLabel(widget.quiz.savingFor);
 
-  String get _goalEmoji => switch (widget.quiz.savingFor) {
-    SavingFor.emergency => '🛟',
-    SavingFor.trip => '✈️',
-    SavingFor.debt => '💳',
-    SavingFor.purchase => '🛍️',
-    SavingFor.family => '👨‍👩‍👧',
-    null => '🎯',
-  };
+  String get _goalEmoji => savingForEmoji(widget.quiz.savingFor);
 
   void _hideHint() {
     if (_hint) setState(() => _hint = false);
