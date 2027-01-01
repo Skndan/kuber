@@ -4,7 +4,7 @@ import 'package:kuber/features/onboarding/domain/money_check.dart';
 import 'package:kuber/features/onboarding/domain/month_story.dart';
 import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
 import 'package:kuber/features/onboarding/presentation/money_area_copy.dart';
-import 'package:kuber/features/onboarding/presentation/widgets/month_diagram_slot.dart';
+import 'package:kuber/features/onboarding/presentation/widgets/month_diagram.dart';
 import 'package:kuber/features/onboarding/presentation/widgets/poster.dart';
 import 'package:kuber/product/components/motion/reveal.dart';
 
@@ -123,7 +123,11 @@ class MoneyCheckStep extends StatelessWidget {
         timeline.fade(
           _landsAt,
           0.55,
-          MonthDiagramSlot(story: story, color: card.foreground),
+          MonthDiagram(
+            story: story,
+            card: card,
+            entrance: timeline.between(_landsAt, 0.55),
+          ),
         ),
       ],
     );

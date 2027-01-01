@@ -106,6 +106,23 @@ void main() {
     expect(summary.dailyAverage, summary.remaining ~/ daysInMonth);
   });
 
+  test('recent expenses stop at ten', () async {
+    final food = await f.addCategory();
+    for (var i = 0; i < 12; i++) {
+      await f.addRawTransaction(food, 10);
+    }
+    final model = HomeViewModel(
+      accounts: f.accounts,
+      budgets: f.budgets,
+      transactions: f.transactions,
+      users: f.users,
+      session: f.session,
+      getBudgetSummary: getSummary,
+    );
+    addTearDown(model.dispose);
+    expect(await model.recentTransactions.first, hasLength(10));
+  });
+
   test('view model exposes dashboard data', () async {
     final user = (await f.users.get(f.userId))!..personaType = 'Student';
     await f.users.save(user);

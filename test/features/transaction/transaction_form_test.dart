@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
 import 'package:kuber/features/transaction/presentation/transaction_form.dart';
 import 'package:kuber/features/transaction/presentation/transaction_viewmodel.dart';
+import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:provider/provider.dart';
 
@@ -162,4 +163,53 @@ void main() {
       rs(800),
     );
   });
+
+  for (final hasIncome in [true, false]) {
+    testWidgets('income offers only income categories ($hasIncome)', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1600, 4000);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+
+      final f = (await tester.runAsync(Fixture.create))!;
+      await tester.runAsync(() async {
+        await f.addCategory();
+        if (hasIncome) {
+          await f.addCategory(name: 'Salary', type: CategoryType.credit);
+        }
+      });
+      final model = TransactionViewModel(
+        transactions: f.transactions,
+        accounts: f.accounts,
+        categories: f.categories,
+        session: f.session,
+        createTransactions: f.createTransactions,
+        updateTransaction: f.updateTransaction,
+      );
+      addTearDown(model.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ChangeNotifierProvider.value(
+            value: model,
+            child: const TransactionForm(income: true),
+          ),
+        ),
+      );
+      for (var i = 0; i < 20 && !model.initForm.completed; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+
+      expect(find.text('Rent'), findsNothing);
+      expect(find.text('Salary'), hasIncome ? findsOneWidget : findsNothing);
+      expect(
+        find.text('No income categories yet'),
+        hasIncome ? findsNothing : findsOneWidget,
+      );
+    });
+  }
 }

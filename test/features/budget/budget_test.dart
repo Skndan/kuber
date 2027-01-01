@@ -119,6 +119,30 @@ void main() {
     expect(model.budgetList, isEmpty);
   });
 
+  test('the alert level is saved and kept when not moved', () async {
+    final model = BudgetViewModel(
+      activeBudgets: f.activeBudgets,
+      categories: f.categories,
+      session: f.session,
+      saveBudget: f.saveBudget,
+      saveCategories: f.saveCategories,
+    );
+    addTearDown(model.dispose);
+
+    await model.save.execute((
+      existing: null,
+      form: {'title': 'Home', 'planned': '1000', 'alert': 0.8},
+    ));
+    final saved = (await f.activeBudget()).budget!;
+    expect(saved.alert, 80);
+
+    await model.save.execute((
+      existing: saved,
+      form: {'title': 'Home', 'planned': '1200', 'alert': null},
+    ));
+    expect((await f.activeBudget()).budget!.alert, 80);
+  });
+
   test('editing an active budget updates its planned amount', () async {
     final template = (await f.addBudget()).budget!..planned = rs(1500);
     await f.saveBudget(template);

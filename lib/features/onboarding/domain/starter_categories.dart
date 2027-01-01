@@ -225,6 +225,14 @@ List<Category> getInitialCategories(List<String> selectedCategories) {
       .toList();
 }
 
+/// Names of the spending categories that the quiz answer [area] covers.
+Set<String> spendCategoriesIn(String area) => {
+  for (final category in getInitialCategories([area]))
+    if (category.type == CategoryType.debit ||
+        category.type == CategoryType.debt)
+      category.name,
+};
+
 const defaultAreas = [
   'Food & Dining',
   'Groceries',

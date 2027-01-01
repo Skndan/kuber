@@ -12,6 +12,7 @@ import 'package:kuber/app/router/routes.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
+import 'package:kuber/product/db/schema/transaction_kind.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/features/account/presentation/account_form.dart';
 import 'package:kuber/features/account/presentation/account_view.dart';
@@ -21,6 +22,7 @@ import 'package:kuber/features/budget/presentation/budget_form.dart';
 import 'package:kuber/features/budget/presentation/budget_view.dart';
 import 'package:kuber/features/category/presentation/category_view.dart';
 import 'package:kuber/features/category/presentation/category_form.dart';
+import 'package:kuber/features/charts/presentation/charts_view.dart';
 import 'package:kuber/features/debug/data/notification_probe_service.dart';
 import 'package:kuber/features/debug/presentation/notification_probe_view.dart';
 import 'package:kuber/features/home/presentation/home_view.dart';
@@ -124,7 +126,10 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       fullscreenDialog: true,
       builder:
           (_, state) =>
-              TransactionForm(transaction: extraOf<Transaction>(state)),
+              TransactionForm(
+                transaction: extraOf<Transaction>(state),
+                income: state.extra == TransactionKind.income,
+              ),
     ),
     viewModelRoute<TransactionViewModel>(
       path: Routes.transferForm,
@@ -169,6 +174,7 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       builder:
           (_, state) => CategoryFormWidget(existing: extraOf<Category>(state)),
     ),
+    pageRoute(Routes.charts, (_, _) => const ChartsView()),
     viewModelRoute<ProfileViewModel>(
       path: Routes.profile,
       create: _profileViewModel,
@@ -263,6 +269,7 @@ HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel(
   users: context.read(),
   session: context.read(),
   getBudgetSummary: context.read(),
+  activeBudgets: context.read(),
   plans: context.read(),
   drafts: context.read(),
   settings: context.read(),

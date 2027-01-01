@@ -20,6 +20,7 @@ abstract final class Routes {
   static const budgetDetail = '/budget/detail';
   static const category = '/category';
   static const categoryForm = '/category/form';
+  static const charts = '/charts';
 
   // Profile
   static const profile = '/profile';

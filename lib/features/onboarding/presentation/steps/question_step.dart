@@ -122,7 +122,7 @@ class _QuestionStepState extends State<QuestionStep> {
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           // Stacked tiles need room for emoji, gap, and a wrapping label.
-          childAspectRatio: stacked ? 1.28 / textScale : 1.55,
+          childAspectRatio: stacked ? 1.55 / textScale : 1.55,
           crossAxisSpacing: 8,
           mainAxisSpacing: 8,
         ),

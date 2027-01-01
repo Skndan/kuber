@@ -14,6 +14,7 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
+import 'package:kuber/product/components/ui/empty_state.dart';
 import 'package:kuber/product/components/ui/keypad.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
@@ -29,7 +30,10 @@ import 'package:kuber/product/db/schema/transaction.schema.dart'
 class TransactionForm extends StatefulWidget {
   final Transaction? transaction;
 
-  const TransactionForm({super.key, this.transaction});
+  /// Offers only income categories for a new entry.
+  final bool income;
+
+  const TransactionForm({super.key, this.transaction, this.income = false});
 
   @override
   State<TransactionForm> createState() => _TransactionFormState();
@@ -112,7 +116,11 @@ class _TransactionFormState
         title:
             model.step == 0
                 ? Text(
-                  _editing ? "Change category" : "Select categories you spent",
+                  _editing
+                      ? "Change category"
+                      : widget.income
+                      ? "Where did it come from?"
+                      : "Select categories you spent",
                 )
                 : model.selectedCategories.isNotEmpty
                 ? Text(
@@ -573,10 +581,33 @@ class _TransactionFormState
   }
 
   Widget _buildCategorySelection(TransactionViewModel model, bool isDarkMode) {
+    final categories =
+        widget.income && !_editing
+            ? [
+              for (final c in model.categoryList)
+                if (c.type == CategoryType.credit) c,
+            ]
+            : model.categoryList;
+    if (widget.income && categories.isEmpty && model.initForm.completed) {
+      return Center(
+        child: EmptyStateWidget(
+          asset: 'assets/image/empty-document.png',
+          title: 'No income categories yet',
+          message: 'Add one, such as Salary',
+          action: ElevatedButton(
+            onPressed: () async {
+              await context.push(Routes.categoryForm);
+              if (mounted) await _init();
+            },
+            child: const Text('Add a category'),
+          ),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!_editing)
+        if (!_editing && !widget.income)
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton(
@@ -586,7 +617,7 @@ class _TransactionFormState
           ).phv(16, 8),
         Expanded(
           child: GridView.builder(
-            itemCount: model.categoryList.length,
+            itemCount: categories.length,
             padding: EdgeInsets.symmetric(horizontal: 16),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
@@ -595,7 +626,7 @@ class _TransactionFormState
               mainAxisSpacing: 8,
             ),
             itemBuilder: (BuildContext context, int index) {
-              Category c = model.categoryList[index];
+              Category c = categories[index];
               final selected =
                   _editing
                       ? model.selectedCategories.any((s) => s.id == c.id)

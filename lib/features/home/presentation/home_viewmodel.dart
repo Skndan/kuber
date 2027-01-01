@@ -8,20 +8,21 @@ import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/account/domain/account_repository.dart';
 import 'package:kuber/features/budget/domain/budget_period.dart';
 import 'package:kuber/features/budget/domain/budget_repository.dart';
-import 'package:kuber/features/budget/domain/budget_spending.dart';
+import 'package:kuber/features/budget/domain/get_active_budgets_use_case.dart';
 import 'package:kuber/features/home/domain/card_content.dart';
 import 'package:kuber/features/home/domain/get_budget_summary_use_case.dart';
+import 'package:kuber/features/home/domain/home_insights.dart';
 import 'package:kuber/features/onboarding/domain/money_plan.dart';
 import 'package:kuber/features/onboarding/domain/money_plan_repository.dart';
 import 'package:kuber/features/onboarding/domain/onboarding_draft.dart';
 import 'package:kuber/features/onboarding/domain/onboarding_draft_repository.dart';
+import 'package:kuber/features/onboarding/domain/starter_categories.dart';
 import 'package:kuber/features/profile/domain/settings_repository.dart';
 import 'package:kuber/features/session/domain/session_repository.dart';
 import 'package:kuber/features/session/domain/user_repository.dart';
 import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/product/db/schema/account.schema.dart';
 import 'package:kuber/product/db/schema/budget.schema.dart';
-import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/product/db/schema/transaction_kind.dart';
 
@@ -33,6 +34,7 @@ class HomeViewModel extends BaseModel {
     required UserRepository users,
     required SessionRepository session,
     required GetBudgetSummaryUseCase getBudgetSummary,
+    GetActiveBudgetsUseCase? activeBudgets,
     MoneyPlanRepository? plans,
     OnboardingDraftRepository? drafts,
     SettingsRepository? settings,
@@ -43,6 +45,7 @@ class HomeViewModel extends BaseModel {
        _users = users,
        _session = session,
        _getBudgetSummary = getBudgetSummary,
+       _activeBudgets = activeBudgets,
        _plans = plans,
        _drafts = drafts,
        _settings = settings,
@@ -58,6 +61,7 @@ class HomeViewModel extends BaseModel {
   final UserRepository _users;
   final SessionRepository _session;
   final GetBudgetSummaryUseCase _getBudgetSummary;
+  final GetActiveBudgetsUseCase? _activeBudgets;
   final MoneyPlanRepository? _plans;
   final OnboardingDraftRepository? _drafts;
   final SettingsRepository? _settings;
@@ -72,15 +76,19 @@ class HomeViewModel extends BaseModel {
     _session.userId,
   );
   late final Stream<List<Transaction>> recentTransactions = _transactions
-      .watchRecent(_session.userId);
+      .watchRecent(_session.userId, limit: 10);
 
   String? displayName;
   CardContent? cardContent;
   BudgetSummary? summary;
+  List<LimitStatus> limits = [];
   MoneyPlan? plan;
   List<Account> accountList = [];
   List<Budget> budgetList = [];
   List<Transaction> transactionList = [];
+
+  /// False until the first read, so home does not flash its empty state.
+  bool transactionsLoaded = false;
 
   String? _period;
   int _latest = 0;
@@ -102,30 +110,42 @@ class HomeViewModel extends BaseModel {
 
   bool get showChecklist => !checklistDismissed && missingChecklist.isNotEmpty;
 
-  List<({Category category, Money amount})> get breakdown {
-    final startDay = _settings?.monthStartDay ?? 1;
+  /// Transactions in the current month cycle.
+  List<Transaction> get monthRows {
     final range = budgetPeriodRange(
       'monthly',
       DateTime.now(),
-      monthStartDay: startDay,
+      monthStartDay: _monthStartDay,
     );
-    final rows =
-        range == null
-            ? transactionList
-            : transactionList.where((tx) {
-              return !tx.createdAt.isBefore(startOfDay(range.start)) &&
-                  tx.createdAt.isBefore(nextDay(range.end));
-            });
-    return spendByCategory(rows);
+    return range == null
+        ? transactionList
+        : [
+          for (final tx in transactionList)
+            if (inPeriod(tx, range)) tx,
+        ];
   }
 
-  Money get loggedOnFocus {
-    final focus = plan?.focusArea;
-    if (focus == null) return Money.zero;
-    return breakdown
-        .where((row) => row.category.name == focus)
-        .fold(Money.zero, (sum, row) => sum + row.amount);
-  }
+  List<DaySpend> get week => lastSevenDays(transactionList, DateTime.now());
+
+  List<MonthFlow> get months => lastSixMonths(
+    transactionList,
+    DateTime.now(),
+    monthStartDay: _monthStartDay,
+  );
+
+  Money? get againstLastMonth => spendAgainstLastMonth(
+    transactionList,
+    DateTime.now(),
+    monthStartDay: _monthStartDay,
+  );
+
+  int get _monthStartDay => _settings?.monthStartDay ?? 1;
+
+  /// Categories in the area the user chose to spend less on.
+  Set<String> get watchedCategories => switch (plan?.focusArea) {
+    final area? => spendCategoriesIn(area),
+    null => const {},
+  };
 
   DateTime? get lastExpenseAt {
     final expenses =
@@ -167,6 +187,7 @@ class HomeViewModel extends BaseModel {
       _watching.addAll([
         _transactions.watchAll(_session.userId).listen((rows) {
           transactionList = rows;
+          transactionsLoaded = true;
           notifyListeners();
         }),
         _accounts.watchAll(_session.userId).listen((rows) {
@@ -226,7 +247,11 @@ class HomeViewModel extends BaseModel {
   Future<BudgetSummary?> _fetch(String period) async {
     final request = ++_latest;
     final result = await _getBudgetSummary(period);
-    if (request == _latest) summary = result;
+    final active = await _activeBudgets?.call(DateTime.now());
+    if (request == _latest) {
+      summary = result;
+      limits = limitsToWatch(active ?? const []);
+    }
     return result;
   }
 

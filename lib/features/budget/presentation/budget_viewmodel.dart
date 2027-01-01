@@ -87,10 +87,13 @@ class BudgetViewModel extends BaseModel {
 
   Budget _toBudget(BudgetInput input) {
     final budget = input.existing ?? Budget();
+    // The slider runs from 0 to 1. It stays null until it is moved.
+    final alert = input.form['alert'] as double?;
     return budget
       ..title = input.form["title"]
       ..planned = Money.parse(input.form["planned"].toString())
-      ..period = input.form["period"] ?? 'monthly';
+      ..period = input.form["period"] ?? 'monthly'
+      ..alert = alert == null ? budget.alert : (alert * 100).round();
   }
 
   PeriodItem getPeriod(Budget? budget) =>

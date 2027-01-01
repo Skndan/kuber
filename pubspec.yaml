@@ -47,6 +47,8 @@ dependencies:
   gradient_borders: ^1.0.1
   easy_date_timeline: ^2.0.9
   flutter_inappwebview: ^6.1.5
+  shadcn_chart:
+    path: packages/charts
   flutter_sticky_header: ^0.8.0
   awesome_notifications: ^0.10.1
   time_picker_spinner_pop_up: ^2.0.0

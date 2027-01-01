@@ -98,6 +98,13 @@ class _RootViewState extends BaseState<RootView, ShellViewModel> {
         actions: [
           IconButton(
             onPressed: () {
+              context.push(Routes.charts);
+            },
+            icon: const Icon(Icons.bar_chart),
+            tooltip: 'Charts',
+          ),
+          IconButton(
+            onPressed: () {
               context.push(Routes.profile);
             },
             icon: const Icon(SolarIconsBold.hamburgerMenu),
