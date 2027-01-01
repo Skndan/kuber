@@ -41,7 +41,7 @@ Transaction tx(
       ..createdAt = at ?? DateTime(2026, 6, 10, 12);
 
 void main() {
-  test('cards and loans are owed, whichever sign they were entered with', () {
+  test('cards and loans are owed', () {
     final held = moneyHeld([
       account(2, 500),
       account(4, 2000),
@@ -52,6 +52,11 @@ void main() {
     expect(held.have, rs(2550));
     expect(held.cards, rs(300));
     expect(held.loans, rs(9000));
+  });
+
+  test('an overpaid card adds to the money held', () {
+    final held = moneyHeld([account(4, 2000), account(3, 200)]);
+    expect(held.have - held.cards, rs(2200));
   });
 
   test('income, spending and savings do not overlap', () {

@@ -22,20 +22,21 @@ bool inPeriod(Transaction tx, BudgetPeriod period) =>
     !tx.createdAt.isBefore(startOfDay(period.start)) &&
     tx.createdAt.isBefore(nextDay(period.end));
 
-/// Adds up accounts. A card or loan counts as owed with either sign, since
-/// people enter what they owe both ways.
+/// Adds up accounts. A card keeps its sign, because it can be overpaid.
+/// A loan counts as owed with either sign, since people enter what they owe
+/// both ways.
 ({Money have, Money cards, Money loans}) moneyHeld(Iterable<Account> accounts) {
   var have = Money.zero;
   var cards = Money.zero;
   var loans = Money.zero;
   for (final account in accounts) {
     final balance = account.balance;
-    final owed = balance < Money.zero ? -balance : balance;
     switch (account.accountType?.id) {
       case _creditCard:
-        cards += owed;
+        // Signed, because a card can be overpaid.
+        cards -= balance;
       case _loan || _mortgage:
-        loans += owed;
+        loans += balance < Money.zero ? -balance : balance;
       default:
         have += balance;
     }
