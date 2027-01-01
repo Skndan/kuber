@@ -27,6 +27,9 @@ class SettingsViewModel extends BaseModel {
     setReminderTime = bindCommand(
       Command1((v) => guard(() => _scheduleReminder(v))),
     );
+    sendTestReminder = bindCommand(
+      Command0(() => guard(_scheduleReminder.sendTest)),
+    );
     this.deleteLocalData = bindCommand(
       Command0(() => guard(_deleteLocalData.call)),
     );
@@ -40,6 +43,7 @@ class SettingsViewModel extends BaseModel {
   late final Command1<void, bool> setAppLock;
   late final Command1<void, bool> setReminderEnabled;
   late final Command1<void, DateTime> setReminderTime;
+  late final Command0<void> sendTestReminder;
   late final Command0<void> deleteLocalData;
 
   bool get appLock => _settings.appLock;
@@ -52,7 +56,11 @@ class SettingsViewModel extends BaseModel {
   }
 
   Future<void> _setReminderEnabled(bool enabled) async {
-    await _settings.setReminderEnabled(enabled);
-    if (!enabled) await _scheduleReminder.cancel();
+    if (!enabled) {
+      await _settings.setReminderEnabled(false);
+      await _scheduleReminder.cancel();
+      return;
+    }
+    await _scheduleReminder.enable();
   }
 }

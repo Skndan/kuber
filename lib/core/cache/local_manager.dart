@@ -36,6 +36,9 @@ class LocalManager {
     instance._preferences = await SharedPreferences.getInstance();
   }
 
+  /// Reads values that another isolate wrote.
+  Future<void> reload() => _preferences!.reload();
+
   Future<void> clearAll() async {
     await _preferences!.clear();
   }

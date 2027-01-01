@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cash_widget_name">Log cash</string>
+    <string name="cash_widget_description">Save a cash expense in one tap</string>
+    <string name="cash_widget_add">Add</string>
+    <string name="cash_widget_add_first">Add your first shortcut</string>
+    <string name="cash_widget_log">Log %1$s %2$s</string>
+</resources>

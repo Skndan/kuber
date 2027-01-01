@@ -159,10 +159,10 @@ These go to the internal test track as they are finished.
   - Remember the category chosen for each payee. After the same choice 3 times, save without asking and list it under "Added automatically", with undo. These are simple rules on the phone, not AI.
   - Delete the raw notification text once the expense is saved.
   - *Done when:* a new payee takes one tap, a known payee takes none, and undo restores balances and budgets.
-- [ ] **K-12 Quick add and "Pay & log"** (point 13)
+- [x] **K-12 Quick add and "Pay & log"** (point 13)
   - Home-screen widget and quick-settings tile for cash and missed payments. "Pay & log" opens your UPI app, then asks for the amount when you return, unless a notification already captured it.
   - Delete `flutter_upi.dart`, which has no native code behind it.
-- [ ] **K-34 One-tap cash expenses**
+- [x] **K-34 One-tap cash expenses**
   - Add buttons to the K-12 widget for the user's most repeated entries, such as "Tea ₹15", built from their history.
   - *Done when:* a repeat cash expense is logged from the home screen in one tap.
 - [x] **K-13 Onboarding journey** (point 9)

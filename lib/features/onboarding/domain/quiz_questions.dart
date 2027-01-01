@@ -78,11 +78,7 @@ const quizQuestions = [
   QuizQuestion(
     step: OnboardingStep.lastMonth,
     prompt: 'Do you know what you spent last month?',
-    options: [
-      ('Exactly', '🎯'),
-      ('Roughly', '🤏'),
-      ('No idea', '❓'),
-    ],
+    options: [('Exactly', '🎯'), ('Roughly', '🤏'), ('No idea', '❓')],
   ),
   QuizQuestion(
     step: OnboardingStep.triedBefore,
@@ -97,7 +93,8 @@ const quizQuestions = [
   QuizQuestion(
     step: OnboardingStep.obstacle,
     prompt: 'What usually stops you?',
-    chapterEnd: "You've tried before and stopped. We'll keep this to one log a day.",
+    chapterEnd:
+        "You've tried before and stopped. We'll keep this to one log a day.",
     options: [
       ('I forget', '🔔'),
       ('Too much typing', '⌨️'),
@@ -108,19 +105,15 @@ const quizQuestions = [
   QuizQuestion(
     step: OnboardingStep.payment,
     prompt: 'How do you usually pay?',
-    options: [
-      ('UPI', '📲'),
-      ('Cash', '💵'),
-      ('Card', '💳'),
-      ('A mix', '🔀'),
-    ],
+    options: [('UPI', '📲'), ('Cash', '💵'), ('Card', '💳'), ('A mix', '🔀')],
   ),
   QuizQuestion(
     step: OnboardingStep.places,
     prompt: 'How many places do you spend from?',
     options: [
       ('One', '1️⃣'),
-      ('Two or three', '3️⃣'),
+      ('Two', '2️⃣'),
+      ('Three', '3️⃣'),
       ('Four or more', '4️⃣'),
     ],
   ),
@@ -137,12 +130,7 @@ const quizQuestions = [
   QuizQuestion(
     step: OnboardingStep.smallAmount,
     prompt: 'About how much is each one?',
-    options: [
-      ('₹20', '₹'),
-      ('₹50', '₹'),
-      ('₹100', '₹'),
-      ('₹200', '₹'),
-    ],
+    options: [('₹20', '₹'), ('₹50', '₹'), ('₹100', '₹'), ('₹200', '₹')],
   ),
   QuizQuestion(
     step: OnboardingStep.budgeting,
@@ -216,10 +204,7 @@ const quizQuestions = [
   QuizQuestion(
     step: OnboardingStep.monthStart,
     prompt: 'When does your month start?',
-    options: [
-      ('The 1st', '1️⃣'),
-      ('Salary day', '📅'),
-    ],
+    options: [('The 1st', '1️⃣'), ('Salary day', '📅')],
   ),
   QuizQuestion(
     step: OnboardingStep.dailyTime,
@@ -229,6 +214,7 @@ const quizQuestions = [
       ('30 seconds', '⏱️'),
       ('1 minute', '⏱️'),
       ('5 minutes', '⏱️'),
+      ('More than 5 minutes', '⏱️'),
     ],
   ),
 ];
@@ -318,6 +304,8 @@ PaymentHabit? paymentFrom(String label) => switch (label) {
 
 Places? placesFrom(String label) => switch (label) {
   'One' => Places.one,
+  'Two' => Places.two,
+  'Three' => Places.three,
   'Two or three' => Places.few,
   'Four or more' => Places.many,
   _ => null,

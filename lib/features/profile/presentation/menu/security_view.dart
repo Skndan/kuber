@@ -2,6 +2,7 @@ import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:kuber/features/profile/presentation/widgets/danger_zone_card.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:lottie/lottie.dart';
@@ -21,7 +22,7 @@ class _SecurityViewState extends BaseState<SecurityView, SettingsViewModel> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Security'),
+        title: Text('Security & Data'),
         backgroundColor:
             securityEnabled
                 ? Colors.green.withValues(alpha: 0.2)
@@ -72,6 +73,7 @@ class _SecurityViewState extends BaseState<SecurityView, SettingsViewModel> {
                   'Use your fingerprint to unlock the app securely.',
                 ),
               ),
+              const DangerZoneCard().phv(16, 24),
             ],
           ),
         ),

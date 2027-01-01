@@ -78,6 +78,19 @@ void main() {
     expect(await db.select(db.accounts).get(), isEmpty);
   });
 
+  test('a file database uses WAL and a busy timeout', () async {
+    final dir = await Directory.systemTemp.createTemp('kuber_db');
+    addTearDown(() => dir.delete(recursive: true));
+    final db = AppDatabase.file(File('${dir.path}/kuber.sqlite'));
+    addTearDown(db.close);
+    final journal =
+        await db.customSelect('PRAGMA journal_mode').getSingle();
+    final timeout =
+        await db.customSelect('PRAGMA busy_timeout').getSingle();
+    expect(journal.data.values.single.toString().toLowerCase(), 'wal');
+    expect(timeout.data.values.single, 5000);
+  });
+
   test('data survives closing and reopening the file', () async {
     final dir = await Directory.systemTemp.createTemp('kuber_db');
     addTearDown(() => dir.delete(recursive: true));

@@ -117,7 +117,7 @@ void main() {
       tester,
       () async => find.text('Recent transactions').evaluate().isNotEmpty,
     );
-    expect(find.text('Hi, Balaji👋'), findsOneWidget);
+    expect(find.text('Hi, Balaji'), findsOneWidget);
   });
 
   testWidgets('quiz then skip every setup step still reaches home', (
@@ -142,6 +142,6 @@ void main() {
         ))!;
     expect(accounts.single.name, 'Cash');
     expect(accounts.single.balance, Money.zero);
-    expect(find.text('Hi, Balaji👋'), findsOneWidget);
+    expect(find.text('Hi, Balaji'), findsOneWidget);
   });
 }

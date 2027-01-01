@@ -56,8 +56,16 @@ class AppDatabase extends _$AppDatabase {
         );
       }
     },
-    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+    beforeOpen: (_) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      await customStatement('PRAGMA journal_mode = WAL');
+      await customStatement('PRAGMA busy_timeout = 5000');
+    },
   );
+
+  /// Makes every watched query read again, for rows written by another
+  /// connection such as the home-screen widget's.
+  void refreshStreams() => markTablesUpdated(allTables);
 
   /// Permanently deletes every stored record.
   Future<void> clear() => transaction(() async {

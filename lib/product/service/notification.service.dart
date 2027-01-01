@@ -1,138 +1,82 @@
+import 'dart:async';
+
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
-import 'package:kuber/product/service/consent.service.dart';
+import 'package:kuber/app/router/routes.dart';
+import 'package:kuber/product/service/notification_action.dart';
 
-/// Created by Balaji Malathi on 4/22/2025 at 16:30.
-///
-/*
-AwesomeNotifications().initialize(
-  null,
-  [
-    NotificationChannel(
-      channelKey: 'daily_reminder',
-      channelName: 'Daily Reminder',
-      channelDescription: 'Daily logging reminder for Kuber',
-      importance: NotificationImportance.High,
-    ),
-    NotificationChannel(
-      channelKey: 'budget_alerts',
-      channelName: 'Budget Alerts',
-      channelDescription: 'Alert when budget thresholds are hit',
-      importance: NotificationImportance.Max,
-    ),
-    NotificationChannel(
-      channelKey: 'goal_updates',
-      channelName: 'Goal Updates',
-      channelDescription: 'Savings goal milestones and progress',
-      importance: NotificationImportance.Default,
-    ),
-    NotificationChannel(
-      channelKey: 'insights_summary',
-      channelName: 'Weekly Insights',
-      channelDescription: 'Insight summary for your spend habits',
-      importance: NotificationImportance.Default,
-    ),
-    NotificationChannel(
-      channelKey: 'file_imports',
-      channelName: 'File Import Status',
-      channelDescription: 'Shows status of import tasks',
-      importance: NotificationImportance.Low,
-    ),
-    NotificationChannel(
-      channelKey: 'background_sms',
-      channelName: 'SMS Sync',
-      channelDescription: 'Captures new SMS in background',
-      importance: NotificationImportance.Low,
-    ),
-    NotificationChannel(
-      channelKey: 'smart_tips',
-      channelName: 'Smart Tips',
-      channelDescription: 'Intelligent suggestions for you',
-      importance: NotificationImportance.Default,
-    ),
-  ],
-);
-* */
 class NotificationService {
-  static const int _dailyExpenseId = 101;
-  static const String _dailyExpenseChannel = 'expense_reminder_channel';
+  static const int dailyExpenseId = 101;
+  static const int testExpenseId = 102;
+  static const int budgetAlertId = 201;
+  static const int cashSavedId = 301;
+  static const String dailyExpenseChannel = 'expense_reminder_channel';
+  static const String budgetAlertChannel = 'budget_alert_channel';
+  static const String cashSavedChannel = 'cash_saved_channel';
 
   static final NotificationService instance = NotificationService._internal();
 
   NotificationService._internal();
 
-  Future<void> initialize() async {
-    var consents = await ConsentService.instance.getAllConsents();
+  final _taps = StreamController<String>.broadcast();
+  String? _pendingRoute;
+  var _ready = false;
+  var _listens = true;
 
-    // If notification permission is not there
-    if (!consents["notifications"]!) {
-      return;
-    }
+  /// Routes opened from a reminder tap while the app is running.
+  Stream<String> get taps => _taps.stream;
 
-    await AwesomeNotifications().initialize(null, [
-      NotificationChannel(
-        channelKey: 'basic_channel',
-        channelName: 'Basic Notifications',
-        channelDescription: 'Used for general notifications',
-        importance: NotificationImportance.High,
-      ),
-      NotificationChannel(
-        channelKey: 'action_channel',
-        channelName: 'Action Buttons',
-        channelDescription: 'Notifications with actions',
-        importance: NotificationImportance.High,
-      ),
-      NotificationChannel(
-        channelKey: 'reply_channel',
-        channelName: 'Reply Notifications',
-        channelDescription: 'Notifications with text reply',
-        importance: NotificationImportance.High,
-      ),
-      NotificationChannel(
-        channelKey: 'image_channel',
-        channelName: 'Image Notifications',
-        channelDescription: 'Notifications with big images',
-        importance: NotificationImportance.High,
-      ),
-      NotificationChannel(
-        channelKey: 'expense_reminder_channel',
-        channelName: 'Expense Reminders',
-        channelDescription: 'Reminds users to record daily expenses',
-        importance: NotificationImportance.High,
-        channelShowBadge: true,
-      ),
-    ], debug: true);
-
-    _setupListeners();
+  /// Sets up sending from a background isolate. Taps stay with the app, since
+  /// only its isolate can open a page.
+  Future<void> initializeInBackground() {
+    _listens = false;
+    return initialize();
   }
 
-  void _setupListeners() {
-    AwesomeNotifications().setListeners(
-      onActionReceivedMethod: (receivedAction) async {
-        final payload = receivedAction.payload ?? {};
-        final channelKey = receivedAction.channelKey;
-        final buttonPressed = receivedAction.buttonKeyPressed; // For button
+  Future<void> initialize() async {
+    if (!_ready) {
+      await AwesomeNotifications().initialize(null, [
+        NotificationChannel(
+          channelKey: 'basic_channel',
+          channelName: 'Basic Notifications',
+          channelDescription: 'Used for general notifications',
+          importance: NotificationImportance.High,
+        ),
+        NotificationChannel(
+          channelKey: dailyExpenseChannel,
+          channelName: 'Expense Reminders',
+          channelDescription: 'Reminds users to record daily expenses',
+          importance: NotificationImportance.High,
+          channelShowBadge: true,
+        ),
+        NotificationChannel(
+          channelKey: budgetAlertChannel,
+          channelName: 'Budget Alerts',
+          channelDescription: 'Alert when a budget or category limit is hit',
+          importance: NotificationImportance.High,
+          channelShowBadge: true,
+        ),
+        NotificationChannel(
+          channelKey: cashSavedChannel,
+          channelName: 'Widget expenses',
+          channelDescription: 'Confirms an expense saved from the widget',
+          importance: NotificationImportance.High,
+          playSound: false,
+          enableVibration: false,
+        ),
+      ]);
+      _ready = true;
+    }
 
-        switch (channelKey) {
-          case _dailyExpenseChannel:
-            _handleDailyExpenseReminder(payload, buttonPressed);
-          default:
-            break;
-        }
-      },
-
-      onNotificationCreatedMethod: (event) async {
-        debugPrint('Notification created: ${event.toMap()}');
-      },
-
-      onNotificationDisplayedMethod: (event) async {
-        debugPrint('Notification displayed: ${event.toMap()}');
-      },
-
-      onDismissActionReceivedMethod: (event) async {
-        debugPrint('Notification dismissed: ${event.toMap()}');
-      },
+    if (!_listens) return;
+    await AwesomeNotifications().setListeners(
+      onActionReceivedMethod: onActionReceivedMethod,
     );
+  }
+
+  @pragma('vm:entry-point')
+  static Future<void> onActionReceivedMethod(ReceivedAction action) async {
+    instance._handleAction(action);
   }
 
   Future<void> showBasicNotification({
@@ -140,6 +84,7 @@ class NotificationService {
     required String body,
     Map<String, String>? payload,
   }) async {
+    await initialize();
     await AwesomeNotifications().createNotification(
       content: NotificationContent(
         id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
@@ -151,69 +96,45 @@ class NotificationService {
     );
   }
 
-  Future<void> showImageNotification({
+  Future<void> showExpenseReminder({
     required String title,
     required String body,
-    required String imageUrl,
-    Map<String, String>? payload,
+  }) => _showReminder(id: testExpenseId, title: title, body: body);
+
+  Future<void> showBudgetAlert({
+    required String title,
+    required String body,
   }) async {
+    await initialize();
     await AwesomeNotifications().createNotification(
       content: NotificationContent(
-        id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
-        channelKey: 'image_channel',
+        id: budgetAlertId,
+        channelKey: budgetAlertChannel,
         title: title,
         body: body,
-        bigPicture: imageUrl,
-        notificationLayout: NotificationLayout.BigPicture,
-        payload: payload,
+        wakeUpScreen: true,
+        category: NotificationCategory.Reminder,
+        payload: {'route': Routes.budget},
       ),
     );
   }
 
-  Future<void> showActionNotification({
+  /// Confirms an expense saved from the home screen widget. A newer one
+  /// replaces it, so quick taps do not pile up.
+  Future<void> showCashSaved({
     required String title,
     required String body,
-    Map<String, String>? payload,
   }) async {
+    await initialize();
     await AwesomeNotifications().createNotification(
       content: NotificationContent(
-        id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
-        channelKey: 'action_channel',
+        id: cashSavedId,
+        channelKey: cashSavedChannel,
         title: title,
         body: body,
-        payload: payload,
+        category: NotificationCategory.Status,
+        payload: {'route': Routes.transactions},
       ),
-      actionButtons: [
-        NotificationActionButton(key: 'ACCEPT', label: 'Accept'),
-        NotificationActionButton(
-          key: 'DECLINE',
-          label: 'Decline',
-          isDangerousOption: true,
-        ),
-      ],
-    );
-  }
-
-  Future<void> showReplyNotification({
-    required String title,
-    required String body,
-    Map<String, String>? payload,
-  }) async {
-    await AwesomeNotifications().createNotification(
-      content: NotificationContent(
-        id: DateTime.now().millisecondsSinceEpoch.remainder(100000),
-        channelKey: 'reply_channel',
-        title: title,
-        body: body,
-        payload: payload,
-      ),
-      actionButtons: [
-        NotificationActionButton(
-          key: 'REPLY',
-          label: 'Reply',
-          requireInputText: true,
-        ),
-      ],
     );
   }
 
@@ -224,13 +145,12 @@ class NotificationService {
     required String body,
     Map<String, String>? payload,
   }) async {
-    // Cancel existing
+    await initialize();
     await cancelExpenseReminder();
 
     await AwesomeNotifications().createNotification(
-      content: NotificationContent(
-        id: _dailyExpenseId,
-        channelKey: _dailyExpenseChannel,
+      content: _reminderContent(
+        id: dailyExpenseId,
         title: title,
         body: body,
         payload: payload,
@@ -241,22 +161,17 @@ class NotificationService {
         second: 0,
         millisecond: 0,
         repeats: true,
+        allowWhileIdle: true,
+        preciseAlarm: true,
         timeZone: await AwesomeNotifications().getLocalTimeZoneIdentifier(),
       ),
-      actionButtons: [
-        NotificationActionButton(key: 'YES', label: 'Done!'),
-        NotificationActionButton(
-          key: 'NO',
-          label: 'Log Now!',
-          isDangerousOption: true,
-        ),
-      ],
+      actionButtons: _reminderButtons,
     );
   }
 
   Future<void> cancelExpenseReminder() async {
     try {
-      await AwesomeNotifications().cancel(_dailyExpenseId);
+      await AwesomeNotifications().cancel(dailyExpenseId);
     } catch (e) {
       debugPrint(e.toString());
     }
@@ -264,27 +179,69 @@ class NotificationService {
 
   /// Returns the route carried by the notification that launched the app.
   Future<String?> launchRoute() async {
+    await initialize();
     final receivedAction = await AwesomeNotifications()
         .getInitialNotificationAction(removeFromActionEvents: true);
-    return receivedAction?.payload?['route'];
+    if (receivedAction != null) {
+      _handleAction(receivedAction, emit: false);
+    }
+    return takePendingRoute();
   }
 
-  void _handleDailyExpenseReminder(
-    Map<String, String?> payload,
-    String buttonPressed,
-  ) {
-    if (buttonPressed == 'YES') {
-      // User marked it as done
-      debugPrint('User confirmed expense logging');
-    } else if (buttonPressed == 'NO') {
-      // User tapped "Log Now!"
-      debugPrint('User wants to log now');
+  String? takePendingRoute() {
+    final route = _pendingRoute;
+    _pendingRoute = null;
+    return route;
+  }
 
-      // You can launch the app or navigate to the logging screen
-      // You may use a custom method here if the app is in the foreground
-    } else {
-      // Notification tapped, but not action buttons
-      debugPrint('Expense reminder notification tapped');
+  Future<void> _showReminder({
+    required int id,
+    required String title,
+    required String body,
+  }) async {
+    await initialize();
+    await AwesomeNotifications().createNotification(
+      content: _reminderContent(id: id, title: title, body: body),
+      actionButtons: _reminderButtons,
+    );
+  }
+
+  NotificationContent _reminderContent({
+    required int id,
+    required String title,
+    required String body,
+    Map<String, String>? payload,
+  }) => NotificationContent(
+    id: id,
+    channelKey: dailyExpenseChannel,
+    title: title,
+    body: body,
+    wakeUpScreen: true,
+    category: NotificationCategory.Reminder,
+    payload: payload ?? {'route': Routes.transactionForm},
+  );
+
+  List<NotificationActionButton> get _reminderButtons => [
+    NotificationActionButton(key: 'YES', label: 'Done!'),
+    NotificationActionButton(
+      key: 'NO',
+      label: 'Log Now!',
+      isDangerousOption: true,
+    ),
+  ];
+
+  void _handleAction(ReceivedAction action, {bool emit = true}) {
+    if (action.channelKey != dailyExpenseChannel &&
+        action.channelKey != budgetAlertChannel &&
+        action.channelKey != cashSavedChannel) {
+      return;
     }
+    final route = routeForReminderAction(
+      buttonKey: action.buttonKeyPressed,
+      payload: action.payload ?? {},
+    );
+    if (route == null) return;
+    _pendingRoute = route;
+    if (emit) _taps.add(route);
   }
 }

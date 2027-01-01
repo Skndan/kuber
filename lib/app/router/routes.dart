@@ -27,7 +27,9 @@ abstract final class Routes {
   static const profileUser = '/profile/user';
   static const profileSecurity = '/profile/security';
   static const profileSubscription = '/profile/subscription';
-  static const profileSettings = '/profile/settings';
+  static const profileNotifications = '/profile/notifications';
+  static const profileHelp = '/profile/help';
+  static const widgetSettings = '/profile/settings/widget';
   static const profileFeedback = '/profile/feedback';
   static const profileFaq = '/profile/faq';
   static const profileAbout = '/profile/about';

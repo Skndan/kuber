@@ -1,13 +1,14 @@
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
+import 'package:kuber/product/components/motion/reduce_motion.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/core/money/money.dart';
-import 'package:kuber/features/budget/domain/budget_spending.dart';
 import 'package:kuber/features/home/domain/home_insights.dart';
 import 'package:kuber/features/home/presentation/home_viewmodel.dart';
 import 'package:kuber/features/home/presentation/widgets/home_card.dart';
@@ -22,7 +23,6 @@ import 'package:kuber/features/onboarding/presentation/widgets/goal_bar.dart';
 import 'package:kuber/product/db/schema/transaction_kind.dart';
 import 'package:kuber/features/home/presentation/widgets/card_widget.dart';
 import 'package:kuber/features/home/presentation/widgets/missed_days_note.dart';
-import 'package:kuber/features/home/presentation/widgets/month_poster.dart';
 import 'package:kuber/features/home/presentation/widgets/recent_transaction.dart';
 import 'package:kuber/features/home/presentation/widgets/setup_checklist.dart';
 
@@ -49,7 +49,7 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
       case 'Log an expense':
         if (mounted) context.push(Routes.transactionForm);
       case 'Turn on a reminder':
-        if (mounted) context.push(Routes.profileSettings);
+        if (mounted) context.push(Routes.profileNotifications);
     }
   }
 
@@ -68,12 +68,28 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (model.displayName != null && model.displayName!.isNotEmpty)
-              Text(
-                'Hi, ${model.displayName}👋',
-                style: context.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ).phv(16, 0).pt(16),
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      'Hi, ${model.displayName}',
+                      style: context.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Lottie.network(
+                    'https://fonts.gstatic.com/s/e/notoemoji/latest/1f44b/lottie.json',
+                    width: 28,
+                    height: 28,
+                    animate: !reduceMotion(context),
+                    errorBuilder:
+                        (context, error, stackTrace) =>
+                            const Text('👋', style: TextStyle(fontSize: 22)),
+                  ),
+                ],
+              ).pltrb(16, 0, 16, 8),
             if (model.showChecklist)
               SetupChecklist(
                 items: [

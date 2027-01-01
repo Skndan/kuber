@@ -14,7 +14,7 @@ enum TriedBefore { never, quitInWeek, quitInMonths, still }
 
 enum PaymentHabit { upi, cash, card, mix }
 
-enum Places { one, few, many }
+enum Places { one, two, three, few, many }
 
 enum Budgeting { none, rough, written }
 

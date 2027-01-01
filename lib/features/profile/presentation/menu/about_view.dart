@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
+import 'package:kuber/features/profile/presentation/widgets/menu_tile.dart';
 import 'package:kuber/product/components/ui/logo.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/data/about.dart';
+import 'package:kuber/product/data/settings.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Created by Balaji Malathi on 5/3/2025 at 21:18.
@@ -127,6 +129,16 @@ class AboutView extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              MenuTile(
+                icon: '📜',
+                title: 'Terms',
+                onTap: () => launchUrl(Uri.parse(Settings.termsUrl)),
+              ),
+              MenuTile(
+                icon: '⚔️',
+                title: 'Privacy Policy',
+                onTap: () => launchUrl(Uri.parse(Settings.privacyUrl)),
               ),
               Divider(),
               Column(

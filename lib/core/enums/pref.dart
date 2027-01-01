@@ -16,6 +16,7 @@ enum Pref {
   reminderType,
 
   budgetAlert,
+  budgetAlertsSent,
   securityEnabled,
   sync,
   monthStartDay,
@@ -24,6 +25,8 @@ enum Pref {
   setupChecklistDismissed,
   spentNothingOn,
   missedDaysHiddenOn,
+  widgetShortcuts,
+  widgetLastTap,
 
   //
 }

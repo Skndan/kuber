@@ -87,6 +87,9 @@ class _SubscriptionViewState
                       model.isPro
                           ? const Text('Active')
                           : FilledButton(
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(72, 40),
+                            ),
                             onPressed: busy ? null : () => _buy(package),
                             child: const Text('Buy'),
                           ),

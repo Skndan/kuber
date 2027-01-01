@@ -20,6 +20,7 @@ import 'package:kuber/features/onboarding/data/prefs_money_plan_repository.dart'
 import 'package:kuber/features/onboarding/data/prefs_onboarding_draft_repository.dart';
 import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
 import 'package:kuber/features/onboarding/domain/onboarding_draft_repository.dart';
+import 'package:kuber/features/profile/domain/delete_local_data_use_case.dart';
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/profile/data/prefs_settings_repository.dart';
 import 'package:kuber/features/profile/domain/settings_repository.dart';
@@ -98,6 +99,12 @@ class AppHarness {
             users: users,
             session: session,
             scheduler: _HarnessScheduler(),
+          ),
+        ),
+        Provider<DeleteLocalDataUseCase>.value(
+          value: DeleteLocalDataUseCase(
+            clearDatabase: db.clear,
+            session: session,
           ),
         ),
         Provider<UnlockAppUseCase>.value(
@@ -222,11 +229,18 @@ class _HarnessScheduler implements ReminderScheduler {
   Future<bool> requestPermission() async => true;
 
   @override
+  Future<bool> hasPermission() async => true;
+
+  @override
   Future<void> scheduleDaily({
     required DateTime time,
     required String title,
     required String body,
+    bool confirm = true,
   }) async {}
+
+  @override
+  Future<void> showNow({required String title, required String body}) async {}
 
   @override
   Future<void> cancel() async {}

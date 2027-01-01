@@ -216,6 +216,8 @@ class MoneyCheckStep extends StatelessWidget {
       },
       MoneyArea.oneView => switch (fact.places) {
         Places.many => ('👛', 'Four or more places to spend from'),
+        Places.three => ('👛', 'Three places to spend from'),
+        Places.two => ('👛', 'Two places to spend from'),
         _ => ('👛', 'Two or three places to spend from'),
       },
       MoneyArea.consistency => switch (fact.triedBefore) {

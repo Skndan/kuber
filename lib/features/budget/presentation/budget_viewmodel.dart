@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:kuber/features/budget/domain/get_active_budgets_use_case.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/core/base/base_model.dart';
@@ -7,6 +9,7 @@ import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/features/session/domain/session_repository.dart';
 import 'package:kuber/features/category/domain/category_repository.dart';
+import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/features/budget/domain/budget_details.dart';
 import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
@@ -20,40 +23,18 @@ class BudgetViewModel extends BaseModel {
     required GetActiveBudgetsUseCase activeBudgets,
     required CategoryRepository categories,
     required SessionRepository session,
+    TransactionRepository? transactions,
     required SaveBudgetUseCase saveBudget,
     required SaveBudgetCategoriesUseCase saveCategories,
     int Function()? monthStartDay,
     DateTime Function()? now,
-  }) : _monthStartDay = monthStartDay ?? (() => 1),
+  }) : _activeBudgets = activeBudgets,
+       _categories = categories,
+       _session = session,
+       _transactions = transactions,
+       _monthStartDay = monthStartDay ?? (() => 1),
        _now = now ?? DateTime.now {
-    loadBudgets = bindCommand(
-      Command1(
-        (date) => guard(() async {
-          final selected = date ?? _selectedDateTime;
-          final now = _now();
-          final startDay = _monthStartDay();
-          final selectedRange = budgetPeriodRange(
-            'monthly',
-            selected,
-            monthStartDay: startDay,
-          );
-          final currentRange = budgetPeriodRange(
-            'monthly',
-            now,
-            monthStartDay: startDay,
-          );
-          // The cycle picker gives the cycle start, which would hide this week's budgets.
-          budgetList = await activeBudgets(
-            selectedRange == currentRange ? now : selected,
-            now: now,
-          );
-          categoryList = [
-            for (final c in await categories.getAll(session.userId))
-              if (c.type != CategoryType.credit) c,
-          ];
-        }),
-      ),
-    );
+    loadBudgets = bindCommand(Command1((date) => guard(() => _load(date))));
     save = bindCommand(
       Command1((input) => guard(() => saveBudget(_toBudget(input)))),
     );
@@ -64,6 +45,13 @@ class BudgetViewModel extends BaseModel {
       ),
     );
   }
+
+  final GetActiveBudgetsUseCase _activeBudgets;
+  final CategoryRepository _categories;
+  final SessionRepository _session;
+  final TransactionRepository? _transactions;
+  StreamSubscription<Object?>? _watching;
+  bool _disposed = false;
 
   late final Command1<void, DateTime?> loadBudgets;
   late final Command1<void, BudgetInput> save;
@@ -83,6 +71,45 @@ class BudgetViewModel extends BaseModel {
   set selectedDateTime(DateTime value) {
     _selectedDateTime = value;
     notifyListeners();
+  }
+
+  Future<void> _load(DateTime? date) async {
+    _watching ??= _transactions
+        ?.watchRecent(_session.userId, limit: 1)
+        .skip(1)
+        .listen((_) => _refresh());
+    final selected = date ?? _selectedDateTime;
+    final now = _now();
+    final startDay = _monthStartDay();
+    final selectedRange = budgetPeriodRange(
+      'monthly',
+      selected,
+      monthStartDay: startDay,
+    );
+    final currentRange = budgetPeriodRange(
+      'monthly',
+      now,
+      monthStartDay: startDay,
+    );
+    // The cycle picker gives the cycle start, which would hide this week's budgets.
+    budgetList = await _activeBudgets(
+      selectedRange == currentRange ? now : selected,
+      now: now,
+    );
+    categoryList = [
+      for (final c in await _categories.getAll(_session.userId))
+        if (c.type != CategoryType.credit) c,
+    ];
+  }
+
+  /// Updates the list in place, without the loading spinner.
+  Future<void> _refresh() async {
+    try {
+      await _load(null);
+    } on Exception {
+      return;
+    }
+    if (!_disposed) notifyListeners();
   }
 
   Budget _toBudget(BudgetInput input) {
@@ -111,6 +138,8 @@ class BudgetViewModel extends BaseModel {
 
   @override
   void dispose() {
+    _disposed = true;
+    _watching?.cancel();
     selectedCategories.dispose();
     super.dispose();
   }

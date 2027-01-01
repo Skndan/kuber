@@ -1,4 +1,5 @@
 import 'package:kuber/features/transaction/presentation/transaction_detail_viewmodel.dart';
+import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/analytics_consent_view.dart';
@@ -29,8 +30,11 @@ import 'package:kuber/features/home/presentation/home_view.dart';
 import 'package:kuber/features/profile/presentation/menu/about_view.dart';
 import 'package:kuber/features/profile/presentation/menu/faq_view.dart';
 import 'package:kuber/features/profile/presentation/menu/feedback_view.dart';
+import 'package:kuber/features/profile/presentation/menu/help_view.dart';
+import 'package:kuber/features/profile/presentation/menu/notifications_view.dart';
 import 'package:kuber/features/profile/presentation/menu/security_view.dart';
-import 'package:kuber/features/profile/presentation/menu/settings_view.dart';
+import 'package:kuber/features/widget/presentation/widget_settings_view.dart';
+import 'package:kuber/features/widget/presentation/widget_settings_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/menu/subscription_view.dart';
 import 'package:kuber/features/profile/presentation/subscription_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/menu/user_view.dart';
@@ -176,14 +180,10 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
           (_, state) => CategoryFormWidget(existing: extraOf<Category>(state)),
     ),
     pageRoute(Routes.charts, (_, _) => const ChartsView()),
-    viewModelRoute<ProfileViewModel>(
+    viewModelRoute<SettingsViewModel>(
       path: Routes.profile,
-      create: _profileViewModel,
-      builder:
-          (_, _) => ChangeNotifierProvider<SettingsViewModel>(
-            create: _settingsViewModel,
-            child: const ProfileView(),
-          ),
+      create: _settingsViewModel,
+      builder: (_, _) => const ProfileView(),
     ),
     viewModelRoute<ProfileViewModel>(
       path: Routes.profileUser,
@@ -200,10 +200,19 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       create: _subscriptionViewModel,
       builder: (_, _) => const SubscriptionView(),
     ),
-    viewModelRoute<SettingsViewModel>(
-      path: Routes.profileSettings,
-      create: _settingsViewModel,
-      builder: (_, _) => const SettingsView(),
+    viewModelRoute<ProfileViewModel>(
+      path: Routes.profileNotifications,
+      create: _profileViewModel,
+      builder:
+          (_, _) => ChangeNotifierProvider<SettingsViewModel>(
+            create: _settingsViewModel,
+            child: const NotificationsView(),
+          ),
+    ),
+    viewModelRoute<WidgetSettingsViewModel>(
+      path: Routes.widgetSettings,
+      create: _widgetSettingsViewModel,
+      builder: (_, _) => const WidgetSettingsView(),
     ),
     viewModelRoute<FeedbackViewModel>(
       path: Routes.profileFeedback,
@@ -211,6 +220,7 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       fullscreenDialog: true,
       builder: (_, _) => const FeedbackView(),
     ),
+    pageRoute(Routes.profileHelp, (_, _) => const HelpView()),
     pageRoute(Routes.profileFaq, (_, _) => const FaqsView()),
     pageRoute(
       Routes.profileAbout,
@@ -235,7 +245,22 @@ ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel(
   users: context.read(),
   session: context.read(),
   settings: context.read(),
+  scheduleReminder: context.read(),
+  checkBudgetAlerts: context.read(),
 );
+
+WidgetSettingsViewModel _widgetSettingsViewModel(BuildContext context) =>
+    WidgetSettingsViewModel(
+      shortcuts: context.read(),
+      accounts: context.read(),
+      categories: context.read(),
+      transactions: context.read(),
+      session: context.read(),
+      sync: context.read(),
+      publisher: context.read(),
+      requestNotifications:
+          context.read<ScheduleReminderUseCase>().requestPermission,
+    );
 
 SubscriptionViewModel _subscriptionViewModel(BuildContext context) =>
     SubscriptionViewModel(purchases: context.read());
@@ -250,6 +275,7 @@ BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel(
   activeBudgets: context.read(),
   categories: context.read(),
   session: context.read(),
+  transactions: context.read(),
   saveBudget: context.read(),
   saveCategories: context.read(),
   monthStartDay: () => context.read<SettingsRepository>().monthStartDay,
@@ -325,3 +351,8 @@ class NotFoundView extends StatelessWidget {
     return const Scaffold(body: Center(child: Text("Error Route")));
   }
 }
+
+/// Opens [route] from outside the app's pages, such as a notification.
+/// Pushing a tab while a page covers the tabs throws, so tabs are switched to.
+void openRoute(GoRouter router, String route) =>
+    Routes.tabs.contains(route) ? router.go(route) : router.push(route);

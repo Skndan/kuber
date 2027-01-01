@@ -1,5 +1,13 @@
+import 'package:kuber/features/widget/data/home_widget_plugin_publisher.dart';
+import 'package:kuber/features/widget/data/prefs_widget_shortcut_repository.dart';
+import 'package:kuber/features/widget/domain/home_widget_publisher.dart';
+import 'package:kuber/features/widget/domain/sync_home_widget_use_case.dart';
+import 'package:kuber/features/widget/domain/widget_shortcut_repository.dart';
 import 'package:kuber/features/category/domain/save_category_use_case.dart';
 import 'package:kuber/features/transaction/domain/delete_transaction_use_case.dart';
+import 'package:kuber/features/budget/data/notification_budget_alert_notifier.dart';
+import 'package:kuber/features/budget/data/prefs_budget_alert_log.dart';
+import 'package:kuber/features/budget/domain/check_budget_alerts_use_case.dart';
 import 'package:kuber/features/budget/domain/get_active_budgets_use_case.dart';
 import 'package:kuber/features/budget/domain/ensure_budget_periods_use_case.dart';
 import 'package:kuber/features/debug/data/notification_probe_service.dart';
@@ -88,6 +96,10 @@ List<SingleChildWidget> appProviders({
   Provider<SettingsRepository>(
     create: (c) => PrefsSettingsRepository(c.read()),
   ),
+  Provider<WidgetShortcutRepository>(
+    create: (c) => PrefsWidgetShortcutRepository(c.read()),
+  ),
+  Provider<HomeWidgetPublisher>(create: (_) => HomeWidgetPluginPublisher()),
 
   // Use cases
   Provider<StartSessionUseCase>(
@@ -133,6 +145,15 @@ List<SingleChildWidget> appProviders({
           session: c.read(),
         ),
   ),
+  Provider<CheckBudgetAlertsUseCase>(
+    create:
+        (c) => CheckBudgetAlertsUseCase(
+          settings: c.read(),
+          activeBudgets: c.read(),
+          alerts: NotificationBudgetAlertNotifier(c.read()),
+          log: PrefsBudgetAlertLog(c.read()),
+        ),
+  ),
   Provider<ApplyMonthCycleUseCase>(
     create:
         (c) => ApplyMonthCycleUseCase(
@@ -158,6 +179,7 @@ List<SingleChildWidget> appProviders({
           ensurePeriods: c.read(),
           session: c.read(),
           runInTransaction: database.transaction,
+          checkBudgetAlerts: c.read(),
         ),
   ),
   Provider<CompleteOnboardingUseCase>(
@@ -182,6 +204,7 @@ List<SingleChildWidget> appProviders({
           accounts: c.read(),
           ensurePeriods: c.read(),
           runInTransaction: database.transaction,
+          checkBudgetAlerts: c.read(),
         ),
   ),
   Provider<DeleteTransactionUseCase>(
@@ -190,6 +213,7 @@ List<SingleChildWidget> appProviders({
           transactions: c.read(),
           accounts: c.read(),
           runInTransaction: database.transaction,
+          checkBudgetAlerts: c.read(),
         ),
   ),
   Provider<SaveCategoryUseCase>(
@@ -219,14 +243,31 @@ List<SingleChildWidget> appProviders({
           scheduler: c.read(),
         ),
   ),
+  Provider<SyncHomeWidgetUseCase>(
+    create:
+        (c) => SyncHomeWidgetUseCase(
+          shortcuts: c.read(),
+          categories: c.read(),
+          session: c.read(),
+          publisher: c.read(),
+        ),
+  ),
   Provider<DeleteLocalDataUseCase>(
     create:
         (c) => DeleteLocalDataUseCase(
           clearDatabase: database.clear,
           session: c.read(),
           clearOnboarding: () async {
-            await c.read<MoneyPlanRepository>().clear();
-            await c.read<OnboardingDraftRepository>().clear();
+            final plans = c.read<MoneyPlanRepository>();
+            final drafts = c.read<OnboardingDraftRepository>();
+            await plans.clear();
+            await drafts.clear();
+          },
+          clearWidget: () async {
+            final shortcuts = c.read<WidgetShortcutRepository>();
+            final sync = c.read<SyncHomeWidgetUseCase>();
+            await shortcuts.clear();
+            await sync();
           },
         ),
   ),

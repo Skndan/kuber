@@ -24,11 +24,18 @@ class FakeScheduler implements ReminderScheduler {
   Future<bool> requestPermission() async => granted;
 
   @override
+  Future<bool> hasPermission() async => granted;
+
+  @override
   Future<void> scheduleDaily({
     required DateTime time,
     required String title,
     required String body,
+    bool confirm = true,
   }) async {}
+
+  @override
+  Future<void> showNow({required String title, required String body}) async {}
 
   @override
   Future<void> cancel() async {}
