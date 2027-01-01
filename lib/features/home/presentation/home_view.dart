@@ -151,19 +151,19 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
                   ).phv(16, 0),
                 if (week.any((day) => day.amount > Money.zero))
                   WeekCard(days: week).phv(16, 0),
-                if (model.transactionsLoaded)
-                  // Keeps its place when a section above it loads later, so
-                  // the opening does not play twice.
-                  KeyedSubtree(
-                    key: const ValueKey('month'),
-                    child: MonthPoster(
-                      rows: spendByCategory(month),
-                      watchedArea: model.plan?.focusArea,
-                      watched: model.watchedCategories,
-                      againstLastMonth: model.againstLastMonth,
-                      onLog: () => context.push(Routes.transactionForm),
-                    ).phv(16, 0),
-                  ),
+                // if (model.transactionsLoaded)
+                //   // Keeps its place when a section above it loads later, so
+                //   // the opening does not play twice.
+                //   KeyedSubtree(
+                //     key: const ValueKey('month'),
+                //     child: MonthPoster(
+                //       rows: spendByCategory(month),
+                //       watchedArea: model.plan?.focusArea,
+                //       watched: model.watchedCategories,
+                //       againstLastMonth: model.againstLastMonth,
+                //       onLog: () => context.push(Routes.transactionForm),
+                //     ).phv(16, 0),
+                //   ),
                 // Without income this would only repeat the month's spending.
                 if (months.any((m) => m.income > Money.zero))
                   InOutCard(months: months).phv(16, 0),
