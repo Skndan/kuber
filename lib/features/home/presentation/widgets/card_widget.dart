@@ -104,8 +104,9 @@ class _CardWidgetState extends BaseState<CardWidget, HomeViewModel> {
               Column(
                 children: [
                   PeriodToggle(
-                    initialValue: 'Monthly',
-                    onChanged: (value) => _load(value.toLowerCase()),
+                    options: model.budgetPeriods,
+                    current: model.period,
+                    onChanged: _load,
                   ),
                 ],
               ),

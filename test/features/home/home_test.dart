@@ -12,6 +12,7 @@ import 'package:kuber/features/onboarding/data/prefs_money_plan_repository.dart'
 import 'package:kuber/features/onboarding/data/prefs_onboarding_draft_repository.dart';
 import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
 import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
+import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/product/db/schema/transaction_kind.dart';
@@ -248,6 +249,34 @@ void main() {
       }
     }
   }
+
+  test('the card falls back to a budget that exists', () async {
+    await f.saveBudget(
+      Budget()
+        ..title = 'Week'
+        ..planned = rs(2000)
+        ..period = 'weekly',
+    );
+    final weekly = homeModel();
+    addTearDown(weekly.dispose);
+    await weekly.loadSummary.execute('monthly');
+    expect(weekly.period, 'weekly');
+    expect(weekly.budgetPeriods, ['weekly']);
+    expect(weekly.summary!.planned, rs(2000));
+
+    await f.saveBudget(
+      Budget()
+        ..title = 'Month'
+        ..planned = rs(10000)
+        ..period = 'monthly',
+    );
+    final both = homeModel();
+    addTearDown(both.dispose);
+    await both.loadSummary.execute('monthly');
+    expect(both.period, 'monthly');
+    expect(both.budgetPeriods, ['monthly', 'weekly']);
+    expect(both.summary!.planned, rs(10000));
+  });
 
   test(
     'checklist shows only missing items and hides when complete or dismissed',

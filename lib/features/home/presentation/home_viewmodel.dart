@@ -26,6 +26,8 @@ import 'package:kuber/product/db/schema/budget.schema.dart';
 import 'package:kuber/product/db/schema/transaction.schema.dart';
 import 'package:kuber/product/db/schema/transaction_kind.dart';
 
+const _periodOrder = ['monthly', 'weekly', 'daily', 'yearly'];
+
 class HomeViewModel extends BaseModel {
   HomeViewModel({
     required AccountRepository accounts,
@@ -90,7 +92,14 @@ class HomeViewModel extends BaseModel {
   /// False until the first read, so home does not flash its empty state.
   bool transactionsLoaded = false;
 
-  String? _period;
+  /// The period last asked for. [period] differs when it has no budget.
+  String _period = 'monthly';
+
+  /// The period [summary] is for.
+  String period = 'monthly';
+
+  /// Periods the user has a budget for.
+  List<String> budgetPeriods = [];
   int _latest = 0;
   bool _disposed = false;
   final _watching = <StreamSubscription<Object?>>[];
@@ -215,7 +224,7 @@ class HomeViewModel extends BaseModel {
     final user = await _users.get(_session.userId);
     displayName = user?.name;
     cardContent ??= cardContentFor(user?.personaType ?? '');
-    return _fetch(period);
+    return _fetch();
   }
 
   Future<void> dismissChecklist() async {
@@ -244,11 +253,20 @@ class HomeViewModel extends BaseModel {
   String _dayKey(DateTime day) =>
       '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
 
-  Future<BudgetSummary?> _fetch(String period) async {
+  Future<BudgetSummary?> _fetch() async {
     final request = ++_latest;
-    final result = await _getBudgetSummary(period);
+    final templates = await _budgets.getTemplates(_session.userId);
+    final periods = [
+      for (final p in _periodOrder)
+        if (templates.any((b) => b.period == p)) p,
+    ];
+    final shown =
+        periods.contains(_period) ? _period : periods.firstOrNull ?? _period;
+    final result = await _getBudgetSummary(shown);
     final active = await _activeBudgets?.call(DateTime.now());
     if (request == _latest) {
+      budgetPeriods = periods;
+      period = shown;
       summary = result;
       limits = limitsToWatch(active ?? const []);
     }
@@ -257,7 +275,7 @@ class HomeViewModel extends BaseModel {
 
   Future<void> _refresh() async {
     try {
-      await _fetch(_period!);
+      await _fetch();
     } on Exception {
       return;
     }
