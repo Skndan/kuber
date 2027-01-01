@@ -26,6 +26,10 @@ abstract class AppEnvironment {
   // Values come from --dart-define or --dart-define-from-file=env/<flavor>.json
   String get baseUrl => const String.fromEnvironment('BASE_URL');
 
+  /// Public RevenueCat SDK key. Dev uses the Test Store key; prod uses the Play key.
+  String get revenueCatApiKey =>
+      const String.fromEnvironment('REVENUECAT_API_KEY');
+
   /// Throws when a required value was not passed at build time.
   void validate() {}
 

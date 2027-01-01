@@ -165,7 +165,7 @@ These go to the internal test track as they are finished.
 - [ ] **K-34 One-tap cash expenses**
   - Add buttons to the K-12 widget for the user's most repeated entries, such as "Tea ₹15", built from their history.
   - *Done when:* a repeat cash expense is logged from the home screen in one tap.
-- [ ] **K-13 Onboarding journey** (point 9)
+- [x] **K-13 Onboarding journey** (point 9)
   - Goal, persona, categories, first account, automatic capture, first budget, **first expense**, reminder time, then the finished home screen.
   - Every step can be skipped and is saved. Ask for a permission only at the step that needs it. No paywall here.
   - *Done when:* a new user has logged a real expense before reaching home.

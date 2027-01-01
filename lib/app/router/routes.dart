@@ -26,6 +26,7 @@ abstract final class Routes {
   static const profile = '/profile';
   static const profileUser = '/profile/user';
   static const profileSecurity = '/profile/security';
+  static const profileSubscription = '/profile/subscription';
   static const profileSettings = '/profile/settings';
   static const profileFeedback = '/profile/feedback';
   static const profileFaq = '/profile/faq';
@@ -33,10 +34,5 @@ abstract final class Routes {
 
   static const tabs = [home, transactions, accounts, budget];
 
-  static const public = {
-    root,
-    consent,
-    onboarding,
-    notificationProbe,
-  };
+  static const public = {root, consent, onboarding, notificationProbe};
 }

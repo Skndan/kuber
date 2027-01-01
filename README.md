@@ -47,13 +47,14 @@ After changing `lib/product/db/tables.dart`, run `dart run build_runner build` a
 
 Copy `env/example.json` to `env/dev.json` and `env/prod.json` if you need dart-define values. Those two files are git-ignored.
 The VS Code launch configs already pass the matching file. Startup no longer requires Supabase keys.
+Set `REVENUECAT_API_KEY` to the Test Store public key in `env/dev.json` and the Play public `goog_` key in `env/prod.json`.
 
 ### Prod Build
 Store builds must go through Shorebird so later Dart patches can reach installed copies.
 Sign with the upload key (`android/key.properties` or the `KEYSTORE_*` environment variables).
 
 ```sh
-shorebird release android --flavor prod --target lib/main_prod.dart -- --obfuscate --split-debug-info=build/symbols
+shorebird release android --flavor prod --target lib/main_prod.dart --dart-define-from-file=env/prod.json -- --obfuscate --split-debug-info=build/symbols
 ```
 
 The AAB is `build/app/outputs/bundle/prodRelease/app-prod-release.aab`.
@@ -63,14 +64,14 @@ Local `dev` builds stay on plain Flutter. Do not run `shorebird init` again, or 
 A Dart-only patch for an installed version:
 
 ```sh
-shorebird patch android --flavor prod --target lib/main_prod.dart --release-version <installed> --track=stable -- --obfuscate --split-debug-info=build/symbols
+shorebird patch android --flavor prod --target lib/main_prod.dart --dart-define-from-file=env/prod.json --release-version <installed> --track=stable -- --obfuscate --split-debug-info=build/symbols
 ```
 
 Use the same flavor, target, and obfuscation flags as the release. Shorebird applies the patch on the next cold start.
 
 ### Dev Build
 ```sh
-flutter build apk -t lib/main_dev.dart --flavor dev --debug
+flutter build apk -t lib/main_dev.dart --flavor dev --dart-define-from-file=env/dev.json --debug
 ```
 
 ## Release signing

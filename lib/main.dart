@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:kuber/app/app.dart';
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -9,6 +11,7 @@ import 'package:kuber/env/app_env.dart';
 import 'package:kuber/product/db/app_database.dart';
 import 'package:kuber/product/service/notification.service.dart';
 import 'package:kuber/product/service/consent.service.dart';
+import 'package:kuber/product/service/purchases.service.dart';
 
 import 'config/firebase_config.dart';
 
@@ -25,6 +28,16 @@ Future<void> main({AppEnvironment? appEnv}) async {
     initFirebase(appEnv: appEnv),
     NotificationService.instance.initialize(),
   ]);
+
+  final apiKey = appEnv?.revenueCatApiKey ?? '';
+  if (Platform.isAndroid && apiKey.isNotEmpty) {
+    if (kReleaseMode && apiKey.startsWith('test_')) {
+      throw StateError(
+        'Test Store RevenueCat key cannot ship in a release build',
+      );
+    }
+    await const PurchasesService().configure(apiKey);
+  }
 
   await _initializeTalsec();
 

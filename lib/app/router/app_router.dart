@@ -31,6 +31,8 @@ import 'package:kuber/features/profile/presentation/menu/faq_view.dart';
 import 'package:kuber/features/profile/presentation/menu/feedback_view.dart';
 import 'package:kuber/features/profile/presentation/menu/security_view.dart';
 import 'package:kuber/features/profile/presentation/menu/settings_view.dart';
+import 'package:kuber/features/profile/presentation/menu/subscription_view.dart';
+import 'package:kuber/features/profile/presentation/subscription_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/menu/user_view.dart';
 import 'package:kuber/features/profile/presentation/profile_view.dart';
 import 'package:kuber/features/session/presentation/root_view.dart';
@@ -125,11 +127,10 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       create: _transactionViewModel,
       fullscreenDialog: true,
       builder:
-          (_, state) =>
-              TransactionForm(
-                transaction: extraOf<Transaction>(state),
-                income: state.extra == TransactionKind.income,
-              ),
+          (_, state) => TransactionForm(
+            transaction: extraOf<Transaction>(state),
+            income: state.extra == TransactionKind.income,
+          ),
     ),
     viewModelRoute<TransactionViewModel>(
       path: Routes.transferForm,
@@ -194,6 +195,11 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       create: _settingsViewModel,
       builder: (_, _) => const SecurityView(),
     ),
+    viewModelRoute<SubscriptionViewModel>(
+      path: Routes.profileSubscription,
+      create: _subscriptionViewModel,
+      builder: (_, _) => const SubscriptionView(),
+    ),
     viewModelRoute<SettingsViewModel>(
       path: Routes.profileSettings,
       create: _settingsViewModel,
@@ -230,6 +236,9 @@ ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel(
   session: context.read(),
   settings: context.read(),
 );
+
+SubscriptionViewModel _subscriptionViewModel(BuildContext context) =>
+    SubscriptionViewModel(purchases: context.read());
 
 CategoryViewModel _categoryViewModel(BuildContext context) => CategoryViewModel(
   categories: context.read(),

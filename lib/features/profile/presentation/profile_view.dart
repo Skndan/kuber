@@ -28,8 +28,7 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
     context.isDarkMode ? AppThemes.light : AppThemes.dark,
   );
 
-  Future<void> _openPlayListing() =>
-      launchUrl(Uri.parse(Support.playStoreUrl));
+  Future<void> _openPlayListing() => launchUrl(Uri.parse(Support.playStoreUrl));
 
   @override
   Widget build(BuildContext context) {
@@ -80,31 +79,23 @@ class _ProfileViewState extends BaseState<ProfileView, ProfileViewModel> {
                 context.push(Routes.profileSecurity);
               },
             ),
-            // ListTile(
-            //   shape: RoundedRectangleBorder(
-            //     borderRadius: BorderRadius.circular(16),
-            //   ),
-            //   leading: Text(
-            //     '💳',
-            //     style: Theme.of(context).textTheme.titleMedium,
-            //   ),
-            //   title: Text(
-            //     'Subscription',
-            //     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            //       fontWeight: FontWeight.w500,
-            //     ),
-            //   ),
-            //   trailing: Icon(Icons.chevron_right_rounded),
-            //   onTap: () {
-            //     // RouterService.instance.pushTo(Routes.budget);
-            //     Navigator.push(
-            //       context,
-            //       Route(
-            //         builder: (context) => SubscriptionView(),
-            //       ),
-            //     );
-            //   },
-            // ),
+            ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              leading: Text(
+                '💳',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              title: Text(
+                'Kuber Pro',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+              ),
+              trailing: Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push(Routes.profileSubscription),
+            ),
             // Change Theme
             subTitle(text: "Appearance"),
             ListTile(

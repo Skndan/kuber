@@ -7,7 +7,9 @@ import 'package:kuber/features/debug/domain/notification_probe.dart';
 import 'package:kuber/features/profile/domain/delete_local_data_use_case.dart';
 import 'package:kuber/features/profile/data/prefs_settings_repository.dart';
 import 'package:kuber/features/profile/data/mailto_feedback_repository.dart';
+import 'package:kuber/features/profile/data/revenuecat_purchases_repository.dart';
 import 'package:kuber/features/profile/domain/feedback_repository.dart';
+import 'package:kuber/features/profile/domain/purchases_repository.dart';
 import 'package:kuber/features/profile/domain/settings_repository.dart';
 import 'package:kuber/features/profile/data/notification_reminder_scheduler.dart';
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
@@ -82,6 +84,7 @@ List<SingleChildWidget> appProviders({
     create: (c) => DriftTransactionRepository(c.read()),
   ),
   Provider<FeedbackRepository>(create: (_) => MailtoFeedbackRepository()),
+  Provider<PurchasesRepository>(create: (_) => RevenueCatPurchasesRepository()),
   Provider<SettingsRepository>(
     create: (c) => PrefsSettingsRepository(c.read()),
   ),
