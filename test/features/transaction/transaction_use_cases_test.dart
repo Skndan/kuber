@@ -353,4 +353,18 @@ void main() {
     expect(model.currentEntry['amount'], '₹250');
     expect(model.currentEntry['account'], accountId);
   });
+
+  test('moving an expense to an income category makes it income', () async {
+    final pay = await f.addCategory(name: 'Pay', type: CategoryType.credit);
+    final id = await seedTransaction(amount: 200);
+    final tx = await f.transactions.get(id);
+    final model = viewModel();
+    await model.initForm.execute(tx);
+    model.changeCategory(pay, {});
+    await model.save.execute(tx);
+
+    expect(model.save.completed, isTrue);
+    expect((await f.transactions.get(id))!.kind, TransactionKind.income);
+    expect(await balance(), rs(1200));
+  });
 }

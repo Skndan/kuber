@@ -194,7 +194,11 @@ class TransactionViewModel extends BaseModel {
           categoryId: draft.categoryId,
           amount: draft.amount,
           createdAt: draft.createdAt,
-          kind: existing.kind,
+          // Income or expense follows the category, which may have changed.
+          kind: switch (existing.kind) {
+            TransactionKind.refund || TransactionKind.transfer => existing.kind,
+            _ => null,
+          },
           toAccountId: existing.toAccount?.id,
           description: draft.description,
           merchant: draft.merchant,
