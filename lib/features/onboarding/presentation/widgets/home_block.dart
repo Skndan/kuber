@@ -18,7 +18,9 @@ class HomeBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = compact ? 88.0 : 104.0;
+    // Grows with large text, so the label and amount always fit.
+    final extra = 56 * (MediaQuery.textScalerOf(context).scale(1) - 1);
+    final height = (compact ? 88.0 : 104.0) + (extra > 0 ? extra : 0);
     return Column(
       children: [
         _panel(

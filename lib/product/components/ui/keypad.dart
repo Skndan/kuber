@@ -261,7 +261,15 @@ class KeypadHostState extends State<KeypadHost> {
       },
       child: Column(
         children: [
-          Expanded(child: widget.child),
+          Expanded(
+            // The keypad covers the bottom inset, so the content must not
+            // leave room for it too.
+            child: MediaQuery.removePadding(
+              context: context,
+              removeBottom: _open,
+              child: widget.child,
+            ),
+          ),
           if (_open)
             Keypad(
               mode: _target?.mode ?? KeypadMode.money,
@@ -275,6 +283,9 @@ class KeypadHostState extends State<KeypadHost> {
     );
   }
 }
+
+const _keyHeight = 48.0;
+const _keyGap = 6.0;
 
 class Keypad extends StatelessWidget {
   const Keypad({
@@ -301,55 +312,73 @@ class Keypad extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(onPressed: onDone, child: const Text('Done')),
-              ),
-              _row(context, const ['1', '2', '3']),
-              const SizedBox(height: 6),
-              _row(context, const ['4', '5', '6']),
-              const SizedBox(height: 6),
-              _row(context, const ['7', '8', '9']),
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Expanded(child: _bottomLeft(context)),
-                  const SizedBox(width: 6),
-                  Expanded(child: _key(context, '0')),
-                  const SizedBox(width: 6),
-                  Expanded(child: _delete(context)),
-                ],
-              ),
-            ],
+          child: SizedBox(
+            height: _keyHeight * 4 + _keyGap * 3,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _column([
+                    _key(context, '1'),
+                    _key(context, '4'),
+                    _key(context, '7'),
+                    mode == KeypadMode.digits
+                        ? const SizedBox.shrink()
+                        : _key(context, '.'),
+                  ]),
+                ),
+                const SizedBox(width: _keyGap),
+                Expanded(
+                  child: _column([
+                    for (final key in const ['2', '5', '8', '0'])
+                      _key(context, key),
+                  ]),
+                ),
+                const SizedBox(width: _keyGap),
+                Expanded(
+                  child: _column([
+                    for (final key in const ['3', '6', '9'])
+                      _key(context, key),
+                    _delete(context),
+                  ]),
+                ),
+                const SizedBox(width: _keyGap),
+                Expanded(
+                  child: _column([
+                    if (mode == KeypadMode.signedMoney)
+                      _key(context, '-', text: '±', label: 'Plus or minus'),
+                    _done(context),
+                  ]),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _row(BuildContext context, List<String> keys) {
-    return Row(
+  /// Keys one row tall, except [_done], which fills what is left.
+  Widget _column(List<Widget> keys) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < keys.length; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
-          Expanded(child: _key(context, keys[i])),
+          if (i > 0) const SizedBox(height: _keyGap),
+          keys[i] is Expanded
+              ? keys[i]
+              : SizedBox(height: _keyHeight, child: keys[i]),
         ],
       ],
     );
   }
 
-  Widget _bottomLeft(BuildContext context) {
-    return switch (mode) {
-      KeypadMode.money => _key(context, '.'),
-      KeypadMode.signedMoney => _key(context, '-', label: 'Plus or minus'),
-      KeypadMode.digits => const SizedBox(height: 56),
-    };
-  }
-
-  Widget _key(BuildContext context, String key, {String? label}) {
+  Widget _key(
+    BuildContext context,
+    String key, {
+    String? text,
+    String? label,
+  }) {
     final colors = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
@@ -363,11 +392,13 @@ class Keypad extends StatelessWidget {
             onKey(key);
           },
           borderRadius: BorderRadius.circular(12),
-          child: SizedBox(
-            height: 56,
-            child: Center(
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
               child: Text(
-                key,
+                text ?? key,
+                // The key above already carries the label.
+                semanticsLabel: '',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.5,
@@ -391,9 +422,40 @@ class Keypad extends StatelessWidget {
         child: _HoldDelete(
           onDelete: onDelete,
           onClear: onClear,
-          child: SizedBox(
-            height: 56,
+          child: Center(
             child: Icon(SolarIconsBold.backspace, color: colors.onSurface),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _done(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        child: Material(
+          color: colors.primaryContainer,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: onDone,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'Done',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colors.onPrimaryContainer,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -440,6 +502,7 @@ class _HoldDeleteState extends State<_HoldDelete> {
       },
       onLongPressEnd: (_) => _hold?.cancel(),
       onLongPressCancel: () => _hold?.cancel(),
+      behavior: HitTestBehavior.opaque,
       child: widget.child,
     );
   }

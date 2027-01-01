@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuber/app/router/routes.dart';
 import 'package:kuber/core/base/base_state.dart';
-import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/onboarding/domain/onboarding_draft.dart';
 import 'package:kuber/features/onboarding/domain/quiz_questions.dart';
 import 'package:kuber/features/onboarding/presentation/onboarding_flow_viewmodel.dart';
@@ -191,35 +190,40 @@ class _OnboardingFlowViewState
       OnboardingStep.plan => PlanStep(plan: model.plan, onStart: _continue),
       OnboardingStep.accounts => AccountsStep(
         accounts: model.draft.accounts,
-        onToggle: (type) {
-          model.edit((d) {
-            if (d.accounts.containsKey(type)) {
-              d.accounts.remove(type);
-            } else {
-              d.accounts[type] = Money.zero;
-            }
-          });
-        },
+        onAdd: model.addAccount,
+        onRemove:
+            (id) => model.edit(
+              (d) => d.accounts.removeWhere((account) => account.id == id),
+            ),
         onAmount:
-            (type, amount) => model.edit((d) => d.accounts[type] = amount),
+            (id, amount) => model.editAccount(id, (a) => a.amount = amount),
+        onName: (id, name) => model.editAccount(id, (a) => a.name = name),
       ),
       OnboardingStep.budget => BudgetStep(
         amount: model.draft.monthlyBudget ?? model.plan.monthlyBudget,
+        suggested: model.plan.monthlyBudget,
+        available: availableMoney(model.draft.accounts),
         onChanged: (amount) => model.edit((d) => d.monthlyBudget = amount),
       ),
       OnboardingStep.firstExpense => FirstExpenseStep(
         categories: model.expenseCategories,
-        accounts: model.draft.accounts.keys.toList(),
+        accounts: model.draft.accounts,
         expense: model.draft.firstExpense,
         onChanged: (expense) => model.edit((d) => d.firstExpense = expense),
       ),
       OnboardingStep.reminder => ReminderStep(
         selected: model.draft.reminder,
+        example: model.reminderExample,
         onPick: (time) => model.edit((d) => d.reminder = time),
       ),
       OnboardingStep.ready => ReadyStep(
         budget: model.draft.monthlyBudget,
         expense: model.draft.firstExpense,
+        accountName: switch (model.draft.expenseAccount) {
+          final account? => accountLabel(account, model.draft.accounts),
+          null => null,
+        },
+        reminder: model.draft.reminder,
         categories: model.expenseCategories,
         onOpen: _continue,
       ),
@@ -237,13 +241,12 @@ class _OnboardingFlowViewState
 
   @override
   Widget build(BuildContext context) {
-    final setup = {
-      OnboardingStep.accounts,
-      OnboardingStep.budget,
-      OnboardingStep.firstExpense,
-      OnboardingStep.reminder,
-      OnboardingStep.ready,
-    }.contains(model.draft.step);
+    // Stays in view so the user sees the expense come off the budget.
+    final pinnedBlock = model.draft.step == OnboardingStep.firstExpense;
+
+    // Done on the keypad brings Continue back.
+    final typingAmount =
+        _keypadOpen && model.draft.step == OnboardingStep.accounts;
 
     return PopScope(
       canPop: false,
@@ -273,37 +276,58 @@ class _OnboardingFlowViewState
           onOpenChanged: (open) => setState(() => _keypadOpen = open),
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.only(
+                top: 16,
+                bottom:
+                    typingAmount
+                        ? 0
+                        : _keypadOpen
+                        ? 8
+                        : 16,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   if (model.draft.step != OnboardingStep.welcome)
-                    JourneyProgress(
-                      chapter: _chapter,
-                      progress: _chapterProgress,
-                    ),
-                  if (setup && model.draft.step != OnboardingStep.ready)
                     Padding(
-                      padding: const EdgeInsets.only(top: 12, bottom: 12),
-                      child: HomeBlock(
-                        remaining: model.previewRemaining,
-                        spentToday: model.draft.firstExpense?.amount,
-                        compact: _keypadOpen,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: JourneyProgress(
+                        chapter: _chapter,
+                        progress: _chapterProgress,
                       ),
                     ),
+                  // if (pinnedBlock)
+                  //   Padding(
+                  //     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  //     child: HomeBlock(
+                  //       remaining: model.previewRemaining,
+                  //       spentToday: model.draft.firstExpense?.amount,
+                  //       compact: true,
+                  //     ),
+                  //   ),
                   Expanded(
                     child: StepTransition(
                       key: ValueKey(model.draft.step),
                       forward: model.forward,
-                      child: _body(),
+                      child: Padding(
+                        // The accounts step pads itself, so its name strip can
+                        // run edge to edge with the keypad.
+                        padding: EdgeInsets.symmetric(
+                          horizontal:
+                              model.draft.step == OnboardingStep.accounts
+                                  ? 0
+                                  : 16,
+                        ),
+                        child: _body(),
+                      ),
                     ),
                   ),
-                  if (model.showContinue)
+                  if (model.showContinue && !typingAmount)
                     SizedBox(
                       width: double.infinity,
                       height: 56,
                       child: Padding(
-                        padding: const EdgeInsets.only(top: 8),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                         child: FilledButton(
                           onPressed:
                               model.canContinue

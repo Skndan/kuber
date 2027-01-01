@@ -1,18 +1,72 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/core/money/money_input_formatter.dart';
+import 'package:kuber/features/onboarding/presentation/widgets/pop_in.dart';
+import 'package:kuber/features/onboarding/presentation/widgets/poster.dart';
+import 'package:kuber/features/onboarding/presentation/widgets/step_intro.dart';
+import 'package:kuber/product/components/motion/reduce_motion.dart';
 import 'package:kuber/product/components/ui/keypad.dart';
-import 'package:kuber/product/package/animated_flipper_counter.dart';
 
+/// Compares the budget with the money the user has now.
+String budgetFitCopy(Money budget, Money available) {
+  if (available.paise <= 0) {
+    return 'Your card due takes all you have now, so this budget depends on '
+        'money still to come.';
+  }
+  final have = 'You have ${available.toWholeAmount} now.';
+  if (budget > available) {
+    return '$have The other ${(budget - available).toWholeAmount} has to come '
+        'in this month.';
+  }
+  if (budget == available) return '$have This budget uses all of it.';
+  return '$have This budget leaves ${(available - budget).toWholeAmount} '
+      'untouched.';
+}
+
+/// Compares the budget with the one the plan suggested.
+({String emoji, String text}) budgetReaction(Money budget, Money suggested) {
+  if (budget.paise <= 0) {
+    return (emoji: '👆', text: 'Drag or type an amount');
+  }
+  if (budget < suggested) {
+    return (
+      emoji: '🌱',
+      text: '${(suggested - budget).toWholeAmount} under your plan',
+    );
+  }
+  if (budget > suggested) {
+    return (
+      emoji: '🔥',
+      text: '${(budget - suggested).toWholeAmount} over your plan',
+    );
+  }
+  return (emoji: '🎯', text: 'Right on your plan');
+}
+
+/// Drag or type the monthly limit and see what it means for one day.
 class BudgetStep extends StatefulWidget {
   const BudgetStep({
     super.key,
     required this.amount,
+    required this.suggested,
     required this.onChanged,
+    this.available,
   });
 
   final Money amount;
+
+  /// What the plan worked out from the quiz.
+  final Money suggested;
+
+  /// From the accounts step. Null when no amount was entered.
+  final Money? available;
+
+  /// Gets zero when the field is cleared.
   final ValueChanged<Money> onChanged;
 
   @override
@@ -20,70 +74,264 @@ class BudgetStep extends StatefulWidget {
 }
 
 class _BudgetStepState extends State<BudgetStep> {
+  static const _sliderStep = 500;
+
   late final TextEditingController _controller;
+  final _focus = FocusNode();
+
+  Money get _typed => Money.tryParse(_controller.text) ?? Money.zero;
+
+  /// Twice the plan, so the suggestion sits near the middle.
+  double get _sliderMax => math.max(20000, widget.suggested.rupees * 2);
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.amount.toInput);
+    _focus.addListener(_focusChanged);
   }
 
   @override
   void didUpdateWidget(covariant BudgetStep oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.amount != widget.amount &&
-        Money.tryParse(_controller.text) != widget.amount) {
+    if (oldWidget.amount != widget.amount && _typed != widget.amount) {
       _controller.text = widget.amount.toInput;
     }
   }
 
   @override
   void dispose() {
+    _focus
+      ..removeListener(_focusChanged)
+      ..dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _focusChanged() => setState(() {});
+
+  void _slide(double value) {
+    final amount = Money.rupees((value / _sliderStep).round() * _sliderStep);
+    if (amount == widget.amount) return;
+    HapticFeedback.selectionClick();
+    _controller.text = amount.toInput;
+    widget.onChanged(amount);
   }
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       children: [
-        Text(
-          'Your plan suggests this. Does it look right?',
-          style: context.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.6,
-          ),
+        const SizedBox(height: 16),
+        const StepIntro(
+          title: 'Set your monthly budget',
+          body:
+              'This is the most you want to spend in a month. '
+              "We'll show what's left as you go.",
         ),
         const SizedBox(height: 16),
-        AnimatedFlipCounter(
-          value: widget.amount.rupees,
-          prefix: '₹',
-          textStyle: context.textTheme.displaySmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            letterSpacing: -1,
+        _card(context),
+        const SizedBox(height: 12),
+        _reaction(context),
+      ],
+    );
+  }
+
+  Widget _card(BuildContext context) {
+    final color = context.saffron.foreground;
+    final max = _sliderMax;
+    final shown = widget.amount.rupees.clamp(0.0, max).toDouble();
+
+    return PosterCard(
+      color: context.saffron.background,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'I want to spend up to',
+                style: context.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ),
+            ExcludeSemantics(
+              child: AnimatedScale(
+                scale: 0.7 + 0.6 * shown / max,
+                duration:
+                    reduceMotion(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
+                curve: Curves.easeOutBack,
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: const Text(
+                    '💰',
+                    style: TextStyle(fontSize: 24),
+                    textScaler: TextScaler.noScaling,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        _amount(context, color),
+        const SizedBox(height: 4),
+        Text(
+          widget.amount > Money.zero
+              ? 'a month, about '
+                  '${(widget.amount ~/ 30).toWholeAmount} a day'
+              : 'a month',
+          style: context.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: color,
           ),
         ),
-        Slider(
-          min: 0,
-          max: 100000,
-          value: widget.amount.rupees.clamp(0, 100000),
-          onChanged: (value) {
-            final amount = Money.rupees(value.round());
-            _controller.text = amount.toInput;
-            widget.onChanged(amount);
-          },
-        ),
-        KeypadField(
-          mode: KeypadMode.money,
-          controller: _controller,
-          formatters: [MoneyInputFormatter()],
-          decoration: const InputDecoration(labelText: 'Monthly budget'),
-          onChanged: (value) {
-            final parsed = Money.tryParse(value);
-            if (parsed != null) widget.onChanged(parsed);
-          },
+        const SizedBox(height: 12),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            activeTrackColor: color,
+            inactiveTrackColor: color.withValues(alpha: 0.24),
+            thumbColor: color,
+            overlayColor: color.withValues(alpha: 0.12),
+          ),
+          child: Slider(
+            max: max,
+            value: shown,
+            semanticFormatterCallback:
+                (value) =>
+                    '${Money.rupees(value.round()).toWholeAmount} a month',
+            onChanged: _slide,
+          ),
         ),
       ],
+    );
+  }
+
+  /// The field shows plain digits, so a formatted copy covers it until tapped.
+  Widget _amount(BuildContext context, Color color) {
+    final typing = _focus.hasFocus;
+    final style = posterStyle(context, color)?.copyWith(fontSize: 56);
+    final fieldStyle = style?.copyWith(
+      color: typing ? color : color.withValues(alpha: 0),
+    );
+
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: Row(
+        children: [
+          Expanded(
+            child: Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                Semantics(
+                  label: 'Monthly budget',
+                  child: KeypadField(
+                    mode: KeypadMode.money,
+                    controller: _controller,
+                    focusNode: _focus,
+                    style: fieldStyle,
+                    formatters: [MoneyInputFormatter()],
+                    decoration: InputDecoration(
+                      isCollapsed: true,
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      contentPadding: EdgeInsets.zero,
+                      prefixText: '₹',
+                      prefixStyle: fieldStyle,
+                      hintText: '0',
+                      hintStyle: style?.copyWith(
+                        color: color.withValues(alpha: typing ? 0.5 : 0),
+                      ),
+                    ),
+                    onChanged: (_) => widget.onChanged(_typed),
+                  ),
+                ),
+                if (!typing)
+                  IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          widget.amount.toWholeAmount,
+                          softWrap: false,
+                          style: style,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (!typing)
+            IconButton(
+              onPressed: _focus.requestFocus,
+              tooltip: 'Type an amount',
+              color: color,
+              icon: const Icon(Icons.edit),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Turns into a warning when the budget is more than the user has now.
+  Widget _reaction(BuildContext context) {
+    final available = widget.available;
+    final hasAmount = widget.amount > Money.zero;
+    final short = available != null && hasAmount && widget.amount > available;
+    final reaction =
+        short
+            ? (emoji: '⚠️', text: 'More than you have now')
+            : budgetReaction(widget.amount, widget.suggested);
+    final fit =
+        available == null || !hasAmount
+            ? 'You can change this any time.'
+            : budgetFitCopy(widget.amount, available);
+    final background =
+        short ? context.colors.errorContainer : context.lime.background;
+    final foreground =
+        short ? context.colors.onErrorContainer : context.lime.foreground;
+
+    return PopIn(
+      trigger: reaction.emoji,
+      child: Semantics(
+        container: true,
+        liveRegion: short,
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${reaction.emoji} ${reaction.text}',
+                style: context.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: foreground,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                short ? '$fit You can still continue.' : fit,
+                style: context.textTheme.bodyLarge?.copyWith(color: foreground),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

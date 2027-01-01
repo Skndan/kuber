@@ -10,6 +10,7 @@ import 'package:kuber/features/onboarding/domain/onboarding_draft_repository.dar
 import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
 import 'package:kuber/features/onboarding/domain/quiz_questions.dart';
 import 'package:kuber/features/onboarding/domain/starter_categories.dart';
+import 'package:kuber/features/profile/domain/reminder_content.dart';
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/session/domain/session_repository.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
@@ -82,10 +83,18 @@ class OnboardingFlowViewModel extends BaseModel {
           )
           .toList();
 
+  /// Null once the budget step is skipped.
   Money? get previewRemaining {
-    final budget = draft.monthlyBudget ?? plan.monthlyBudget;
-    final spent = draft.firstExpense?.amount ?? Money.zero;
-    return budget - spent;
+    final budget = draft.monthlyBudget;
+    if (budget == null) return null;
+    return budget - (draft.firstExpense?.amount ?? Money.zero);
+  }
+
+  /// The real reminder picks one of these at random.
+  NotificationContent get reminderExample {
+    final reminders = NotificationModel();
+    return reminders.notificationMessages[draft.persona]?.firstOrNull ??
+        reminders.defaultNotification;
   }
 
   List<MoneyArea> get weak => weakAreas(draft.quiz);
@@ -96,6 +105,12 @@ class OnboardingFlowViewModel extends BaseModel {
 
   bool get canContinue {
     if (draft.step == OnboardingStep.welcome) return true;
+    if (draft.step == OnboardingStep.budget) {
+      return (draft.monthlyBudget ?? plan.monthlyBudget) > Money.zero;
+    }
+    if (draft.step == OnboardingStep.firstExpense) {
+      return draft.firstExpense != null;
+    }
     if (draft.step == OnboardingStep.reminder) return draft.reminder != null;
     if (!_quizSteps.contains(draft.step)) return true;
     return _answered(draft.step);
@@ -127,6 +142,18 @@ class OnboardingFlowViewModel extends BaseModel {
 
   void edit(void Function(OnboardingDraft draft) change) {
     change(draft);
+    notifyListeners();
+  }
+
+  /// Returns the id of the new account.
+  String addAccount(StarterAccount type) {
+    final account = draft.addAccount(type);
+    notifyListeners();
+    return account.id;
+  }
+
+  void editAccount(String id, void Function(DraftAccount account) change) {
+    change(draft.accounts.firstWhere((a) => a.id == id));
     notifyListeners();
   }
 
@@ -298,14 +325,14 @@ class OnboardingFlowViewModel extends BaseModel {
 
   void preselectAccounts() {
     draft.accounts = switch (draft.quiz.payment) {
-      PaymentHabit.upi => {StarterAccount.bank: Money.zero},
-      PaymentHabit.cash => {StarterAccount.cash: Money.zero},
-      PaymentHabit.card => {StarterAccount.card: Money.zero},
-      PaymentHabit.mix => {
-        StarterAccount.cash: Money.zero,
-        StarterAccount.bank: Money.zero,
-      },
-      null => {StarterAccount.cash: Money.zero},
+      PaymentHabit.upi => [DraftAccount(StarterAccount.bank)],
+      PaymentHabit.cash => [DraftAccount(StarterAccount.cash)],
+      PaymentHabit.card => [DraftAccount(StarterAccount.card)],
+      PaymentHabit.mix => [
+        DraftAccount(StarterAccount.cash),
+        DraftAccount(StarterAccount.bank),
+      ],
+      null => [DraftAccount(StarterAccount.cash)],
     };
     notifyListeners();
   }
@@ -317,8 +344,11 @@ class OnboardingFlowViewModel extends BaseModel {
       draft.quiz.focusArea = draft.areas.single;
     }
     if (draft.step == OnboardingStep.payment) preselectAccounts();
-    if (draft.step == OnboardingStep.plan && draft.monthlyBudget == null) {
-      draft.monthlyBudget = plan.monthlyBudget;
+    // The budget step shows the plan's amount after a skip, so Continue there
+    // must save it.
+    if (draft.step == OnboardingStep.plan ||
+        draft.step == OnboardingStep.budget) {
+      draft.monthlyBudget ??= plan.monthlyBudget;
     }
     draft.step = _nextStep(draft.step);
     await _drafts.save(draft);
@@ -330,7 +360,7 @@ class OnboardingFlowViewModel extends BaseModel {
     _forward = true;
     switch (draft.step) {
       case OnboardingStep.accounts:
-        draft.accounts = {StarterAccount.cash: Money.zero};
+        draft.accounts = [DraftAccount(StarterAccount.cash)];
       case OnboardingStep.budget:
         draft.monthlyBudget = null;
       case OnboardingStep.firstExpense:

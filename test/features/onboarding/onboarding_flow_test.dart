@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/features/onboarding/data/prefs_money_plan_repository.dart';
@@ -6,8 +7,11 @@ import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.da
 import 'package:kuber/features/onboarding/domain/money_check.dart';
 import 'package:kuber/features/onboarding/domain/onboarding_draft.dart';
 import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
+import 'package:kuber/features/onboarding/presentation/onboarding_flow_view.dart';
 import 'package:kuber/features/onboarding/presentation/onboarding_flow_viewmodel.dart';
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
+import 'package:kuber/product/theme/material_theme.dart';
+import 'package:provider/provider.dart';
 
 import '../../support/fixture.dart';
 
@@ -117,13 +121,13 @@ void main() {
   test('the payment answer preselects accounts', () {
     model.edit((d) => d.quiz.payment = PaymentHabit.upi);
     model.preselectAccounts();
-    expect(model.draft.accounts.keys, [StarterAccount.bank]);
+    expect(model.draft.accounts.map((a) => a.type), [StarterAccount.bank]);
 
     model.edit((d) => d.quiz.payment = PaymentHabit.mix);
     model.preselectAccounts();
     expect(
-      model.draft.accounts.keys,
-      containsAll([StarterAccount.cash, StarterAccount.bank]),
+      model.draft.accounts.map((a) => a.type),
+      [StarterAccount.cash, StarterAccount.bank],
     );
   });
 
@@ -274,5 +278,73 @@ void main() {
     expect(model.canContinue, isFalse);
     model.edit((d) => d.reminder = (hour: 19, minute: 0));
     expect(model.canContinue, isTrue);
+  });
+
+  test('a skipped budget shows nothing left, and Continue brings it back', () async {
+    model.edit((d) {
+      d.step = OnboardingStep.budget;
+      d.monthlyBudget = rs(8000);
+    });
+    await model.skip();
+    expect(model.previewRemaining, isNull);
+
+    await model.back();
+    await model.next();
+    expect(model.draft.monthlyBudget, model.plan.monthlyBudget);
+    expect(model.previewRemaining, model.plan.monthlyBudget);
+  });
+
+  test('budget and first expense need an amount to continue', () {
+    model.edit((d) {
+      d.step = OnboardingStep.budget;
+      d.monthlyBudget = rs(0);
+    });
+    expect(model.canContinue, isFalse);
+    model.edit((d) => d.monthlyBudget = rs(8000));
+    expect(model.canContinue, isTrue);
+
+    model.edit((d) => d.step = OnboardingStep.firstExpense);
+    expect(model.canContinue, isFalse);
+    model.edit(
+      (d) =>
+          d.firstExpense = (
+            amount: rs(240),
+            category: 'Groceries',
+            account: 'cash',
+            at: DateTime(2027),
+          ),
+    );
+    expect(model.canContinue, isTrue);
+  });
+
+  testWidgets('Continue hides while an account amount is typed', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    model.edit((d) => d.step = OnboardingStep.accounts);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: model,
+        child: MaterialApp(
+          theme: MaterialTheme().light(),
+          home: const OnboardingFlowView(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.byType(TextField),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsNothing);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue'), findsOneWidget);
   });
 }

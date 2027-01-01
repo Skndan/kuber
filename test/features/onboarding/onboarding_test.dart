@@ -46,13 +46,16 @@ void main() {
           ..persona = 'Student'
           ..goals = {'Track spending'}
           ..areas = {'Groceries'}
-          ..accounts = {StarterAccount.cash: rs(10000)}
+          ..accounts = [
+            DraftAccount(StarterAccount.bank, name: 'HDFC', amount: rs(10000)),
+            DraftAccount(StarterAccount.bank, id: 'bank2', amount: rs(500)),
+          ]
           ..monthlyBudget = rs(8000)
           ..monthStartDay = 5
           ..firstExpense = (
             amount: rs(240),
             category: 'Groceries',
-            account: StarterAccount.cash,
+            account: 'cash',
             at: DateTime(2026, 1, 10),
           )
           ..reminder = (hour: 19, minute: 0);
@@ -60,10 +63,82 @@ void main() {
     expect(copy.step, OnboardingStep.budget);
     expect(copy.persona, 'Student');
     expect(copy.goals, {'Track spending'});
-    expect(copy.accounts[StarterAccount.cash], rs(10000));
+    expect(copy.accounts.map((a) => a.id), ['bank', 'bank2']);
+    expect(copy.accounts.first.name, 'HDFC');
+    expect(copy.accounts.first.amount, rs(10000));
+    expect(copy.firstExpense?.account, 'cash');
     expect(copy.monthlyBudget, rs(8000));
     expect(copy.firstExpense?.amount, rs(240));
     expect(copy.reminder, (hour: 19, minute: 0));
+  });
+
+  test('a draft saved with one balance per type still loads', () {
+    final json =
+        OnboardingDraft().toJson()
+          ..['accounts'] = {'bank': 2000000, 'card': 500000}
+          ..['firstExpense'] = {
+            'amount': 24000,
+            'category': 'Groceries',
+            'account': 'bank',
+            'at': '2026-01-10T00:00:00.000',
+          };
+    final draft = OnboardingDraft.fromJson(json);
+    expect(draft.accounts.map((a) => a.amount), [rs(20000), rs(5000)]);
+    expect(draft.expenseAccount?.type, StarterAccount.bank);
+  });
+
+  test('two banks are saved apart and the expense hits the right one', () async {
+    final draft =
+        OnboardingDraft()
+          ..areas = {'Groceries'}
+          ..accounts = [
+            DraftAccount(StarterAccount.bank, name: 'HDFC', amount: rs(20000)),
+          ];
+    final second = draft.addAccount(StarterAccount.bank)..amount = rs(3000);
+    draft.firstExpense = (
+      amount: rs(240),
+      category: 'Groceries',
+      account: second.id,
+      at: f.midMonth,
+    );
+    await complete(draft);
+    final accounts = await f.accounts.getAll(f.userId);
+    expect(
+      {for (final a in accounts) a.name: a.balance},
+      {'HDFC': rs(20000), 'Bank account': rs(3000)},
+    );
+    final paid = await f.db.select(f.db.transactions).getSingle();
+    expect(
+      paid.accountId,
+      accounts.firstWhere((a) => a.name == 'Bank account').id,
+    );
+  });
+
+  test('an expense from a removed account moves to the first one', () async {
+    final draft =
+        OnboardingDraft()
+          ..areas = {'Groceries'}
+          ..firstExpense = (
+            amount: rs(240),
+            category: 'Groceries',
+            account: 'bank2',
+            at: f.midMonth,
+          );
+    await complete(draft);
+    expect((await f.accounts.getAll(f.userId)).single.name, 'Cash');
+    expect(await f.count(f.db.transactions), 1);
+  });
+
+  test('accounts with the same name are numbered', () {
+    final draft = OnboardingDraft()..accounts = [];
+    final first = draft.addAccount(StarterAccount.bank);
+    final second = draft.addAccount(StarterAccount.bank);
+    expect(accountLabel(first, draft.accounts), 'Bank account');
+    expect(accountLabel(second, draft.accounts), 'Bank account 2');
+    second.name = 'SBI';
+    expect(accountLabel(second, draft.accounts), 'SBI');
+    draft.accounts.remove(first);
+    expect(draft.addAccount(StarterAccount.bank).id, 'bank');
   });
 
   test('unreadable JSON gives a fresh draft', () async {
@@ -78,15 +153,15 @@ void main() {
           ..persona = 'Student'
           ..goals = {'Save goals'}
           ..areas = {'Groceries'}
-          ..accounts = {
-            StarterAccount.cash: rs(10000),
-            StarterAccount.card: rs(5000),
-          }
+          ..accounts = [
+            DraftAccount(StarterAccount.cash, amount: rs(10000)),
+            DraftAccount(StarterAccount.card, amount: rs(5000)),
+          ]
           ..monthlyBudget = rs(8000)
           ..firstExpense = (
             amount: rs(240),
             category: 'Groceries',
-            account: StarterAccount.cash,
+            account: 'cash',
             at: f.midMonth,
           );
     await complete(draft);
@@ -125,11 +200,11 @@ void main() {
     final draft =
         OnboardingDraft()
           ..areas = {'Groceries'}
-          ..accounts = {StarterAccount.cash: rs(1000)}
+          ..accounts = [DraftAccount(StarterAccount.cash, amount: rs(1000))]
           ..firstExpense = (
             amount: rs(240),
             category: 'Missing',
-            account: StarterAccount.cash,
+            account: 'cash',
             at: f.midMonth,
           );
     await expectLater(complete(draft), throwsException);

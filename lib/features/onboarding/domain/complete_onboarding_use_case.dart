@@ -1,5 +1,4 @@
 import 'package:kuber/core/database/run_in_transaction.dart';
-import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/account/domain/account_repository.dart';
 import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
 import 'package:kuber/features/category/domain/category_repository.dart';
@@ -26,12 +25,12 @@ class MissingStarterCategoryException implements Exception {
   final String name;
 }
 
-Account starterAccount(StarterAccount type) {
-  final (name, id, icon, typeName) = switch (type) {
-    StarterAccount.cash => ('Cash', 2, '💵', 'Cash'),
-    StarterAccount.bank => ('Bank account', 4, '🏦', 'Savings Account'),
-    StarterAccount.wallet => ('UPI wallet', 9, '👛', 'Wallet'),
-    StarterAccount.card => ('Credit card', 3, '💳', 'Credit Card'),
+Account starterAccount(StarterAccount type, {required String name}) {
+  final (id, icon, typeName) = switch (type) {
+    StarterAccount.cash => (2, '💵', 'Cash'),
+    StarterAccount.bank => (4, '🏦', 'Savings Account'),
+    StarterAccount.wallet => (9, '👛', 'Wallet'),
+    StarterAccount.card => (3, '💳', 'Credit Card'),
   };
   return Account()
     ..name = name
@@ -104,18 +103,22 @@ class CompleteOnboardingUseCase {
       final expense = draft.firstExpense;
       final chosen =
           draft.accounts.isEmpty
-              ? {StarterAccount.cash: Money.zero}
-              : Map<StarterAccount, Money>.from(draft.accounts);
-      if (expense != null) {
-        chosen.putIfAbsent(expense.account, () => Money.zero);
-      }
-      final accounts = <StarterAccount, Account>{};
-      for (final MapEntry(key: type, value: entered) in chosen.entries) {
-        final now = type == StarterAccount.card ? -entered : entered;
-        final opening = expense?.account == type ? now + expense!.amount : now;
-        final account = starterAccount(type)..balance = opening;
+              ? [DraftAccount(StarterAccount.cash)]
+              : draft.accounts;
+      final paidFrom = draft.expenseAccount ?? chosen.first;
+      late final String paidFromId;
+      for (final entered in chosen) {
+        final now =
+            entered.type == StarterAccount.card
+                ? -entered.amount
+                : entered.amount;
+        final paid = entered.id == paidFrom.id;
+        final account = starterAccount(
+          entered.type,
+          name: accountLabel(entered, chosen),
+        )..balance = paid && expense != null ? now + expense.amount : now;
         await _accounts.save(account, userId: userId);
-        accounts[type] = account;
+        if (paid) paidFromId = account.id;
       }
 
       await _settings.setMonthStartDay(draft.monthStartDay);
@@ -135,7 +138,7 @@ class CompleteOnboardingUseCase {
         }
         await _createTransactions([
           TransactionDraft(
-            accountId: accounts[expense.account]!.id,
+            accountId: paidFromId,
             categoryId: category.id,
             amount: expense.amount,
             createdAt: expense.at,

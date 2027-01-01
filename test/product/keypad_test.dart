@@ -84,11 +84,12 @@ void main() {
     );
     await tester.tap(find.byType(TextField));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('-'));
+    await tester.tap(find.bySemanticsLabel('Plus or minus'));
     await tester.tap(find.text('4'));
-    await tester.tap(find.text('0'));
+    await tester.tap(find.text('.'));
+    await tester.tap(find.text('5'));
     await tester.pump();
-    expect(controller.text, '-40');
+    expect(controller.text, '-4.5');
   });
 
   testWidgets('digits mode has no decimal key', (tester) async {
@@ -98,7 +99,33 @@ void main() {
     await tester.tap(find.byType(TextField));
     await tester.pumpAndSettle();
     expect(find.text('.'), findsNothing);
-    expect(find.text('-'), findsNothing);
+    expect(find.bySemanticsLabel('Plus or minus'), findsNothing);
+  });
+
+  testWidgets('an open keypad leaves no gap for the bottom inset', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(bottom: 102);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        const SafeArea(
+          child: Column(
+            children: [
+              KeypadField(mode: KeypadMode.money),
+              Spacer(),
+              SizedBox(key: Key('last'), height: 10),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.byKey(const Key('last'))).dy,
+      tester.getTopLeft(find.byType(Keypad)).dy,
+    );
   });
 
   testWidgets('Done and Back close the keypad', (tester) async {
