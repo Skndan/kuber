@@ -1,5 +1,42 @@
 # Changelog
 
+## 2.1.0 (2027-01-01)
+
+### Features
+
+- **analytics:** integrate Mixpanel and Firebase Analytics with consent support ([1f02a96](https://github.com/Skndan/kuber/commit/1f02a968d22cf6c7b27b67f49125e243e06a3b7c))
+- **security:** require biometric authentication to enable app lock and add app version display ([4a014ec](https://github.com/Skndan/kuber/commit/4a014ecdae01717ef18c40a401745edc00044b2d))
+- **widget:** add home-screen widget for quick cash expense logging ([3f08944](https://github.com/Skndan/kuber/commit/3f08944483d6f5f997dc199fa410d74f6199a9f4))
+- **subscription:** integrate RevenueCat for Kuber Pro purchases and restore ([a368cb2](https://github.com/Skndan/kuber/commit/a368cb25d4f21e2822b9327a750a4d6c8569e135))
+- **category:** add emoji picker widget with search and budgeting suggestions ([38ad1e8](https://github.com/Skndan/kuber/commit/38ad1e8961484386291b7925411808171b22c37b))
+- **onboarding:** ask what name to use during first open ([2bbe6b7](https://github.com/Skndan/kuber/commit/2bbe6b76ada8fc487fd29495431f8c5fdd138f8a))
+- **onboarding:** choose a daily, weekly, monthly or yearly budget ([1a8b190](https://github.com/Skndan/kuber/commit/1a8b190ccc42e21e08aa816ef78f635fb74414a2))
+- use income and expense instead of credit and debit ([8446853](https://github.com/Skndan/kuber/commit/8446853f90b95db85bcad700ff80cfe56ea8e9be))
+- add charts view, income category filtering, and home dashboard insights ([56fd0db](https://github.com/Skndan/kuber/commit/56fd0db72eebc402a90dd06e943971d9d2c59869))
+- integrate custom numeric keypad across onboarding, accounts, and budget forms ([3bdd024](https://github.com/Skndan/kuber/commit/3bdd024e4649b975f91d238e269927c3aa78eca1))
+- implement K-35 transaction types and K-13 onboarding flow ([0b68c6a](https://github.com/Skndan/kuber/commit/0b68c6a99320b61a4117be3a50d8e126eada0e3a))
+
+### Bug fixes
+
+- **home:** switch only between budgets that exist ([c1c86e0](https://github.com/Skndan/kuber/commit/c1c86e0fe607f207d3c244888f240208fd4060e6))
+- **budget:** move the dates when the period changes ([ce42fb8](https://github.com/Skndan/kuber/commit/ce42fb8607dc27ef8a58112220ded720c7e120ca))
+- **home:** count an overpaid card as money held ([5024ffd](https://github.com/Skndan/kuber/commit/5024ffd04795ec252e5add8c8ad9e1f12fc59690))
+- **transaction:** update income or expense when the category changes ([26e7fd9](https://github.com/Skndan/kuber/commit/26e7fd9cea3b896fc95255dd9d33b36ce2dc7999))
+- **onboarding:** take the first expense off the account balance ([ff38fb8](https://github.com/Skndan/kuber/commit/ff38fb8b51dc333abe71bd0fda470b67f7831118))
+
+### Other changes
+
+- **profile:** rebrand developer info, update links, and hide subscription and analytics options ([a61cff6](https://github.com/Skndan/kuber/commit/a61cff63cd323661fa3650624781940f5973fbe7))
+- **home:** temporarily comment out MonthPoster widget in home view ([4384984](https://github.com/Skndan/kuber/commit/438498486d105db3f8c9a18e66647625f5fea3cb))
+- remove charts action button from root view app bar ([215f706](https://github.com/Skndan/kuber/commit/215f706ec344b9d2864aa124dab0d24f48531273))
+- **onboarding:** enhance onboarding finalization with confetti celebration, daily average preview, and improved notification consent ([622f6e5](https://github.com/Skndan/kuber/commit/622f6e54355ba7eea504293b5c73916ddefcad8d))
+- **onboarding:** overhaul accounts, budget, and expense steps with improved drafts and UI ([3cceda7](https://github.com/Skndan/kuber/commit/3cceda756bc91ab2a8ad1f17dbf1f1839b1bf681))
+- **onboarding:** revamp plan step with interactive insights and falling chip animations ([70d4751](https://github.com/Skndan/kuber/commit/70d4751e79db7a94e1089c0a8b893d569b905b99))
+- **onboarding:** overhaul onboarding flow with interactive month stories, dynamic cost steps, and updated UI widgets ([9884805](https://github.com/Skndan/kuber/commit/9884805dd4e89e9d5e95a990dbed29056a5b8fde))
+- **onboarding:** update onboarding UI layout, splash screen design, and question steps ([078da6b](https://github.com/Skndan/kuber/commit/078da6b9a3e1221e4398dcd84d7fd93bd84d0c99))
+- remove CoinFall animation component and associated usages ([0ed5499](https://github.com/Skndan/kuber/commit/0ed5499bca4c9329be378cb39f8911c3b0fe1a27))
+- update backlog with K-31 to K-54 tasks and roadmap revisions ([290edf7](https://github.com/Skndan/kuber/commit/290edf7043fc9f1cdb5fadce87cc368fb8e44e1f))
+
 ## 2.0.0 (2026-12-31)
 
 ### Breaking changes
