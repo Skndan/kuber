@@ -1,0 +1,21 @@
+---
+description: Do not run the app on emulator, simulator, or device; finish the task and ask the user to test on device
+alwaysApply: true
+---
+
+# Leave device testing to the user
+
+Do not run this app on an emulator, simulator, or physical device. Do not use ADB, `flutter run`, hot reload/restart on a connected target, or Android/iOS device-control tools to drive the running app.
+
+Complete the given coding, analysis, and local test work. Then tell the user to test the change on their device.
+
+```text
+❌ BAD
+flutter run
+adb shell am start ...
+Launch the simulator and click through the flow to verify
+
+✅ GOOD
+Make the code change, run unit/widget tests if they exist, then:
+"Please test this on your device: open the splash screen and confirm it reaches onboarding."
+```

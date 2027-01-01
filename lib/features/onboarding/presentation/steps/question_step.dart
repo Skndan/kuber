@@ -6,10 +6,10 @@ import 'package:kuber/features/onboarding/domain/onboarding_draft.dart';
 import 'package:kuber/product/components/motion/pressable_scale.dart';
 import 'package:kuber/product/components/motion/reduce_motion.dart';
 
-enum QuestionLayout { rows, grid, numbers }
+enum QuestionLayout { rows, grid, numbers, stacked }
 
 QuestionLayout layoutFor(OnboardingStep step) => switch (step) {
-  OnboardingStep.categories || OnboardingStep.focus => QuestionLayout.grid,
+  OnboardingStep.categories || OnboardingStep.focus => QuestionLayout.stacked,
   OnboardingStep.savingTarget ||
   OnboardingStep.smallAmount ||
   OnboardingStep.income ||
@@ -84,6 +84,14 @@ class _QuestionStepState extends State<QuestionStep> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text(
+          widget.question,
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.6,
+            height: 1.15,
+          ),
+        ),
         if (widget.chapterMessage != null) ...[
           Text(
             widget.chapterMessage!,
@@ -93,35 +101,28 @@ class _QuestionStepState extends State<QuestionStep> {
           ),
           const SizedBox(height: 16),
         ],
-        Text(
-          widget.question,
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.6,
-            height: 1.15,
-          ),
-        ),
         if (widget.multi)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              'Pick at least one.',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
+          Text(
+            'Pick at least one.',
+            style: Theme.of(context).textTheme.bodyLarge,
           ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 8),
         Expanded(child: _options(playEntrance, reduce)),
       ],
     );
   }
 
   Widget _options(bool playEntrance, bool reduce) {
-    if (widget.layout == QuestionLayout.grid) {
+    if (widget.layout == QuestionLayout.grid ||
+        widget.layout == QuestionLayout.stacked) {
+      final stacked = widget.layout == QuestionLayout.stacked;
+      final textScale = MediaQuery.textScalerOf(context).scale(1);
       return GridView.builder(
         itemCount: widget.options.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          childAspectRatio: 1.55,
+          // Stacked tiles need room for emoji, gap, and a wrapping label.
+          childAspectRatio: stacked ? 1.28 / textScale : 1.55,
           crossAxisSpacing: 8,
           mainAxisSpacing: 8,
         ),
@@ -152,6 +153,7 @@ class _QuestionStepState extends State<QuestionStep> {
     final isSelected = widget.selected.contains(option.$1);
     final colors = Theme.of(context).colorScheme;
     final numbers = widget.layout == QuestionLayout.numbers;
+    final stacked = widget.layout == QuestionLayout.stacked;
     final tile = PressableScale(
       key: ValueKey(option.$1),
       onTap: () => widget.onSelect(option.$1),
@@ -181,6 +183,37 @@ class _QuestionStepState extends State<QuestionStep> {
                                 : colors.onSurface,
                       ),
                     ),
+                  )
+                  : stacked
+                  ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: colors.surface.withValues(alpha: 0.7),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          option.$2,
+                          style: const TextStyle(fontSize: 20),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        option.$1,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleMedium?.copyWith(
+                          color:
+                              isSelected
+                                  ? colors.onPrimaryContainer
+                                  : colors.onSurface,
+                        ),
+                      ),
+                    ],
                   )
                   : Row(
                     children: [

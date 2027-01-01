@@ -74,7 +74,7 @@ void main() {
               ],
               selected: const {'Groceries'},
               multi: true,
-              layout: QuestionLayout.grid,
+              layout: QuestionLayout.stacked,
               onSelect: (_) {},
             ),
           );

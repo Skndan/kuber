@@ -255,6 +255,9 @@ class _OnboardingFlowViewState
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          backgroundColor: Theme.of(context).colorScheme.surface,
           leading:
               model.draft.step == OnboardingStep.welcome
                   ? null
@@ -300,21 +303,24 @@ class _OnboardingFlowViewState
                   if (model.showContinue)
                     SizedBox(
                       width: double.infinity,
-                      height: 48,
-                      child: FilledButton(
-                        onPressed:
-                            model.canContinue
-                                ? () async {
-                                  if (model.draft.step ==
-                                      OnboardingStep.reminder) {
-                                    final time = model.draft.reminder;
-                                    if (time == null) return;
-                                    await model.enableReminder.execute(time);
+                      height: 56,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: FilledButton(
+                          onPressed:
+                              model.canContinue
+                                  ? () async {
+                                    if (model.draft.step ==
+                                        OnboardingStep.reminder) {
+                                      final time = model.draft.reminder;
+                                      if (time == null) return;
+                                      await model.enableReminder.execute(time);
+                                    }
+                                    await _continue();
                                   }
-                                  await _continue();
-                                }
-                                : null,
-                        child: Text(_buttonLabel),
+                                  : null,
+                          child: Text(_buttonLabel),
+                        ),
                       ),
                     ),
                 ],

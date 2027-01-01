@@ -17,7 +17,7 @@ Future<void> _start(WidgetTester tester, AppHarness harness) async {
 
   await tester.pumpWidget(harness.app);
   await tester.pump();
-  await tester.tap(find.text('Build my plan'));
+  await tester.tap(find.text('Start managing'));
   await waitFor(
     tester,
     () async => find.text('What best describes you?').evaluate().isNotEmpty,
