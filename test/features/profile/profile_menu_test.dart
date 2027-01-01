@@ -57,6 +57,7 @@ void main() {
       'Preferences',
       'Dark Mode',
       'Notifications',
+      'Usage analytics',
       'Home screen widget',
       'Support',
       'Help',

@@ -1,7 +1,6 @@
 abstract final class Routes {
   // Public
   static const root = '/';
-  static const consent = '/consent';
   static const onboarding = '/onboarding';
   static const notificationProbe = '/debug/notification-probe';
 
@@ -36,5 +35,5 @@ abstract final class Routes {
 
   static const tabs = [home, transactions, accounts, budget];
 
-  static const public = {root, consent, onboarding, notificationProbe};
+  static const public = {root, onboarding, notificationProbe};
 }

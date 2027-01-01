@@ -14,6 +14,8 @@ import 'package:kuber/features/onboarding/domain/starter_categories.dart';
 import 'package:kuber/features/profile/domain/reminder_content.dart';
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/session/domain/session_repository.dart';
+import 'package:kuber/product/analytics/analytics_event.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 import 'package:kuber/product/db/schema/category.schema.dart';
 
 const _setupSteps = {
@@ -52,10 +54,12 @@ class OnboardingFlowViewModel extends BaseModel {
     required CompleteOnboardingUseCase complete,
     required ScheduleReminderUseCase scheduleReminder,
     required SessionRepository session,
+    AnalyticsService? analytics,
   }) : _drafts = drafts,
        _complete = complete,
        _scheduleReminder = scheduleReminder,
-       _session = session {
+       _session = session,
+       _analytics = analytics {
     draft = drafts.load();
     enableReminder = bindCommand(
       Command1((time) => guard(() => _enableReminder(time))),
@@ -67,6 +71,7 @@ class OnboardingFlowViewModel extends BaseModel {
   final CompleteOnboardingUseCase _complete;
   final ScheduleReminderUseCase _scheduleReminder;
   final SessionRepository _session;
+  final AnalyticsService? _analytics;
 
   late OnboardingDraft draft;
   var _forward = true;
@@ -381,8 +386,10 @@ class OnboardingFlowViewModel extends BaseModel {
     if (draft.step == OnboardingStep.name) {
       draft.name = draft.name?.trim();
     }
+    final from = draft.step;
     draft.step = _nextStep(draft.step);
     await _drafts.save(draft);
+    await _trackStep(from, 'continue');
     notifyListeners();
   }
 
@@ -401,17 +408,33 @@ class OnboardingFlowViewModel extends BaseModel {
       default:
         break;
     }
+    final from = draft.step;
     draft.step = _nextStep(draft.step);
     await _drafts.save(draft);
+    await _trackStep(from, 'skip');
     notifyListeners();
   }
 
   Future<void> back() async {
     if (draft.step == OnboardingStep.welcome) return;
     _forward = false;
+    final from = draft.step;
     draft.step = _previousStep(draft.step);
     await _drafts.save(draft);
+    await _trackStep(from, 'back');
     notifyListeners();
+  }
+
+  Future<void> _trackStep(OnboardingStep from, String action) async {
+    final analytics = _analytics;
+    if (analytics == null) return;
+    if (from == OnboardingStep.welcome && action == 'continue') {
+      await analytics.track(AnalyticsEvent.onboardingStarted);
+    }
+    await analytics.track(AnalyticsEvent.onboardingStep, {
+      'step': from.name,
+      'action': action,
+    });
   }
 
   Future<void> persist() => _drafts.save(draft);
@@ -488,7 +511,27 @@ class OnboardingFlowViewModel extends BaseModel {
   Future<void> _finish() async {
     if (_finished) return;
     if (_session.isLoggedIn && !draft.quizOnly) return;
+    final hadFirstExpense = draft.firstExpense != null;
+    final hadBudget = draft.budget != null;
+    final hadReminder = draft.reminder != null;
     await _complete(draft);
+    final analytics = _analytics;
+    if (analytics != null && !draft.quizOnly) {
+      await analytics.track(AnalyticsEvent.onboardingCompleted, {
+        'had_first_expense': hadFirstExpense,
+        'had_budget': hadBudget,
+        'had_reminder': hadReminder,
+      });
+      if (hadBudget) {
+        await analytics.track(AnalyticsEvent.budgetCreated, {
+          'period': draft.budgetPeriod,
+          'source': 'onboarding',
+        });
+      }
+      if (hadFirstExpense) {
+        await analytics.expenseAdded(source: 'onboarding');
+      }
+    }
     if (draft.reminder case final time?) {
       try {
         final now = DateTime.now();

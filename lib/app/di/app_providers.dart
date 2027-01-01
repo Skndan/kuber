@@ -54,6 +54,7 @@ import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/product/db/app_database.dart';
 import 'package:kuber/product/service/device.service.dart';
 import 'package:kuber/product/service/notification.service.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 import 'package:kuber/product/service/consent.service.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
@@ -67,6 +68,12 @@ List<SingleChildWidget> appProviders({
   Provider<LocalManager>.value(value: localManager),
   Provider<AppDatabase>.value(value: database),
   Provider<ConsentService>.value(value: ConsentService.instance),
+  Provider<AnalyticsService>.value(
+    value:
+        AnalyticsService.isStarted
+            ? AnalyticsService.instance
+            : AnalyticsService.silent(),
+  ),
   Provider<NotificationService>.value(value: NotificationService.instance),
   Provider<DeviceInfoService>.value(value: DeviceInfoService.instance),
   Provider<AppLock>(create: (c) => AppLockService(c.read())),

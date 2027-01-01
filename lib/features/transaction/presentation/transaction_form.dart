@@ -10,6 +10,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:kuber/core/base/base_state.dart';
+import 'package:kuber/core/logging/app_log.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
@@ -196,50 +197,52 @@ class _TransactionFormState
                                   ),
                                 ],
                                 child: FormBuilderTextField(
-                                name: 'amount',
-                                autofocus: true,
-                                keyboardType: TextInputType.none,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 56,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: "0".toAmount,
-                                  hintStyle: const TextStyle(
+                                  name: 'amount',
+                                  autofocus: true,
+                                  keyboardType: TextInputType.none,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
                                     fontSize: 56,
                                     fontWeight: FontWeight.bold,
                                   ),
-                                  border: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedErrorBorder: InputBorder.none,
-                                  errorBorder: InputBorder.none,
+                                  decoration: InputDecoration(
+                                    hintText: "0".toAmount,
+                                    hintStyle: const TextStyle(
+                                      fontSize: 56,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    border: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    enabledBorder: InputBorder.none,
+                                    focusedErrorBorder: InputBorder.none,
+                                    errorBorder: InputBorder.none,
+                                  ),
+                                  onChanged: (s) {
+                                    setState(() {
+                                      amountInWords = s ?? '';
+                                    });
+                                  },
+                                  validator: FormBuilderValidators.compose([
+                                    FormBuilderValidators.required(
+                                      errorText: "",
+                                    ),
+                                    FormBuilderValidators.minLength(
+                                      2,
+                                      errorText: "",
+                                    ),
+                                    (value) =>
+                                        (Money.tryParse(value ?? '') ??
+                                                    Money.zero) >
+                                                Money.zero
+                                            ? null
+                                            : '',
+                                  ]),
+                                  inputFormatters: [
+                                    CurrencyPrefixInputFormatter(
+                                      prefix: "".toAmount,
+                                    ),
+                                  ],
                                 ),
-                                onChanged: (s) {
-                                  setState(() {
-                                    amountInWords = s ?? '';
-                                  });
-                                },
-                                validator: FormBuilderValidators.compose([
-                                  FormBuilderValidators.required(errorText: ""),
-                                  FormBuilderValidators.minLength(
-                                    2,
-                                    errorText: "",
-                                  ),
-                                  (value) =>
-                                      (Money.tryParse(value ?? '') ??
-                                                  Money.zero) >
-                                              Money.zero
-                                          ? null
-                                          : '',
-                                ]),
-                                inputFormatters: [
-                                  CurrencyPrefixInputFormatter(
-                                    prefix: "".toAmount,
-                                  ),
-                                ],
-                              ),
                               ),
                               amountInWords.isNotEmpty
                                   ? Text(
@@ -532,16 +535,14 @@ class _TransactionFormState
                                           ?.unfocus();
                                       var formVal = formKey.currentState!.value;
 
-                                      debugPrint(
-                                        "formVal.toString() => $formVal",
-                                      );
+                                      AppLog.debug('transaction', formVal);
 
                                       var form = {
                                         ...formVal,
                                         "account": model.accountId,
                                       };
 
-                                      // debugPrint(form.toString());
+                                      // AppLog.debug('transaction', form);
 
                                       if (form['account'] == null) {
                                         model.accountError =

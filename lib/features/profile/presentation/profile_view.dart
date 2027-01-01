@@ -30,9 +30,14 @@ class _ProfileViewState extends BaseState<ProfileView, SettingsViewModel> {
   @override
   void initState() {
     super.initState();
+    model.loadAnalytics.execute();
     PackageInfo.fromPlatform().then((info) {
       if (mounted) setState(() => _version = info.version);
     });
+  }
+
+  Future<void> _toggleAnalytics() async {
+    await model.setAnalyticsEnabled.execute(!model.analyticsEnabled);
   }
 
   void _toggleTheme() => context.read<ThemeNotifier>().changeValue(
@@ -144,6 +149,16 @@ class _ProfileViewState extends BaseState<ProfileView, SettingsViewModel> {
               icon: '🔔',
               title: 'Notifications',
               onTap: () => context.push(Routes.profileNotifications),
+            ),
+            MenuTile(
+              icon: '📈',
+              title: 'Usage analytics',
+              subtitle: 'Anonymous events that never include amounts',
+              trailing: Switch(
+                value: model.analyticsEnabled,
+                onChanged: (_) => _toggleAnalytics(),
+              ),
+              onTap: _toggleAnalytics,
             ),
             if (defaultTargetPlatform == TargetPlatform.android)
               MenuTile(

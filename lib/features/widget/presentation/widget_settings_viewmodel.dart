@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' hide Category;
 import 'package:kuber/core/base/base_model.dart';
+import 'package:kuber/core/logging/app_log.dart';
 import 'package:kuber/core/command/command.dart';
 import 'package:kuber/core/ids/new_id.dart';
 import 'package:kuber/core/money/money.dart';
@@ -134,7 +134,7 @@ class WidgetSettingsViewModel extends BaseModel {
     try {
       await _requestNotifications?.call();
     } catch (error) {
-      debugPrint('Notification permission failed: $error');
+      AppLog.error('widget', 'notification permission failed: $error');
     }
   }
 

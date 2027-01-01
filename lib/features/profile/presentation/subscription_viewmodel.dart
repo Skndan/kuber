@@ -1,10 +1,15 @@
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/command/command.dart';
 import 'package:kuber/features/profile/domain/purchases_repository.dart';
+import 'package:kuber/product/analytics/analytics_event.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 
 class SubscriptionViewModel extends BaseModel {
-  SubscriptionViewModel({required PurchasesRepository purchases})
-    : _purchases = purchases {
+  SubscriptionViewModel({
+    required PurchasesRepository purchases,
+    AnalyticsService? analytics,
+  }) : _purchases = purchases,
+       _analytics = analytics {
     load = bindCommand(Command0(() => guard(_load)));
     purchase = bindCommand(Command1((id) => guard(() => _purchase(id))));
     restore = bindCommand(Command0(() => guard(_restore)));
@@ -12,6 +17,7 @@ class SubscriptionViewModel extends BaseModel {
   }
 
   final PurchasesRepository _purchases;
+  final AnalyticsService? _analytics;
 
   late final Command0<void> load;
   late final Command1<void, String> purchase;
@@ -32,6 +38,9 @@ class SubscriptionViewModel extends BaseModel {
     }
     if (outcome == PurchaseOutcome.purchased) {
       isPro = await _purchases.hasKuberPro();
+      await _analytics?.track(AnalyticsEvent.supportPurchased, {
+        'package_id': packageId,
+      });
     }
   }
 

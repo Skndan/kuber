@@ -9,11 +9,13 @@ import 'package:flutter/material.dart';
 import 'package:freerasp/freerasp.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:kuber/core/cache/local_manager.dart';
+import 'package:kuber/core/logging/app_log.dart';
 import 'package:kuber/env/app_env.dart';
 import 'package:kuber/features/widget/widget_background.dart';
 import 'package:kuber/product/db/app_database.dart';
 import 'package:kuber/product/service/fcm.service.dart';
 import 'package:kuber/product/service/notification.service.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 import 'package:kuber/product/service/consent.service.dart';
 import 'package:kuber/product/service/purchases.service.dart';
 
@@ -37,6 +39,12 @@ Future<void> main({AppEnvironment? appEnv}) async {
     NotificationService.instance.initialize(),
   ]);
 
+  try {
+    await AnalyticsService.start(mixpanelToken: appEnv?.mixpanelToken ?? '');
+  } catch (error) {
+    AppLog.error('analytics', 'failed to start: $error');
+  }
+
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   try {
     if (!kIsWeb && Platform.isIOS) {
@@ -49,7 +57,7 @@ Future<void> main({AppEnvironment? appEnv}) async {
     }
     await FcmService.instance.start();
   } catch (error) {
-    debugPrint('FCM listener failed: $error');
+    AppLog.error('fcm', 'listener failed: $error');
   }
 
   final apiKey = appEnv?.revenueCatApiKey ?? '';

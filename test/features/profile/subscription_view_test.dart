@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/features/profile/domain/purchases_repository.dart';
 import 'package:kuber/features/profile/presentation/menu/subscription_view.dart';
 import 'package:kuber/features/profile/presentation/subscription_viewmodel.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 import 'package:kuber/product/theme/material_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:toastification/toastification.dart';
@@ -55,11 +56,14 @@ void main() {
 
     await tester.pumpWidget(
       ToastificationWrapper(
-        child: MaterialApp(
-          theme: MaterialTheme().light(),
-          home: ChangeNotifierProvider.value(
-            value: model,
-            child: const SubscriptionView(),
+        child: Provider<AnalyticsService>.value(
+          value: AnalyticsService.silent(),
+          child: MaterialApp(
+            theme: MaterialTheme().light(),
+            home: ChangeNotifierProvider.value(
+              value: model,
+              child: const SubscriptionView(),
+            ),
           ),
         ),
       ),

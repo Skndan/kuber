@@ -3,7 +3,10 @@ import 'package:kuber/core/base/base_state.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/features/profile/domain/purchases_repository.dart';
 import 'package:kuber/features/profile/presentation/subscription_viewmodel.dart';
+import 'package:kuber/product/analytics/analytics_event.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 import 'package:kuber/product/components/ui/toast.dart';
+import 'package:provider/provider.dart';
 
 class SubscriptionView extends StatefulWidget {
   const SubscriptionView({super.key});
@@ -18,6 +21,7 @@ class _SubscriptionViewState
   void initState() {
     super.initState();
     model.load.execute();
+    context.read<AnalyticsService>().track(AnalyticsEvent.supportScreenViewed);
   }
 
   Future<void> _buy(StorePackage package) async {

@@ -7,7 +7,9 @@ import 'package:kuber/features/profile/domain/feedback_repository.dart';
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/profile_viewmodel.dart';
+import 'package:kuber/features/onboarding/domain/consent_repository.dart';
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 import 'package:kuber/product/data/support.dart';
 
 import '../../support/fake_lock.dart';
@@ -44,6 +46,17 @@ class FakeScheduler implements ReminderScheduler {
 
   @override
   Future<void> cancel() async => cancelled = true;
+}
+
+class _FakeConsent implements ConsentRepository {
+  bool granted = true;
+
+  @override
+  Future<bool> analyticsEnabled() async => granted;
+
+  @override
+  Future<void> setAnalyticsConsent(bool granted) async =>
+      this.granted = granted;
 }
 
 class FakeFeedback implements FeedbackRepository {
@@ -89,6 +102,8 @@ void main() {
         session: f.session,
       ),
       applyMonthCycle: f.applyMonthCycle,
+      consent: _FakeConsent(),
+      analytics: AnalyticsService.silent(),
     );
     addTearDown(model.dispose);
     return model;

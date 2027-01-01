@@ -39,7 +39,8 @@ class ConsentService extends IConsentService {
   Future<void> init() async {
     instance._prefs = await SharedPreferences.getInstance();
     for (var entry in _keys.entries) {
-      _consents[entry.key] = instance._prefs.getBool(entry.value) ?? false;
+      _consents[entry.key] =
+          instance._prefs.getBool(entry.value) ?? _defaultConsent(entry.key);
     }
   }
 
@@ -61,7 +62,7 @@ class ConsentService extends IConsentService {
 
   @override
   Future<bool> hasConsent(String type) async {
-    return _consents[type] ?? false;
+    return _consents[type] ?? _defaultConsent(type);
   }
 
   void _setConsent(String type, bool value) {
@@ -70,16 +71,19 @@ class ConsentService extends IConsentService {
   }
 
   @override
-  Future<void> setConsent(String type, bool value) {
-    return _prefs.setBool(_keys[type]!, value);
+  Future<void> setConsent(String type, bool value) async {
+    _setConsent(type, value);
   }
+
+  static bool _defaultConsent(String type) => type == 'analytics';
 
   @override
   Future<Map<String, bool>> getAllConsents() async {
     final result = <String, bool>{};
 
     for (var entry in _keys.entries) {
-      _consents[entry.key] = _prefs.getBool(entry.value) ?? false;
+      _consents[entry.key] =
+          _prefs.getBool(entry.value) ?? _defaultConsent(entry.key);
     }
 
     for (var type in _keys.keys) {

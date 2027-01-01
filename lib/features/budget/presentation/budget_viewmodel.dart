@@ -15,6 +15,8 @@ import 'package:kuber/features/budget/domain/save_budget_use_case.dart';
 import 'package:kuber/features/budget/domain/save_budget_categories_use_case.dart';
 import 'package:kuber/features/budget/presentation/period_items.dart';
 import 'package:kuber/features/budget/domain/budget_period.dart';
+import 'package:kuber/product/analytics/analytics_event.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 
 typedef BudgetInput = ({Budget? existing, Map<String, dynamic> form});
 
@@ -28,16 +30,17 @@ class BudgetViewModel extends BaseModel {
     required SaveBudgetCategoriesUseCase saveCategories,
     int Function()? monthStartDay,
     DateTime Function()? now,
-  }) : _activeBudgets = activeBudgets,
+    AnalyticsService? analytics,
+  }) : _analytics = analytics,
+       _saveBudget = saveBudget,
+       _activeBudgets = activeBudgets,
        _categories = categories,
        _session = session,
        _transactions = transactions,
        _monthStartDay = monthStartDay ?? (() => 1),
        _now = now ?? DateTime.now {
     loadBudgets = bindCommand(Command1((date) => guard(() => _load(date))));
-    save = bindCommand(
-      Command1((input) => guard(() => saveBudget(_toBudget(input)))),
-    );
+    save = bindCommand(Command1((input) => guard(() => _save(input))));
     this.saveCategories = bindCommand(
       Command1(
         (details) =>
@@ -50,6 +53,8 @@ class BudgetViewModel extends BaseModel {
   final CategoryRepository _categories;
   final SessionRepository _session;
   final TransactionRepository? _transactions;
+  final SaveBudgetUseCase _saveBudget;
+  final AnalyticsService? _analytics;
   StreamSubscription<Object?>? _watching;
   bool _disposed = false;
 
@@ -110,6 +115,16 @@ class BudgetViewModel extends BaseModel {
       return;
     }
     if (!_disposed) notifyListeners();
+  }
+
+  Future<void> _save(BudgetInput input) async {
+    final budget = _toBudget(input);
+    await _saveBudget(budget);
+    if (input.existing != null) return;
+    await _analytics?.track(AnalyticsEvent.budgetCreated, {
+      'period': budget.period,
+      'source': 'form',
+    });
   }
 
   Budget _toBudget(BudgetInput input) {

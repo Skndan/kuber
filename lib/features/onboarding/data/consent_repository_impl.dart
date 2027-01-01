@@ -7,6 +7,9 @@ class ConsentRepositoryImpl implements ConsentRepository {
   final IConsentService _service;
 
   @override
+  Future<bool> analyticsEnabled() => _service.hasConsent('analytics');
+
+  @override
   Future<void> setAnalyticsConsent(bool granted) =>
       _service.setConsent('analytics', granted);
 }

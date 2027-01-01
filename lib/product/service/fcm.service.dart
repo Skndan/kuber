@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kuber/core/logging/app_log.dart';
 import 'package:kuber/product/service/notification.service.dart';
 
 class FcmNotification {
@@ -127,14 +128,14 @@ class FcmService {
     try {
       await _keepToken(await _client.getToken());
     } catch (error) {
-      debugPrint('FCM token failed: $error');
+      AppLog.error('fcm', 'token failed: $error');
     }
 
     try {
       final initial = await _client.getInitialMessage();
       if (initial != null) _onOpened?.call(initial);
     } catch (error) {
-      debugPrint('FCM launch message failed: $error');
+      AppLog.error('fcm', 'launch message failed: $error');
     }
   }
 
@@ -159,9 +160,9 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
       await Firebase.initializeApp();
     }
   } catch (error) {
-    debugPrint('FCM background Firebase init failed: $error');
+    AppLog.error('fcm', 'background Firebase init failed: $error');
   }
-  debugPrint('FCM background message: ${message.messageId}');
+  AppLog.debug('fcm', 'background message: ${message.messageId}');
 }
 
 Future<void> _showForegroundNotification(FcmNotification message) async {
@@ -180,10 +181,10 @@ Future<void> _showForegroundNotification(FcmNotification message) async {
       payload: message.data.isEmpty ? null : message.data,
     );
   } catch (error) {
-    debugPrint('FCM foreground notification failed: $error');
+    AppLog.error('fcm', 'foreground notification failed: $error');
   }
 }
 
 void _logOpened(FcmNotification message) {
-  debugPrint('FCM opened: ${message.title ?? message.data}');
+  AppLog.debug('fcm', 'opened: ${message.title ?? message.data}');
 }

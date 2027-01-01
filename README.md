@@ -48,6 +48,7 @@ After changing `lib/product/db/tables.dart`, run `dart run build_runner build` a
 Copy `env/example.json` to `env/dev.json` and `env/prod.json` if you need dart-define values. Those two files are git-ignored.
 The VS Code launch configs already pass the matching file. Startup no longer requires Supabase keys.
 Set `REVENUECAT_API_KEY` to the Test Store public key in `env/dev.json` and the Play public `goog_` key in `env/prod.json`.
+Set `MIXPANEL_TOKEN` to the Mixpanel project token. Leave it empty to skip Mixpanel.
 
 ### Prod Build
 Store builds must go through Shorebird so later Dart patches can reach installed copies.

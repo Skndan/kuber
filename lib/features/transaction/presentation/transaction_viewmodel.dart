@@ -11,16 +11,18 @@ import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/features/transaction/domain/transaction_draft.dart';
 import 'package:kuber/features/transaction/domain/create_transactions_use_case.dart';
 import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 import 'package:kuber/product/db/schema/transaction_kind.dart';
 
-typedef TransferSave = ({
-  Transaction? existing,
-  Money amount,
-  String fromId,
-  String toId,
-  DateTime date,
-  String? note,
-});
+typedef TransferSave =
+    ({
+      Transaction? existing,
+      Money amount,
+      String fromId,
+      String toId,
+      DateTime date,
+      String? note,
+    });
 
 class TransactionViewModel extends BaseModel {
   TransactionViewModel({
@@ -30,12 +32,14 @@ class TransactionViewModel extends BaseModel {
     required SessionRepository session,
     required CreateTransactionsUseCase createTransactions,
     required UpdateTransactionUseCase updateTransaction,
+    AnalyticsService? analytics,
   }) : _transactions = transactions,
        _accounts = accounts,
        _categories = categories,
        _session = session,
        _createTransactions = createTransactions,
-       _updateTransaction = updateTransaction {
+       _updateTransaction = updateTransaction,
+       _analytics = analytics {
     initForm = bindCommand(Command1((tx) => guard(() => _initForm(tx))));
     save = bindCommand(Command1((tx) => guard(() => _save(tx))));
     saveTransfer = bindCommand(
@@ -49,6 +53,7 @@ class TransactionViewModel extends BaseModel {
   final SessionRepository _session;
   final CreateTransactionsUseCase _createTransactions;
   final UpdateTransactionUseCase _updateTransaction;
+  final AnalyticsService? _analytics;
 
   late final Command1<void, Transaction?> initForm;
 
@@ -207,7 +212,27 @@ class TransactionViewModel extends BaseModel {
       );
     }
     await _createTransactions(drafts);
+    await _trackNewExpenses(drafts);
     return null;
+  }
+
+  Future<void> _trackNewExpenses(List<TransactionDraft> drafts) async {
+    final analytics = _analytics;
+    if (analytics == null) return;
+    final source = analytics.takeExpenseSource();
+    for (final draft in drafts) {
+      final category =
+          categoryList.where((c) => c.id == draft.categoryId).firstOrNull;
+      final kind =
+          draft.kind ??
+          switch (category?.type) {
+            CategoryType.credit => TransactionKind.income,
+            CategoryType.debt => TransactionKind.expense,
+            _ => TransactionKind.expense,
+          };
+      if (kind != TransactionKind.expense) continue;
+      await analytics.expenseAdded(source: source);
+    }
   }
 
   Future<void> _saveTransfer(TransferSave draft) async {

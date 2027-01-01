@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:kuber/app/refresh_on_resume.dart';
 import 'package:kuber/core/cache/local_manager.dart';
+import 'package:kuber/core/logging/app_log.dart';
 import 'package:kuber/features/account/data/drift_account_repository.dart';
 import 'package:kuber/features/budget/data/drift_budget_repository.dart';
 import 'package:kuber/features/budget/data/notification_budget_alert_notifier.dart';
@@ -20,6 +21,8 @@ import 'package:kuber/features/widget/domain/log_widget_shortcut_use_case.dart';
 import 'package:kuber/features/widget/domain/sync_home_widget_use_case.dart';
 import 'package:kuber/features/widget/domain/widget_shortcut.dart';
 import 'package:kuber/product/db/app_database.dart';
+import 'package:kuber/product/analytics/analytics_event.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 import 'package:kuber/product/service/consent.service.dart';
 import 'package:kuber/product/service/notification.service.dart';
 
@@ -73,7 +76,7 @@ Future<void> _notifySaved(WidgetShortcut shortcut, DateTime at) async {
       body: message.body,
     );
   } catch (error) {
-    debugPrint('Widget notification failed: $error');
+    AppLog.error('widget', 'notification failed: $error');
   }
 }
 
@@ -134,6 +137,9 @@ Future<void> _logShortcut(String id) async {
       return;
     }
     notifyAppOfWidgetSave();
+    await AnalyticsService.enqueue(AnalyticsEvent.expenseAdded, {
+      'source': 'widget',
+    });
     final now = DateTime.now();
     await sync(status: '${saved.label} saved, ${DateFormat.jm().format(now)}');
     await _notifySaved(saved, now);

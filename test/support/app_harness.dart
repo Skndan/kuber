@@ -16,13 +16,16 @@ import 'package:kuber/features/category/data/drift_category_repository.dart';
 import 'package:kuber/features/category/domain/category_repository.dart';
 import 'package:kuber/features/category/domain/save_category_use_case.dart';
 import 'package:kuber/features/home/domain/get_budget_summary_use_case.dart';
+import 'package:kuber/features/onboarding/data/consent_repository_impl.dart';
 import 'package:kuber/features/onboarding/data/prefs_money_plan_repository.dart';
 import 'package:kuber/features/onboarding/data/prefs_onboarding_draft_repository.dart';
 import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
+import 'package:kuber/features/onboarding/domain/consent_repository.dart';
 import 'package:kuber/features/onboarding/domain/onboarding_draft_repository.dart';
 import 'package:kuber/features/profile/domain/delete_local_data_use_case.dart';
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/profile/data/prefs_settings_repository.dart';
+import 'package:kuber/features/profile/domain/purchases_repository.dart';
 import 'package:kuber/features/profile/domain/settings_repository.dart';
 import 'package:kuber/features/session/data/drift_user_repository.dart';
 import 'package:kuber/features/session/data/prefs_session_repository.dart';
@@ -35,7 +38,9 @@ import 'package:kuber/features/transaction/domain/create_transactions_use_case.d
 import 'package:kuber/features/transaction/domain/delete_transaction_use_case.dart';
 import 'package:kuber/features/transaction/domain/transaction_repository.dart';
 import 'package:kuber/features/transaction/domain/update_transaction_use_case.dart';
+import 'package:kuber/product/analytics/analytics_service.dart';
 import 'package:kuber/product/db/app_database.dart';
+import 'package:kuber/product/service/consent.service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
@@ -50,6 +55,7 @@ class AppHarness {
   static Future<AppHarness> create({FakeLock? lock}) async {
     SharedPreferences.setMockInitialValues({});
     await LocalManager.preferencesInit();
+    await ConsentService.instance.init();
     final db = openTestDatabase();
     final session = PrefsSessionRepository(LocalManager.instance);
     final router = createRouter(isLoggedIn: () => session.isLoggedIn);
@@ -88,6 +94,12 @@ class AppHarness {
     return MultiProvider(
       providers: [
         Provider<AppDatabase>.value(value: db),
+        Provider<ConsentService>.value(value: ConsentService.instance),
+        Provider<ConsentRepository>.value(
+          value: ConsentRepositoryImpl(ConsentService.instance),
+        ),
+        Provider<AnalyticsService>.value(value: AnalyticsService.silent()),
+        Provider<PurchasesRepository>.value(value: _HarnessPurchases()),
         Provider<SessionRepository>.value(value: session),
         Provider<UserRepository>.value(value: users),
         Provider<CategoryRepository>.value(value: categories),
@@ -227,6 +239,27 @@ class AppHarness {
       ),
     );
   }
+}
+
+class _HarnessPurchases implements PurchasesRepository {
+  @override
+  Future<List<StorePackage>> currentPackages() async => const [];
+
+  @override
+  Future<bool> hasKuberPro() async => false;
+
+  @override
+  Future<PurchaseOutcome> purchase(String packageId) async =>
+      PurchaseOutcome.cancelled;
+
+  @override
+  Future<void> restore() async {}
+
+  @override
+  void addCustomerInfoListener(void Function() listener) {}
+
+  @override
+  void removeCustomerInfoListener(void Function() listener) {}
 }
 
 class _HarnessScheduler implements ReminderScheduler {

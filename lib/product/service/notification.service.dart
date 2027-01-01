@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:awesome_notifications/awesome_notifications.dart';
-import 'package:flutter/material.dart';
 import 'package:kuber/app/router/routes.dart';
+import 'package:kuber/core/logging/app_log.dart';
 import 'package:kuber/product/service/notification_action.dart';
 
 class NotificationService {
@@ -19,12 +19,17 @@ class NotificationService {
   NotificationService._internal();
 
   final _taps = StreamController<String>.broadcast();
+  final _reminderOpens = StreamController<String>.broadcast();
   String? _pendingRoute;
+  String? _pendingReminderAction;
   var _ready = false;
   var _listens = true;
 
   /// Routes opened from a reminder tap while the app is running.
   Stream<String> get taps => _taps.stream;
+
+  /// `body` or `log_now` when a daily reminder is opened.
+  Stream<String> get reminderOpens => _reminderOpens.stream;
 
   /// Sets up sending from a background isolate. Taps stay with the app, since
   /// only its isolate can open a page.
@@ -173,7 +178,7 @@ class NotificationService {
     try {
       await AwesomeNotifications().cancel(dailyExpenseId);
     } catch (e) {
-      debugPrint(e.toString());
+      AppLog.error('notification', 'cancel reminder failed: $e');
     }
   }
 
@@ -192,6 +197,12 @@ class NotificationService {
     final route = _pendingRoute;
     _pendingRoute = null;
     return route;
+  }
+
+  String? takePendingReminderAction() {
+    final action = _pendingReminderAction;
+    _pendingReminderAction = null;
+    return action;
   }
 
   Future<void> _showReminder({
@@ -243,5 +254,11 @@ class NotificationService {
     if (route == null) return;
     _pendingRoute = route;
     if (emit) _taps.add(route);
+    if (action.channelKey == dailyExpenseChannel) {
+      final reminderAction =
+          action.buttonKeyPressed == 'NO' ? 'log_now' : 'body';
+      _pendingReminderAction = reminderAction;
+      if (emit) _reminderOpens.add(reminderAction);
+    }
   }
 }

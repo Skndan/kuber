@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:kuber/core/base/base_state.dart';
+import 'package:kuber/core/logging/app_log.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/column_spacing_widget.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
@@ -48,145 +49,142 @@ class _AccountFormState extends BaseState<AccountForm, AccountViewModel> {
       appBar: AppBar(title: Text('Add Account')),
       body: KeypadHost(
         child: FormBuilder(
-        key: formKey,
+          key: formKey,
 
-        initialValue:
-            widget.account == null
-                ? {}
-                : {
-                  "name": widget.account!.name,
-                  "accountNumber": widget.account!.accountNumber,
-                  "balance": widget.account!.balance.toInput,
-                  "type": accountList.firstWhere(
-                    (e) => e.id == widget.account?.accountType?.id,
+          initialValue:
+              widget.account == null
+                  ? {}
+                  : {
+                    "name": widget.account!.name,
+                    "accountNumber": widget.account!.accountNumber,
+                    "balance": widget.account!.balance.toInput,
+                    "type": accountList.firstWhere(
+                      (e) => e.id == widget.account?.accountType?.id,
+                    ),
+                  },
+
+          child: ColumnSpacing(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            children: [
+              FieldBuilder(
+                label: "Account Type",
+                child: FormBuilderDropdown(
+                  name: "type",
+                  hint: Row(
+                    children: [
+                      Text("👀"),
+                      Text("Select Account Type"),
+                    ].divide(Spacing.horizontal(8)),
                   ),
-                },
-
-        child: ColumnSpacing(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          children: [
-            FieldBuilder(
-              label: "Account Type",
-              child: FormBuilderDropdown(
-                name: "type",
-                hint: Row(
-                  children: [
-                    Text("👀"),
-                    Text("Select Account Type"),
-                  ].divide(Spacing.horizontal(8)),
-                ),
-                items: [
-                  ...accountList.map(
-                    (e) => DropdownMenuItem(
-                      value: e,
-                      child: Row(
-                        children: [
-                          Text(e.icon),
-                          Text(e.name),
-                        ].divide(Spacing.horizontal(8)),
+                  items: [
+                    ...accountList.map(
+                      (e) => DropdownMenuItem(
+                        value: e,
+                        child: Row(
+                          children: [
+                            Text(e.icon),
+                            Text(e.name),
+                          ].divide(Spacing.horizontal(8)),
+                        ),
                       ),
                     ),
+                  ],
+                ),
+              ),
+              FieldBuilder(
+                label: "Account Name",
+                child: FormBuilderTextField(
+                  name: "name",
+                  decoration: InputDecoration(
+                    hintText: "e.g., Cash on Hand, Bank, Card",
                   ),
-                ],
-              ),
-            ),
-            FieldBuilder(
-              label: "Account Name",
-              child: FormBuilderTextField(
-                name: "name",
-                decoration: InputDecoration(
-                  hintText: "e.g., Cash on Hand, Bank, Card",
+                  inputFormatters: [LengthLimitingTextInputFormatter(30)],
                 ),
-                inputFormatters: [LengthLimitingTextInputFormatter(30)],
               ),
-            ),
-            FieldBuilder(
-              label: "Account Number (Optional)",
-              child: KeypadTarget(
-                mode: KeypadMode.digits,
-                formatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(4),
-                ],
-                child: FormBuilderTextField(
-                name: "accountNumber",
-                keyboardType: TextInputType.none,
-                decoration: InputDecoration(
-                  hintText:
-                      "Last 4 digits of Account Number or Card Number",
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(4),
-                ],
-              ),
-              ),
-            ),
-            FieldBuilder(
-              label: "Current Balance",
-              child: KeypadTarget(
-                mode: KeypadMode.signedMoney,
-                formatters: [MoneyInputFormatter(allowNegative: true)],
-                child: FormBuilderTextField(
-                name: "balance",
-                keyboardType: TextInputType.none,
-                decoration: InputDecoration(
-                  hintText: "Current Balance",
-                  prefixIcon: Icon(Icons.currency_rupee),
-                  prefixIconConstraints: BoxConstraints(
-                    minHeight: 48,
-                    minWidth: 36,
-                    maxHeight: 48,
-                    maxWidth: 36,
+              FieldBuilder(
+                label: "Account Number (Optional)",
+                child: KeypadTarget(
+                  mode: KeypadMode.digits,
+                  formatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(4),
+                  ],
+                  child: FormBuilderTextField(
+                    name: "accountNumber",
+                    keyboardType: TextInputType.none,
+                    decoration: InputDecoration(
+                      hintText:
+                          "Last 4 digits of Account Number or Card Number",
+                    ),
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(4),
+                    ],
                   ),
                 ),
-                onChanged: (s) {
-                  setState(() {
-                    amountInWords = s ?? '';
-                  });
-                },
-                inputFormatters: [MoneyInputFormatter(allowNegative: true)],
               ),
+              FieldBuilder(
+                label: "Current Balance",
+                child: KeypadTarget(
+                  mode: KeypadMode.signedMoney,
+                  formatters: [MoneyInputFormatter(allowNegative: true)],
+                  child: FormBuilderTextField(
+                    name: "balance",
+                    keyboardType: TextInputType.none,
+                    decoration: InputDecoration(
+                      hintText: "Current Balance",
+                      prefixIcon: Icon(Icons.currency_rupee),
+                      prefixIconConstraints: BoxConstraints(
+                        minHeight: 48,
+                        minWidth: 36,
+                        maxHeight: 48,
+                        maxWidth: 36,
+                      ),
+                    ),
+                    onChanged: (s) {
+                      setState(() {
+                        amountInWords = s ?? '';
+                      });
+                    },
+                    inputFormatters: [MoneyInputFormatter(allowNegative: true)],
+                  ),
+                ),
               ),
-            ),
-            amountInWords.isNotEmpty
-                ? Text(getCurrencyInWords(amountInWords))
-                : SizedBox.shrink(),
-            ElevatedButton(
-              onPressed: () async {
-                if (formKey.currentState?.saveAndValidate() ??
-                    false) {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  var formVal = formKey.currentState!.value;
+              amountInWords.isNotEmpty
+                  ? Text(getCurrencyInWords(amountInWords))
+                  : SizedBox.shrink(),
+              ElevatedButton(
+                onPressed: () async {
+                  if (formKey.currentState?.saveAndValidate() ?? false) {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                    var formVal = formKey.currentState!.value;
 
-                  debugPrint(formVal.toString());
+                    AppLog.debug('account', formVal);
 
-                  final accountType = formVal["type"];
-                  if (accountType is! AccountTypeList) {
-                    debugPrint('validation failed');
-                    return;
+                    final accountType = formVal["type"];
+                    if (accountType is! AccountTypeList) {
+                      AppLog.warn('account', 'validation failed');
+                      return;
+                    }
+
+                    var form = {
+                      ...formVal,
+                      "icon": accountType.icon,
+                      "type": accountType.id,
+                      "accountType": accountType.name,
+                    };
+
+                    await _save(form);
+                  } else {
+                    AppLog.debug('account', formKey.currentState?.value);
+                    AppLog.warn('account', 'validation failed');
                   }
-
-                  var form = {
-                    ...formVal,
-                    "icon": accountType.icon,
-                    "type": accountType.id,
-                    "accountType": accountType.name,
-                  };
-
-                  await _save(form);
-                } else {
-                  debugPrint(
-                    formKey.currentState?.value.toString(),
-                  );
-                  debugPrint('validation failed');
-                }
-              },
-              child: Text("Save Account"),
-            ),
-          ],
+                },
+                child: Text("Save Account"),
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

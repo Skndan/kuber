@@ -6,6 +6,7 @@ import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_validators/form_builder_validators.dart'
     show FormBuilderValidators;
 import 'package:kuber/core/base/base_state.dart';
+import 'package:kuber/core/logging/app_log.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
 import 'package:kuber/product/components/ui/field_builder_widget.dart';
@@ -19,10 +20,7 @@ import 'package:kuber/features/category/presentation/widgets/emoji_picker_sectio
 class CategoryFormWidget extends StatefulWidget {
   final Category? existing;
 
-  const CategoryFormWidget({
-    super.key,
-    this.existing,
-  });
+  const CategoryFormWidget({super.key, this.existing});
 
   @override
   State<CategoryFormWidget> createState() => _CategoryFormWidgetState();
@@ -71,9 +69,7 @@ class _CategoryFormWidgetState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          initialValue == null ? 'Add Category' : 'Edit Category',
-        ),
+        title: Text(initialValue == null ? 'Add Category' : 'Edit Category'),
       ),
       body: Column(
         children: [
@@ -195,12 +191,12 @@ class _CategoryFormWidgetState
                   "color": iconPickedColor.toARGB32(),
                 };
 
-                debugPrint(form.toString());
+                AppLog.debug('category', form);
 
                 await _save(form);
               } else {
-                debugPrint(formKey.currentState?.value.toString());
-                debugPrint('validation failed');
+                AppLog.debug('category', formKey.currentState?.value);
+                AppLog.warn('category', 'validation failed');
               }
             },
             child: Text("Save"),

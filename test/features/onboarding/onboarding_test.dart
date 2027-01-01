@@ -6,12 +6,13 @@ import 'package:kuber/features/onboarding/data/prefs_onboarding_draft_repository
 import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
 import 'package:kuber/features/onboarding/domain/consent_repository.dart';
 import 'package:kuber/features/onboarding/domain/onboarding_draft.dart';
-import 'package:kuber/features/onboarding/presentation/consent_viewmodel.dart';
-
 import '../../support/fixture.dart';
 
 class FakeConsent implements ConsentRepository {
-  bool? granted;
+  bool granted = true;
+
+  @override
+  Future<bool> analyticsEnabled() async => granted;
 
   @override
   Future<void> setAnalyticsConsent(bool granted) async =>
@@ -89,32 +90,39 @@ void main() {
     expect(draft.expenseAccount?.type, StarterAccount.bank);
   });
 
-  test('two banks are saved apart and the expense hits the right one', () async {
-    final draft =
-        OnboardingDraft()
-          ..areas = {'Groceries'}
-          ..accounts = [
-            DraftAccount(StarterAccount.bank, name: 'HDFC', amount: rs(20000)),
-          ];
-    final second = draft.addAccount(StarterAccount.bank)..amount = rs(3000);
-    draft.firstExpense = (
-      amount: rs(240),
-      category: 'Groceries',
-      account: second.id,
-      at: f.midMonth,
-    );
-    await complete(draft);
-    final accounts = await f.accounts.getAll(f.userId);
-    expect(
-      {for (final a in accounts) a.name: a.balance},
-      {'HDFC': rs(20000), 'Bank account': rs(2760)},
-    );
-    final paid = await f.db.select(f.db.transactions).getSingle();
-    expect(
-      paid.accountId,
-      accounts.firstWhere((a) => a.name == 'Bank account').id,
-    );
-  });
+  test(
+    'two banks are saved apart and the expense hits the right one',
+    () async {
+      final draft =
+          OnboardingDraft()
+            ..areas = {'Groceries'}
+            ..accounts = [
+              DraftAccount(
+                StarterAccount.bank,
+                name: 'HDFC',
+                amount: rs(20000),
+              ),
+            ];
+      final second = draft.addAccount(StarterAccount.bank)..amount = rs(3000);
+      draft.firstExpense = (
+        amount: rs(240),
+        category: 'Groceries',
+        account: second.id,
+        at: f.midMonth,
+      );
+      await complete(draft);
+      final accounts = await f.accounts.getAll(f.userId);
+      expect(
+        {for (final a in accounts) a.name: a.balance},
+        {'HDFC': rs(20000), 'Bank account': rs(2760)},
+      );
+      final paid = await f.db.select(f.db.transactions).getSingle();
+      expect(
+        paid.accountId,
+        accounts.firstWhere((a) => a.name == 'Bank account').id,
+      );
+    },
+  );
 
   test('an expense from a removed account moves to the first one', () async {
     final draft =
@@ -177,10 +185,7 @@ void main() {
     expect(categories.map((c) => c.name), contains('Groceries'));
     final accounts = await f.accounts.getAll(f.userId);
     expect(accounts, hasLength(2));
-    expect(
-      accounts.firstWhere((a) => a.name == 'Cash').balance,
-      rs(9760),
-    );
+    expect(accounts.firstWhere((a) => a.name == 'Cash').balance, rs(9760));
     expect(
       accounts.firstWhere((a) => a.name == 'Credit card').balance,
       rs(-5000),
@@ -248,11 +253,9 @@ void main() {
     expect(f.session.isLoggedIn, isFalse);
   });
 
-  test('consent view model stores the choice', () async {
+  test('analytics consent can be turned off', () async {
     final consent = FakeConsent();
-    final model = ConsentViewModel(consent: consent);
-    addTearDown(model.dispose);
-    await model.save.execute(true);
-    expect(consent.granted, isTrue);
+    await consent.setAnalyticsConsent(false);
+    expect(await consent.analyticsEnabled(), isFalse);
   });
 }

@@ -131,7 +131,7 @@ About 7.5 hours of my work in total, not counting anything from K-31 onward. Wav
 
 These go to the internal test track as they are finished.
 
-- [ ] **K-10 Reliable reminders** (point 7)
+- [x] **K-10 Reliable reminders** (point 7)
   - Causes found in the code:
     - Turning the switch on schedules nothing until you also change the time.
     - The alarm isn't allowed to fire while the phone is idle.
@@ -169,11 +169,11 @@ These go to the internal test track as they are finished.
   - Goal, persona, categories, first account, automatic capture, first budget, **first expense**, reminder time, then the finished home screen.
   - Every step can be skipped and is saved. Ask for a permission only at the step that needs it. No paywall here.
   - *Done when:* a new user has logged a real expense before reaching home.
-- [ ] **K-14 Analytics** (point 8)
+- [x] **K-14 Analytics** (point 8)
   - One `AnalyticsService` sends the same events to Mixpanel and GA4. Crashlytics is already partly wired. Respect the user's consent choice.
   - Start with about 12 events: onboarding steps, first expense, expense added (by source), budget created, reminder opened, support screen viewed, support purchased.
   - **Never send amounts, merchants, account names or message text.** A test enforces this.
-- [ ] **K-15 Support Kuber** (points 3 and 6)
+- [-] **K-15 Support Kuber** (points 3 and 6)
   - RevenueCat with three one-time amounts. Apple's rules explicitly allow tips by in-app purchase; a subscription must give ongoing value, which is harder to argue with nothing locked.
   - Ask only after a good moment, such as a budget met. Never in the first 14 days, at most once every 90 days, always easy to close. Permanent entry in Profile.
 - [ ] **K-16 Export and restore**

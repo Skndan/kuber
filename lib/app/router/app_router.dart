@@ -2,8 +2,6 @@ import 'package:kuber/features/transaction/presentation/transaction_detail_viewm
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 import 'package:kuber/features/profile/presentation/feedback_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
-import 'package:kuber/features/onboarding/presentation/analytics_consent_view.dart';
-import 'package:kuber/features/onboarding/presentation/consent_viewmodel.dart';
 import 'package:kuber/features/onboarding/presentation/onboarding_flow_view.dart';
 import 'package:kuber/features/onboarding/presentation/onboarding_flow_viewmodel.dart';
 import 'package:kuber/features/session/presentation/shell_viewmodel.dart';
@@ -110,11 +108,6 @@ GoRouter createRouter({required bool Function() isLoggedIn}) => GoRouter(
       path: Routes.root,
       create: _splashViewModel,
       builder: (_, _) => const SplashView(),
-    ),
-    viewModelRoute<ConsentViewModel>(
-      path: Routes.consent,
-      create: _consentViewModel,
-      builder: (_, _) => const AnalyticsConsentView(),
     ),
     viewModelRoute<OnboardingFlowViewModel>(
       path: Routes.onboarding,
@@ -240,6 +233,8 @@ SettingsViewModel _settingsViewModel(BuildContext context) => SettingsViewModel(
   scheduleReminder: context.read(),
   deleteLocalData: context.read(),
   applyMonthCycle: context.read(),
+  consent: context.read(),
+  analytics: context.read(),
 );
 
 ProfileViewModel _profileViewModel(BuildContext context) => ProfileViewModel(
@@ -264,7 +259,7 @@ WidgetSettingsViewModel _widgetSettingsViewModel(BuildContext context) =>
     );
 
 SubscriptionViewModel _subscriptionViewModel(BuildContext context) =>
-    SubscriptionViewModel(purchases: context.read());
+    SubscriptionViewModel(purchases: context.read(), analytics: context.read());
 
 CategoryViewModel _categoryViewModel(BuildContext context) => CategoryViewModel(
   categories: context.read(),
@@ -280,6 +275,7 @@ BudgetViewModel _budgetViewModel(BuildContext context) => BudgetViewModel(
   saveBudget: context.read(),
   saveCategories: context.read(),
   monthStartDay: () => context.read<SettingsRepository>().monthStartDay,
+  analytics: context.read(),
 );
 
 AccountViewModel _accountViewModel(BuildContext context) =>
@@ -293,6 +289,7 @@ TransactionViewModel _transactionViewModel(BuildContext context) =>
       session: context.read(),
       createTransactions: context.read(),
       updateTransaction: context.read(),
+      analytics: context.read(),
     );
 
 TransactionDetailViewModel _transactionDetailViewModel(BuildContext context) =>
@@ -311,15 +308,13 @@ HomeViewModel _homeViewModel(BuildContext context) => HomeViewModel(
   settings: context.read(),
 );
 
-ConsentViewModel _consentViewModel(BuildContext context) =>
-    ConsentViewModel(consent: context.read());
-
 OnboardingFlowViewModel _onboardingFlowViewModel(BuildContext context) =>
     OnboardingFlowViewModel(
       drafts: context.read(),
       complete: context.read(),
       scheduleReminder: context.read(),
       session: context.read(),
+      analytics: context.read(),
     );
 
 ShellViewModel _shellViewModel(BuildContext context) => ShellViewModel(
