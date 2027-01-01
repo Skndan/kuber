@@ -1,18 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/app/router/routes.dart';
+import 'package:kuber/product/components/ui/logo.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../support/app_harness.dart';
+import '../../support/fake_lock.dart';
+import '../../support/form_app.dart';
 
 void main() {
-  Future<AppHarness> openMenu(WidgetTester tester) async {
+  Future<AppHarness> openMenu(WidgetTester tester, {FakeLock? lock}) async {
     tester.view.physicalSize = const Size(800, 2000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    PackageInfo.setMockInitialValues(
+      appName: 'Kuber',
+      packageName: 'com.skndan.kuber',
+      version: '2.0.0',
+      buildNumber: '2',
+      buildSignature: '',
+    );
 
     final harness =
         (await tester.runAsync(() async {
-          final harness = await AppHarness.create();
+          final harness = await AppHarness.create(lock: lock);
           await harness.session.start(userId: 'user', suid: 'device');
           await harness.session.markLoggedIn();
           return harness;
@@ -52,6 +63,7 @@ void main() {
       'Invite a friend',
       'Rate App',
       'About App',
+      'Version 2.0.0',
     ]);
     for (final label in [
       'Settings',
@@ -142,5 +154,83 @@ void main() {
       findsNothing,
     );
     expect(harness.session.isLoggedIn, isTrue);
+  });
+
+  testWidgets('fingerprint lock stays off when the device has no biometrics', (
+    tester,
+  ) async {
+    final harness = await openMenu(
+      tester,
+      lock: FakeLock(isEnabled: false, supported: false),
+    );
+    await tester.tap(find.text('Security & Data'));
+    await tester.pumpAndSettle();
+
+    final tile = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
+    expect(tile.onChanged, isNull);
+    expect(
+      find.text('Set up fingerprint or Face ID in your device settings first.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Enable Fingerprint Authentication'));
+    await tester.pumpAndSettle();
+    expect(harness.settings.appLock, isFalse);
+  });
+
+  testWidgets('fingerprint lock stays off when authentication is cancelled', (
+    tester,
+  ) async {
+    final harness = await openMenu(
+      tester,
+      lock: FakeLock(isEnabled: false, ok: false),
+    );
+    await tester.tap(find.text('Security & Data'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Enable Fingerprint Authentication'));
+    await tester.pumpAndSettle();
+    await settleToast(tester);
+
+    expect(harness.lock.authenticateCalls, 1);
+    expect(harness.settings.appLock, isFalse);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+  });
+
+  testWidgets('fingerprint lock turns on after biometric authentication', (
+    tester,
+  ) async {
+    final harness = await openMenu(tester, lock: FakeLock(isEnabled: false));
+    await tester.tap(find.text('Security & Data'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Enable Fingerprint Authentication'));
+    await tester.pumpAndSettle();
+
+    expect(harness.lock.authenticateCalls, 1);
+    expect(harness.settings.appLock, isTrue);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+  });
+
+  testWidgets('header centers the Kuber logo and fades the name on scroll', (
+    tester,
+  ) async {
+    await openMenu(tester);
+
+    expect(find.byType(Logo), findsOneWidget);
+    expect(find.text('Kuber'), findsOneWidget);
+    expect(
+      tester.widget<Opacity>(find.widgetWithText(Opacity, 'Kuber')).opacity,
+      1,
+    );
+
+    await tester.drag(find.byType(ListView), const Offset(0, -400));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Logo), findsOneWidget);
+    expect(
+      tester.widget<Opacity>(find.widgetWithText(Opacity, 'Kuber')).opacity,
+      0,
+    );
   });
 }

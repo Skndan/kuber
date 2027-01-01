@@ -45,20 +45,26 @@ import 'test_database.dart';
 
 /// First-open app: empty session, in-memory Drift, and lock off.
 class AppHarness {
-  AppHarness._(this.db, this.session, this.router);
+  AppHarness._(this.db, this.session, this.router, this.lock);
 
-  static Future<AppHarness> create() async {
+  static Future<AppHarness> create({FakeLock? lock}) async {
     SharedPreferences.setMockInitialValues({});
     await LocalManager.preferencesInit();
     final db = openTestDatabase();
     final session = PrefsSessionRepository(LocalManager.instance);
     final router = createRouter(isLoggedIn: () => session.isLoggedIn);
-    return AppHarness._(db, session, router);
+    return AppHarness._(
+      db,
+      session,
+      router,
+      lock ?? FakeLock(isEnabled: false),
+    );
   }
 
   final AppDatabase db;
   final PrefsSessionRepository session;
   final GoRouter router;
+  final FakeLock lock;
 
   late final users = DriftUserRepository(db);
   late final categories = DriftCategoryRepository(db);
@@ -107,9 +113,8 @@ class AppHarness {
             session: session,
           ),
         ),
-        Provider<UnlockAppUseCase>.value(
-          value: UnlockAppUseCase(FakeLock(isEnabled: false)),
-        ),
+        Provider<AppLock>.value(value: lock),
+        Provider<UnlockAppUseCase>.value(value: UnlockAppUseCase(lock)),
         Provider<StartSessionUseCase>.value(
           value: StartSessionUseCase(
             users: users,

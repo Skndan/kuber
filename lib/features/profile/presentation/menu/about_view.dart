@@ -5,6 +5,7 @@ import 'package:kuber/product/components/ui/logo.dart';
 import 'package:kuber/product/components/ui/spacing.dart';
 import 'package:kuber/product/data/about.dart';
 import 'package:kuber/product/data/settings.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Created by Balaji Malathi on 5/3/2025 at 21:18.
@@ -63,10 +64,14 @@ class AboutView extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: _infoCard(
-                            context,
-                            title: 'Version',
-                            value: appInfo.version,
+                          child: FutureBuilder<PackageInfo>(
+                            future: PackageInfo.fromPlatform(),
+                            builder:
+                                (context, snapshot) => _infoCard(
+                                  context,
+                                  title: 'Version',
+                                  value: snapshot.data?.version ?? '',
+                                ),
                           ),
                         ),
                         Expanded(

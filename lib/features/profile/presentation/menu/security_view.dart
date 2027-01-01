@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:kuber/features/profile/presentation/widgets/danger_zone_card.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/widget_extension.dart';
+import 'package:kuber/product/components/ui/toast.dart';
 import 'package:lottie/lottie.dart';
 
 /// Created by Balaji Malathi on 5/8/2025 at 18:47.
@@ -17,6 +18,31 @@ class SecurityView extends StatefulWidget {
 
 class _SecurityViewState extends BaseState<SecurityView, SettingsViewModel> {
   bool get securityEnabled => model.appLock;
+
+  bool get canToggleLock =>
+      securityEnabled || (model.biometricsChecked && model.biometricsAvailable);
+
+  bool get missingDeviceBiometrics =>
+      model.biometricsChecked && !model.biometricsAvailable && !securityEnabled;
+
+  @override
+  void initState() {
+    super.initState();
+    model.loadBiometrics.execute();
+  }
+
+  Future<void> _setLock(bool enabled) async {
+    await model.setAppLock.execute(enabled);
+    if (!mounted) return;
+    HapticFeedback.heavyImpact();
+    if (enabled && !model.appLock) {
+      showToast(
+        model.biometricsAvailable
+            ? 'Fingerprint authentication was cancelled.'
+            : 'Set up fingerprint or Face ID in your device settings first.',
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,13 +90,12 @@ class _SecurityViewState extends BaseState<SecurityView, SettingsViewModel> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
-                onChanged: (val) {
-                  model.setAppLock.execute(val);
-                  HapticFeedback.heavyImpact();
-                },
+                onChanged: canToggleLock ? _setLock : null,
                 title: Text('Enable Fingerprint Authentication'),
                 subtitle: Text(
-                  'Use your fingerprint to unlock the app securely.',
+                  missingDeviceBiometrics
+                      ? 'Set up fingerprint or Face ID in your device settings first.'
+                      : 'Use your fingerprint to unlock the app securely.',
                 ),
               ),
               const DangerZoneCard().phv(16, 24),

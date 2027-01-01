@@ -10,6 +10,7 @@ import 'package:kuber/features/profile/presentation/profile_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
 import 'package:kuber/product/data/support.dart';
 
+import '../../support/fake_lock.dart';
 import '../../support/fixture.dart';
 
 class FakeScheduler implements ReminderScheduler {
@@ -73,9 +74,10 @@ void main() {
     settings = PrefsSettingsRepository(LocalManager.instance);
   });
 
-  SettingsViewModel settingsModel() {
+  SettingsViewModel settingsModel({FakeLock? lock}) {
     final model = SettingsViewModel(
       settings: settings,
+      lock: lock ?? FakeLock(),
       scheduleReminder: ScheduleReminderUseCase(
         settings: settings,
         users: f.users,
@@ -122,6 +124,9 @@ void main() {
 
     await model.setAppLock.execute(true);
     expect(settings.appLock, isTrue);
+
+    await model.setAppLock.execute(false);
+    expect(settings.appLock, isFalse);
 
     await model.setReminderEnabled.execute(true);
     expect(settings.reminderEnabled, isTrue);
@@ -207,6 +212,45 @@ void main() {
       )(DateTime(2026, 1, 1, 19));
       expect(scheduler.scheduled, isNull);
       expect(settings.reminderEnabled, isFalse);
+    },
+  );
+
+  test(
+    'app lock stays off when the device has no enrolled biometrics',
+    () async {
+      final lock = FakeLock(supported: false);
+      final model = settingsModel(lock: lock);
+
+      await model.loadBiometrics.execute();
+      expect(model.biometricsAvailable, isFalse);
+
+      await model.setAppLock.execute(true);
+      expect(settings.appLock, isFalse);
+      expect(lock.authenticateCalls, 0);
+    },
+  );
+
+  test('app lock stays off when biometric authentication fails', () async {
+    final lock = FakeLock(ok: false);
+    final model = settingsModel(lock: lock);
+
+    await model.setAppLock.execute(true);
+    expect(settings.appLock, isFalse);
+    expect(lock.authenticateCalls, 1);
+  });
+
+  test(
+    'app lock turns on only after biometric authentication succeeds',
+    () async {
+      final lock = FakeLock();
+      final model = settingsModel(lock: lock);
+
+      await model.loadBiometrics.execute();
+      expect(model.biometricsAvailable, isTrue);
+
+      await model.setAppLock.execute(true);
+      expect(settings.appLock, isTrue);
+      expect(lock.authenticateCalls, 1);
     },
   );
 

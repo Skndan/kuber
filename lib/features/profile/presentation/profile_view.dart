@@ -8,9 +8,11 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/notifier/theme_notifier.dart';
 import 'package:kuber/features/profile/presentation/settings_viewmodel.dart';
 import 'package:kuber/features/profile/presentation/widgets/menu_tile.dart';
+import 'package:kuber/product/components/ui/logo.dart';
 import 'package:kuber/product/components/ui/page.scaffold.dart';
 import 'package:kuber/product/data/content.dart';
 import 'package:kuber/product/data/support.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -23,6 +25,16 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends BaseState<ProfileView, SettingsViewModel> {
+  String? _version;
+
+  @override
+  void initState() {
+    super.initState();
+    PackageInfo.fromPlatform().then((info) {
+      if (mounted) setState(() => _version = info.version);
+    });
+  }
+
   void _toggleTheme() => context.read<ThemeNotifier>().changeValue(
     context.isDarkMode ? AppThemes.light : AppThemes.dark,
   );
@@ -66,7 +78,8 @@ class _ProfileViewState extends BaseState<ProfileView, SettingsViewModel> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: PageScaffold(
-        title: "Kuber",
+        title: 'Kuber',
+        logo: const Logo(height: 48),
         child: ListView(
           padding: EdgeInsets.only(bottom: 64),
           children: [
@@ -164,6 +177,17 @@ class _ProfileViewState extends BaseState<ProfileView, SettingsViewModel> {
               title: 'About App',
               onTap: () => context.push(Routes.profileAbout),
             ),
+            if (_version != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+                child: Text(
+                  'Version $_version',
+                  textAlign: TextAlign.center,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: context.colors.onSurface.withValues(alpha: 0.5),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

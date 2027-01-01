@@ -236,6 +236,7 @@ FeedbackViewModel _feedbackViewModel(BuildContext context) =>
 
 SettingsViewModel _settingsViewModel(BuildContext context) => SettingsViewModel(
   settings: context.read(),
+  lock: context.read(),
   scheduleReminder: context.read(),
   deleteLocalData: context.read(),
   applyMonthCycle: context.read(),
