@@ -105,7 +105,7 @@ void main() {
     final accounts = await f.accounts.getAll(f.userId);
     expect(
       {for (final a in accounts) a.name: a.balance},
-      {'HDFC': rs(20000), 'Bank account': rs(3000)},
+      {'HDFC': rs(20000), 'Bank account': rs(2760)},
     );
     final paid = await f.db.select(f.db.transactions).getSingle();
     expect(
@@ -175,7 +175,7 @@ void main() {
     expect(accounts, hasLength(2));
     expect(
       accounts.firstWhere((a) => a.name == 'Cash').balance,
-      rs(10000),
+      rs(9760),
     );
     expect(
       accounts.firstWhere((a) => a.name == 'Credit card').balance,

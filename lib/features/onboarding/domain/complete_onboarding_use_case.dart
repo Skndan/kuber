@@ -108,17 +108,15 @@ class CompleteOnboardingUseCase {
       final paidFrom = draft.expenseAccount ?? chosen.first;
       late final String paidFromId;
       for (final entered in chosen) {
-        final now =
-            entered.type == StarterAccount.card
-                ? -entered.amount
-                : entered.amount;
-        final paid = entered.id == paidFrom.id;
         final account = starterAccount(
           entered.type,
           name: accountLabel(entered, chosen),
-        )..balance = paid && expense != null ? now + expense.amount : now;
+        )..balance =
+            entered.type == StarterAccount.card
+                ? -entered.amount
+                : entered.amount;
         await _accounts.save(account, userId: userId);
-        if (paid) paidFromId = account.id;
+        if (entered.id == paidFrom.id) paidFromId = account.id;
       }
 
       await _settings.setMonthStartDay(draft.monthStartDay);

@@ -116,8 +116,8 @@ class _FirstExpenseStepState extends State<FirstExpenseStep> {
           const StepIntro(
             title: 'Add your first expense',
             body:
-                'Think of the last thing you paid for. '
-                'Even a ₹10 chai counts.',
+                'Think of something you paid for. Even a ₹10 chai counts. '
+                'It comes off the account you pick.',
           ),
           const SizedBox(height: 16),
           KeypadField(

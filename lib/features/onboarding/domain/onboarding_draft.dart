@@ -59,7 +59,8 @@ class DraftAccount {
   /// Null until the user names it.
   String? name;
 
-  /// What the user has now, or owes on a card. Zero when left empty.
+  /// What the user has, or owes on a card, before the first expense.
+  /// Zero when left empty.
   Money amount;
 
   Map<String, dynamic> toJson() => {
