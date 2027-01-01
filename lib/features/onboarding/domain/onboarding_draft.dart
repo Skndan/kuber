@@ -3,6 +3,7 @@ import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
 
 enum OnboardingStep {
   welcome,
+  name,
   persona,
   goals,
   savingFor,
@@ -111,6 +112,7 @@ typedef FirstExpense = ({
 
 class OnboardingDraft {
   OnboardingStep step = OnboardingStep.welcome;
+  String? name;
   String? persona;
   Set<String> goals = {};
   Set<String> areas = {};
@@ -151,6 +153,7 @@ class OnboardingDraft {
 
   Map<String, dynamic> toJson() => {
     'step': step.name,
+    'name': name,
     'persona': persona,
     'goals': goals.toList(),
     'areas': areas.toList(),
@@ -182,6 +185,7 @@ class OnboardingDraft {
       (s) => s.name == json['step'],
       orElse: () => OnboardingStep.welcome,
     );
+    draft.name = json['name'] as String?;
     draft.persona = json['persona'] as String?;
     draft.goals = {...?(json['goals'] as List?)?.cast<String>()};
     draft.areas = {...?(json['areas'] as List?)?.cast<String>()};

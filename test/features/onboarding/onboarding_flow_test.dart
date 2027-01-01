@@ -82,17 +82,44 @@ void main() {
   test('next, back and skip move through the journey', () async {
     expect(model.draft.step, OnboardingStep.welcome);
     await model.next();
+    expect(model.draft.step, OnboardingStep.name);
+    model.edit((d) => d.name = 'Balaji');
+    await model.next();
     expect(model.draft.step, OnboardingStep.persona);
+    await model.back();
+    expect(model.draft.step, OnboardingStep.name);
     await model.back();
     expect(model.draft.step, OnboardingStep.welcome);
   });
 
   test('an unanswered question cannot be passed and offers no Skip', () async {
     await model.next();
+    expect(model.draft.step, OnboardingStep.name);
+    expect(model.canContinue, isFalse);
+    expect(model.canSkip, isFalse);
+    await model.next();
+    expect(model.draft.step, OnboardingStep.name);
+
+    model.edit((d) => d.name = '   ');
+    expect(model.canContinue, isFalse);
+
+    model.edit((d) => d.name = 'Balaji');
+    expect(model.canContinue, isTrue);
+    await model.next();
+    expect(model.draft.step, OnboardingStep.persona);
     expect(model.canContinue, isFalse);
     expect(model.canSkip, isFalse);
     await model.next();
     expect(model.draft.step, OnboardingStep.persona);
+  });
+
+  test('a blank name is not saved when Continue is tapped', () async {
+    model.edit((d) {
+      d.step = OnboardingStep.name;
+      d.name = '  Balaji  ';
+    });
+    await model.next();
+    expect(model.draft.name, 'Balaji');
   });
 
   test('Prefer not to say counts as an answer', () async {

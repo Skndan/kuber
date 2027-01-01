@@ -28,7 +28,7 @@ class _SplashViewState extends BaseState<SplashView, SplashViewModel> {
     final drafts = context.read<OnboardingDraftRepository>();
     final draft = drafts.load();
     if (draft.step == OnboardingStep.welcome && !draft.quizOnly) {
-      draft.step = OnboardingStep.persona;
+      draft.step = OnboardingStep.name;
       await drafts.save(draft);
     }
     if (mounted) context.go(Routes.onboarding);

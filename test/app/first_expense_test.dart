@@ -20,6 +20,14 @@ Future<void> _start(WidgetTester tester, AppHarness harness) async {
   await tester.tap(find.text('Start managing'));
   await waitFor(
     tester,
+    () async =>
+        find.text('How would you want us to call you?').evaluate().isNotEmpty,
+  );
+  await tester.enterText(find.byType(TextField), 'Balaji');
+  await tester.pump();
+  await tester.tap(find.text('Continue'));
+  await waitFor(
+    tester,
     () async => find.text('What best describes you?').evaluate().isNotEmpty,
   );
 }
@@ -109,6 +117,7 @@ void main() {
       tester,
       () async => find.text('Recent transactions').evaluate().isNotEmpty,
     );
+    expect(find.text('Hi, Balaji👋'), findsOneWidget);
   });
 
   testWidgets('quiz then skip every setup step still reaches home', (
@@ -133,5 +142,6 @@ void main() {
         ))!;
     expect(accounts.single.name, 'Cash');
     expect(accounts.single.balance, Money.zero);
+    expect(find.text('Hi, Balaji👋'), findsOneWidget);
   });
 }

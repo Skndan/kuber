@@ -90,11 +90,13 @@ class CompleteOnboardingUseCase {
         persona: draft.persona,
         goals: draft.goals,
       );
+      final called = draft.name?.trim();
       user
         ..personaType = draft.persona
         ..dashboardWidgets = config.dashboardWidgets
         ..bottomNavMenus = config.bottomNavMenus
         ..overflowMenus = config.overflowMenus;
+      if (called != null && called.isNotEmpty) user.name = called;
       await _users.save(user);
 
       final categories = starterCategoriesFor(draft.areas, draft.persona);

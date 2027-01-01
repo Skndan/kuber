@@ -43,6 +43,7 @@ void main() {
     final draft =
         OnboardingDraft()
           ..step = OnboardingStep.budget
+          ..name = 'Balaji'
           ..persona = 'Student'
           ..goals = {'Track spending'}
           ..areas = {'Groceries'}
@@ -61,6 +62,7 @@ void main() {
           ..reminder = (hour: 19, minute: 0);
     final copy = OnboardingDraft.fromJson(draft.toJson());
     expect(copy.step, OnboardingStep.budget);
+    expect(copy.name, 'Balaji');
     expect(copy.persona, 'Student');
     expect(copy.goals, {'Track spending'});
     expect(copy.accounts.map((a) => a.id), ['bank', 'bank2']);
@@ -150,6 +152,7 @@ void main() {
   test('a full draft creates starter data and logs in', () async {
     final draft =
         OnboardingDraft()
+          ..name = 'Balaji'
           ..persona = 'Student'
           ..goals = {'Save goals'}
           ..areas = {'Groceries'}
@@ -167,6 +170,7 @@ void main() {
     await complete(draft);
     expect(f.session.isLoggedIn, isTrue);
     final user = (await f.users.get(f.userId))!;
+    expect(user.name, 'Balaji');
     expect(user.personaType, 'Student');
     expect(user.dashboardWidgets, contains('goalProgress'));
     final categories = await f.categories.getAll(f.userId);
@@ -208,6 +212,7 @@ void main() {
   test('an empty draft creates defaults and no budget', () async {
     await complete(OnboardingDraft());
     expect(f.session.isLoggedIn, isTrue);
+    expect((await f.users.get(f.userId))!.name, isNull);
     expect(await f.categories.getAll(f.userId), isNotEmpty);
     final accounts = await f.accounts.getAll(f.userId);
     expect(accounts.single.name, 'Cash');

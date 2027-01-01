@@ -130,6 +130,9 @@ class OnboardingFlowViewModel extends BaseModel {
 
   bool get canContinue {
     if (draft.step == OnboardingStep.welcome) return true;
+    if (draft.step == OnboardingStep.name) {
+      return draft.name?.trim().isNotEmpty ?? false;
+    }
     if (draft.step == OnboardingStep.budget) {
       return (draft.budget ?? suggestedBudget) > Money.zero;
     }
@@ -374,6 +377,9 @@ class OnboardingFlowViewModel extends BaseModel {
     if (draft.step == OnboardingStep.plan ||
         draft.step == OnboardingStep.budget) {
       draft.budget ??= suggestedBudget;
+    }
+    if (draft.step == OnboardingStep.name) {
+      draft.name = draft.name?.trim();
     }
     draft.step = _nextStep(draft.step);
     await _drafts.save(draft);

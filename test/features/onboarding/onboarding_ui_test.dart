@@ -4,6 +4,7 @@ import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/onboarding/domain/onboarding_draft.dart';
 import 'package:kuber/features/onboarding/presentation/steps/budget_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/first_expense_step.dart';
+import 'package:kuber/features/onboarding/presentation/steps/name_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/ready_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/reminder_step.dart';
 import 'package:kuber/features/profile/domain/reminder_content.dart';
@@ -32,6 +33,17 @@ Widget _app(
 }
 
 void main() {
+  testWidgets('the name field asks the keyboard for a given name', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(NameStep(name: '', onChanged: (_) {})));
+
+    expect(find.text('How would you want us to call you?'), findsOneWidget);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.autofillHints, contains(AutofillHints.givenName));
+    expect(field.keyboardType, TextInputType.name);
+  });
+
   testWidgets('moving the budget slider updates the amount field', (
     tester,
   ) async {
@@ -110,6 +122,11 @@ void main() {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(NameStep(name: 'Balaji', onChanged: (_) {}), textScale: 2),
+    );
+    expect(tester.takeException(), isNull);
+
     await tester.pumpWidget(
       _app(
         BudgetStep(

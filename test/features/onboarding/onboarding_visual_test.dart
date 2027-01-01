@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/features/onboarding/presentation/steps/cost_step.dart';
+import 'package:kuber/features/onboarding/presentation/steps/name_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/money_check_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/plan_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/question_step.dart';
@@ -52,6 +53,7 @@ void main() {
           }
 
           await pump(WelcomeStep(onStart: () {}));
+          await pump(NameStep(name: 'Balaji', onChanged: (_) {}));
           await pump(
             QuestionStep(
               question: 'What best describes you?',

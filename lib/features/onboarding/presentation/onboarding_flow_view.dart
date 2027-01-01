@@ -10,6 +10,7 @@ import 'package:kuber/features/onboarding/presentation/steps/budget_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/cost_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/first_expense_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/money_check_step.dart';
+import 'package:kuber/features/onboarding/presentation/steps/name_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/plan_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/question_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/ready_step.dart';
@@ -36,6 +37,7 @@ class _OnboardingFlowViewState
   double get _chapterProgress {
     const chapters = <List<OnboardingStep>>[
       [
+        OnboardingStep.name,
         OnboardingStep.persona,
         OnboardingStep.goals,
         OnboardingStep.savingFor,
@@ -82,6 +84,7 @@ class _OnboardingFlowViewState
 
   int get _chapter => switch (model.draft.step) {
     OnboardingStep.welcome ||
+    OnboardingStep.name ||
     OnboardingStep.persona ||
     OnboardingStep.goals ||
     OnboardingStep.savingFor ||
@@ -144,6 +147,12 @@ class _OnboardingFlowViewState
     final question = questionFor(step);
     if (step == OnboardingStep.welcome) {
       return WelcomeStep(onStart: model.next);
+    }
+    if (step == OnboardingStep.name) {
+      return NameStep(
+        name: model.draft.name,
+        onChanged: (name) => model.edit((d) => d.name = name),
+      );
     }
     if (question != null) {
       var options = question.options;
