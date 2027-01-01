@@ -4,7 +4,7 @@ import 'package:kuber/features/onboarding/presentation/widgets/pop_in.dart';
 import 'package:kuber/features/onboarding/presentation/widgets/step_intro.dart';
 import 'package:kuber/features/profile/domain/reminder_content.dart';
 
-/// Pick a time and see the reminder that will arrive.
+/// Pick a time, see the reminder that will arrive, and agree to get it.
 class ReminderStep extends StatelessWidget {
   const ReminderStep({
     super.key,
@@ -42,49 +42,80 @@ class ReminderStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final time = _selectedTime(context);
-    return ListView(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 16),
-        const StepIntro(
-          title: 'Pick a time for your daily reminder',
-          body:
-              'One nudge a day to add what you spent. '
-              'A missed day makes your budget look better than it is.',
-        ),
-        const SizedBox(height: 16),
-        PopIn(trigger: time, child: _Preview(time: time, example: example)),
-        const SizedBox(height: 16),
-        for (final option in _presets)
-          _TimeTile(
-            emoji: option.emoji,
-            label: option.label,
-            time: option.time,
-            selected:
-                selected?.hour == option.hour &&
-                selected?.minute == option.minute,
-            onTap: () => onPick((hour: option.hour, minute: option.minute)),
-          ),
-        _TimeTile(
-          emoji: '⏰',
-          label: 'My own time',
-          time: _custom ? time : null,
-          selected: _custom,
-          onTap: () async {
-            final picked = await showTimePicker(
-              context: context,
-              initialTime: TimeOfDay(
-                hour: selected?.hour ?? 20,
-                minute: selected?.minute ?? 0,
+        Expanded(
+          child: ListView(
+            children: [
+              const SizedBox(height: 16),
+              const StepIntro(
+                title: 'Pick a time for your daily reminder',
+                body:
+                    'One nudge a day to add what you spent. '
+                    'A missed day makes your budget look better than it is.',
               ),
-            );
-            if (picked != null) {
-              onPick((hour: picked.hour, minute: picked.minute));
-            }
-          },
+              const SizedBox(height: 16),
+              PopIn(
+                trigger: time,
+                child: _Preview(time: time, example: example),
+              ),
+              const SizedBox(height: 16),
+              for (final option in _presets)
+                _TimeTile(
+                  emoji: option.emoji,
+                  label: option.label,
+                  time: option.time,
+                  selected:
+                      selected?.hour == option.hour &&
+                      selected?.minute == option.minute,
+                  onTap:
+                      () => onPick((hour: option.hour, minute: option.minute)),
+                ),
+              _TimeTile(
+                emoji: '⏰',
+                label: 'My own time',
+                time: _custom ? time : null,
+                selected: _custom,
+                onTap: () async {
+                  final picked = await showTimePicker(
+                    context: context,
+                    initialTime: TimeOfDay(
+                      hour: selected?.hour ?? 20,
+                      minute: selected?.minute ?? 0,
+                    ),
+                  );
+                  if (picked != null) {
+                    onPick((hour: picked.hour, minute: picked.minute));
+                  }
+                },
+              ),
+            ],
+          ),
         ),
+        const SizedBox(height: 8),
+        const _NotificationConsent(),
+        const SizedBox(height: 8),
       ],
     );
   }
+}
+
+/// Says what the system prompt is for before the button opens it. Sits outside
+/// the list so it is always in view.
+class _NotificationConsent extends StatelessWidget {
+  const _NotificationConsent();
+
+  @override
+  Widget build(BuildContext context) => Text(
+    'When you tap Remind me, your phone may ask to allow notifications. '
+    'Kuber uses them only for your daily reminder. '
+    'You can turn it off any time in Profile.',
+    textAlign: TextAlign.center,
+    style: context.textTheme.bodySmall?.copyWith(
+      color: context.colors.onSurfaceVariant,
+    ),
+  );
 }
 
 /// Drawn like a phone notification.

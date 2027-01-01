@@ -103,6 +103,7 @@ void main() {
 
     expect(find.text('8:15 PM'), findsOneWidget);
     expect(find.text('🔔 Kuber · 8:15 PM'), findsOneWidget);
+    expect(find.textContaining('allow notifications'), findsOneWidget);
   });
 
   testWidgets('setup steps fit 360dp and 200 percent text', (tester) async {
@@ -162,6 +163,7 @@ void main() {
         ReadyStep(
           budget: const Money.rupees(8000),
           expense: expense,
+          dailyAverage: const Money.rupees(250),
           accountName: 'Cash',
           reminder: (hour: 19, minute: 0),
           categories: [groceries],
@@ -293,6 +295,7 @@ void main() {
         ReadyStep(
           budget: const Money.rupees(8000),
           expense: null,
+          dailyAverage: const Money.rupees(258),
           accountName: null,
           reminder: null,
           categories: const [],
@@ -302,5 +305,63 @@ void main() {
     );
     expect(find.text('Monthly budget'), findsOneWidget);
     expect(find.text('Daily reminder'), findsNothing);
+    expect(find.text('₹258'), findsOneWidget);
+  });
+
+  testWidgets('the ready page celebrates, then settles on the real amounts', (
+    tester,
+  ) async {
+    var opened = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: MaterialTheme().light(),
+        home: Scaffold(
+          body: ReadyStep(
+            budget: const Money.rupees(8000),
+            expense: null,
+            dailyAverage: const Money.rupees(258),
+            accountName: null,
+            reminder: null,
+            categories: const [],
+            onOpen: () => opened = true,
+          ),
+        ),
+      ),
+    );
+    final confetti = find.byKey(const Key('confetti'));
+    expect(confetti, findsOneWidget);
+    expect(tester.getSize(confetti), tester.view.physicalSize / 3);
+    expect(find.text('₹258'), findsNothing);
+
+    // The confetti must not block the button.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Open Kuber'));
+    expect(opened, isTrue);
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('₹258'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(confetti, findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the ready page has no confetti with reduced motion', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        ReadyStep(
+          budget: null,
+          expense: null,
+          dailyAverage: null,
+          accountName: null,
+          reminder: null,
+          categories: const [],
+          onOpen: () {},
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('confetti')), findsNothing);
+    expect(find.text('--'), findsNWidgets(3));
   });
 }

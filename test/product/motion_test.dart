@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuber/product/components/motion/coin_burst.dart';
+import 'package:kuber/product/components/motion/confetti.dart';
 import 'package:kuber/product/components/motion/journey_progress.dart';
 import 'package:kuber/product/components/motion/pressable_scale.dart';
 import 'package:kuber/features/onboarding/presentation/steps/question_step.dart';
@@ -67,12 +67,13 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('CoinBurst plays once and disposes with reduced motion', (
+  testWidgets('Confetti shows only its child with reduced motion', (
     tester,
   ) async {
-    await tester.pumpWidget(_app(const CoinBurst()));
+    await tester.pumpWidget(_app(const Confetti(child: Text('Done'))));
     await tester.pump();
-    expect(find.byType(CoinBurst), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.byKey(const Key('confetti')), findsNothing);
     await _dispose(tester);
   });
 

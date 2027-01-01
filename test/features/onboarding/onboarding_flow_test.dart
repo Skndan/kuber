@@ -16,8 +16,12 @@ import 'package:provider/provider.dart';
 import '../../support/fixture.dart';
 
 class FakeScheduler implements ReminderScheduler {
+  FakeScheduler({this.granted = true});
+
+  final bool granted;
+
   @override
-  Future<bool> requestPermission() async => true;
+  Future<bool> requestPermission() async => granted;
 
   @override
   Future<void> scheduleDaily({
@@ -34,6 +38,7 @@ OnboardingFlowViewModel _model(
   Fixture f, {
   PrefsOnboardingDraftRepository? drafts,
   CompleteOnboardingUseCase? complete,
+  bool notificationsAllowed = true,
 }) {
   final repo = drafts ?? PrefsOnboardingDraftRepository(LocalManager.instance);
   return OnboardingFlowViewModel(
@@ -56,7 +61,7 @@ OnboardingFlowViewModel _model(
       settings: f.settings,
       users: f.users,
       session: f.session,
-      scheduler: FakeScheduler(),
+      scheduler: FakeScheduler(granted: notificationsAllowed),
     ),
     session: f.session,
   );
@@ -278,6 +283,50 @@ void main() {
     expect(model.canContinue, isFalse);
     model.edit((d) => d.reminder = (hour: 19, minute: 0));
     expect(model.canContinue, isTrue);
+  });
+
+  test('allowing notifications keeps the reminder and moves on', () async {
+    model.edit((d) => d.step = OnboardingStep.reminder);
+    await model.enableReminder.execute((hour: 19, minute: 0));
+    expect(model.draft.reminder, (hour: 19, minute: 0));
+    expect(model.draft.step, OnboardingStep.ready);
+  });
+
+  test('refusing notifications drops the reminder and moves on', () async {
+    final refused = _model(f, notificationsAllowed: false);
+    addTearDown(refused.dispose);
+    refused.edit((d) {
+      d.step = OnboardingStep.reminder;
+      d.reminder = (hour: 19, minute: 0);
+    });
+    await refused.enableReminder.execute((hour: 19, minute: 0));
+    expect(refused.draft.reminder, isNull);
+    expect(refused.draft.step, OnboardingStep.ready);
+  });
+
+  test('the daily average matches what home will show', () {
+    model.edit((d) {
+      d.monthStartDay = 5;
+      d.monthlyBudget = rs(8000);
+      d.firstExpense = (
+        amount: rs(240),
+        category: 'Groceries',
+        account: 'cash',
+        at: DateTime(2027, 1, 10),
+      );
+    });
+    // 5 Jan to 4 Feb is 31 days, and 5 Feb to 4 Mar is 28.
+    expect(
+      model.previewDailyAverage(now: DateTime(2027, 1, 10)),
+      rs(7760) ~/ 31,
+    );
+    expect(
+      model.previewDailyAverage(now: DateTime(2027, 2, 10)),
+      rs(7760) ~/ 28,
+    );
+
+    model.edit((d) => d.monthlyBudget = null);
+    expect(model.previewDailyAverage(), isNull);
   });
 
   test('a skipped budget shows nothing left, and Continue brings it back', () async {

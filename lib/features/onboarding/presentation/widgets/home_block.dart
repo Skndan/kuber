@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
+import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/money/money.dart';
-import 'package:kuber/product/package/animated_flipper_counter.dart';
 
 /// Compact version of the home budget block, used while onboarding fills it in.
 class HomeBlock extends StatelessWidget {
@@ -9,11 +9,17 @@ class HomeBlock extends StatelessWidget {
     super.key,
     this.remaining,
     this.spentToday,
+    this.dailyAverage,
+    this.count = const AlwaysStoppedAnimation(1),
     this.compact = false,
   });
 
   final Money? remaining;
   final Money? spentToday;
+  final Money? dailyAverage;
+
+  /// Counts the amounts up from zero as this goes from 0 to 1.
+  final Animation<double> count;
   final bool compact;
 
   @override
@@ -53,12 +59,11 @@ class HomeBlock extends StatelessWidget {
                 color: context.colors.tertiaryContainer,
                 onColor: context.colors.onTertiaryContainer,
                 label: 'Daily average',
-                amount: remaining,
+                amount: dailyAverage,
                 height: height,
                 radius: const BorderRadius.only(
                   bottomRight: Radius.circular(16),
                 ),
-                hideAmount: true,
               ),
             ),
           ],
@@ -75,8 +80,16 @@ class HomeBlock extends StatelessWidget {
     required Money? amount,
     required double height,
     required BorderRadius radius,
-    bool hideAmount = false,
   }) {
+    final style = (compact
+            ? context.textTheme.headlineSmall
+            : context.textTheme.headlineLarge)
+        ?.copyWith(
+          letterSpacing: -1,
+          fontWeight: FontWeight.w700,
+          color: onColor,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        );
     return Container(
       height: height,
       width: double.infinity,
@@ -95,38 +108,21 @@ class HomeBlock extends StatelessWidget {
                     : context.textTheme.titleMedium)
                 ?.copyWith(color: onColor),
           ),
-          if (hideAmount)
-            Text(
-              remaining == null ? 'After a budget' : 'This month',
-              style: context.textTheme.titleSmall?.copyWith(color: onColor),
-            )
-          else if (amount == null)
-            Text(
-              '--',
-              style: (compact
-                      ? context.textTheme.headlineSmall
-                      : context.textTheme.headlineLarge)
-                  ?.copyWith(
-                    letterSpacing: -1,
-                    fontWeight: FontWeight.w700,
-                    color: onColor,
-                  ),
-            )
+          if (amount == null)
+            Text('--', style: style)
           else
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: AnimatedFlipCounter(
-                prefix: '₹',
-                value: amount.rupees,
-                fractionDigits: 0,
-                textStyle: (compact
-                        ? context.textTheme.headlineSmall
-                        : context.textTheme.headlineLarge)
-                    ?.copyWith(
-                      letterSpacing: -1,
-                      fontWeight: FontWeight.w700,
-                      color: onColor,
+              child: AnimatedBuilder(
+                animation: count,
+                builder:
+                    (context, _) => Text(
+                      Money.rupees(
+                        (amount.rupees * count.value).round(),
+                      ).toWholeAmount,
+                      semanticsLabel: amount.toWholeAmount,
+                      style: style,
                     ),
               ),
             ),

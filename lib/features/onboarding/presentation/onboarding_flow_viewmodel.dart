@@ -1,6 +1,7 @@
 import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/command/command.dart';
 import 'package:kuber/core/money/money.dart';
+import 'package:kuber/features/budget/domain/budget_period.dart';
 import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
 import 'package:kuber/features/onboarding/domain/money_check.dart';
 import 'package:kuber/features/onboarding/domain/money_plan.dart';
@@ -88,6 +89,18 @@ class OnboardingFlowViewModel extends BaseModel {
     final budget = draft.monthlyBudget;
     if (budget == null) return null;
     return budget - (draft.firstExpense?.amount ?? Money.zero);
+  }
+
+  /// Worked out the way home does it. Null once the budget step is skipped.
+  Money? previewDailyAverage({DateTime? now}) {
+    final remaining = previewRemaining;
+    final month = budgetPeriodRange(
+      'monthly',
+      now ?? DateTime.now(),
+      monthStartDay: draft.monthStartDay,
+    );
+    if (remaining == null || month == null) return null;
+    return remaining ~/ daysLeft(month.start, month.end);
   }
 
   /// The real reminder picks one of these at random.
@@ -446,9 +459,12 @@ class OnboardingFlowViewModel extends BaseModel {
     )];
   }
 
+  /// Asks for notifications, then moves on. A no counts as a skip, so the
+  /// ready page never promises a reminder that cannot arrive.
   Future<void> _enableReminder(({int hour, int minute}) time) async {
+    if (!await _scheduleReminder.requestPermission()) return skip();
     draft.reminder = time;
-    await _drafts.save(draft);
+    await next();
   }
 
   Future<void> _finish() async {

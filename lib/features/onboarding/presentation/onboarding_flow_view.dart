@@ -219,6 +219,7 @@ class _OnboardingFlowViewState
       OnboardingStep.ready => ReadyStep(
         budget: model.draft.monthlyBudget,
         expense: model.draft.firstExpense,
+        dailyAverage: model.previewDailyAverage(),
         accountName: switch (model.draft.expenseAccount) {
           final account? => accountLabel(account, model.draft.accounts),
           null => null,
@@ -330,13 +331,14 @@ class _OnboardingFlowViewState
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                         child: FilledButton(
                           onPressed:
-                              model.canContinue
+                              model.canContinue && !model.enableReminder.running
                                   ? () async {
                                     if (model.draft.step ==
                                         OnboardingStep.reminder) {
                                       final time = model.draft.reminder;
                                       if (time == null) return;
                                       await model.enableReminder.execute(time);
+                                      return;
                                     }
                                     await _continue();
                                   }

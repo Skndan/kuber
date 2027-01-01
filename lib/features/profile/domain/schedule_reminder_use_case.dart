@@ -29,6 +29,9 @@ class ScheduleReminderUseCase {
   final SessionRepository _session;
   final ReminderScheduler _scheduler;
 
+  /// Asks to send notifications. Returns whether they are allowed.
+  Future<bool> requestPermission() => _scheduler.requestPermission();
+
   /// Saves [time] and schedules a daily reminder suited to the user's persona.
   Future<void> call(DateTime time) async {
     await _settings.setReminderTime(time);
