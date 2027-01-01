@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1 (2027-01-01)
+
+### Bug fixes
+
+- **android:** add ProGuard rule to suppress missing Guava j2objc annotation warning ([ced95b1](https://github.com/Skndan/kuber/commit/ced95b1c74b573b286430482a9d3e7e0e6fb963f))
+
 ## 2.1.0 (2027-01-01)
 
 ### Features
