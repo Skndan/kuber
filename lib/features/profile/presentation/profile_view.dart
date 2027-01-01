@@ -99,11 +99,11 @@ class _ProfileViewState extends BaseState<ProfileView, SettingsViewModel> {
               title: 'Security & Data',
               onTap: () => context.push(Routes.profileSecurity),
             ),
-            MenuTile(
-              icon: '💳',
-              title: 'Kuber Pro',
-              onTap: () => context.push(Routes.profileSubscription),
-            ),
+            // MenuTile(
+            //   icon: '💳',
+            //   title: 'Kuber Pro',
+            //   onTap: () => context.push(Routes.profileSubscription),
+            // ),
 
             const MenuHeader('Money'),
             MenuTile(
@@ -150,16 +150,16 @@ class _ProfileViewState extends BaseState<ProfileView, SettingsViewModel> {
               title: 'Notifications',
               onTap: () => context.push(Routes.profileNotifications),
             ),
-            MenuTile(
-              icon: '📈',
-              title: 'Usage analytics',
-              subtitle: 'Anonymous events that never include amounts',
-              trailing: Switch(
-                value: model.analyticsEnabled,
-                onChanged: (_) => _toggleAnalytics(),
-              ),
-              onTap: _toggleAnalytics,
-            ),
+            // MenuTile(
+            //   icon: '📈',
+            //   title: 'Usage analytics',
+            //   subtitle: 'Anonymous events that never include amounts',
+            //   trailing: Switch(
+            //     value: model.analyticsEnabled,
+            //     onChanged: (_) => _toggleAnalytics(),
+            //   ),
+            //   onTap: _toggleAnalytics,
+            // ),
             if (defaultTargetPlatform == TargetPlatform.android)
               MenuTile(
                 icon: '📱',
