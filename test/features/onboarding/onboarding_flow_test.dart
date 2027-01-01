@@ -221,7 +221,7 @@ void main() {
     model.edit((d) {
       d.persona = 'Student';
       d.areas = {'Groceries'};
-      d.monthlyBudget = rs(8000);
+      d.budget = rs(8000);
     });
     await model.finish.execute();
     await model.finish.execute();
@@ -307,7 +307,7 @@ void main() {
   test('the daily average matches what home will show', () {
     model.edit((d) {
       d.monthStartDay = 5;
-      d.monthlyBudget = rs(8000);
+      d.budget = rs(8000);
       d.firstExpense = (
         amount: rs(240),
         category: 'Groceries',
@@ -325,31 +325,45 @@ void main() {
       rs(7760) ~/ 28,
     );
 
-    model.edit((d) => d.monthlyBudget = null);
+    model.edit((d) => d.budget = null);
     expect(model.previewDailyAverage(), isNull);
+  });
+
+  test('the suggestion follows the period until an amount is typed', () {
+    model.edit((d) => d.budget = model.suggestedBudget);
+    expect(model.suggestedBudget, rs(20000));
+
+    model.chooseBudgetPeriod('daily');
+    expect(model.draft.budget, rs(670));
+    expect(model.previewDailyAverage(), rs(670));
+
+    model.edit((d) => d.budget = rs(500));
+    model.chooseBudgetPeriod('weekly');
+    expect(model.draft.budget, rs(500));
+    expect(model.suggestedBudget, rs(4670));
   });
 
   test('a skipped budget shows nothing left, and Continue brings it back', () async {
     model.edit((d) {
       d.step = OnboardingStep.budget;
-      d.monthlyBudget = rs(8000);
+      d.budget = rs(8000);
     });
     await model.skip();
     expect(model.previewRemaining, isNull);
 
     await model.back();
     await model.next();
-    expect(model.draft.monthlyBudget, model.plan.monthlyBudget);
+    expect(model.draft.budget, model.plan.monthlyBudget);
     expect(model.previewRemaining, model.plan.monthlyBudget);
   });
 
   test('budget and first expense need an amount to continue', () {
     model.edit((d) {
       d.step = OnboardingStep.budget;
-      d.monthlyBudget = rs(0);
+      d.budget = rs(0);
     });
     expect(model.canContinue, isFalse);
-    model.edit((d) => d.monthlyBudget = rs(8000));
+    model.edit((d) => d.budget = rs(8000));
     expect(model.canContinue, isTrue);
 
     model.edit((d) => d.step = OnboardingStep.firstExpense);

@@ -35,6 +35,17 @@ Money personaBudget(String? persona) => switch (persona) {
   _ => const Money.rupees(20000),
 };
 
+/// A [monthly] amount scaled to one [period], to the nearest ₹10.
+Money budgetForPeriod(Money monthly, String period) {
+  final amount = switch (period) {
+    'daily' => monthly ~/ 30,
+    'weekly' => monthly * 7 ~/ 30,
+    'yearly' => monthly * 12,
+    _ => monthly,
+  };
+  return Money.rupees((amount.paise / 1000).round() * 10);
+}
+
 MoneyPlan buildMoneyPlan(QuizAnswers quiz, {String? persona}) {
   final daily = quiz.smallDaily;
   final income = quiz.incomeFrom;

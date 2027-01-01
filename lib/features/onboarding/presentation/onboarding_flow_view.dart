@@ -200,10 +200,16 @@ class _OnboardingFlowViewState
         onName: (id, name) => model.editAccount(id, (a) => a.name = name),
       ),
       OnboardingStep.budget => BudgetStep(
-        amount: model.draft.monthlyBudget ?? model.plan.monthlyBudget,
-        suggested: model.plan.monthlyBudget,
-        available: availableMoney(model.draft.accounts),
-        onChanged: (amount) => model.edit((d) => d.monthlyBudget = amount),
+        amount: model.draft.budget ?? model.suggestedBudget,
+        suggested: model.suggestedBudget,
+        period: model.draft.budgetPeriod,
+        onPeriod: model.chooseBudgetPeriod,
+        // Money in hand says little about a day's or a year's budget.
+        available:
+            model.draft.budgetPeriod == 'monthly'
+                ? availableMoney(model.draft.accounts)
+                : null,
+        onChanged: (amount) => model.edit((d) => d.budget = amount),
       ),
       OnboardingStep.firstExpense => FirstExpenseStep(
         categories: model.expenseCategories,
@@ -217,7 +223,8 @@ class _OnboardingFlowViewState
         onPick: (time) => model.edit((d) => d.reminder = time),
       ),
       OnboardingStep.ready => ReadyStep(
-        budget: model.draft.monthlyBudget,
+        budget: model.draft.budget,
+        budgetTitle: model.draft.budgetTitle,
         expense: model.draft.firstExpense,
         dailyAverage: model.previewDailyAverage(),
         accountName: switch (model.draft.expenseAccount) {

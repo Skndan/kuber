@@ -120,12 +120,12 @@ class CompleteOnboardingUseCase {
       }
 
       await _settings.setMonthStartDay(draft.monthStartDay);
-      if (draft.monthlyBudget case final planned?) {
+      if (draft.budget case final planned?) {
         await _saveBudget(
           Budget()
-            ..title = 'Monthly budget'
+            ..title = draft.budgetTitle
             ..planned = planned
-            ..period = 'monthly',
+            ..period = draft.budgetPeriod,
         );
       }
       if (expense != null) {

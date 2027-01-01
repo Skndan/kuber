@@ -6,6 +6,7 @@ import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/core/money/money_input_formatter.dart';
+import 'package:kuber/features/budget/presentation/period_items.dart';
 import 'package:kuber/features/onboarding/presentation/widgets/pop_in.dart';
 import 'package:kuber/features/onboarding/presentation/widgets/poster.dart';
 import 'package:kuber/features/onboarding/presentation/widgets/step_intro.dart';
@@ -48,7 +49,14 @@ String budgetFitCopy(Money budget, Money available) {
   return (emoji: '🎯', text: 'Right on your plan');
 }
 
-/// Drag or type the monthly limit and see what it means for one day.
+const _units = {
+  'daily': (name: 'day', days: 1, step: 10),
+  'weekly': (name: 'week', days: 7, step: 100),
+  'monthly': (name: 'month', days: 30, step: 500),
+  'yearly': (name: 'year', days: 365, step: 5000),
+};
+
+/// Drag or type the limit for the chosen period and see what it means for one day.
 class BudgetStep extends StatefulWidget {
   const BudgetStep({
     super.key,
@@ -56,6 +64,8 @@ class BudgetStep extends StatefulWidget {
     required this.suggested,
     required this.onChanged,
     this.available,
+    this.period = 'monthly',
+    this.onPeriod,
   });
 
   final Money amount;
@@ -69,20 +79,28 @@ class BudgetStep extends StatefulWidget {
   /// Gets zero when the field is cleared.
   final ValueChanged<Money> onChanged;
 
+  /// 'daily', 'weekly', 'monthly' or 'yearly'.
+  final String period;
+
+  /// Called when the user picks a period. Hidden when null.
+  final ValueChanged<String>? onPeriod;
+
   @override
   State<BudgetStep> createState() => _BudgetStepState();
 }
 
 class _BudgetStepState extends State<BudgetStep> {
-  static const _sliderStep = 500;
-
   late final TextEditingController _controller;
   final _focus = FocusNode();
 
   Money get _typed => Money.tryParse(_controller.text) ?? Money.zero;
 
+  ({String name, int days, int step}) get _unit => _units[widget.period]!;
+  int get _sliderStep => _unit.step;
+
   /// Twice the plan, so the suggestion sits near the middle.
-  double get _sliderMax => math.max(20000, widget.suggested.rupees * 2);
+  double get _sliderMax =>
+      math.max(_sliderStep * 40.0, widget.suggested.rupees * 2);
 
   @override
   void initState() {
@@ -123,11 +141,27 @@ class _BudgetStepState extends State<BudgetStep> {
     return ListView(
       children: [
         const SizedBox(height: 16),
-        const StepIntro(
-          title: 'Set your monthly budget',
+        StepIntro(
+          title: 'Set your ${widget.period} budget',
           body:
-              'This is the most you want to spend in a month. '
+              'This is the most you want to spend in a ${_unit.name}. '
               "We'll show what's left as you go.",
+        ),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          children: [
+            for (final p in periodList)
+              ChoiceChip(
+                label: Text('${p.icon} ${p.name}'),
+                showCheckmark: false,
+                selected: p.value == widget.period,
+                onSelected:
+                    widget.onPeriod == null
+                        ? null
+                        : (_) => widget.onPeriod!(p.value),
+              ),
+          ],
         ),
         const SizedBox(height: 16),
         _card(context),
@@ -184,10 +218,10 @@ class _BudgetStepState extends State<BudgetStep> {
         _amount(context, color),
         const SizedBox(height: 4),
         Text(
-          widget.amount > Money.zero
-              ? 'a month, about '
-                  '${(widget.amount ~/ 30).toWholeAmount} a day'
-              : 'a month',
+          widget.amount > Money.zero && _unit.days > 1
+              ? 'a ${_unit.name}, about '
+                  '${(widget.amount ~/ _unit.days).toWholeAmount} a day'
+              : 'a ${_unit.name}',
           style: context.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w600,
             color: color,
@@ -206,7 +240,7 @@ class _BudgetStepState extends State<BudgetStep> {
             value: shown,
             semanticFormatterCallback:
                 (value) =>
-                    '${Money.rupees(value.round()).toWholeAmount} a month',
+                    '${Money.rupees(value.round()).toWholeAmount} a ${_unit.name}',
             onChanged: _slide,
           ),
         ),
@@ -231,7 +265,7 @@ class _BudgetStepState extends State<BudgetStep> {
               alignment: Alignment.centerLeft,
               children: [
                 Semantics(
-                  label: 'Monthly budget',
+                  label: '${widget.period.toCapitalize()} budget',
                   child: KeypadField(
                     mode: KeypadMode.money,
                     controller: _controller,

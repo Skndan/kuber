@@ -32,7 +32,7 @@ void main() {
           DraftAccount(StarterAccount.cash, amount: rs(10000)),
           DraftAccount(StarterAccount.bank),
         ]
-        ..monthlyBudget = rs(10000)
+        ..budget = rs(10000)
         ..firstExpense = (
           amount: rs(10),
           category: 'Groceries',

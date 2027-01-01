@@ -17,6 +17,7 @@ class ReadyStep extends StatelessWidget {
   const ReadyStep({
     super.key,
     required this.budget,
+    this.budgetTitle = 'Monthly budget',
     required this.expense,
     required this.dailyAverage,
     required this.accountName,
@@ -31,6 +32,7 @@ class ReadyStep extends StatelessWidget {
   static const _landsAt = 0.24;
 
   final Money? budget;
+  final String budgetTitle;
   final FirstExpense? expense;
   final Money? dailyAverage;
 
@@ -158,7 +160,7 @@ class ReadyStep extends StatelessWidget {
       if (budget case final budget?)
         _RecapRow(
           emoji: '🎯',
-          title: 'Monthly budget',
+          title: budgetTitle,
           value: budget.toWholeAmount,
         ),
       if (expense case final expense?)

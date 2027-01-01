@@ -117,7 +117,15 @@ class OnboardingDraft {
   QuizAnswers quiz = QuizAnswers();
 
   List<DraftAccount> accounts = [DraftAccount(StarterAccount.cash)];
-  Money? monthlyBudget;
+  /// The limit for one [budgetPeriod]. Null when skipped.
+  Money? budget;
+
+  /// 'daily', 'weekly', 'monthly' or 'yearly'.
+  String budgetPeriod = 'monthly';
+
+  String get budgetTitle =>
+      '${budgetPeriod[0].toUpperCase()}${budgetPeriod.substring(1)} budget';
+
   int monthStartDay = 1;
   bool monthStartAnswered = false;
   FirstExpense? firstExpense;
@@ -148,7 +156,8 @@ class OnboardingDraft {
     'areas': areas.toList(),
     'quiz': quiz.toJson(),
     'accounts': [for (final account in accounts) account.toJson()],
-    'monthlyBudget': monthlyBudget?.paise,
+    'monthlyBudget': budget?.paise,
+    'budgetPeriod': budgetPeriod,
     'monthStartDay': monthStartDay,
     'monthStartAnswered': monthStartAnswered,
     'firstExpense':
@@ -198,8 +207,9 @@ class OnboardingDraft {
           ),
       ];
     }
-    draft.monthlyBudget =
+    draft.budget =
         json['monthlyBudget'] is int ? Money(json['monthlyBudget'] as int) : null;
+    draft.budgetPeriod = json['budgetPeriod'] as String? ?? 'monthly';
     draft.monthStartDay = json['monthStartDay'] as int? ?? 1;
     draft.monthStartAnswered = json['monthStartAnswered'] == true;
     final expense = json['firstExpense'];

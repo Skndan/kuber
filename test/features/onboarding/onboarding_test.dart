@@ -50,7 +50,7 @@ void main() {
             DraftAccount(StarterAccount.bank, name: 'HDFC', amount: rs(10000)),
             DraftAccount(StarterAccount.bank, id: 'bank2', amount: rs(500)),
           ]
-          ..monthlyBudget = rs(8000)
+          ..budget = rs(8000)
           ..monthStartDay = 5
           ..firstExpense = (
             amount: rs(240),
@@ -67,7 +67,7 @@ void main() {
     expect(copy.accounts.first.name, 'HDFC');
     expect(copy.accounts.first.amount, rs(10000));
     expect(copy.firstExpense?.account, 'cash');
-    expect(copy.monthlyBudget, rs(8000));
+    expect(copy.budget, rs(8000));
     expect(copy.firstExpense?.amount, rs(240));
     expect(copy.reminder, (hour: 19, minute: 0));
   });
@@ -157,7 +157,7 @@ void main() {
             DraftAccount(StarterAccount.cash, amount: rs(10000)),
             DraftAccount(StarterAccount.card, amount: rs(5000)),
           ]
-          ..monthlyBudget = rs(8000)
+          ..budget = rs(8000)
           ..firstExpense = (
             amount: rs(240),
             category: 'Groceries',
@@ -183,6 +183,26 @@ void main() {
     );
     expect((await f.activeBudget()).userBudget.planned, rs(8000));
     expect(await f.count(f.db.transactions), 1);
+  });
+
+  test('the chosen budget period is kept and saved', () async {
+    final draft =
+        OnboardingDraft()
+          ..budget = rs(2000)
+          ..budgetPeriod = 'weekly';
+    expect(OnboardingDraft.fromJson(draft.toJson()).budgetPeriod, 'weekly');
+    expect(
+      OnboardingDraft.fromJson(
+        draft.toJson()..remove('budgetPeriod'),
+      ).budgetPeriod,
+      'monthly',
+    );
+
+    await complete(draft);
+    final saved = (await f.budgets.getTemplates(f.userId)).single;
+    expect(saved.period, 'weekly');
+    expect(saved.title, 'Weekly budget');
+    expect(saved.planned, rs(2000));
   });
 
   test('an empty draft creates defaults and no budget', () async {

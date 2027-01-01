@@ -175,6 +175,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the budget page offers every period', (tester) async {
+    String? picked;
+    await tester.pumpWidget(
+      _app(
+        BudgetStep(
+          amount: const Money.rupees(2100),
+          suggested: const Money.rupees(2100),
+          period: 'weekly',
+          onPeriod: (value) => picked = value,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    expect(find.text('Set your weekly budget'), findsOneWidget);
+    expect(find.text('a week, about ₹300 a day'), findsOneWidget);
+    await tester.tap(find.textContaining('Daily'));
+    expect(picked, 'daily');
+  });
+
   testWidgets('the budget page names itself and explains the amount', (
     tester,
   ) async {

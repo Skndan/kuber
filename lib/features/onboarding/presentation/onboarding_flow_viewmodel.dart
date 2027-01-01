@@ -86,7 +86,7 @@ class OnboardingFlowViewModel extends BaseModel {
 
   /// Null once the budget step is skipped.
   Money? get previewRemaining {
-    final budget = draft.monthlyBudget;
+    final budget = draft.budget;
     if (budget == null) return null;
     return budget - (draft.firstExpense?.amount ?? Money.zero);
   }
@@ -94,13 +94,13 @@ class OnboardingFlowViewModel extends BaseModel {
   /// Worked out the way home does it. Null once the budget step is skipped.
   Money? previewDailyAverage({DateTime? now}) {
     final remaining = previewRemaining;
-    final month = budgetPeriodRange(
-      'monthly',
+    final range = budgetPeriodRange(
+      draft.budgetPeriod,
       now ?? DateTime.now(),
       monthStartDay: draft.monthStartDay,
     );
-    if (remaining == null || month == null) return null;
-    return remaining ~/ daysLeft(month.start, month.end);
+    if (remaining == null || range == null) return null;
+    return remaining ~/ daysLeft(range.start, range.end);
   }
 
   /// The real reminder picks one of these at random.
@@ -114,12 +114,24 @@ class OnboardingFlowViewModel extends BaseModel {
   MonthStory get monthStory => buildMonthStory(draft.quiz);
   MoneyPlan get plan => buildMoneyPlan(draft.quiz, persona: draft.persona);
 
+  /// The plan's amount for the chosen period.
+  Money get suggestedBudget =>
+      budgetForPeriod(plan.monthlyBudget, draft.budgetPeriod);
+
+  /// Moves the suggestion to [period]. An amount the user typed is kept.
+  void chooseBudgetPeriod(String period) {
+    final untouched = draft.budget == suggestedBudget;
+    draft.budgetPeriod = period;
+    if (untouched) draft.budget = suggestedBudget;
+    notifyListeners();
+  }
+
   bool get canSkip => _setupSteps.contains(draft.step);
 
   bool get canContinue {
     if (draft.step == OnboardingStep.welcome) return true;
     if (draft.step == OnboardingStep.budget) {
-      return (draft.monthlyBudget ?? plan.monthlyBudget) > Money.zero;
+      return (draft.budget ?? suggestedBudget) > Money.zero;
     }
     if (draft.step == OnboardingStep.firstExpense) {
       return draft.firstExpense != null;
@@ -361,7 +373,7 @@ class OnboardingFlowViewModel extends BaseModel {
     // must save it.
     if (draft.step == OnboardingStep.plan ||
         draft.step == OnboardingStep.budget) {
-      draft.monthlyBudget ??= plan.monthlyBudget;
+      draft.budget ??= suggestedBudget;
     }
     draft.step = _nextStep(draft.step);
     await _drafts.save(draft);
@@ -375,7 +387,7 @@ class OnboardingFlowViewModel extends BaseModel {
       case OnboardingStep.accounts:
         draft.accounts = [DraftAccount(StarterAccount.cash)];
       case OnboardingStep.budget:
-        draft.monthlyBudget = null;
+        draft.budget = null;
       case OnboardingStep.firstExpense:
         draft.firstExpense = null;
       case OnboardingStep.reminder:
