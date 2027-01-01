@@ -2,9 +2,9 @@ import 'package:kuber/core/base/base_model.dart';
 import 'package:kuber/core/command/command.dart';
 import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/onboarding/domain/complete_onboarding_use_case.dart';
-import 'package:kuber/features/onboarding/domain/cost_of_waiting.dart';
 import 'package:kuber/features/onboarding/domain/money_check.dart';
 import 'package:kuber/features/onboarding/domain/money_plan.dart';
+import 'package:kuber/features/onboarding/domain/month_story.dart';
 import 'package:kuber/features/onboarding/domain/onboarding_draft.dart';
 import 'package:kuber/features/onboarding/domain/onboarding_draft_repository.dart';
 import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
@@ -78,8 +78,7 @@ class OnboardingFlowViewModel extends BaseModel {
   List<Category> get expenseCategories =>
       starterCategoriesFor(draft.areas, draft.persona)
           .where(
-            (c) =>
-                c.type == CategoryType.debit || c.type == CategoryType.debt,
+            (c) => c.type == CategoryType.debit || c.type == CategoryType.debt,
           )
           .toList();
 
@@ -90,8 +89,7 @@ class OnboardingFlowViewModel extends BaseModel {
   }
 
   List<MoneyArea> get weak => weakAreas(draft.quiz);
-  List<CostCard> get costs => costCards(draft.quiz);
-  bool get showsPositiveCost => showsPositiveCostCards(draft.quiz);
+  MonthStory get monthStory => buildMonthStory(draft.quiz);
   MoneyPlan get plan => buildMoneyPlan(draft.quiz, persona: draft.persona);
 
   bool get canSkip => _setupSteps.contains(draft.step);
@@ -132,6 +130,16 @@ class OnboardingFlowViewModel extends BaseModel {
     notifyListeners();
   }
 
+  void chooseCut(int tenths) {
+    draft.quiz.cutTenths = tenths.clamp(0, 5);
+    notifyListeners();
+  }
+
+  void chooseKeep(Money amount) {
+    draft.quiz.keepPerMonth = amount;
+    notifyListeners();
+  }
+
   Set<String> get selectedLabels {
     final quiz = draft.quiz;
     return switch (draft.step) {
@@ -165,8 +173,7 @@ class OnboardingFlowViewModel extends BaseModel {
       },
       OnboardingStep.triedBefore => {
         if (quiz.triedBefore != null)
-          for (final option
-              in questionFor(OnboardingStep.triedBefore)!.options)
+          for (final option in questionFor(OnboardingStep.triedBefore)!.options)
             if (triedFrom(option.$1) == quiz.triedBefore) option.$1,
       },
       OnboardingStep.obstacle => {
@@ -191,8 +198,7 @@ class OnboardingFlowViewModel extends BaseModel {
       },
       OnboardingStep.smallAmount => {
         if (quiz.smallAmount != null)
-          for (final option
-              in questionFor(OnboardingStep.smallAmount)!.options)
+          for (final option in questionFor(OnboardingStep.smallAmount)!.options)
             if (smallAmountFrom(option.$1) == quiz.smallAmount) option.$1,
       },
       OnboardingStep.budgeting => {
@@ -210,7 +216,8 @@ class OnboardingFlowViewModel extends BaseModel {
           for (final option in questionFor(OnboardingStep.tightTime)!.options)
             if (tightFrom(option.$1) == quiz.tightTime) option.$1,
       },
-      OnboardingStep.income when quiz.incomeAnswered && quiz.incomeFrom == null =>
+      OnboardingStep.income
+          when quiz.incomeAnswered && quiz.incomeFrom == null =>
         {'Prefer not to say'},
       OnboardingStep.income when quiz.incomeFrom != null => {
         for (final option in questionFor(OnboardingStep.income)!.options)
@@ -242,6 +249,7 @@ class OnboardingFlowViewModel extends BaseModel {
         draft.quiz.savingFor = savingForFrom(label);
       case OnboardingStep.savingTarget:
         draft.quiz.savingTarget = savingTargetFrom(label);
+        draft.quiz.keepPerMonth = null;
       case OnboardingStep.tracking:
         draft.quiz.tracking = trackingFrom(label);
       case OnboardingStep.lastMonth:
@@ -431,5 +439,3 @@ class OnboardingFlowViewModel extends BaseModel {
     await _drafts.clear();
   }
 }
-
-bool showsPositiveCostCards(QuizAnswers quiz) => showsPositiveCost(quiz);

@@ -37,6 +37,8 @@ class QuizAnswers {
   TightTime? tightTime;
   int? smallPerDay; // 0, 1, 3 or 6: the low end, so we never overstate
   Money? smallAmount;
+  int cutTenths = 2; // 0 to 5: tenths of small payments to spend less
+  Money? keepPerMonth; // set only after the user drags a monthly amount
   Obstacle? obstacle;
   String? focusArea;
   Money? incomeFrom; // low end of the range; null when not shared
@@ -63,6 +65,8 @@ class QuizAnswers {
     'tightTime': tightTime?.name,
     'smallPerDay': smallPerDay,
     'smallAmount': smallAmount?.paise,
+    'cutTenths': cutTenths,
+    'keepPerMonth': keepPerMonth?.paise,
     'obstacle': obstacle?.name,
     'focusArea': focusArea,
     'incomeFrom': incomeFrom?.paise,
@@ -83,7 +87,9 @@ class QuizAnswers {
     quiz
       ..savingFor = named(SavingFor.values, json['savingFor'])
       ..savingTarget =
-          json['savingTarget'] is int ? Money(json['savingTarget'] as int) : null
+          json['savingTarget'] is int
+              ? Money(json['savingTarget'] as int)
+              : null
       ..triedBefore = named(TriedBefore.values, json['triedBefore'])
       ..payment = named(PaymentHabit.values, json['payment'])
       ..places = named(Places.values, json['places'])
@@ -96,6 +102,12 @@ class QuizAnswers {
       ..smallPerDay = json['smallPerDay'] as int?
       ..smallAmount =
           json['smallAmount'] is int ? Money(json['smallAmount'] as int) : null
+      ..cutTenths =
+          json['cutTenths'] is int ? (json['cutTenths'] as int).clamp(0, 5) : 2
+      ..keepPerMonth =
+          json['keepPerMonth'] is int
+              ? Money(json['keepPerMonth'] as int)
+              : null
       ..obstacle = named(Obstacle.values, json['obstacle'])
       ..focusArea = json['focusArea'] as String?
       ..incomeFrom =

@@ -180,15 +180,13 @@ class _OnboardingFlowViewState
       );
     }
     return switch (step) {
-      OnboardingStep.moneyCheck => MoneyCheckStep(
-        weak: model.weak,
-        tracking: model.draft.quiz.tracking,
-      ),
+      OnboardingStep.moneyCheck => MoneyCheckStep(story: model.monthStory),
       OnboardingStep.cost => CostStep(
-        cards: model.costs,
-        positive: model.showsPositiveCost,
+        quiz: model.draft.quiz,
         plan: model.plan,
-        savingFor: model.draft.quiz.savingFor,
+        onCut: model.chooseCut,
+        onKeep: model.chooseKeep,
+        onChangeEnd: model.persist,
       ),
       OnboardingStep.plan => PlanStep(plan: model.plan, onStart: _continue),
       OnboardingStep.accounts => AccountsStep(

@@ -2,17 +2,18 @@ import 'package:kuber/core/money/money.dart';
 import 'package:kuber/features/onboarding/domain/money_check.dart';
 import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
 
-typedef MoneyPlan = ({
-  Money monthlyBudget,
-  Money? smallPerDayLimit,
-  Money? freedPerMonth,
-  SavingFor? savingFor,
-  Money? savingTarget,
-  MoneyArea? fixFirst,
-  DailyTime? dailyTime,
-  String? focusArea,
-  Obstacle? obstacle,
-});
+typedef MoneyPlan =
+    ({
+      Money monthlyBudget,
+      Money? smallPerDayLimit,
+      Money? freedPerMonth,
+      SavingFor? savingFor,
+      Money? savingTarget,
+      MoneyArea? fixFirst,
+      DailyTime? dailyTime,
+      String? focusArea,
+      Obstacle? obstacle,
+    });
 
 /// Low end of an income range. "Under ₹15,000" uses ₹10,000.
 Money incomeFromRange(String range) => switch (range) {
@@ -39,10 +40,14 @@ MoneyPlan buildMoneyPlan(QuizAnswers quiz, {String? persona}) {
   final income = quiz.incomeFrom;
   return (
     monthlyBudget: income == null ? personaBudget(persona) : (income * 4) ~/ 5,
-    smallPerDayLimit: daily == null ? null : (daily * 4) ~/ 5,
-    freedPerMonth: daily == null ? null : (daily * 30) ~/ 5,
+    smallPerDayLimit:
+        daily == null ? null : (daily * (10 - quiz.cutTenths)) ~/ 10,
+    freedPerMonth:
+        daily == null || quiz.cutTenths == 0
+            ? null
+            : (daily * 30 * quiz.cutTenths) ~/ 10,
     savingFor: quiz.savingFor,
-    savingTarget: quiz.savingTarget,
+    savingTarget: quiz.keepPerMonth ?? quiz.savingTarget,
     fixFirst: weakAreas(quiz).firstOrNull,
     dailyTime: quiz.dailyTime,
     focusArea: quiz.focusArea,

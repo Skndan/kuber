@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:kuber/core/extensions/context_extension.dart';
 import 'package:kuber/core/extensions/string_extension.dart';
-import 'package:kuber/features/onboarding/domain/money_check.dart';
 import 'package:kuber/features/onboarding/domain/money_plan.dart';
 import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
+import 'package:kuber/features/onboarding/presentation/money_area_copy.dart';
 import 'package:kuber/product/components/motion/plan_assembly.dart';
 
 class PlanStep extends StatelessWidget {
@@ -33,24 +33,18 @@ class PlanStep extends StatelessWidget {
     null => 'Log expenses as they happen.',
   };
 
-  String _fix(MoneyArea? area) => switch (area) {
-    MoneyArea.knowing => 'Knowing where it went',
-    MoneyArea.planning => 'Planning the month',
-    MoneyArea.early => 'Catching overspend early',
-    MoneyArea.oneView => 'One view of every account',
-    MoneyArea.consistency => 'Sticking with it',
-    null => 'Keep the habits that already work',
-  };
-
   @override
   Widget build(BuildContext context) {
     final lines = [
       _goal(),
       if (plan.smallPerDayLimit != null)
         'Stay under ${plan.smallPerDayLimit!.toWholeAmount} a day',
-      'Fix first: ${_fix(plan.fixFirst)}',
+      'Fix first: ${moneyAreaLabel(plan.fixFirst)}',
       if (plan.freedPerMonth != null)
-        'Cutting one in five small payments covers about ${plan.freedPerMonth!.toWholeAmount} of it',
+        plan.savingTarget != null &&
+                plan.freedPerMonth!.paise >= plan.savingTarget!.paise
+            ? 'Spending less on small payments covers all of it'
+            : 'Spending less on small payments covers about ${plan.freedPerMonth!.toWholeAmount} of it',
       if (plan.focusArea != null) 'Watch: ${plan.focusArea}',
       _habit(),
     ];

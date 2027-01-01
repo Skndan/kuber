@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kuber/core/cache/local_manager.dart';
 import 'package:kuber/features/onboarding/data/prefs_money_plan_repository.dart';
 import 'package:kuber/features/onboarding/data/prefs_onboarding_draft_repository.dart';
-import 'package:kuber/features/onboarding/domain/cost_of_waiting.dart';
 import 'package:kuber/features/onboarding/domain/money_check.dart';
 import 'package:kuber/features/onboarding/domain/money_plan.dart';
 import 'package:kuber/features/onboarding/domain/onboarding_draft.dart';
@@ -33,9 +32,51 @@ void main() {
     expect(plan.monthlyBudget, rs(24000));
   });
 
-  test('missing answers produce no findings, cost cards or savings claim', () {
+  test('a chosen cut changes the daily limit and the amount freed', () {
+    final quiz =
+        QuizAnswers()
+          ..smallPerDay = 3
+          ..smallAmount = rs(100)
+          ..cutTenths = 0;
+    expect(buildMoneyPlan(quiz).smallPerDayLimit, rs(300));
+    expect(buildMoneyPlan(quiz).freedPerMonth, isNull);
+
+    quiz.cutTenths = 5;
+    expect(buildMoneyPlan(quiz).smallPerDayLimit, rs(150));
+    expect(buildMoneyPlan(quiz).freedPerMonth, rs(4500));
+  });
+
+  test('a chosen monthly amount replaces the quiz target', () {
+    final quiz =
+        QuizAnswers()
+          ..savingTarget = rs(2000)
+          ..keepPerMonth = rs(3000);
+    expect(buildMoneyPlan(quiz).savingTarget, rs(3000));
+  });
+
+  test('cut and keep choices survive saving and loading', () {
+    final quiz =
+        QuizAnswers()
+          ..cutTenths = 4
+          ..keepPerMonth = rs(5000);
+    final loaded = QuizAnswers.fromJson(quiz.toJson());
+    expect(loaded.cutTenths, 4);
+    expect(loaded.keepPerMonth, rs(5000));
+  });
+
+  test('an old draft loads at a 20% cut', () {
+    final loaded = QuizAnswers.fromJson({'savingTarget': rs(2000).paise});
+    expect(loaded.cutTenths, 2);
+    expect(loaded.keepPerMonth, isNull);
+  });
+
+  test('a loaded cut stays within 0 to 5', () {
+    expect(QuizAnswers.fromJson({'cutTenths': -1}).cutTenths, 0);
+    expect(QuizAnswers.fromJson({'cutTenths': 9}).cutTenths, 5);
+  });
+
+  test('missing answers produce no findings or savings claim', () {
     expect(weakAreas(QuizAnswers()), isEmpty);
-    expect(costCards(QuizAnswers()), isEmpty);
     expect(buildMoneyPlan(QuizAnswers()).freedPerMonth, isNull);
   });
 
@@ -48,42 +89,6 @@ void main() {
           ..places = Places.one
           ..triedBefore = TriedBefore.quitInWeek;
     expect(weakAreas(quiz), [MoneyArea.planning, MoneyArea.consistency]);
-  });
-
-  test('cost cards stay at most three, in the listed order', () {
-    final quiz =
-        QuizAnswers()
-          ..smallPerDay = 3
-          ..smallAmount = rs(100)
-          ..lastMonth = LastMonth.unknown
-          ..tightTime = TightTime.lastWeek
-          ..tracking = TrackingHabit.bankSms;
-    expect(costCards(quiz).map((c) => c.kind), [
-      CostKind.smallPayments,
-      CostKind.unknownLastMonth,
-      CostKind.tight,
-    ]);
-  });
-
-  test('exact tracking and never tight gets the positive version', () {
-    final quiz =
-        QuizAnswers()
-          ..lastMonth = LastMonth.exact
-          ..tightTime = TightTime.never
-          ..tracking = TrackingHabit.notes;
-    expect(costCards(quiz), isEmpty);
-    expect(showsPositiveCost(quiz), isTrue);
-  });
-
-  test('the SMS card appears only for people who rely on SMS', () {
-    expect(
-      costCards(QuizAnswers()..tracking = TrackingHabit.bankSms).single.kind,
-      CostKind.sms,
-    );
-    expect(
-      costCards(QuizAnswers()..tracking = TrackingHabit.memory),
-      isEmpty,
-    );
   });
 
   test('a plan survives saving and loading', () async {

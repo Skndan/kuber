@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuber/core/money/money.dart';
 import 'package:kuber/product/components/motion/coin_burst.dart';
-import 'package:kuber/product/components/motion/count_up_amount.dart';
 import 'package:kuber/product/components/motion/journey_progress.dart';
-import 'package:kuber/product/components/motion/money_check_reveal.dart';
 import 'package:kuber/product/components/motion/plan_assembly.dart';
 import 'package:kuber/product/components/motion/pressable_scale.dart';
 import 'package:kuber/features/onboarding/presentation/steps/question_step.dart';
@@ -71,42 +68,6 @@ void main() {
     await _dispose(tester);
   });
 
-  testWidgets('CountUpAmount shows the final totals with reduced motion', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        const CountUpAmount(
-          monthly: Money.rupees(9000),
-          yearly: Money.rupees(109500),
-        ),
-      ),
-    );
-    await tester.pump();
-    expect(find.textContaining('9,000'), findsOneWidget);
-    expect(find.textContaining('1,09,500'), findsOneWidget);
-    await _dispose(tester);
-  });
-
-  testWidgets('CountUpAmount shows each total once while counting up', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        const CountUpAmount(
-          monthly: Money.rupees(9000),
-          yearly: Money.rupees(109500),
-        ),
-        reduce: false,
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 900));
-    expect(find.text('₹9,000'), findsOneWidget);
-    expect(find.text('₹1,09,500'), findsOneWidget);
-    await _dispose(tester);
-  });
-
   testWidgets('PlanAssembly shows the finished card with reduced motion', (
     tester,
   ) async {
@@ -139,28 +100,7 @@ void main() {
       _app(const JourneyProgress(chapter: 1, progress: 0.5)),
     );
     await tester.pump();
-    expect(find.text('Tracking'), findsOneWidget);
-    await _dispose(tester);
-  });
-
-  testWidgets('MoneyCheckReveal shows every area with reduced motion', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _app(
-        const MoneyCheckReveal(
-          areas: [
-            (title: 'Knowing', weak: true),
-            (title: 'Planning', weak: false),
-          ],
-        ),
-      ),
-    );
-    await tester.pump();
-    expect(find.text('Knowing'), findsOneWidget);
-    expect(find.text('Planning'), findsOneWidget);
-    expect(find.text('Needs work'), findsOneWidget);
-    expect(find.text('Strong'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNWidgets(5));
     await _dispose(tester);
   });
 

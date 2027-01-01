@@ -5,8 +5,9 @@ import 'package:kuber/features/onboarding/presentation/steps/money_check_step.da
 import 'package:kuber/features/onboarding/presentation/steps/plan_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/question_step.dart';
 import 'package:kuber/features/onboarding/presentation/steps/welcome_step.dart';
-import 'package:kuber/features/onboarding/domain/cost_of_waiting.dart';
 import 'package:kuber/features/onboarding/domain/money_check.dart';
+import 'package:kuber/features/onboarding/domain/money_plan.dart';
+import 'package:kuber/features/onboarding/domain/month_story.dart';
 import 'package:kuber/features/onboarding/domain/quiz_answers.dart';
 import 'package:kuber/product/theme/material_theme.dart';
 import 'package:kuber/core/money/money.dart';
@@ -54,10 +55,7 @@ void main() {
           await pump(
             QuestionStep(
               question: 'What best describes you?',
-              options: const [
-                ('Student', '🎓'),
-                ('Salaried', '💼'),
-              ],
+              options: const [('Student', '🎓'), ('Salaried', '💼')],
               selected: const {'Student'},
               multi: false,
               onSelect: (_) {},
@@ -81,10 +79,7 @@ void main() {
           await pump(
             QuestionStep(
               question: 'About how much comes in each month?',
-              options: const [
-                ('Under ₹15,000', ''),
-                ('₹15,000–₹30,000', ''),
-              ],
+              options: const [('Under ₹15,000', ''), ('₹15,000–₹30,000', '')],
               selected: const {},
               multi: false,
               layout: QuestionLayout.numbers,
@@ -92,35 +87,95 @@ void main() {
             ),
           );
           await pump(
-            const MoneyCheckStep(
-              weak: [MoneyArea.planning, MoneyArea.consistency],
-              tracking: TrackingHabit.notes,
+            MoneyCheckStep(
+              story: buildMonthStory(
+                QuizAnswers()
+                  ..tightTime = TightTime.lastWeek
+                  ..overspend = Overspend.runsOut
+                  ..lastMonth = LastMonth.unknown
+                  ..budgeting = Budgeting.none
+                  ..places = Places.one
+                  ..triedBefore = TriedBefore.still
+                  ..smallPerDay = 3
+                  ..smallAmount = const Money.rupees(50),
+              ),
             ),
           );
           await pump(
-            CostStep(
-              cards: [
-                CostCard(
-                  kind: CostKind.smallPayments,
-                  monthly: const Money.rupees(1500),
-                  yearly: const Money.rupees(18000),
-                ),
-              ],
-              positive: false,
-              plan: (
-                monthlyBudget: const Money.rupees(8000),
-                smallPerDayLimit: const Money.rupees(40),
-                freedPerMonth: const Money.rupees(300),
-                savingFor: SavingFor.trip,
-                savingTarget: const Money.rupees(2000),
-                fixFirst: MoneyArea.planning,
-                dailyTime: DailyTime.halfMinute,
-                focusArea: 'Groceries',
-                obstacle: Obstacle.forget,
+            MoneyCheckStep(
+              story: buildMonthStory(
+                QuizAnswers()
+                  ..tightTime = TightTime.midMonth
+                  ..overspend = Overspend.rightAway
+                  ..lastMonth = LastMonth.exact
+                  ..budgeting = Budgeting.written
+                  ..places = Places.one
+                  ..triedBefore = TriedBefore.still,
               ),
-              savingFor: SavingFor.trip,
             ),
           );
+          await pump(
+            MoneyCheckStep(
+              story: buildMonthStory(
+                QuizAnswers()
+                  ..tightTime = TightTime.never
+                  ..overspend = Overspend.rightAway
+                  ..lastMonth = LastMonth.exact
+                  ..budgeting = Budgeting.none
+                  ..places = Places.one
+                  ..triedBefore = TriedBefore.still,
+              ),
+            ),
+          );
+          await pump(
+            MoneyCheckStep(
+              story: buildMonthStory(
+                QuizAnswers()
+                  ..tightTime = TightTime.never
+                  ..overspend = Overspend.rightAway
+                  ..lastMonth = LastMonth.exact
+                  ..budgeting = Budgeting.written
+                  ..places = Places.one
+                  ..triedBefore = TriedBefore.still,
+              ),
+            ),
+          );
+          for (final quiz in [
+            QuizAnswers()
+              ..savingFor = SavingFor.trip
+              ..savingTarget = const Money.rupees(2000)
+              ..smallPerDay = 3
+              ..smallAmount = const Money.rupees(50),
+            QuizAnswers()
+              ..savingFor = SavingFor.trip
+              ..savingTarget = const Money.rupees(2000)
+              ..smallPerDay = 3
+              ..smallAmount = const Money.rupees(50)
+              ..cutTenths = 0,
+            QuizAnswers()
+              ..savingFor = SavingFor.emergency
+              ..savingTarget = const Money.rupees(500)
+              ..smallPerDay = 6
+              ..smallAmount = const Money.rupees(50)
+              ..cutTenths = 5,
+            QuizAnswers()
+              ..savingFor = SavingFor.trip
+              ..savingTarget = const Money.rupees(2000),
+            QuizAnswers()
+              ..savingFor = SavingFor.trip
+              ..savingTarget = const Money.rupees(2000)
+              ..keepPerMonth = const Money.rupees(10000),
+          ]) {
+            await pump(
+              CostStep(
+                quiz: quiz,
+                plan: buildMoneyPlan(quiz),
+                onCut: (_) {},
+                onKeep: (_) {},
+                onChangeEnd: () {},
+              ),
+            );
+          }
           await pump(
             PlanStep(
               plan: (

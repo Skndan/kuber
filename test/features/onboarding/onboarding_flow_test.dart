@@ -10,6 +10,7 @@ import 'package:kuber/features/onboarding/presentation/onboarding_flow_viewmodel
 import 'package:kuber/features/profile/domain/schedule_reminder_use_case.dart';
 
 import '../../support/fixture.dart';
+
 class FakeScheduler implements ReminderScheduler {
   @override
   Future<bool> requestPermission() async => true;
@@ -33,7 +34,8 @@ OnboardingFlowViewModel _model(
   final repo = drafts ?? PrefsOnboardingDraftRepository(LocalManager.instance);
   return OnboardingFlowViewModel(
     drafts: repo,
-    complete: complete ??
+    complete:
+        complete ??
         CompleteOnboardingUseCase(
           users: f.users,
           session: f.session,
@@ -125,15 +127,48 @@ void main() {
     );
   });
 
-  test('no cost cards shows the positive version', () {
+  test('a chosen cut reaches the plan', () {
     model.edit((d) {
       d.quiz
-        ..lastMonth = LastMonth.exact
-        ..tightTime = TightTime.never
-        ..tracking = TrackingHabit.notes;
+        ..smallPerDay = 3
+        ..smallAmount = rs(100);
     });
-    expect(model.costs, isEmpty);
-    expect(model.showsPositiveCost, isTrue);
+    model.chooseCut(4);
+    expect(model.plan.smallPerDayLimit, rs(180));
+    expect(model.plan.freedPerMonth, rs(3600));
+  });
+
+  test('a chosen monthly amount reaches the plan', () {
+    model.edit((d) => d.quiz.savingTarget = rs(2000));
+    model.chooseKeep(rs(3000));
+    expect(model.plan.savingTarget, rs(3000));
+  });
+
+  test('answering the saving target again clears a chosen amount', () async {
+    model.edit((d) {
+      d.step = OnboardingStep.savingTarget;
+      d.quiz
+        ..savingTarget = rs(2000)
+        ..keepPerMonth = rs(3000);
+    });
+    await model.answer('₹1,000');
+    expect(model.draft.quiz.savingTarget, rs(1000));
+    expect(model.draft.quiz.keepPerMonth, isNull);
+    expect(model.plan.savingTarget, rs(1000));
+  });
+
+  test('ending a drag saves the choice', () async {
+    final drafts = PrefsOnboardingDraftRepository(LocalManager.instance);
+    model.edit((d) {
+      d.quiz
+        ..smallPerDay = 3
+        ..smallAmount = rs(100);
+    });
+    model.chooseCut(5);
+    await model.persist();
+    final resumed = _model(f, drafts: drafts);
+    addTearDown(resumed.dispose);
+    expect(resumed.draft.quiz.cutTenths, 5);
   });
 
   test('changing an answer updates the money check and plan', () {
@@ -215,7 +250,10 @@ void main() {
       d.step = OnboardingStep.tracking;
       d.quiz.savingTarget = rs(2000);
     });
-    expect(model.chapterMessage, 'A clear target makes the rest of the plan easier.');
+    expect(
+      model.chapterMessage,
+      'A clear target makes the rest of the plan easier.',
+    );
 
     model.edit((d) {
       d.step = OnboardingStep.payment;
