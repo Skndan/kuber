@@ -16,8 +16,8 @@ class CatType {
 }
 
 List<CatType> typeList = [
-  CatType(id: 1, name: "Credit", value: CategoryType.credit, icon: "💳"),
-  CatType(id: 2, name: "Debit", value: CategoryType.debit, icon: "💸"),
+  CatType(id: 1, name: "Income", value: CategoryType.credit, icon: "💰"),
+  CatType(id: 2, name: "Expense", value: CategoryType.debit, icon: "💸"),
   CatType(id: 3, name: "Savings", value: CategoryType.savings, icon: "🏦"),
   CatType(
     id: 4,

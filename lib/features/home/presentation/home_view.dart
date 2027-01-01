@@ -117,7 +117,7 @@ class _HomeViewState extends BaseState<HomeView, HomeViewModel> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           Text(
-                            "Recent Expenses",
+                            "Recent transactions",
                             style: context.textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w600,
                               letterSpacing: -0.5,

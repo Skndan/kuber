@@ -41,7 +41,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'Snacks');
     await tester.tap(find.byType(FormBuilderDropdown<CategoryType>));
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Debit').last);
+    await tester.tap(find.textContaining('Expense').last);
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Save'));
     await tester.tap(find.text('Save'));

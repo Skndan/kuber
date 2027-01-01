@@ -162,7 +162,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.widgetWithText(ListTile, 'Food'), findsOneWidget);
     expect(
-      tester.getTopLeft(find.text('Recent Expenses')).dy,
+      tester.getTopLeft(find.text('Recent transactions')).dy,
       lessThan(tester.getTopLeft(find.text('This month')).dy),
     );
     await tester.pumpWidget(const SizedBox());
@@ -271,7 +271,7 @@ void main() {
     final titles = [
       'Expense',
       'Limits to watch',
-      'Recent Expenses',
+      'Recent transactions',
       'Money you have',
       'Last 7 days',
       'This month',

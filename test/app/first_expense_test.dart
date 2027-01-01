@@ -107,7 +107,7 @@ void main() {
     expect(txs.single.category!.name, 'Groceries');
     await waitFor(
       tester,
-      () async => find.text('Recent Expenses').evaluate().isNotEmpty,
+      () async => find.text('Recent transactions').evaluate().isNotEmpty,
     );
   });
 

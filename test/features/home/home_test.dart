@@ -144,7 +144,7 @@ void main() {
     await model.loadSummary.execute('monthly');
     expect(model.loadSummary.completed, isTrue);
     expect(model.loadSummary.result.valueOrNull, isNull);
-    expect(model.cardContent!.mileage, 'Monthly Budget');
+    expect(model.cardContent!.mileage, 'Your Budget');
 
     await f.addBudget();
     await model.loadSummary.execute('monthly');

@@ -13,7 +13,7 @@ class CardContent {
 
 final _content = {
   "Student": const CardContent(
-    mileage: 'Monthly Budget',
+    mileage: 'Your Budget',
     burned: 'Today\'s Spend',
     daily: 'Daily Limit',
   ),
